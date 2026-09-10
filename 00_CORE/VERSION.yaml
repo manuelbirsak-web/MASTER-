@@ -1,0 +1,17 @@
+system:
+  name: MASTER
+  architecture: vNext
+  version: 0.1.0
+
+status:
+  phase: foundation
+  state: building
+
+principles:
+  fail_closed: true
+  traceability: true
+  provider_independent: true
+  first_time_right: true
+
+release:
+  approved: false
