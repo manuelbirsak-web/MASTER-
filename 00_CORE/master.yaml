@@ -1,0 +1,39 @@
+system:
+  name: MASTER
+  architecture: vNext
+  version: 0.1.0
+  status: building
+
+principles:
+  fail_closed: true
+  first_time_right: true
+  traceability: true
+  provenance: true
+  provider_independent: true
+
+pipeline:
+  - SOURCE
+  - EVIDENCE
+  - RESOLUTION
+  - SPECIFICATION
+  - ORCHESTRATION
+  - EXECUTION
+  - BUILD
+  - VALIDATION
+  - CRITIC
+  - GUARDIAN
+  - RELEASE
+
+gates:
+  specification_required: true
+  validation_required: true
+  critic_required: true
+  guardian_required: true
+  block_on_critical_failure: true
+
+ai:
+  provider_locked: false
+  provider_required: false
+
+cost_control:
+  unexpected_billing_allowed: false
