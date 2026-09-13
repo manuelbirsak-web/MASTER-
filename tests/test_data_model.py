@@ -76,3 +76,21 @@ def test_invalid_object_type_is_rejected():
     errors = list(validator.iter_errors(invalid_object))
 
     assert errors
+def test_empty_provenance_source_refs_is_rejected():
+    schema = load_schema()
+    validator = Draft202012Validator(schema)
+
+    invalid_object = {
+        "id": "TASK-0002",
+        "type": "TASK",
+        "version": "0.1.0",
+        "status": "active",
+        "created_at": "2026-09-12T00:00:00Z",
+        "provenance": {
+            "source_refs": []
+        }
+    }
+
+    errors = list(validator.iter_errors(invalid_object))
+
+    assert errors
