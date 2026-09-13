@@ -56,3 +56,23 @@ def test_missing_provenance_is_rejected():
     errors = list(validator.iter_errors(invalid_object))
 
     assert errors
+def test_invalid_object_type_is_rejected():
+    schema = load_schema()
+    validator = Draft202012Validator(schema)
+
+    invalid_object = {
+        "id": "INVALID-0001",
+        "type": "NOT_A_MASTER_OBJECT",
+        "version": "0.1.0",
+        "status": "active",
+        "created_at": "2026-09-12T00:00:00Z",
+        "provenance": {
+            "source_refs": [
+                "SOURCE-0001"
+            ]
+        }
+    }
+
+    errors = list(validator.iter_errors(invalid_object))
+
+    assert errors
