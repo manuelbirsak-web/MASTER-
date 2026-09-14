@@ -115,3 +115,26 @@ def test_unknown_property_is_rejected():
     errors = list(validator.iter_errors(invalid_object))
 
     assert errors
+def test_invalid_created_at_is_rejected():
+    schema = load_schema()
+    validator = Draft202012Validator(
+        schema,
+        format_checker=Draft202012Validator.FORMAT_CHECKER,
+    )
+
+    invalid_object = {
+        "id": "TASK-0004",
+        "type": "TASK",
+        "version": "0.1.0",
+        "status": "active",
+        "created_at": "not-a-date",
+        "provenance": {
+            "source_refs": [
+                "SOURCE-0001"
+            ]
+        }
+    }
+
+    errors = list(validator.iter_errors(invalid_object))
+
+    assert errors
