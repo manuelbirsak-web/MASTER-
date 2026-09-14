@@ -94,3 +94,24 @@ def test_empty_provenance_source_refs_is_rejected():
     errors = list(validator.iter_errors(invalid_object))
 
     assert errors
+def test_unknown_property_is_rejected():
+    schema = load_schema()
+    validator = Draft202012Validator(schema)
+
+    invalid_object = {
+        "id": "TASK-0003",
+        "type": "TASK",
+        "version": "0.1.0",
+        "status": "active",
+        "created_at": "2026-09-12T00:00:00Z",
+        "provenance": {
+            "source_refs": [
+                "SOURCE-0001"
+            ]
+        },
+        "unexpected_field": "must not be accepted"
+    }
+
+    errors = list(validator.iter_errors(invalid_object))
+
+    assert errors
