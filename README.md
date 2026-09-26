@@ -19,3 +19,5 @@ vNext 0.5 closes a critical implementation gap from the executable runtime:
 The repository is the canonical implementation authority. Notion is collaborative/documentation infrastructure and cannot override MASTER governance.
 
 External host products are not internally intercepted by this repository. Hard enforcement requires explicit invocation through the governed host adapter.
+
+<!-- CI sync: gate-hardening test fixture correction -->
