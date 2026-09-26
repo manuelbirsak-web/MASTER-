@@ -209,7 +209,8 @@
       "required": [
         "executable_control_plane",
         "host_interception",
-        "host_interception_requires_adapter"
+        "host_interception_requires_adapter",
+        "governed_host_adapter"
       ],
       "properties": {
         "executable_control_plane": {
@@ -219,6 +220,9 @@
           "const": false
         },
         "host_interception_requires_adapter": {
+          "const": true
+        },
+        "governed_host_adapter": {
           "const": true
         }
       }
