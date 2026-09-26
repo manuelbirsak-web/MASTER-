@@ -306,15 +306,12 @@ class MasterOrchestrator:
             return self._block(state, "GUARDIAN", "release conditions not satisfied")
         state.event("GUARDIAN", "PASS")
 
-        # Provenance is a release prerequisite, not a post-release side effect.
-        self._provenance(state)
-        if not state.provenance or not self._provenance_complete(state):
-            return self._block(state, "PROVENANCE", "provenance incomplete before release")
         state.event("RELEASE", "PASS")
         self._provenance(state)
         if not state.provenance or not self._provenance_complete(state):
             return self._block(state, "PROVENANCE", "provenance incomplete before release")
         state.event("PROVENANCE", "PASS")
+
         try:
             ObservabilityContract().validate(state.events)
         except ObservabilityContractBlocked as exc:
@@ -322,6 +319,7 @@ class MasterOrchestrator:
             state.artifact = None
             state.event("OBSERVABILITY", "BLOCKED", reason=str(exc))
             return state
+
         state.status = Status.RELEASED
         state.event("OBSERVABILITY", "PASS", event_count=len(state.events))
         state.event("CONTROLLED_LEARNING", "PASS", mutation=False)
