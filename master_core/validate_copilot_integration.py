@@ -21,7 +21,7 @@ def main() -> int:
         return 1
     for path in (ROOT / ".github/copilot-instructions.md", ROOT / ".github/agents/master.agent.md"):
         text = path.read_text()
-        for token in ("VALIDATION", "CRITIC", "GUARDIAN", "RELEASE", "fail-closed"):
+        for token in ("VALIDATION", "CRITIC", "GUARDIAN", "RELEASE", "fail-closed", "cross-runtime", "MASTER-HOST-ADAPTER-vNext"):
             if token not in text:
                 print(f"MASTER_COPILOT_BLOCKED: {path.relative_to(ROOT)} missing {token}")
                 return 1
