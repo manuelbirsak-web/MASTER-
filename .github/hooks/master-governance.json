@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python -m master_core.validate_copilot_integration",
+        "powershell": "python -m master_core.validate_copilot_integration",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
