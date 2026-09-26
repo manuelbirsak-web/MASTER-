@@ -16,6 +16,7 @@ import json
 from .skill_registry import SkillDescriptor, SkillRegistry
 from .agent_registry import AgentDescriptor, AgentRegistry
 from .tool_registry import ToolDescriptor, ToolRegistry
+from .critic_contract import IndependentCriticContract, CriticContractBlocked
 
 
 PIPELINE: tuple[str, ...] = (
@@ -102,6 +103,7 @@ class CriticRecord:
     status: str
     findings: tuple[str, ...] = ()
     reviewer: str = "MASTER.CRITIC"
+    independence_basis: str = "contract:distinct-review-role"
 
 
 @dataclass(frozen=True)
@@ -289,9 +291,11 @@ class MasterOrchestrator:
             state.critic = self.critic(state)
         except Exception as exc:
             return self._block(state, "CRITIC", f"critic unavailable: {exc}")
-        if state.critic.status != "PASS":
-            return self._block(state, "CRITIC", "critical critic finding remains unresolved")
-        state.event("CRITIC", "PASS")
+        try:
+            IndependentCriticContract().validate(state.critic, state.route)
+        except CriticContractBlocked as exc:
+            return self._block(state, "CRITIC", str(exc))
+        state.event("CRITIC", "PASS", reviewer=state.critic.reviewer, independence_basis=state.critic.independence_basis)
 
         state.status = Status.GUARDIAN_REVIEW
         state.event("GUARDIAN", "START")
