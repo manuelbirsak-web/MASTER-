@@ -7,6 +7,7 @@ DISCOVER -> SOURCE -> EVIDENCE -> RESOLUTION -> SPECIFICATION -> SKILL_SELECTION
 
 Mandatory rules:
 - fail_closed = true
+- fail-closed behavior is mandatory
 - first_time_right = true
 - evidence and resolution are mandatory
 - unresolved questions block execution
