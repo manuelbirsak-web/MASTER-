@@ -1,10 +1,10 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.2.0
+  version: 0.3.0
 
 status:
-  phase: architecture
+  phase: executable_core
   state: building
 
 principles:
@@ -16,3 +16,8 @@ principles:
 
 release:
   approved: false
+
+implementation:
+  executable_control_plane: true
+  host_interception: false
+  host_interception_requires_adapter: true
