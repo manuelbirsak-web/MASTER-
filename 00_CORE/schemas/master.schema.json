@@ -223,7 +223,9 @@
         "independent_critic_contract_enforced",
         "guardian_release_contract_enforced",
         "provenance_release_gate_enforced",
-        "observability_contract_enforced"
+        "observability_contract_enforced",
+        "controlled_learning_contract_enforced",
+        "automatic_learning_mutation_prohibited"
       ],
       "properties": {
         "executable_control_plane": {
@@ -275,6 +277,12 @@
           "const": true
         },
         "observability_contract_enforced": {
+          "const": true
+        },
+        "controlled_learning_contract_enforced": {
+          "const": true
+        },
+        "automatic_learning_mutation_prohibited": {
           "const": true
         }
       }

@@ -1,9 +1,9 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 1.1.0
+  version: 1.2.0
 status:
-  phase: observability
+  phase: controlled_learning
   state: building
 principles:
   fail_closed: true
@@ -29,5 +29,7 @@ implementation:
   guardian_release_contract_enforced: true
   provenance_release_gate_enforced: true
   observability_contract_enforced: true
+  controlled_learning_contract_enforced: true
+  automatic_learning_mutation_prohibited: true
   host_interception: false
   host_interception_requires_adapter: true

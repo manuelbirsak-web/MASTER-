@@ -6,13 +6,14 @@ from .tool_registry import ToolDescriptor, ToolRegistry, ToolRegistryBlocked
 from .critic_contract import CriticContractBlocked, IndependentCriticContract, validate_critic_independence
 from .guardian_contract import GuardianContractBlocked, GuardianReleaseContract
 from .observability import ObservabilityContract, ObservabilityContractBlocked, validate_observability
+from .controlled_learning import ControlledLearningBlocked, ControlledLearningContract, LearningProposal, validate_learning_proposal
 from .vnext_runtime import (
     PIPELINE, CriticRecord, EvidenceRecord, ExecutionState, GuardianRecord, MasterBlocked,
     MasterOrchestrator, Route, Specification, Status, Task, ValidationRecord,
 )
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
     "PIPELINE", "CriticRecord", "EvidenceRecord", "ExecutionState", "GuardianRecord",
     "MasterBlocked", "MasterOrchestrator", "Route", "Specification", "Status", "Task",
-    "ValidationRecord", "HostInvocation", "MasterHostAdapter", "AgentDescriptor", "AgentRegistry", "AgentRegistryBlocked", "SkillDescriptor", "SkillRegistry", "SkillRegistryBlocked", "ToolDescriptor", "ToolRegistry", "ToolRegistryBlocked", "CriticContractBlocked", "IndependentCriticContract", "validate_critic_independence", "GuardianContractBlocked", "GuardianReleaseContract", "ObservabilityContract", "ObservabilityContractBlocked", "validate_observability",
+    "ValidationRecord", "HostInvocation", "MasterHostAdapter", "AgentDescriptor", "AgentRegistry", "AgentRegistryBlocked", "SkillDescriptor", "SkillRegistry", "SkillRegistryBlocked", "ToolDescriptor", "ToolRegistry", "ToolRegistryBlocked", "CriticContractBlocked", "IndependentCriticContract", "validate_critic_independence", "GuardianContractBlocked", "GuardianReleaseContract", "ObservabilityContract", "ObservabilityContractBlocked", "validate_observability", "ControlledLearningBlocked", "ControlledLearningContract", "LearningProposal", "validate_learning_proposal",
 ]
