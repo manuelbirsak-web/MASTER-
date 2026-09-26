@@ -1,4 +1,19 @@
-from master_core import MasterOrchestrator, Status, Task, ValidationRecord, CriticRecord
+from master_core import (
+    MasterOrchestrator, Status, Task, ValidationRecord, CriticRecord,
+    EvidenceRecord, Specification,
+)
+
+
+def _task(task_id="T-001", objective="produce controlled result", **kw):
+    params = dict(
+        required_evidence=("E-1",),
+        evidence=(EvidenceRecord("E-1", "S-1", "VERIFIED", "source"),),
+        specification=Specification(
+            "SPEC-1", "1.0", ("R-1",), ("artifact satisfies R-1",)
+        ),
+    )
+    params.update(kw)
+    return Task(task_id, objective, **params)
 
 
 def _runtime(validator=None, critic=None):
@@ -7,7 +22,7 @@ def _runtime(validator=None, critic=None):
 
     def default_validator(state):
         return [ValidationRecord(
-            requirement="artifact exists",
+            requirement="R-1",
             status="PASS",
             expected="artifact",
             actual="artifact",
@@ -25,39 +40,62 @@ def _runtime(validator=None, critic=None):
 
 
 def test_vnext_happy_path_releases():
-    state = _runtime().run(Task("T-001", "produce controlled result"))
+    state = _runtime().run(_task())
     assert state.status is Status.RELEASED
     assert state.guardian is not None
     assert state.guardian.status == "RELEASE"
     assert state.provenance
-    assert [e["stage"] for e in state.events][-3:] == [
-        "PROVENANCE", "OBSERVABILITY", "CONTROLLED_LEARNING"
-    ]
+    assert state.provenance[0]["schema"] == "MASTER-PROVENANCE-vNext-0.5"
 
 
 def test_validation_failure_is_fail_closed():
-    def bad_validator(state):
-        return [ValidationRecord("x", "FAIL", "pass", "fail")]
-    state = _runtime(validator=bad_validator).run(Task("T-002", "must block"))
+    state = _runtime(
+        validator=lambda s: [ValidationRecord("R-1", "FAIL", "pass", "fail")]
+    ).run(_task("T-002", "must block"))
     assert state.status is Status.BLOCKED
     assert not state.provenance
 
 
 def test_critic_failure_is_fail_closed():
-    def bad_critic(state):
-        return CriticRecord("FAIL", ("unsupported assumption",))
-    state = _runtime(critic=bad_critic).run(Task("T-003", "must block"))
+    state = _runtime(
+        critic=lambda s: CriticRecord("FAIL", ("unsupported assumption",))
+    ).run(_task("T-003", "must block"))
     assert state.status is Status.BLOCKED
     assert state.guardian is None
 
 
 def test_empty_artifact_is_fail_closed():
-    def executor(state):
-        return None
     runtime = MasterOrchestrator(
-        executor=executor,
+        executor=lambda s: None,
         validator=lambda s: [],
         critic=lambda s: CriticRecord("PASS"),
     )
-    state = runtime.run(Task("T-004", "must block"))
+    state = runtime.run(_task("T-004", "must block"))
     assert state.status is Status.BLOCKED
+
+
+def test_missing_evidence_blocks_before_execution():
+    bad = _task("T-005", "must block", evidence=())
+    try:
+        _runtime().run(bad)
+        assert False, "route construction must block"
+    except Exception as exc:
+        assert "Required evidence missing" in str(exc)
+
+
+def test_unresolved_questions_block():
+    bad = _task("T-006", "must block", unresolved_questions=("which format?",))
+    try:
+        _runtime().run(bad)
+        assert False, "unresolved resolution must block"
+    except Exception as exc:
+        assert "Unresolved questions" in str(exc)
+
+
+def test_missing_specification_blocks():
+    bad = _task("T-007", "must block", specification=None)
+    try:
+        _runtime().run(bad)
+        assert False, "missing specification must block"
+    except Exception as exc:
+        assert "Specification is required" in str(exc)

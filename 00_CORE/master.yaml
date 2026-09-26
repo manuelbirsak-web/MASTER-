@@ -61,3 +61,6 @@ implementation:
   host_interception: false
   host_interception_requires_adapter: true
   governed_host_adapter: true
+  evidence_gate_enforced: true
+  specification_gate_enforced: true
+  unresolved_resolution_blocks: true

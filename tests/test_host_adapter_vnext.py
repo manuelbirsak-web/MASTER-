@@ -1,14 +1,25 @@
 import pytest
 
-from master_core import CriticRecord, MasterHostAdapter, Status, ValidationRecord
+from master_core import (
+    CriticRecord, MasterHostAdapter, Status, ValidationRecord
+)
 from master_core.host_adapter import HostInvocation
+
+
+SPEC = {
+    "id": "SPEC-1",
+    "version": "1.0",
+    "requirements": ["R-1"],
+    "acceptance_criteria": ["artifact satisfies R-1"],
+    "locked": True,
+}
 
 
 def _adapter():
     return MasterHostAdapter(
         execute=lambda state: {"ok": True},
         validate=lambda state: [
-            ValidationRecord("result exists", "PASS", "artifact", "artifact")
+            ValidationRecord("R-1", "PASS", "artifact", "artifact")
         ],
         critic=lambda state: CriticRecord("PASS"),
     )
@@ -16,7 +27,7 @@ def _adapter():
 
 def test_host_adapter_releases_only_through_master():
     state = _adapter().invoke(
-        HostInvocation("H-001", "execute governed work", ("source-1",), {"accept": True})
+        HostInvocation("H-001", "execute governed work", ("source-1",), SPEC)
     )
     assert state.status is Status.RELEASED
     assert state.artifact == {"ok": True}
@@ -32,13 +43,26 @@ def test_host_adapter_blocks_missing_specification():
 def test_host_adapter_does_not_surface_blocked_output():
     adapter = MasterHostAdapter(
         execute=lambda state: {"sensitive": "unreleased"},
-        validate=lambda state: [
-            ValidationRecord("result", "FAIL", "pass", "fail")
-        ],
+        validate=lambda state: [ValidationRecord("R-1", "FAIL", "pass", "fail")],
         critic=lambda state: CriticRecord("PASS"),
     )
     state = adapter.invoke(
-        HostInvocation("H-003", "must block", ("source-1",), {"accept": True})
+        HostInvocation("H-003", "must block", ("source-1",), SPEC)
     )
     assert state.status is Status.BLOCKED
     assert state.artifact is None
+
+
+def test_host_adapter_blocks_unlocked_specification():
+    bad = dict(SPEC, locked=False)
+    with pytest.raises(Exception, match="Specification must be locked"):
+        _adapter().invoke(
+            HostInvocation("H-004", "must block", ("source-1",), bad)
+        )
+
+
+def test_host_adapter_blocks_unresolved_questions():
+    with pytest.raises(Exception, match="Unresolved questions"):
+        _adapter().invoke(
+            HostInvocation("H-005", "must block", ("source-1",), SPEC, unresolved_questions=("x",))
+        )

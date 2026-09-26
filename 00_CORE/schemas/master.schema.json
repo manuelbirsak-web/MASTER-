@@ -210,7 +210,10 @@
         "executable_control_plane",
         "host_interception",
         "host_interception_requires_adapter",
-        "governed_host_adapter"
+        "governed_host_adapter",
+        "evidence_gate_enforced",
+        "specification_gate_enforced",
+        "unresolved_resolution_blocks"
       ],
       "properties": {
         "executable_control_plane": {
@@ -223,6 +226,15 @@
           "const": true
         },
         "governed_host_adapter": {
+          "const": true
+        },
+        "evidence_gate_enforced": {
+          "const": true
+        },
+        "specification_gate_enforced": {
+          "const": true
+        },
+        "unresolved_resolution_blocks": {
           "const": true
         }
       }
