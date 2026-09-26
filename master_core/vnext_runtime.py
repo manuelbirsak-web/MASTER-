@@ -14,6 +14,7 @@ import hashlib
 import json
 
 from .skill_registry import SkillDescriptor, SkillRegistry
+from .agent_registry import AgentDescriptor, AgentRegistry
 
 
 PIPELINE: tuple[str, ...] = (
@@ -61,6 +62,8 @@ class Task:
     unresolved_questions: tuple[str, ...] = ()
     specification: Specification | None = None
     required_skills: tuple[str, ...] = ("MASTER-CORE-EXECUTION",)
+    required_agents: tuple[str, ...] = ()
+    required_capabilities: tuple[str, ...] = ("general.execution",)
 
 
 @dataclass(frozen=True)
@@ -155,6 +158,17 @@ class MasterOrchestrator:
             )
         })
         self.skill_registry = SkillRegistry(self.skills.values())
+        self.agents = dict(self._default_agents())
+        self.agent_registry = AgentRegistry(self.agents.values())
+
+    @staticmethod
+    def _default_agents() -> Mapping[str, AgentDescriptor]:
+        return {
+            "MASTER-SPECIALIST-GENERAL": AgentDescriptor(
+                "MASTER-SPECIALIST-GENERAL", "1.0.0", "RELEASED",
+                ("general.execution",), ("MASTER-CORE-EXECUTION",), (), True, True
+            )
+        }
 
     def route(self, task: Task) -> Route:
         if not task.task_id.strip() or not task.objective.strip():
@@ -175,6 +189,16 @@ class MasterOrchestrator:
         if not task.specification.acceptance_criteria:
             raise MasterBlocked("Specification has no acceptance criteria.")
         selected = self.skill_registry.resolve(task.required_skills)
+        if task.required_agents:
+            selected_agents = self.agent_registry.resolve(task.required_agents)
+        else:
+            matches = []
+            for capability in task.required_capabilities:
+                matches.extend(self.agent_registry.route_by_capability(capability))
+            unique = {a.agent_id: a for a in matches}
+            selected_agents = tuple(unique.values())
+        if not selected_agents:
+            raise MasterBlocked("No governed specialist agent selected.")
         route = Route(
             task_id=task.task_id,
             objective=task.objective,
@@ -182,7 +206,7 @@ class MasterOrchestrator:
             required_evidence=required_evidence,
             unresolved_questions=(),
             selected_skills=tuple(s.skill_id for s in selected),
-            selected_agents=(),
+            selected_agents=tuple(a.agent_id for a in selected_agents),
             required_tools=(),
             execution_plan=("EXECUTE_SPECIFICATION",),
             validation_plan=("VALIDATE_MANDATORY_REQUIREMENTS",),
@@ -208,7 +232,7 @@ class MasterOrchestrator:
                     specification_id=task.specification.specification_id,
                     version=task.specification.version)
         state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR", skills=state.route.selected_skills)
-        state.event("ORCHESTRATION", "PASS")
+        state.event("ORCHESTRATION", "PASS", agents=state.route.selected_agents, capabilities=task.required_capabilities)
 
         state.status = Status.EXECUTING
         state.event("EXECUTION", "START")

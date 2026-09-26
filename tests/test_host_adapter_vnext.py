@@ -31,6 +31,7 @@ def test_host_adapter_releases_only_through_master():
     )
     assert state.status is Status.RELEASED
     assert state.artifact == {"ok": True}
+    assert state.route.selected_agents == ("MASTER-SPECIALIST-GENERAL",)
 
 
 def test_host_adapter_blocks_missing_specification():
@@ -66,3 +67,12 @@ def test_host_adapter_blocks_unresolved_questions():
         _adapter().invoke(
             HostInvocation("H-005", "must block", ("source-1",), SPEC, unresolved_questions=("x",))
         )
+
+
+def test_host_adapter_routes_explicit_specialist_capability():
+    state = _adapter().invoke(
+        HostInvocation("H-006", "execute specialist work", ("source-1",), SPEC,
+                       required_capabilities=("general.execution",))
+    )
+    assert state.status is Status.RELEASED
+    assert state.route.selected_agents == ("MASTER-SPECIALIST-GENERAL",)

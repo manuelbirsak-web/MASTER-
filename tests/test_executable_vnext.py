@@ -99,3 +99,12 @@ def test_missing_specification_blocks():
         assert False, "missing specification must block"
     except Exception as exc:
         assert "Specification is required" in str(exc)
+
+
+def test_unknown_specialist_capability_blocks():
+    bad = _task("T-008", "must block", required_capabilities=("unknown.capability",))
+    try:
+        _runtime().run(bad)
+        assert False, "unknown specialist capability must block"
+    except Exception as exc:
+        assert "No released specialist provides capability" in str(exc)

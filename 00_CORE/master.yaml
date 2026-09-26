@@ -1,7 +1,7 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.4.0
+  version: 0.7.0
   status: building
 
 principles:
@@ -65,3 +65,5 @@ implementation:
   specification_gate_enforced: true
   unresolved_resolution_blocks: true
   released_skill_selection_enforced: true
+  released_agent_selection_enforced: true
+  specialist_capability_routing_enforced: true
