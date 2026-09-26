@@ -23,7 +23,11 @@ def test_copilot_delegates_to_canonical_master_runtime():
         }))
     assert state.status is Status.RELEASED
     assert state.artifact == {"provider": "copilot", "ok": True}
-    assert any(e.get("provider") == "github-copilot" for e in state.events)
+    provider_events = [e for e in state.events if e.get("provider") == "github-copilot"]
+    assert provider_events
+    assert state.task.provider_id == "github-copilot"
+    assert state.provenance
+    assert state.provenance[0]["record"]["task"]["provider_id"] == "github-copilot"
 
 def test_copilot_cannot_bypass_unresolved_questions():
     adapter = CopilotMasterAdapter(
