@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 1.1.0
-Status: BUILDING / Observability implementation
+Version: 1.2.0
+Status: BUILDING / Controlled Learning implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -59,3 +59,13 @@ The contract governs independence metadata and release eligibility; it does not 
 - a RELEASE PASS without PROVENANCE PASS is blocked.
 
 Observability is evidence about execution, not authority to change MASTER governance.
+
+
+## vNext 1.2 — Controlled Learning Contract
+- learning proposals require provenance-linked evidence and acceptance criteria;
+- proposals are explicitly PROPOSED and routed to change control;
+- automatic mutation is prohibited;
+- protected governance targets cannot be changed through learning;
+- the runtime exposes proposal validation without granting learning authority over MASTER governance.
+
+Controlled Learning is a proposal mechanism, not an autonomous governance-modification path.
