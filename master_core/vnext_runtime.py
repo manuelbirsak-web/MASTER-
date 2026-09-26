@@ -317,6 +317,13 @@ class MasterOrchestrator:
         state.event("CONTROLLED_LEARNING", "PASS", mutation=False)
         return state
 
+    def _guardian(self, state: ExecutionState) -> GuardianRecord:
+        try:
+            GuardianReleaseContract().validate(state)
+        except GuardianContractBlocked as exc:
+            return GuardianRecord("BLOCKED", (str(exc),))
+        return GuardianRecord("RELEASE", ())
+
     def _provenance(self, state: ExecutionState) -> None:
         payload = {
             "task": asdict(state.task),
