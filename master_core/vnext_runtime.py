@@ -15,6 +15,7 @@ import json
 
 from .skill_registry import SkillDescriptor, SkillRegistry
 from .agent_registry import AgentDescriptor, AgentRegistry
+from .tool_registry import ToolDescriptor, ToolRegistry
 
 
 PIPELINE: tuple[str, ...] = (
@@ -64,6 +65,8 @@ class Task:
     required_skills: tuple[str, ...] = ("MASTER-CORE-EXECUTION",)
     required_agents: tuple[str, ...] = ()
     required_capabilities: tuple[str, ...] = ("general.execution",)
+    required_tools: tuple[str, ...] = ()
+    required_tool_capabilities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -160,6 +163,8 @@ class MasterOrchestrator:
         self.skill_registry = SkillRegistry(self.skills.values())
         self.agents = dict(self._default_agents())
         self.agent_registry = AgentRegistry(self.agents.values())
+        self.tools = dict(self._default_tools())
+        self.tool_registry = ToolRegistry(self.tools.values())
 
     @staticmethod
     def _default_agents() -> Mapping[str, AgentDescriptor]:
@@ -167,6 +172,15 @@ class MasterOrchestrator:
             "MASTER-SPECIALIST-GENERAL": AgentDescriptor(
                 "MASTER-SPECIALIST-GENERAL", "1.0.0", "RELEASED",
                 ("general.execution",), ("MASTER-CORE-EXECUTION",), (), True, True
+            )
+        }
+
+    @staticmethod
+    def _default_tools() -> Mapping[str, ToolDescriptor]:
+        return {
+            "MASTER-TOOL-GENERAL": ToolDescriptor(
+                "MASTER-TOOL-GENERAL", "1.0.0", "RELEASED", "MCP",
+                ("general.execution",), "mcp://general"
             )
         }
 
@@ -199,6 +213,15 @@ class MasterOrchestrator:
             selected_agents = tuple(unique.values())
         if not selected_agents:
             raise MasterBlocked("No governed specialist agent selected.")
+        if task.required_tools:
+            selected_tools = self.tool_registry.resolve(task.required_tools)
+        elif task.required_tool_capabilities:
+            matches = []
+            for capability in task.required_tool_capabilities:
+                matches.extend(self.tool_registry.route_by_capability(capability))
+            selected_tools = tuple({t.tool_id: t for t in matches}.values())
+        else:
+            selected_tools = self.tool_registry.route_by_capability("general.execution")
         route = Route(
             task_id=task.task_id,
             objective=task.objective,
@@ -207,7 +230,7 @@ class MasterOrchestrator:
             unresolved_questions=(),
             selected_skills=tuple(s.skill_id for s in selected),
             selected_agents=tuple(a.agent_id for a in selected_agents),
-            required_tools=(),
+            required_tools=tuple(t.tool_id for t in selected_tools),
             execution_plan=("EXECUTE_SPECIFICATION",),
             validation_plan=("VALIDATE_MANDATORY_REQUIREMENTS",),
             critic_required=True,
@@ -232,7 +255,7 @@ class MasterOrchestrator:
                     specification_id=task.specification.specification_id,
                     version=task.specification.version)
         state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR", skills=state.route.selected_skills)
-        state.event("ORCHESTRATION", "PASS", agents=state.route.selected_agents, capabilities=task.required_capabilities)
+        state.event("ORCHESTRATION", "PASS", agents=state.route.selected_agents, capabilities=task.required_capabilities, tools=state.route.required_tools)
 
         state.status = Status.EXECUTING
         state.event("EXECUTION", "START")
