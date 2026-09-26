@@ -1,9 +1,9 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 1.2.0
+  version: 1.3.0
 status:
-  phase: controlled_learning
+  phase: cross_runtime_adapters
   state: building
 principles:
   fail_closed: true
@@ -31,5 +31,8 @@ implementation:
   observability_contract_enforced: true
   controlled_learning_contract_enforced: true
   automatic_learning_mutation_prohibited: true
+  runtime_registry_enforced: true
+  cross_runtime_adapter_contract_enforced: true
+  runtime_governance_override_prohibited: true
   host_interception: false
   host_interception_requires_adapter: true
