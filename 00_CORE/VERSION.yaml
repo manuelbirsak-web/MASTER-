@@ -1,10 +1,10 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.7.0
+  version: 0.8.0
 
 status:
-  phase: agent_governance
+  phase: tool_governance
   state: building
 
 principles:
@@ -26,5 +26,8 @@ implementation:
   released_skill_selection_enforced: true
   released_agent_selection_enforced: true
   specialist_capability_routing_enforced: true
+  released_tool_selection_enforced: true
+  tool_capability_routing_enforced: true
+  destructive_tool_approval_enforced: true
   host_interception: false
   host_interception_requires_adapter: true
