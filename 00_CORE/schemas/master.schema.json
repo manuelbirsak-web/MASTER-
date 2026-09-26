@@ -213,7 +213,8 @@
         "governed_host_adapter",
         "evidence_gate_enforced",
         "specification_gate_enforced",
-        "unresolved_resolution_blocks"
+        "unresolved_resolution_blocks",
+        "released_skill_selection_enforced"
       ],
       "properties": {
         "executable_control_plane": {
@@ -235,6 +236,9 @@
           "const": true
         },
         "unresolved_resolution_blocks": {
+          "const": true
+        },
+        "released_skill_selection_enforced": {
           "const": true
         }
       }
