@@ -225,7 +225,10 @@
         "provenance_release_gate_enforced",
         "observability_contract_enforced",
         "controlled_learning_contract_enforced",
-        "automatic_learning_mutation_prohibited"
+        "automatic_learning_mutation_prohibited",
+        "runtime_registry_enforced",
+        "cross_runtime_adapter_contract_enforced",
+        "runtime_governance_override_prohibited"
       ],
       "properties": {
         "executable_control_plane": {
@@ -283,6 +286,15 @@
           "const": true
         },
         "automatic_learning_mutation_prohibited": {
+          "const": true
+        },
+        "runtime_registry_enforced": {
+          "const": true
+        },
+        "cross_runtime_adapter_contract_enforced": {
+          "const": true
+        },
+        "runtime_governance_override_prohibited": {
           "const": true
         }
       }
