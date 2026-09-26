@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from host_gateway import MasterHostGateway
 
 def test_normal_task_is_enforced_and_released():
@@ -15,8 +20,7 @@ def test_missing_critic_blocks():
 
 def test_execution_failure_blocks():
     g=MasterHostGateway(lambda out,ctx: True, lambda out,ctx: True)
-    r=g.invoke("do it", lambda t: (_ for _ in ()).throw(RuntimeError("boom")),
-               evidence={}, specification={})
+    r=g.invoke("do it", lambda t: (_ for _ in ()).throw(RuntimeError("boom")), evidence={}, specification={})
     assert r.status == "BLOCK"
     assert r.critical_failures == ["EXECUTION_FAILED"]
 
@@ -28,8 +32,7 @@ def test_empty_task_blocks():
 
 def test_bypass_is_explicit_and_traceable():
     g=MasterHostGateway(lambda out,ctx: True, lambda out,ctx: True)
-    r=g.invoke("do it", lambda t: "done", evidence={}, specification={},
-               bypass_reason="explicit integration test")
+    r=g.invoke("do it", lambda t: "done", evidence={}, specification={}, bypass_reason="explicit integration test")
     assert r.status == "RELEASE"
     assert r.provenance["enforcement_mode"] == "BYPASS"
     assert any(e["stage"]=="BYPASS_REASON_RECORDED" for e in r.events)
