@@ -64,6 +64,7 @@ class Task:
     required_skills: tuple[str, ...] = ("MASTER-CORE-EXECUTION",)
     required_agents: tuple[str, ...] = ()
     required_capabilities: tuple[str, ...] = ("general.execution",)
+    provider_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -224,7 +225,7 @@ class MasterOrchestrator:
     def run(self, task: Task) -> ExecutionState:
         route = self.route(task)
         state = ExecutionState(task=task, route=route)
-        state.event("DISCOVER", "PASS", task_id=task.task_id)
+        state.event("DISCOVER", "PASS", task_id=task.task_id, provider=task.provider_id or "unspecified")
         state.event("SOURCE", "PASS", count=len(task.evidence))
         state.event("EVIDENCE", "PASS", verified=sum(e.status == "VERIFIED" for e in task.evidence))
         state.event("RESOLUTION", "PASS")
