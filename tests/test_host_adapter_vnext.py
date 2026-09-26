@@ -76,3 +76,20 @@ def test_host_adapter_routes_explicit_specialist_capability():
     )
     assert state.status is Status.RELEASED
     assert state.route.selected_agents == ("MASTER-SPECIALIST-GENERAL",)
+
+
+def test_host_adapter_routes_explicit_tool():
+    state = _adapter().invoke(
+        HostInvocation("H-007", "execute governed tool work", ("source-1",), SPEC,
+                       required_tools=("MASTER-TOOL-GENERAL",))
+    )
+    assert state.status is Status.RELEASED
+    assert state.route.required_tools == ("MASTER-TOOL-GENERAL",)
+
+
+def test_host_adapter_blocks_unknown_tool():
+    with pytest.raises(Exception, match="Requested tools are unavailable"):
+        _adapter().invoke(
+            HostInvocation("H-008", "must block", ("source-1",), SPEC,
+                           required_tools=("NOT-RELEASED",))
+        )
