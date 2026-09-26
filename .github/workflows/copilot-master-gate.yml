@@ -1,0 +1,29 @@
+name: MASTER Copilot Gate
+
+on:
+  push:
+    branches: [main, feat/copilot-master-integration]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-master-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Validate Copilot integration
+        run: python -m master_core.validate_copilot_integration
+      - name: Run MASTER regression suite
+        run: PYTHONPATH=. python -m pytest -q
+      - name: Validate MASTER configuration
+        run: python -m master_core.validate_config
