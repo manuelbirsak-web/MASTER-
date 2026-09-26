@@ -1,174 +1,27 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://master.local/schema/master.schema.json",
-  "title": "MASTER Core Configuration",
-  "description": "Schema for the MASTER core configuration.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "system",
-    "principles",
-    "pipeline",
-    "gates",
-    "ai",
-    "cost_control"
-  ],
-  "properties": {
-    "system": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "name",
-        "architecture",
-        "version",
-        "status"
-      ],
-      "properties": {
-        "name": {
-          "const": "MASTER"
-        },
-        "architecture": {
-          "const": "vNext"
-        },
-        "version": {
-          "type": "string",
-          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "building",
-            "operational",
-            "maintenance",
-            "deprecated"
-          ]
-        }
-      }
-    },
-    "principles": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "fail_closed",
-        "first_time_right",
-        "traceability",
-        "provenance",
-        "provider_independent"
-      ],
-      "properties": {
-        "fail_closed": {
-          "const": true
-        },
-        "first_time_right": {
-          "const": true
-        },
-        "traceability": {
-          "const": true
-        },
-        "provenance": {
-          "const": true
-        },
-        "provider_independent": {
-          "const": true
-        }
-      }
-    },
-    "pipeline": {
-      "type": "array",
-      "prefixItems": [
-        {
-          "const": "SOURCE"
-        },
-        {
-          "const": "EVIDENCE"
-        },
-        {
-          "const": "RESOLUTION"
-        },
-        {
-          "const": "SPECIFICATION"
-        },
-        {
-          "const": "ORCHESTRATION"
-        },
-        {
-          "const": "EXECUTION"
-        },
-        {
-          "const": "BUILD"
-        },
-        {
-          "const": "VALIDATION"
-        },
-        {
-          "const": "CRITIC"
-        },
-        {
-          "const": "GUARDIAN"
-        },
-        {
-          "const": "RELEASE"
-        }
-      ],
-      "items": false,
-      "minItems": 11,
-      "maxItems": 11
-    },
-    "gates": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "specification_required",
-        "validation_required",
-        "critic_required",
-        "guardian_required",
-        "block_on_critical_failure"
-      ],
-      "properties": {
-        "specification_required": {
-          "const": true
-        },
-        "validation_required": {
-          "const": true
-        },
-        "critic_required": {
-          "const": true
-        },
-        "guardian_required": {
-          "const": true
-        },
-        "block_on_critical_failure": {
-          "const": true
-        }
-      }
-    },
-    "ai": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "provider_locked",
-        "provider_required"
-      ],
-      "properties": {
-        "provider_locked": {
-          "const": false
-        },
-        "provider_required": {
-          "const": false
-        }
-      }
-    },
-    "cost_control": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "unexpected_billing_allowed"
-      ],
-      "properties": {
-        "unexpected_billing_allowed": {
-          "const": false
-        }
-      }
-    }
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://master.local/schema/master.schema.json",
+  "title":"MASTER vNext Core Configuration",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["system","principles","pipeline","gates","governance","ai","cost_control","learning"],
+  "properties":{
+    "system":{"type":"object","additionalProperties":false,"required":["name","architecture","version","status"],"properties":{
+      "name":{"const":"MASTER"},"architecture":{"const":"vNext"},"version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+      "status":{"enum":["building","operational","maintenance","deprecated"]}
+    }},
+    "principles":{"type":"object","additionalProperties":false,"required":["fail_closed","first_time_right","traceability","provenance","provider_independent"],"properties":{
+      "fail_closed":{"const":true},"first_time_right":{"const":true},"traceability":{"const":true},"provenance":{"const":true},"provider_independent":{"const":true}
+    }},
+    "pipeline":{"type":"array","const":["DISCOVER","SOURCE","EVIDENCE","RESOLUTION","SPECIFICATION","SKILL_SELECTION","ORCHESTRATION","EXECUTION","BUILD","VALIDATION","CRITIC","GUARDIAN","RELEASE","PROVENANCE","OBSERVABILITY","CONTROLLED_LEARNING"]},
+    "gates":{"type":"object","additionalProperties":false,"required":["specification_required","validation_required","critic_required","guardian_required","block_on_critical_failure","provenance_required"],"properties":{
+      "specification_required":{"const":true},"validation_required":{"const":true},"critic_required":{"const":true},"guardian_required":{"const":true},"block_on_critical_failure":{"const":true},"provenance_required":{"const":true}
+    }},
+    "governance":{"type":"object","additionalProperties":false,"required":["skill_selection_controlled_by","automatic_runtime_skill_selection_advisory_only","automatic_skill_modification","runtime_override_prohibited","automatic_self_modification","governance_may_not_vary_by_runtime"],"properties":{
+      "skill_selection_controlled_by":{"const":"ORCHESTRATOR"},"automatic_runtime_skill_selection_advisory_only":{"const":true},"automatic_skill_modification":{"const":false},"runtime_override_prohibited":{"const":true},"automatic_self_modification":{"const":false},"governance_may_not_vary_by_runtime":{"const":true}
+    }},
+    "ai":{"type":"object","additionalProperties":false,"required":["provider_locked","provider_required"],"properties":{"provider_locked":{"const":false},"provider_required":{"const":false}}},
+    "cost_control":{"type":"object","additionalProperties":false,"required":["unexpected_billing_allowed"],"properties":{"unexpected_billing_allowed":{"const":false}}},
+    "learning":{"type":"object","additionalProperties":false,"required":["controlled","automatic_self_modification"],"properties":{"controlled":{"const":true},"automatic_self_modification":{"const":false}}}
   }
 }
