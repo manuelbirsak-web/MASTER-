@@ -21,6 +21,7 @@ class HostInvocation:
     specification: Mapping[str, Any]
     constraints: Sequence[str] = ()
     unresolved_questions: Sequence[str] = ()
+    required_skills: Sequence[str] = ()
 
 
 class MasterHostAdapter:
@@ -66,6 +67,7 @@ class MasterHostAdapter:
             evidence=evidence,
             unresolved_questions=tuple(request.unresolved_questions),
             specification=spec,
+            required_skills=tuple(request.required_skills) or ("MASTER-CORE-EXECUTION",),
         )
         state = self._runtime.run(task)
         if state.status is not Status.RELEASED:
