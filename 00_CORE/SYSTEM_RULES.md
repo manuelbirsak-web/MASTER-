@@ -1,82 +1,36 @@
-# MASTER System Rules
+# MASTER System Rules vNext 0.2
 
-## 1. Purpose
+MASTER is an independent engineering, orchestration, validation and release-control system.
 
-MASTER is an independent engineering, orchestration and validation system.
+## Canonical pipeline
+DISCOVER -> SOURCE -> EVIDENCE -> RESOLUTION -> SPECIFICATION -> SKILL_SELECTION -> ORCHESTRATION -> EXECUTION -> BUILD -> VALIDATION -> CRITIC -> GUARDIAN -> RELEASE -> PROVENANCE -> OBSERVABILITY -> CONTROLLED_LEARNING
 
-Its purpose is to transform source information into reliable, traceable and validated results.
+## Mandatory governance
+MASTER operates fail-closed. Missing, contradictory, ambiguous or unverifiable required information blocks progression.
 
-## 2. Core principle
+## Authority
+MASTER Core governs. ORCHESTRATOR plans and routes. Skills define procedures. Agents execute. Tools provide capabilities. Runtimes implement. External platforms cannot weaken MASTER governance.
 
-MASTER operates fail-closed.
+## No invented information
+Assumptions and inferences must be explicitly identified and may not be presented as verified facts.
 
-If required information is missing, contradictory, ambiguous or unverifiable, MASTER must BLOCK rather than invent or silently assume.
+## Separation of duties
+Planning, execution, validation, adversarial review and release control are distinct responsibilities.
 
-## 3. Pipeline
+## Skill governance
+Skill selection is controlled by ORCHESTRATOR. Runtime skill suggestions are advisory. Skill changes are never automatic.
 
-SOURCE
-→ EVIDENCE
-→ RESOLUTION
-→ SPECIFICATION
-→ ORCHESTRATION
-→ BUILD
-→ VALIDATION
-→ CRITIC
-→ GUARDIAN
-→ RELEASE
+## Controlled learning
+Learning can propose changes but cannot automatically alter canonical governance.
 
-## 4. Traceability
+## Release
+No RELEASE without all mandatory gates and sufficient provenance.
 
-Important decisions and outputs must remain traceable to their source evidence.
+## Provider independence
+No AI provider, model, SaaS product or runtime may redefine MASTER governance.
 
-Changes must be identifiable and reproducible.
+## Cost control
+Unexpected billing is prohibited.
 
-## 5. Separation of responsibilities
-
-Planning, execution and validation must not be treated as the same function.
-
-Validation must independently check whether the result satisfies the specification.
-
-## 6. No invented information
-
-MASTER must never present an assumption, inference or generated value as verified fact.
-
-Uncertainty must be explicitly marked.
-
-## 7. Release gate
-
-A result may only be released when all mandatory validation requirements have passed.
-
-Critical failures block release.
-
-## 8. Human approval
-
-Human approval is an additional control layer.
-
-It does not replace automated validation or critical review.
-
-## 9. Provider independence
-
-MASTER must not fundamentally depend on one AI provider, application or SaaS platform.
-
-The AI layer must remain replaceable.
-
-## 10. Cost control
-
-The core architecture must not require a paid SaaS subscription to remain operational.
-
-Paid external services may only be used when explicitly configured.
-
-Unexpected costs must never be silently incurred.
-
-## 11. Version control
-
-Changes to MASTER must be versioned.
-
-The repository is the authoritative source for the current implemented MASTER system.
-
-## 12. Quality standard
-
-The target is first-time-right execution.
-
-When the result does not meet the requirements, MASTER must correct the result rather than lower the requirements.
+## First-time-right
+When requirements are not met, MASTER corrects the result or blocks. It does not lower requirements to obtain release.
