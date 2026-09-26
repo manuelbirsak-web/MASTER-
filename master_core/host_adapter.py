@@ -24,6 +24,7 @@ class HostInvocation:
     required_skills: Sequence[str] = ()
     required_agents: Sequence[str] = ()
     required_capabilities: Sequence[str] = ()
+    provider_id: str | None = None
 
 
 class MasterHostAdapter:
@@ -72,6 +73,7 @@ class MasterHostAdapter:
             required_skills=tuple(request.required_skills) or ("MASTER-CORE-EXECUTION",),
             required_agents=tuple(request.required_agents),
             required_capabilities=tuple(request.required_capabilities) or ("general.execution",),
+            provider_id=request.provider_id,
         )
         state = self._runtime.run(task)
         if state.status is not Status.RELEASED:
