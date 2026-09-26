@@ -222,7 +222,8 @@
         "destructive_tool_approval_enforced",
         "independent_critic_contract_enforced",
         "guardian_release_contract_enforced",
-        "provenance_release_gate_enforced"
+        "provenance_release_gate_enforced",
+        "observability_contract_enforced"
       ],
       "properties": {
         "executable_control_plane": {
@@ -271,6 +272,9 @@
           "const": true
         },
         "provenance_release_gate_enforced": {
+          "const": true
+        },
+        "observability_contract_enforced": {
           "const": true
         }
       }
