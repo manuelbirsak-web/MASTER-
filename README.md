@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 1.0.0
-Status: BUILDING / GUARDIAN hardening implementation
+Version: 1.1.0
+Status: BUILDING / Observability implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -49,3 +49,13 @@ The contract governs independence metadata and release eligibility; it does not 
 - CRITIC independence is rechecked at GUARDIAN;
 - provenance must exist before the final state is accepted;
 - failed post-release provenance validation removes the artifact and blocks release.
+
+
+## vNext 1.1 — Observability Contract
+- machine-readable event contract for every governed run;
+- canonical pipeline-stage order is validated;
+- timestamps and event status are mandatory and parseable;
+- mandatory governance stages through PROVENANCE must be observable;
+- a RELEASE PASS without PROVENANCE PASS is blocked.
+
+Observability is evidence about execution, not authority to change MASTER governance.

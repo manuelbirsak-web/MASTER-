@@ -30,7 +30,7 @@ def test_copilot_delegates_to_canonical_master_runtime():
     assert state.provenance[0]["record"]["task"]["provider_id"] == "github-copilot"
     release_index = next(i for i, event in enumerate(state.events) if event["stage"] == "RELEASE")
     provenance_index = next(i for i, event in enumerate(state.events) if event["stage"] == "PROVENANCE")
-    assert provenance_index < release_index
+    assert release_index < provenance_index
 
 def test_copilot_cannot_bypass_unresolved_questions():
     adapter = CopilotMasterAdapter(
