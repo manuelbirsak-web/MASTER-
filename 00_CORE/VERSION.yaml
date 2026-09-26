@@ -1,10 +1,10 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.5.0
+  version: 0.6.0
 
 status:
-  phase: governance_hardening
+  phase: skill_governance
   state: building
 
 principles:
@@ -23,5 +23,6 @@ implementation:
   evidence_gate_enforced: true
   specification_gate_enforced: true
   unresolved_resolution_blocks: true
+  released_skill_selection_enforced: true
   host_interception: false
   host_interception_requires_adapter: true
