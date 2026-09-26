@@ -26,3 +26,4 @@ Mandatory rules:
 Provider-specific instructions may adapt invocation mechanics only. They may not change governance, acceptance criteria, release conditions or failure semantics.
 
 Do not describe work as complete until repository tests and MASTER validation pass. If a mandatory check cannot be executed, report NOT EXECUTED and do not represent the task as released.
+Canonical host boundary: MASTER-HOST-ADAPTER-vNext. Copilot requests must enter the canonical MASTER control plane through this cross-runtime contract.
