@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 0.7.0
-Status: BUILDING / Agent Governance implementation
+Version: 0.8.0
+Status: BUILDING / Tool Governance implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -21,3 +21,12 @@ vNext 0.7 adds executable Agent Governance:
 Existing gates remain mandatory: evidence, resolution, locked specification, released Skill selection, validation, CRITIC and GUARDIAN.
 
 The repository is the canonical implementation authority. External runtimes cannot override governance.
+
+
+## vNext 0.8 — Tool / MCP Governance
+- portable ToolDescriptor and governed ToolRegistry;
+- only RELEASED tools can execute;
+- deterministic capability routing;
+- explicit tool selection at the host boundary;
+- destructive tools require explicit approval policy;
+- unavailable/unreleased tools fail closed.
