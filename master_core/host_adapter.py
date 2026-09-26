@@ -23,7 +23,8 @@ class HostInvocation:
     unresolved_questions: Sequence[str] = ()
     required_skills: Sequence[str] = ()
     required_agents: Sequence[str] = ()
-    required_capabilities: Sequence[str] = ()
+    required_tools: Sequence[str] = ()
+    required_tool_capabilities: Sequence[str] = ()
     provider_id: str | None = None
 
 
@@ -73,6 +74,8 @@ class MasterHostAdapter:
             required_skills=tuple(request.required_skills) or ("MASTER-CORE-EXECUTION",),
             required_agents=tuple(request.required_agents),
             required_capabilities=tuple(request.required_capabilities) or ("general.execution",),
+            required_tools=tuple(request.required_tools),
+            required_tool_capabilities=tuple(request.required_tool_capabilities),
             provider_id=request.provider_id,
         )
         state = self._runtime.run(task)
