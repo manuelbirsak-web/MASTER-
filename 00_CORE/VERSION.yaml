@@ -1,9 +1,9 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 1.0.0
+  version: 1.1.0
 status:
-  phase: guardian_hardening
+  phase: observability
   state: building
 principles:
   fail_closed: true
@@ -28,5 +28,6 @@ implementation:
   independent_critic_contract_enforced: true
   guardian_release_contract_enforced: true
   provenance_release_gate_enforced: true
+  observability_contract_enforced: true
   host_interception: false
   host_interception_requires_adapter: true
