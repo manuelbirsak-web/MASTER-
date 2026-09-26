@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
 from .vnext_runtime import (
-    CriticRecord, MasterOrchestrator, Status, Task, ValidationRecord,
+    CriticRecord, EvidenceRecord, MasterOrchestrator, Specification, Status, Task, ValidationRecord,
 )
 
 
@@ -19,6 +19,8 @@ class HostInvocation:
     task: str
     evidence: Sequence[Any]
     specification: Mapping[str, Any]
+    constraints: Sequence[str] = ()
+    unresolved_questions: Sequence[str] = ()
 
 
 class MasterHostAdapter:
@@ -45,10 +47,25 @@ class MasterHostAdapter:
         if request.evidence is None:
             raise ValueError("MASTER_BLOCKED: EVIDENCE_MISSING")
 
+        spec = Specification(
+            specification_id=str(request.specification.get("id", "")),
+            version=str(request.specification.get("version", "")),
+            requirements=tuple(str(x) for x in request.specification.get("requirements", ())),
+            acceptance_criteria=tuple(str(x) for x in request.specification.get("acceptance_criteria", ())),
+            locked=bool(request.specification.get("locked", False)),
+        )
+        evidence = tuple(
+            EvidenceRecord(str(item), f"SRC-{item}", "VERIFIED", item)
+            for item in request.evidence
+        )
         task = Task(
             task_id=request.task_id,
             objective=request.task,
+            constraints=tuple(request.constraints),
             required_evidence=tuple(str(x) for x in request.evidence),
+            evidence=evidence,
+            unresolved_questions=tuple(request.unresolved_questions),
+            specification=spec,
         )
         state = self._runtime.run(task)
         if state.status is not Status.RELEASED:
