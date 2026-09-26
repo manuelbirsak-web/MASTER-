@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 0.9.0
-Status: BUILDING / Independent CRITIC implementation
+Version: 1.0.0
+Status: BUILDING / GUARDIAN hardening implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -40,3 +40,12 @@ The repository is the canonical implementation authority. External runtimes cann
 - existing validation and GUARDIAN gates remain mandatory.
 
 The contract governs independence metadata and release eligibility; it does not claim that a separate model/provider was used unless the execution environment actually supplies one.
+
+
+## vNext 1.0 — GUARDIAN Release Contract
+- explicit final release contract;
+- mandatory skill, agent and tool selection;
+- release conditions are locked to the MASTER contract;
+- CRITIC independence is rechecked at GUARDIAN;
+- provenance must exist before the final state is accepted;
+- failed post-release provenance validation removes the artifact and blocks release.
