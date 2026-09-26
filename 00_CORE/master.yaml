@@ -1,7 +1,7 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 1.3.0
+  version: 1.4.0
   status: building
 
 principles:
@@ -79,3 +79,4 @@ implementation:
   runtime_registry_enforced: true
   cross_runtime_adapter_contract_enforced: true
   runtime_governance_override_prohibited: true
+  copilot_cross_runtime_contract_enforced: true
