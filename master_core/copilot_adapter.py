@@ -44,7 +44,6 @@ class CopilotMasterAdapter:
             constraints=request.constraints,
             unresolved_questions=request.unresolved_questions,
             required_skills=request.required_skills,
+            provider_id=self.PROVIDER_ID,
         ))
-        state.event("OBSERVABILITY", "PROVIDER",
-                    provider=self.PROVIDER_ID, contract=self.MASTER_CONTRACT)
         return state
