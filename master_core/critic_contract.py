@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import TYPE_CHECKING, Any
 
-from .vnext_runtime import CriticRecord, Route
+if TYPE_CHECKING:
+    from .vnext_runtime import CriticRecord, Route
 
 
 class CriticContractBlocked(RuntimeError):
@@ -18,7 +19,7 @@ class IndependentCriticContract:
     require_distinct_reviewer: bool = True
     require_independence_basis: bool = True
 
-    def validate(self, record: CriticRecord, route: Route) -> None:
+    def validate(self, record: "CriticRecord", route: "Route") -> None:
         reviewer = record.reviewer.strip()
         basis = record.independence_basis.strip()
         if record.status != "PASS":
@@ -34,10 +35,11 @@ class IndependentCriticContract:
 
 
 def validate_critic_independence(
-    record: CriticRecord,
-    selected_agents: Iterable[str],
+    record: "CriticRecord",
+    selected_agents: tuple[str, ...],
     contract: IndependentCriticContract | None = None,
 ) -> None:
+    from .vnext_runtime import Route
     route = Route(
         task_id="CRITIC-CONTRACT",
         objective="validate",
