@@ -17,6 +17,7 @@ from .skill_registry import SkillDescriptor, SkillRegistry
 from .agent_registry import AgentDescriptor, AgentRegistry
 from .tool_registry import ToolDescriptor, ToolRegistry
 from .critic_contract import IndependentCriticContract, CriticContractBlocked
+from .guardian_contract import GuardianReleaseContract, GuardianContractBlocked
 
 
 PIPELINE: tuple[str, ...] = (
@@ -317,27 +318,11 @@ class MasterOrchestrator:
         return state
 
     def _guardian(self, state: ExecutionState) -> GuardianRecord:
-        reasons: list[str] = []
-        if state.artifact is None:
-            reasons.append("artifact_missing")
-        if not state.validations or any(v.status != "PASS" for v in state.validations):
-            reasons.append("validation_not_pass")
-        if state.critic is None or state.critic.status != "PASS":
-            reasons.append("critic_not_pass")
-        if not state.route.critic_required:
-            reasons.append("critic_gate_disabled")
-        if not state.route.guardian_required:
-            reasons.append("guardian_gate_disabled")
-        if reasons:
-            return GuardianRecord("BLOCKED", tuple(reasons))
+        try:
+            GuardianReleaseContract().validate(state)
+        except GuardianContractBlocked as exc:
+            return GuardianRecord("BLOCKED", (str(exc),))
         return GuardianRecord("RELEASE", ())
-
-    @staticmethod
-    def _provenance_complete(state: ExecutionState) -> bool:
-        if not state.provenance:
-            return False
-        record = state.provenance[-1].get("record", {})
-        return all(record.get(key) is not None for key in ("task", "route", "artifact_digest", "validation", "critic", "guardian"))
 
     def _provenance(self, state: ExecutionState) -> None:
         payload = {
@@ -359,6 +344,19 @@ class MasterOrchestrator:
         state.status = Status.BLOCKED
         state.event(stage, "BLOCKED", reason=reason)
         return state
+
+    @staticmethod
+    def _provenance_complete(state: ExecutionState) -> bool:
+        if not state.provenance:
+            return False
+        manifest = state.provenance[-1]
+        required = {"schema", "timestamp", "digest", "record"}
+        if not required.issubset(manifest):
+            return False
+        record = manifest.get("record", {})
+        return all(key in record for key in (
+            "task", "route", "artifact_digest", "validation", "critic", "guardian"
+        ))
 
     @staticmethod
     def _digest(value: Any) -> str:
