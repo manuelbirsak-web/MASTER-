@@ -9,7 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
-from .host_adapter import HostInvocation, MasterHostAdapter
+from .runtime_adapter import CanonicalRuntimeAdapter
+from .runtime_registry import RuntimeDescriptor, RuntimeRegistry
 from .vnext_runtime import CriticRecord, ValidationRecord
 
 @dataclass(frozen=True)
@@ -33,10 +34,20 @@ class CopilotMasterAdapter:
         validate: Callable[[Any], Sequence[ValidationRecord]],
         critic: Callable[[Any], CriticRecord],
     ) -> None:
-        self._host = MasterHostAdapter(execute=execute, validate=validate, critic=critic)
+        runtime = RuntimeDescriptor(
+            "GITHUB-COPILOT", "1.0.0", "RELEASED", self.PROVIDER_ID,
+            capabilities=("agent-execution", "code", "repository"),
+        )
+        self._runtime = CanonicalRuntimeAdapter(
+            runtime=runtime,
+            runtime_registry=RuntimeRegistry([runtime]),
+            execute=execute,
+            validate=validate,
+            critic=critic,
+        )
 
     def invoke(self, request: CopilotInvocation):
-        state = self._host.invoke(HostInvocation(
+        return self._runtime.invoke(
             task_id=request.task_id,
             task=request.prompt,
             evidence=request.evidence,
@@ -44,6 +55,4 @@ class CopilotMasterAdapter:
             constraints=request.constraints,
             unresolved_questions=request.unresolved_questions,
             required_skills=request.required_skills,
-            provider_id=self.PROVIDER_ID,
-        ))
-        return state
+        )
