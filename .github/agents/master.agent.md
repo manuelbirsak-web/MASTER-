@@ -17,3 +17,5 @@ Provider-specific behavior is an adapter concern only. The provider/runtime must
 Before RELEASE: run the repository test suite, MASTER configuration validation and Copilot integration validation. Ensure all required checks pass and provenance is preserved. If any mandatory RELEASE check cannot be executed, stop and report NOT EXECUTED.
 
 A successful Copilot response is not evidence of MASTER release. Repository evidence and CI are authoritative.
+
+Canonical host contract: MASTER-HOST-ADAPTER-vNext. Runtime/provider execution must enter the MASTER control plane through this cross-runtime contract.
