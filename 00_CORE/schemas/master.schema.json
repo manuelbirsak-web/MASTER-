@@ -214,7 +214,9 @@
         "evidence_gate_enforced",
         "specification_gate_enforced",
         "unresolved_resolution_blocks",
-        "released_skill_selection_enforced"
+        "released_skill_selection_enforced",
+        "released_agent_selection_enforced",
+        "specialist_capability_routing_enforced"
       ],
       "properties": {
         "executable_control_plane": {
@@ -239,6 +241,12 @@
           "const": true
         },
         "released_skill_selection_enforced": {
+          "const": true
+        },
+        "released_agent_selection_enforced": {
+          "const": true
+        },
+        "specialist_capability_routing_enforced": {
           "const": true
         }
       }
