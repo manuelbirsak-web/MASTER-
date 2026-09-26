@@ -33,11 +33,31 @@ class Status(str, Enum):
 
 
 @dataclass(frozen=True)
+class EvidenceRecord:
+    evidence_id: str
+    source_id: str
+    status: str
+    value: Any = None
+
+
+@dataclass(frozen=True)
+class Specification:
+    specification_id: str
+    version: str
+    requirements: tuple[str, ...]
+    acceptance_criteria: tuple[str, ...]
+    locked: bool = True
+
+
+@dataclass(frozen=True)
 class Task:
     task_id: str
     objective: str
     constraints: tuple[str, ...] = ()
     required_evidence: tuple[str, ...] = ()
+    evidence: tuple[EvidenceRecord, ...] = ()
+    unresolved_questions: tuple[str, ...] = ()
+    specification: Specification | None = None
 
 
 @dataclass(frozen=True)
@@ -130,12 +150,21 @@ class MasterOrchestrator:
     def route(self, task: Task) -> Route:
         if not task.task_id.strip() or not task.objective.strip():
             raise MasterBlocked("Cannot construct route without task_id and objective.")
-        if not task.required_evidence:
-            # An empty evidence requirement is valid only when the task explicitly
-            # declares that no external evidence is required.
-            required_evidence = ()
-        else:
-            required_evidence = task.required_evidence
+        required_evidence = task.required_evidence
+        evidence_ids = {e.evidence_id for e in task.evidence}
+        missing = tuple(x for x in required_evidence if x not in evidence_ids)
+        if missing:
+            raise MasterBlocked(f"Required evidence missing: {missing}")
+        if task.unresolved_questions:
+            raise MasterBlocked(f"Unresolved questions: {task.unresolved_questions}")
+        if task.specification is None:
+            raise MasterBlocked("Specification is required.")
+        if not task.specification.locked:
+            raise MasterBlocked("Specification must be locked before execution.")
+        if not task.specification.requirements:
+            raise MasterBlocked("Specification has no requirements.")
+        if not task.specification.acceptance_criteria:
+            raise MasterBlocked("Specification has no acceptance criteria.")
         route = Route(
             task_id=task.task_id,
             objective=task.objective,
@@ -162,10 +191,12 @@ class MasterOrchestrator:
         route = self.route(task)
         state = ExecutionState(task=task, route=route)
         state.event("DISCOVER", "PASS", task_id=task.task_id)
-        state.event("SOURCE", "PASS", count=len(task.required_evidence))
-        state.event("EVIDENCE", "PASS")
+        state.event("SOURCE", "PASS", count=len(task.evidence))
+        state.event("EVIDENCE", "PASS", verified=sum(e.status == "VERIFIED" for e in task.evidence))
         state.event("RESOLUTION", "PASS")
-        state.event("SPECIFICATION", "PASS")
+        state.event("SPECIFICATION", "PASS",
+                    specification_id=task.specification.specification_id,
+                    version=task.specification.version)
         state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR")
         state.event("ORCHESTRATION", "PASS")
 
@@ -245,7 +276,7 @@ class MasterOrchestrator:
             "guardian": asdict(state.guardian) if state.guardian else None,
         }
         state.provenance.append({
-            "schema": "MASTER-PROVENANCE-vNext-0.2",
+            "schema": "MASTER-PROVENANCE-vNext-0.5",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "digest": self._digest(payload),
             "record": payload,
