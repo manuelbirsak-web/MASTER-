@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 1.2.0
-Status: BUILDING / Controlled Learning implementation
+Version: 1.3.0
+Status: BUILDING / Cross-runtime adapter implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -69,3 +69,14 @@ Observability is evidence about execution, not authority to change MASTER govern
 - the runtime exposes proposal validation without granting learning authority over MASTER governance.
 
 Controlled Learning is a proposal mechanism, not an autonomous governance-modification path.
+
+
+## vNext 1.3 — Cross-Runtime Host Adapters
+- portable RuntimeDescriptor and governed RuntimeRegistry;
+- only RELEASED runtimes may participate;
+- every runtime must use the canonical MASTER host contract;
+- runtime governance overrides are prohibited;
+- provider identity is metadata, not governance authority;
+- GitHub Copilot now routes through the same canonical runtime adapter contract as other providers.
+
+This provides portable integration semantics. It does not claim that MASTER can intercept arbitrary external products without their requests entering the governed adapter boundary.
