@@ -5,15 +5,15 @@ from master_core import (
 
 
 def _task(task_id="T-001", objective="produce controlled result", **kw):
-    return Task(
-        task_id, objective,
+    params = dict(
         required_evidence=("E-1",),
         evidence=(EvidenceRecord("E-1", "S-1", "VERIFIED", "source"),),
         specification=Specification(
             "SPEC-1", "1.0", ("R-1",), ("artifact satisfies R-1",)
         ),
-        **kw,
     )
+    params.update(kw)
+    return Task(task_id, objective, **params)
 
 
 def _runtime(validator=None, critic=None):
