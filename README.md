@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 1.3.0
-Status: BUILDING / Cross-runtime adapter implementation
+Version: 1.4.0
+Status: BUILDING / Copilot runtime enforcement
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -80,3 +80,7 @@ Controlled Learning is a proposal mechanism, not an autonomous governance-modifi
 - GitHub Copilot now routes through the same canonical runtime adapter contract as other providers.
 
 This provides portable integration semantics. It does not claim that MASTER can intercept arbitrary external products without their requests entering the governed adapter boundary.
+
+
+## vNext 1.4 — Copilot Cross-Runtime Enforcement
+Copilot repository instructions, the MASTER agent, governance skill and validation skill now explicitly require the canonical cross-runtime host contract. The Copilot integration validator checks for this contract in addition to the existing MASTER gates.
