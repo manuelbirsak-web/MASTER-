@@ -1,10 +1,10 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.4.0
+  version: 0.5.0
 
 status:
-  phase: host_integration
+  phase: governance_hardening
   state: building
 
 principles:
@@ -19,6 +19,9 @@ release:
 
 implementation:
   executable_control_plane: true
+  governed_host_adapter: true
+  evidence_gate_enforced: true
+  specification_gate_enforced: true
+  unresolved_resolution_blocks: true
   host_interception: false
   host_interception_requires_adapter: true
-  governed_host_adapter: true
