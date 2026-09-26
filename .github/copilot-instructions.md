@@ -17,6 +17,9 @@ Mandatory rules:
 - PROVENANCE is required before release
 - critical failures block release
 - provider/runtime preferences may never change MASTER governance
+- Copilot MUST enter MASTER through the canonical cross-runtime host adapter contract
+- runtime identity is descriptive metadata; runtime/provider code has no governance authority
+- RELEASED runtime descriptors only; runtime governance override is prohibited
 - Copilot must not modify governance to make a task pass
 - never claim a gate was executed without repository evidence
 
