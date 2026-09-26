@@ -13,6 +13,8 @@ from typing import Any, Callable, Mapping, Sequence
 import hashlib
 import json
 
+from .skill_registry import SkillDescriptor, SkillRegistry
+
 
 PIPELINE: tuple[str, ...] = (
     "DISCOVER", "SOURCE", "EVIDENCE", "RESOLUTION", "SPECIFICATION",
@@ -58,6 +60,7 @@ class Task:
     evidence: tuple[EvidenceRecord, ...] = ()
     unresolved_questions: tuple[str, ...] = ()
     specification: Specification | None = None
+    required_skills: tuple[str, ...] = ("MASTER-CORE-EXECUTION",)
 
 
 @dataclass(frozen=True)
@@ -145,7 +148,13 @@ class MasterOrchestrator:
         self.executor = executor
         self.validator = validator
         self.critic = critic
-        self.skills = dict(skills or {})
+        self.skills = dict(skills or {
+            "MASTER-CORE-EXECUTION": SkillDescriptor(
+                "MASTER-CORE-EXECUTION", "1.0.0", "RELEASED",
+                "master_core.executor"
+            )
+        })
+        self.skill_registry = SkillRegistry(self.skills.values())
 
     def route(self, task: Task) -> Route:
         if not task.task_id.strip() or not task.objective.strip():
@@ -165,13 +174,14 @@ class MasterOrchestrator:
             raise MasterBlocked("Specification has no requirements.")
         if not task.specification.acceptance_criteria:
             raise MasterBlocked("Specification has no acceptance criteria.")
+        selected = self.skill_registry.resolve(task.required_skills)
         route = Route(
             task_id=task.task_id,
             objective=task.objective,
             constraints=task.constraints,
             required_evidence=required_evidence,
             unresolved_questions=(),
-            selected_skills=(),
+            selected_skills=tuple(s.skill_id for s in selected),
             selected_agents=(),
             required_tools=(),
             execution_plan=("EXECUTE_SPECIFICATION",),
@@ -197,7 +207,7 @@ class MasterOrchestrator:
         state.event("SPECIFICATION", "PASS",
                     specification_id=task.specification.specification_id,
                     version=task.specification.version)
-        state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR")
+        state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR", skills=state.route.selected_skills)
         state.event("ORCHESTRATION", "PASS")
 
         state.status = Status.EXECUTING
