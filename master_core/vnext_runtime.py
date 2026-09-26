@@ -277,10 +277,14 @@ class MasterOrchestrator:
             return self._block(state, "GUARDIAN", "release conditions not satisfied")
         state.event("GUARDIAN", "PASS")
 
+        # Provenance is a release prerequisite, not a post-release side effect.
+        self._provenance(state)
+        if not state.provenance or not self._provenance_complete(state):
+            return self._block(state, "PROVENANCE", "provenance incomplete before release")
+        state.event("PROVENANCE", "PASS")
+
         state.event("RELEASE", "PASS")
         state.status = Status.RELEASED
-        self._provenance(state)
-        state.event("PROVENANCE", "PASS")
         state.event("OBSERVABILITY", "PASS", event_count=len(state.events))
         state.event("CONTROLLED_LEARNING", "PASS", mutation=False)
         return state
@@ -300,6 +304,13 @@ class MasterOrchestrator:
         if reasons:
             return GuardianRecord("BLOCKED", tuple(reasons))
         return GuardianRecord("RELEASE", ())
+
+    @staticmethod
+    def _provenance_complete(state: ExecutionState) -> bool:
+        if not state.provenance:
+            return False
+        record = state.provenance[-1].get("record", {})
+        return all(record.get(key) is not None for key in ("task", "route", "artifact_digest", "validation", "critic", "guardian"))
 
     def _provenance(self, state: ExecutionState) -> None:
         payload = {
