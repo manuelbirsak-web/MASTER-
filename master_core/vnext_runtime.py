@@ -19,6 +19,7 @@ from .tool_registry import ToolDescriptor, ToolRegistry
 from .critic_contract import IndependentCriticContract, CriticContractBlocked
 from .guardian_contract import GuardianReleaseContract, GuardianContractBlocked
 from .observability import ObservabilityContract, ObservabilityContractBlocked
+from .controlled_learning import ControlledLearningContract, LearningProposal
 
 
 PIPELINE: tuple[str, ...] = (
@@ -189,6 +190,10 @@ class MasterOrchestrator:
             )
         }
 
+    @staticmethod
+    def validate_learning_proposal(proposal: LearningProposal) -> Mapping[str, object]:
+        return ControlledLearningContract().approve_for_review(proposal)
+
     def route(self, task: Task) -> Route:
         if not task.task_id.strip() or not task.objective.strip():
             raise MasterBlocked("Cannot construct route without task_id and objective.")
@@ -322,7 +327,7 @@ class MasterOrchestrator:
 
         state.status = Status.RELEASED
         state.event("OBSERVABILITY", "PASS", event_count=len(state.events))
-        state.event("CONTROLLED_LEARNING", "PASS", mutation=False)
+        state.event("CONTROLLED_LEARNING", "PASS", mutation=False, governance_mutation=False)
         return state
 
     def _guardian(self, state: ExecutionState) -> GuardianRecord:
