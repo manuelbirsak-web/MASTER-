@@ -219,7 +219,8 @@
         "specialist_capability_routing_enforced",
         "released_tool_selection_enforced",
         "tool_capability_routing_enforced",
-        "destructive_tool_approval_enforced"
+        "destructive_tool_approval_enforced",
+        "independent_critic_contract_enforced"
       ],
       "properties": {
         "executable_control_plane": {
@@ -259,6 +260,9 @@
           "const": true
         },
         "destructive_tool_approval_enforced": {
+          "const": true
+        },
+        "independent_critic_contract_enforced": {
           "const": true
         }
       }

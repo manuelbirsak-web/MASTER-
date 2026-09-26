@@ -1,7 +1,7 @@
 # MASTER vNext
 
-Version: 0.8.0
-Status: BUILDING / Tool Governance implementation
+Version: 0.9.0
+Status: BUILDING / Independent CRITIC implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
@@ -30,3 +30,13 @@ The repository is the canonical implementation authority. External runtimes cann
 - explicit tool selection at the host boundary;
 - destructive tools require explicit approval policy;
 - unavailable/unreleased tools fail closed.
+
+
+## vNext 0.9 — Independent CRITIC Contract
+- explicit reviewer identity;
+- explicit independence basis;
+- reviewer overlap with selected execution Agents is blocked;
+- missing independence evidence is blocked;
+- existing validation and GUARDIAN gates remain mandatory.
+
+The contract governs independence metadata and release eligibility; it does not claim that a separate model/provider was used unless the execution environment actually supplies one.

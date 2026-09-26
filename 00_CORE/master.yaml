@@ -1,7 +1,7 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.8.0
+  version: 0.9.0
   status: building
 
 principles:
@@ -70,3 +70,4 @@ implementation:
   released_tool_selection_enforced: true
   tool_capability_routing_enforced: true
   destructive_tool_approval_enforced: true
+  independent_critic_contract_enforced: true

@@ -108,3 +108,19 @@ def test_unknown_specialist_capability_blocks():
         assert False, "unknown specialist capability must block"
     except Exception as exc:
         assert "No released specialist provides capability" in str(exc)
+
+
+def test_critic_cannot_be_same_as_selected_agent():
+    state = _runtime(critic=lambda s: CriticRecord(
+        "PASS", reviewer="MASTER-SPECIALIST-GENERAL", independence_basis="separate-role"
+    )).run(_task("T-009", "must block"))
+    assert state.status is Status.BLOCKED
+    assert state.provenance == []
+
+
+def test_critic_requires_independence_basis():
+    state = _runtime(critic=lambda s: CriticRecord(
+        "PASS", reviewer="MASTER.CRITIC", independence_basis=""
+    )).run(_task("T-010", "must block"))
+    assert state.status is Status.BLOCKED
+    assert state.provenance == []

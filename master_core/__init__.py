@@ -3,13 +3,14 @@ from .host_adapter import HostInvocation, MasterHostAdapter
 from .agent_registry import AgentDescriptor, AgentRegistry, AgentRegistryBlocked
 from .skill_registry import SkillDescriptor, SkillRegistry, SkillRegistryBlocked
 from .tool_registry import ToolDescriptor, ToolRegistry, ToolRegistryBlocked
+from .critic_contract import CriticContractBlocked, IndependentCriticContract, validate_critic_independence
 from .vnext_runtime import (
     PIPELINE, CriticRecord, EvidenceRecord, ExecutionState, GuardianRecord, MasterBlocked,
     MasterOrchestrator, Route, Specification, Status, Task, ValidationRecord,
 )
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 __all__ = [
     "PIPELINE", "CriticRecord", "EvidenceRecord", "ExecutionState", "GuardianRecord",
     "MasterBlocked", "MasterOrchestrator", "Route", "Specification", "Status", "Task",
-    "ValidationRecord", "HostInvocation", "MasterHostAdapter", "AgentDescriptor", "AgentRegistry", "AgentRegistryBlocked", "SkillDescriptor", "SkillRegistry", "SkillRegistryBlocked", "ToolDescriptor", "ToolRegistry", "ToolRegistryBlocked",
+    "ValidationRecord", "HostInvocation", "MasterHostAdapter", "AgentDescriptor", "AgentRegistry", "AgentRegistryBlocked", "SkillDescriptor", "SkillRegistry", "SkillRegistryBlocked", "ToolDescriptor", "ToolRegistry", "ToolRegistryBlocked", "CriticContractBlocked", "IndependentCriticContract", "validate_critic_independence",
 ]

@@ -1,9 +1,9 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.8.0
+  version: 0.9.0
 status:
-  phase: tool_governance
+  phase: independent_critic
   state: building
 principles:
   fail_closed: true
@@ -25,5 +25,6 @@ implementation:
   released_tool_selection_enforced: true
   tool_capability_routing_enforced: true
   destructive_tool_approval_enforced: true
+  independent_critic_contract_enforced: true
   host_interception: false
   host_interception_requires_adapter: true
