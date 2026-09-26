@@ -23,6 +23,7 @@ class HostInvocation:
     unresolved_questions: Sequence[str] = ()
     required_skills: Sequence[str] = ()
     required_agents: Sequence[str] = ()
+    required_capabilities: Sequence[str] = ()
     required_tools: Sequence[str] = ()
     required_tool_capabilities: Sequence[str] = ()
     provider_id: str | None = None
