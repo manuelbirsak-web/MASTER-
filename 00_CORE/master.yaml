@@ -1,7 +1,7 @@
 system:
   name: MASTER
   architecture: vNext
-  version: 0.1.0
+  version: 0.2.0
   status: building
 
 principles:
@@ -12,10 +12,12 @@ principles:
   provider_independent: true
 
 pipeline:
+  - DISCOVER
   - SOURCE
   - EVIDENCE
   - RESOLUTION
   - SPECIFICATION
+  - SKILL_SELECTION
   - ORCHESTRATION
   - EXECUTION
   - BUILD
@@ -23,6 +25,9 @@ pipeline:
   - CRITIC
   - GUARDIAN
   - RELEASE
+  - PROVENANCE
+  - OBSERVABILITY
+  - CONTROLLED_LEARNING
 
 gates:
   specification_required: true
@@ -30,6 +35,15 @@ gates:
   critic_required: true
   guardian_required: true
   block_on_critical_failure: true
+  provenance_required: true
+
+governance:
+  skill_selection_controlled_by: ORCHESTRATOR
+  automatic_runtime_skill_selection_advisory_only: true
+  automatic_skill_modification: false
+  runtime_override_prohibited: true
+  automatic_self_modification: false
+  governance_may_not_vary_by_runtime: true
 
 ai:
   provider_locked: false
@@ -37,3 +51,7 @@ ai:
 
 cost_control:
   unexpected_billing_allowed: false
+
+learning:
+  controlled: true
+  automatic_self_modification: false
