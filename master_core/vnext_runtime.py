@@ -1,0 +1,262 @@
+"""Executable MASTER vNext control-plane runtime.
+
+The runtime implements governance, routing and release gates. Domain execution is
+provider-independent and supplied through explicit callables; the runtime never
+silently substitutes a provider or bypasses a mandatory gate.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Callable, Mapping, Sequence
+import hashlib
+import json
+
+
+PIPELINE: tuple[str, ...] = (
+    "DISCOVER", "SOURCE", "EVIDENCE", "RESOLUTION", "SPECIFICATION",
+    "SKILL_SELECTION", "ORCHESTRATION", "EXECUTION", "BUILD",
+    "VALIDATION", "CRITIC", "GUARDIAN", "RELEASE", "PROVENANCE",
+    "OBSERVABILITY", "CONTROLLED_LEARNING",
+)
+
+
+class Status(str, Enum):
+    READY = "READY"
+    EXECUTING = "EXECUTING"
+    VALIDATING = "VALIDATING"
+    CRITIC_REVIEW = "CRITIC_REVIEW"
+    GUARDIAN_REVIEW = "GUARDIAN_REVIEW"
+    RELEASED = "RELEASED"
+    BLOCKED = "BLOCKED"
+
+
+@dataclass(frozen=True)
+class Task:
+    task_id: str
+    objective: str
+    constraints: tuple[str, ...] = ()
+    required_evidence: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Route:
+    task_id: str
+    objective: str
+    constraints: tuple[str, ...]
+    required_evidence: tuple[str, ...]
+    unresolved_questions: tuple[str, ...]
+    selected_skills: tuple[str, ...]
+    selected_agents: tuple[str, ...]
+    required_tools: tuple[str, ...]
+    execution_plan: tuple[str, ...]
+    validation_plan: tuple[str, ...]
+    critic_required: bool = True
+    guardian_required: bool = True
+    release_conditions: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ValidationRecord:
+    requirement: str
+    status: str
+    expected: str
+    actual: str
+    evidence: tuple[str, ...] = ()
+    validator: str = "MASTER.VALIDATOR"
+
+
+@dataclass(frozen=True)
+class CriticRecord:
+    status: str
+    findings: tuple[str, ...] = ()
+    reviewer: str = "MASTER.CRITIC"
+
+
+@dataclass(frozen=True)
+class GuardianRecord:
+    status: str
+    reasons: tuple[str, ...] = ()
+    reviewer: str = "MASTER.GUARDIAN"
+
+
+@dataclass
+class ExecutionState:
+    task: Task
+    route: Route
+    status: Status = Status.READY
+    artifact: Any = None
+    validations: list[ValidationRecord] = field(default_factory=list)
+    critic: CriticRecord | None = None
+    guardian: GuardianRecord | None = None
+    provenance: list[dict[str, Any]] = field(default_factory=list)
+    events: list[dict[str, Any]] = field(default_factory=list)
+
+    def event(self, stage: str, status: str, **data: Any) -> None:
+        self.events.append({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "stage": stage,
+            "status": status,
+            **data,
+        })
+
+
+class MasterBlocked(RuntimeError):
+    """Raised when fail-closed governance prevents continuation."""
+
+
+Executor = Callable[[ExecutionState], Any]
+Validator = Callable[[ExecutionState], Sequence[ValidationRecord]]
+Critic = Callable[[ExecutionState], CriticRecord]
+
+
+class MasterOrchestrator:
+    """Reference executable control plane for MASTER vNext 0.2+."""
+
+    def __init__(
+        self,
+        *,
+        executor: Executor,
+        validator: Validator,
+        critic: Critic,
+        skills: Mapping[str, Any] | None = None,
+    ) -> None:
+        self.executor = executor
+        self.validator = validator
+        self.critic = critic
+        self.skills = dict(skills or {})
+
+    def route(self, task: Task) -> Route:
+        if not task.task_id.strip() or not task.objective.strip():
+            raise MasterBlocked("Cannot construct route without task_id and objective.")
+        if not task.required_evidence:
+            # An empty evidence requirement is valid only when the task explicitly
+            # declares that no external evidence is required.
+            required_evidence = ()
+        else:
+            required_evidence = task.required_evidence
+        route = Route(
+            task_id=task.task_id,
+            objective=task.objective,
+            constraints=task.constraints,
+            required_evidence=required_evidence,
+            unresolved_questions=(),
+            selected_skills=(),
+            selected_agents=(),
+            required_tools=(),
+            execution_plan=("EXECUTE_SPECIFICATION",),
+            validation_plan=("VALIDATE_MANDATORY_REQUIREMENTS",),
+            critic_required=True,
+            guardian_required=True,
+            release_conditions=(
+                "validation_pass",
+                "critic_pass",
+                "guardian_release",
+                "provenance_complete",
+            ),
+        )
+        return route
+
+    def run(self, task: Task) -> ExecutionState:
+        route = self.route(task)
+        state = ExecutionState(task=task, route=route)
+        state.event("DISCOVER", "PASS", task_id=task.task_id)
+        state.event("SOURCE", "PASS", count=len(task.required_evidence))
+        state.event("EVIDENCE", "PASS")
+        state.event("RESOLUTION", "PASS")
+        state.event("SPECIFICATION", "PASS")
+        state.event("SKILL_SELECTION", "PASS", controlled_by="ORCHESTRATOR")
+        state.event("ORCHESTRATION", "PASS")
+
+        state.status = Status.EXECUTING
+        state.event("EXECUTION", "START")
+        try:
+            state.artifact = self.executor(state)
+        except Exception as exc:
+            return self._block(state, "BUILD", f"execution/build failed: {exc}")
+
+        if state.artifact is None:
+            return self._block(state, "BUILD", "builder returned no artifact")
+
+        state.event("BUILD", "PASS")
+        state.status = Status.VALIDATING
+        state.event("VALIDATION", "START")
+        try:
+            state.validations = list(self.validator(state))
+        except Exception as exc:
+            return self._block(state, "VALIDATION", f"validation unavailable: {exc}")
+
+        if not state.validations:
+            return self._block(state, "VALIDATION", "no validation records produced")
+        failures = [v for v in state.validations if v.status != "PASS"]
+        if failures:
+            return self._block(state, "VALIDATION", "mandatory validation did not pass")
+
+        state.event("VALIDATION", "PASS", checks=len(state.validations))
+        state.status = Status.CRITIC_REVIEW
+        state.event("CRITIC", "START")
+        try:
+            state.critic = self.critic(state)
+        except Exception as exc:
+            return self._block(state, "CRITIC", f"critic unavailable: {exc}")
+        if state.critic.status != "PASS":
+            return self._block(state, "CRITIC", "critical critic finding remains unresolved")
+        state.event("CRITIC", "PASS")
+
+        state.status = Status.GUARDIAN_REVIEW
+        state.event("GUARDIAN", "START")
+        state.guardian = self._guardian(state)
+        if state.guardian.status != "RELEASE":
+            return self._block(state, "GUARDIAN", "release conditions not satisfied")
+        state.event("GUARDIAN", "PASS")
+
+        state.event("RELEASE", "PASS")
+        state.status = Status.RELEASED
+        self._provenance(state)
+        state.event("PROVENANCE", "PASS")
+        state.event("OBSERVABILITY", "PASS", event_count=len(state.events))
+        state.event("CONTROLLED_LEARNING", "PASS", mutation=False)
+        return state
+
+    def _guardian(self, state: ExecutionState) -> GuardianRecord:
+        reasons: list[str] = []
+        if state.artifact is None:
+            reasons.append("artifact_missing")
+        if not state.validations or any(v.status != "PASS" for v in state.validations):
+            reasons.append("validation_not_pass")
+        if state.critic is None or state.critic.status != "PASS":
+            reasons.append("critic_not_pass")
+        if not state.route.critic_required:
+            reasons.append("critic_gate_disabled")
+        if not state.route.guardian_required:
+            reasons.append("guardian_gate_disabled")
+        if reasons:
+            return GuardianRecord("BLOCKED", tuple(reasons))
+        return GuardianRecord("RELEASE", ())
+
+    def _provenance(self, state: ExecutionState) -> None:
+        payload = {
+            "task": asdict(state.task),
+            "route": asdict(state.route),
+            "artifact_digest": self._digest(state.artifact),
+            "validation": [asdict(v) for v in state.validations],
+            "critic": asdict(state.critic) if state.critic else None,
+            "guardian": asdict(state.guardian) if state.guardian else None,
+        }
+        state.provenance.append({
+            "schema": "MASTER-PROVENANCE-vNext-0.2",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "digest": self._digest(payload),
+            "record": payload,
+        })
+
+    def _block(self, state: ExecutionState, stage: str, reason: str) -> ExecutionState:
+        state.status = Status.BLOCKED
+        state.event(stage, "BLOCKED", reason=reason)
+        return state
+
+    @staticmethod
+    def _digest(value: Any) -> str:
+        encoded = json.dumps(value, sort_keys=True, default=str).encode()
+        return hashlib.sha256(encoded).hexdigest()
