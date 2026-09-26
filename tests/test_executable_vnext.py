@@ -1,6 +1,6 @@
 from master_core import (
     MasterOrchestrator, Status, Task, ValidationRecord, CriticRecord,
-    EvidenceRecord, Specification,
+    EvidenceRecord, Specification, LearningProposal,
 )
 
 
@@ -124,3 +124,18 @@ def test_critic_requires_independence_basis():
     )).run(_task("T-010", "must block"))
     assert state.status is Status.BLOCKED
     assert state.provenance == []
+
+
+def test_controlled_learning_proposal_requires_change_control():
+    proposal = LearningProposal(
+        proposal_id="LP-RUN-001",
+        source_run_digest="run-digest",
+        target="SKILL",
+        change_type="IMPROVEMENT_CANDIDATE",
+        rationale="recurring observation",
+        evidence_refs=("validation:PASS",),
+        acceptance_criteria=("full change control",),
+    )
+    result = MasterOrchestrator.validate_learning_proposal(proposal)
+    assert result["status"] == "READY_FOR_CHANGE_CONTROL"
+    assert result["mutation_executed"] is False
