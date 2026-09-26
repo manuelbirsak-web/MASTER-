@@ -91,12 +91,11 @@ def test_runtime_adapter_rejects_wrong_contract():
 
 
 def test_runtime_adapter_preserves_fail_closed_boundary():
-    state = _adapter().invoke(
-        task_id="RT-002",
-        task="blocked work",
-        evidence=("E-1",),
-        specification=_spec(),
-        unresolved_questions=("unresolved",),
-    )
-    assert state.status.value == "BLOCKED"
-    assert state.artifact is None
+    with pytest.raises(Exception, match="Unresolved questions"):
+        _adapter().invoke(
+            task_id="RT-002",
+            task="blocked work",
+            evidence=("E-1",),
+            specification=_spec(),
+            unresolved_questions=("unresolved",),
+        )
