@@ -64,3 +64,4 @@ implementation:
   evidence_gate_enforced: true
   specification_gate_enforced: true
   unresolved_resolution_blocks: true
+  released_skill_selection_enforced: true
