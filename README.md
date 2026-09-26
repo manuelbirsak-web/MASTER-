@@ -1,22 +1,23 @@
 # MASTER vNext
 
-Version: 0.6.0
-Status: BUILDING / skill governance implementation
+Version: 0.7.0
+Status: BUILDING / Agent Governance implementation
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
 
 Canonical pipeline:
 DISCOVER -> SOURCE -> EVIDENCE -> RESOLUTION -> SPECIFICATION -> SKILL_SELECTION -> ORCHESTRATION -> EXECUTION -> BUILD -> VALIDATION -> CRITIC -> GUARDIAN -> RELEASE -> PROVENANCE -> OBSERVABILITY -> CONTROLLED_LEARNING
 
-vNext 0.6 adds executable Skill Governance:
-- portable Skill descriptors and registry;
-- only RELEASED Skills can execute;
-- duplicate or unreleased Skills are blocked;
-- every task resolves at least one Skill;
-- ORCHESTRATOR controls selection;
-- host requests can explicitly declare required Skills;
-- runtime suggestions remain advisory and cannot override MASTER Core.
+vNext 0.7 adds executable Agent Governance:
+- portable Agent descriptors and registry;
+- only RELEASED Agents can execute;
+- duplicate, unreleased and capability-less Agents are blocked;
+- every executable task resolves a governed specialist Agent;
+- specialist routing is capability-based and deterministic;
+- ORCHESTRATOR controls Agent selection;
+- host requests can explicitly declare required Agents or capabilities;
+- Guardian cannot be disabled at Agent level.
 
-Previous hard gates remain mandatory: evidence, unresolved-resolution and locked-specification checks.
+Existing gates remain mandatory: evidence, resolution, locked specification, released Skill selection, validation, CRITIC and GUARDIAN.
 
 The repository is the canonical implementation authority. External runtimes cannot override governance.
