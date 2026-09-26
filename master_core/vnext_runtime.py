@@ -346,6 +346,19 @@ class MasterOrchestrator:
         return state
 
     @staticmethod
+    def _provenance_complete(state: ExecutionState) -> bool:
+        if not state.provenance:
+            return False
+        manifest = state.provenance[-1]
+        required = {"schema", "timestamp", "digest", "record"}
+        if not required.issubset(manifest):
+            return False
+        record = manifest.get("record", {})
+        return all(key in record for key in (
+            "task", "route", "artifact_digest", "validation", "critic", "guardian"
+        ))
+
+    @staticmethod
     def _digest(value: Any) -> str:
         encoded = json.dumps(value, sort_keys=True, default=str).encode()
         return hashlib.sha256(encoded).hexdigest()
