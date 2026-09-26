@@ -216,7 +216,10 @@
         "unresolved_resolution_blocks",
         "released_skill_selection_enforced",
         "released_agent_selection_enforced",
-        "specialist_capability_routing_enforced"
+        "specialist_capability_routing_enforced",
+        "released_tool_selection_enforced",
+        "tool_capability_routing_enforced",
+        "destructive_tool_approval_enforced"
       ],
       "properties": {
         "executable_control_plane": {
@@ -247,6 +250,15 @@
           "const": true
         },
         "specialist_capability_routing_enforced": {
+          "const": true
+        },
+        "released_tool_selection_enforced": {
+          "const": true
+        },
+        "tool_capability_routing_enforced": {
+          "const": true
+        },
+        "destructive_tool_approval_enforced": {
           "const": true
         }
       }
