@@ -16,7 +16,6 @@ class SellerConfig:
         TakeProfit(Decimal("0.10"), Decimal("0.25")),
         TakeProfit(Decimal("0.20"), Decimal("0.25")),
     )
-    final_fraction: Decimal = Decimal("0.25")
 
 class PositionSeller:
     """Deterministic seller. It never opens a position."""
@@ -41,8 +40,7 @@ class PositionSeller:
         stop = position.entry_price * (Decimal("1") - self.config.stop_loss_pct)
         trail = position.highest_price * (Decimal("1") - self.config.trailing_stop_pct)
         if price <= stop:
-            remaining = position.quantity * self.config.final_fraction
-            intents.append(OrderIntent(position.symbol, "SELL", remaining, "STOP_LOSS", price))
+            intents.append(OrderIntent(position.symbol, "SELL", position.quantity, "STOP_LOSS", price))
         elif price >= position.entry_price and price <= trail and position.highest_price > position.entry_price:
             intents.append(OrderIntent(position.symbol, "SELL", position.quantity, "TRAILING_STOP", price))
         return intents
