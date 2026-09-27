@@ -15,6 +15,8 @@ class TradingEngine:
         risk: RiskGuard,
         broker: PaperBroker | LiveBrokerDisabled,
     ) -> None:
+        if isinstance(broker, LiveBrokerDisabled):
+            raise RuntimeError("LIVE_TRADING_BLOCKED")
         self.seller = seller
         self.risk = risk
         self.broker = broker
