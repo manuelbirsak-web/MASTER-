@@ -65,8 +65,13 @@ def performance_metrics(
         raise ValueError("periods_per_year must be > 0")
     if not period_returns:
         return ResearchMetrics(
-            Decimal("0"), Decimal("0"), Decimal("0"), Decimal("0"),
-            Decimal("0"), turnover, trades,
+            Decimal("0"),
+            Decimal("0"),
+            Decimal("0"),
+            Decimal("0"),
+            Decimal("0"),
+            turnover,
+            trades,
         )
 
     equity = [Decimal("1")]
@@ -75,9 +80,12 @@ def performance_metrics(
 
     avg = Decimal(str(mean(float(value) for value in period_returns)))
     sd = Decimal(str(pstdev(float(value) for value in period_returns)))
-
-    squared_downside = [min(float(value), 0.0) ** 2 for value in period_returns]
-    downside = Decimal(str((sum(squared_downside) / len(period_returns)) ** 0.5))
+    squared_downside = [
+        min(float(value), 0.0) ** 2 for value in period_returns
+    ]
+    downside = Decimal(
+        str((sum(squared_downside) / len(period_returns)) ** 0.5)
+    )
 
     annual_factor = Decimal(str(sqrt(periods_per_year)))
     sharpe = (avg / sd) * annual_factor if sd else Decimal("0")
@@ -119,7 +127,10 @@ def walk_forward_splits(
         splits.append((
             range(start, start + train),
             range(start + train, start + train + validation),
-            range(start + train + validation, start + train + validation + test),
+            range(
+                start + train + validation,
+                start + train + validation + test,
+            ),
         ))
         start += step
     return splits
