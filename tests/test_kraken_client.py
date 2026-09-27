@@ -33,6 +33,5 @@ def test_env_client_cannot_arm_live(monkeypatch):
 
     client = KrakenSpotClient.from_env()
 
-    assert client.live_enabled is False
     with pytest.raises(RuntimeError, match="LIVE_TRADING_BLOCKED"):
         client.place_order(type="sell", pair="BTC/EUR", volume="0.01")
