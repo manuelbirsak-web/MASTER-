@@ -29,12 +29,7 @@ class SellerConfig:
 
 
 class PositionSeller:
-    """
-    Deterministic sell ladder.
-
-    Each take-profit and trailing-stop event is idempotent through StateStore.
-    A persistent StateStore is required before any production use.
-    """
+    """Deterministic sell ladder with persisted trigger idempotency and HWM."""
 
     def __init__(
         self,
@@ -48,6 +43,18 @@ class PositionSeller:
     def _key(self, position: Position, reason: str) -> str:
         return f"{position.symbol}|{position.avg_entry}|{reason}"
 
+    def _hwm_key(self, position: Position) -> str:
+        return f"HWM|{position.symbol}|{position.avg_entry}"
+
+    def _load_high_water(self, position: Position) -> Decimal:
+        stored = self.state.get_value(self._hwm_key(position))
+        if stored is not None:
+            return max(position.high_water_mark, Decimal(stored))
+        return max(
+            position.high_water_mark,
+            self._high_water.get(position.symbol, position.high_water_mark),
+        )
+
     def decisions(
         self,
         position: Position,
@@ -57,17 +64,15 @@ class PositionSeller:
         if price <= 0:
             raise ValueError("price must be > 0")
 
-        high = max(
-            self._high_water.get(position.symbol, position.high_water_mark),
-            price,
-        )
+        high = max(self._load_high_water(position), price)
         self._high_water[position.symbol] = high
+        self.state.set_value(self._hwm_key(position), str(high))
         pnl = price / position.avg_entry - Decimal("1")
 
         orders: list[OrderIntent] = []
         for level in self.config.tp_levels:
             reason = f"TP_{level}"
-            if pnl >= level and self.state.mark_once(self._key(position, reason)):
+            if pnl >= level and not self.state.is_marked(self._key(position, reason)):
                 orders.append(
                     OrderIntent(
                         position.symbol,
@@ -85,7 +90,9 @@ class PositionSeller:
             trail_price = high * (Decimal("1") - self.config.trailing_stop_pct)
             if (
                 price <= trail_price
-                and self.state.mark_once(self._key(position, "TRAILING_STOP"))
+                and not self.state.is_marked(
+                    self._key(position, "TRAILING_STOP")
+                )
             ):
                 orders.append(
                     OrderIntent(
@@ -97,3 +104,6 @@ class PositionSeller:
                     )
                 )
         return orders
+
+    def commit(self, position: Position, intent: OrderIntent) -> None:
+        self.state.mark_once(self._key(position, intent.reason))
