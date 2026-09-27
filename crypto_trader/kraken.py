@@ -18,11 +18,11 @@ class KrakenAPIError(RuntimeError):
 
 class KrakenSpotClient:
     """
-    Minimal Kraken Spot REST client.
+    Read-only Kraken Spot REST client.
 
+    Live order placement is intentionally not implemented in this adapter.
+    A future live adapter must be a separately released MASTER component.
     No withdrawal/funding endpoints are implemented.
-    Live order placement is fail-closed unless the caller explicitly constructs
-    the client with live_enabled=True and release_unlocked=True.
     """
 
     BASE_URL = "https://api.kraken.com/0"
@@ -32,30 +32,21 @@ class KrakenSpotClient:
         api_key: str,
         api_secret: str,
         *,
-        live_enabled: bool = False,
-        release_unlocked: bool = False,
         timeout_seconds: float = 10.0,
     ) -> None:
         if not api_key or not api_secret:
             raise ValueError("KRAKEN_API_KEY and KRAKEN_API_SECRET are required")
-        if live_enabled and not release_unlocked:
-            raise RuntimeError("LIVE_TRADING_BLOCKED")
         self.api_key = api_key
         self.api_secret = api_secret
-        self.live_enabled = live_enabled
         self.timeout_seconds = timeout_seconds
         self._lock = threading.Lock()
         self._last_nonce = 0
 
     @classmethod
     def from_env(cls) -> "KrakenSpotClient":
-        # Environment loading is read-only by default. Live enablement is not
-        # controlled by an environment flag to prevent accidental arming.
         return cls(
             os.environ.get("KRAKEN_API_KEY", ""),
             os.environ.get("KRAKEN_API_SECRET", ""),
-            live_enabled=False,
-            release_unlocked=False,
         )
 
     def _nonce(self) -> int:
@@ -109,8 +100,4 @@ class KrakenSpotClient:
         return self.private_post("Balance")
 
     def place_order(self, **order: Any) -> dict[str, Any]:
-        if not self.live_enabled:
-            raise RuntimeError("LIVE_TRADING_BLOCKED")
-        if order.get("type") != "sell":
-            raise RuntimeError("LIVE_TRADING_SELL_ONLY")
-        return self.private_post("AddOrder", order)
+        raise RuntimeError("LIVE_TRADING_BLOCKED")
