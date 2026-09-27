@@ -27,14 +27,21 @@ class TradingEngine:
             p = self.state.position
         intents = self.seller.evaluate(p, price)
         ids: list[str] = []
+        sold = Decimal("0")
         for intent in intents:
             ok, reason = self.risk.approve_sell(intent.quantity, price)
-            self.state.events.append({"event":"RISK_CHECK","reason":reason,"order":intent.reason})
+            self.state.events.append({"event": "RISK_CHECK", "reason": reason, "order": intent.reason})
             if not ok:
                 self.state.halted = True
                 continue
             result = self.broker.submit(intent)
-            self.state.events.append({"event":"ORDER","order_id":result.order_id,"reason":result.reason})
+            self.state.events.append({"event": "ORDER", "order_id": result.order_id, "reason": result.reason})
             if result.order_id:
                 ids.append(result.order_id)
+                sold += intent.quantity
+                if intent.reason in {"STOP_LOSS", "TRAILING_STOP"}:
+                    sold = p.quantity
+                    break
+        remaining = max(Decimal("0"), p.quantity - sold)
+        self.state.position = None if remaining == 0 else Position(p.symbol, remaining, p.entry_price, p.highest_price)
         return ids
