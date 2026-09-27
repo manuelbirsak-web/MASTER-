@@ -49,11 +49,13 @@ class KrakenSpotClient:
 
     @classmethod
     def from_env(cls) -> "KrakenSpotClient":
+        # Environment loading is read-only by default. Live enablement is not
+        # controlled by an environment flag to prevent accidental arming.
         return cls(
             os.environ.get("KRAKEN_API_KEY", ""),
             os.environ.get("KRAKEN_API_SECRET", ""),
-            live_enabled=os.environ.get("KRAKEN_LIVE_ENABLED", "false").lower() == "true",
-            release_unlocked=os.environ.get("MASTER_LIVE_RELEASED", "false").lower() == "true",
+            live_enabled=False,
+            release_unlocked=False,
         )
 
     def _nonce(self) -> int:
