@@ -207,13 +207,6 @@ class MasterOrchestrator:
                 "MASTER-TOOL-KRAKEN-ACCOUNT", "1.0.0", "RELEASED", "API",
                 ("crypto.account.read",), "https://api.kraken.com/0/private"
             ),
-            "MASTER-TOOL-KRAKEN-TRADING": ToolDescriptor(
-                "MASTER-TOOL-KRAKEN-TRADING", "1.0.0", "RELEASED", "API",
-                ("crypto.spot.trade",),
-                "https://api.kraken.com/0/private",
-                destructive=True,
-                requires_approval=True,
-            ),
         }
 
     @staticmethod
