@@ -38,3 +38,16 @@ def test_live_broker_is_blocked():
 def test_risk_order_limit_fails_closed():
     risk = RiskGuard(RiskConfig(max_order_notional=D("100")))
     assert risk.approve_sell(D("2"), D("60")) == (False, "ORDER_NOTIONAL_LIMIT")
+
+from crypto_trader.persistence import InMemoryStateStore
+
+def test_restart_does_not_repeat_take_profit():
+    state = InMemoryStateStore()
+    e1, b1 = make_engine()
+    e1.seller.state = state
+    e1.tick(D("105"))
+    assert [o.reason for o in b1.orders] == ["TP_0.05"]
+    e2, b2 = make_engine()
+    e2.seller.state = state
+    e2.tick(D("105"))
+    assert b2.orders == []
