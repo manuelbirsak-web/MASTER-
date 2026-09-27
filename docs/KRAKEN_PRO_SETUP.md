@@ -1,42 +1,57 @@
 # Kraken Pro setup for MASTER Crypto Trader
 
-## Account-side setup
+## Phase 1 — read-only integration
 
-Create the API key in Kraken Pro under Settings -> API.
+The current MASTER release contains a read-only Kraken client. Create a dedicated API key for this stage.
 
-Recommended permissions for the first integration stage:
+Create it in Kraken Pro:
+1. Sign in to Kraken Pro.
+2. Open the account menu.
+3. Select Settings.
+4. Open API.
+5. Create API key. citehttps://support.kraken.com/nl/articles/how-to-create-an-api-key-on-kraken-pro?mode=consumerapp
+
+Use a name such as `MASTER-PAPER-READ`.
+
+Enable only:
 - Query Funds
 - Query Open Orders & Trades
 - Query Closed Orders & Trades
+
+Do not enable:
 - Modify Orders
 - Cancel/Close Orders
-
-Do NOT enable:
 - Withdraw Funds
 - Add Withdrawal Addresses
 - Update Withdrawal Addresses
 - Deposit Funds
-- Earn permissions
+- Earn
 
-The bot does not need funding or withdrawal access.
+The current client does not need write permissions. Kraken documents that Query Funds provides balance access and that trading requires Modify Orders; Cancel/Close Orders is needed for cancelling open orders. citehttps://support.kraken.com/articles/360000919966-how-to-create-an-api-key
 
-Keep the API key and private key out of Git, local environment files committed to the repository, issue comments, chat messages, screenshots, and logs. Kraken states that the key pair is equivalent to account credentials and the private key is shown only when the key is created.
+The withdrawal-address permission is deliberately excluded because it lets an API key add or remove eligible withdrawal addresses. citehttps://support.kraken.com/nl/articles/withdrawal-addresses-api-permission
 
-## Security settings
+## Phase 2 — only after live release
 
-- IP allowlisting: leave unset until the permanent runtime IP is known; then restrict the key to that runtime IP/range.
-- Key expiration: use a bounded expiration where operationally acceptable; renew through normal change control.
-- API-key 2FA: enable only after the runtime client explicitly supports the required OTP flow.
-- Nonce window: use the default unless runtime evidence shows a custom window is required.
+Do not create a live trading key yet.
 
-## Integration rule
+After the separate MASTER live specification passes, a new dedicated trading key can be created with only the permissions proven necessary for the released runtime. The live key must not include withdrawal or withdrawal-address permissions.
 
-The MASTER repository remains fail-closed:
-- live trading is disabled by default;
-- no withdrawal endpoints exist in the client;
-- the client accepts only SELL orders in the guarded live path;
-- enabling live trading requires an explicit release state in addition to the runtime flag.
+Using separate API keys for different tasks is supported by Kraken and can reduce the blast radius of a compromised key. citehttps://support.kraken.com/articles/360001163666-how-many-api-keys-can-i-generate-
 
-## User action required
+## Key security
 
-The account owner must perform the Kraken login/2FA and API-key creation. The secret must never be pasted into ChatGPT. Put the credentials directly into the controlled runtime secret store after the runtime host is selected.
+Treat the API key and private key as account credentials. Kraken states that the key pair is equivalent to account username/password credentials. citehttps://support.kraken.com/nl/articles/api-key-security
+
+The private key is shown only when the key is created, so store it immediately in a password manager or the controlled runtime secret store. Never paste it into ChatGPT, GitHub issues, source code, screenshots or logs. citehttps://support.kraken.com/articles/360001163666-how-many-api-keys-can-i-generate-
+
+Do not enable API-key 2FA until the runtime client explicitly supports the selected 2FA flow. Kraken documents that API-key 2FA causes the key's API calls to require the configured second factor. citehttps://support.kraken.com/nl/articles/360000714526-how-does-two-factor-authentication-2fa-for-api-keys-work-
+
+## User-side actions
+
+You must perform the Kraken login/2FA and API-key creation yourself. The secret must never be sent through this chat.
+
+For the first integration, report only:
+`KRAKEN READ-ONLY KEY CREATED`
+
+Do not send the key or private secret.
