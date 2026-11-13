@@ -139,3 +139,23 @@ def test_controlled_learning_proposal_requires_change_control():
     result = MasterOrchestrator.validate_learning_proposal(proposal)
     assert result["status"] == "READY_FOR_CHANGE_CONTROL"
     assert result["mutation_executed"] is False
+
+
+def test_passing_validation_without_concrete_evidence_is_blocked():
+    state = _runtime(
+        validator=lambda s: [ValidationRecord(
+            requirement="R-1", status="PASS", expected="artifact", actual="artifact", evidence=()
+        )]
+    ).run(_task("T-011", "evidence must be explicit"))
+    assert state.status is Status.BLOCKED
+    assert state.provenance == []
+
+
+def test_missing_requirement_validation_record_is_blocked():
+    task = _task(
+        "T-012", "all requirements must be validated",
+        specification=Specification("SPEC-2", "1.0", ("R-1", "R-2"), ("both pass",))
+    )
+    state = _runtime().run(task)
+    assert state.status is Status.BLOCKED
+    assert state.provenance == []
