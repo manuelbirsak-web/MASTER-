@@ -80,3 +80,18 @@ implementation:
   cross_runtime_adapter_contract_enforced: true
   runtime_governance_override_prohibited: true
   copilot_cross_runtime_contract_enforced: true
+
+execution_control:
+  persistent_run_state_required: true
+  requirement_register_required: true
+  autonomous_workstream_decomposition: true
+  continue_until_release_or_blocked: true
+  progress_updates_suppressed_by_default: true
+  checkpoint_and_resume_required: true
+  artifact_integrity_checks_required: true
+  deployment_verification_required: true
+  end_to_end_smoke_tests_required: true
+  retry_recovery_required: true
+  no_unverified_completion_claims: true
+  handoff_requires_explicit_state: true
+  blocker_escalation_only_when_irreversible: true
