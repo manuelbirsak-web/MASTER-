@@ -56,3 +56,22 @@ def test_invalid_workstream_transition_is_blocked():
     ledger.add_workstream(Workstream("W", "task"))
     with pytest.raises(ControlBlocked):
         ledger.transition("W", WorkstreamState.RELEASED, output_ref="x", evidence_ref="y")
+
+def test_checkpoint_can_be_serialized_and_restored():
+    ledger = ExecutionLedger("RUN-6")
+    ledger.register_requirement("R-6")
+    ledger.add_workstream(Workstream("W-6", "resume work"))
+    ledger.transition("W-6", WorkstreamState.READY)
+    ledger.checkpoint("EXECUTION", "resume W-6", "commit:abc")
+    restored = ExecutionLedger.restore(ledger.snapshot())
+    assert restored.run_id == "RUN-6"
+    assert restored.checkpoints[-1]["next_action"] == "resume W-6"
+    assert restored.workstreams["W-6"].state == WorkstreamState.READY
+
+
+def test_retry_recovery_is_bounded():
+    ledger = ExecutionLedger("RUN-7")
+    assert ledger.record_retry("fetch-image", max_attempts=2) == 1
+    assert ledger.record_retry("fetch-image", max_attempts=2) == 2
+    with pytest.raises(ControlBlocked):
+        ledger.record_retry("fetch-image", max_attempts=2)
