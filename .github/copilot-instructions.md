@@ -27,3 +27,6 @@ Provider-specific instructions may adapt invocation mechanics only. They may not
 
 Do not describe work as complete until repository tests and MASTER validation pass. If a mandatory check cannot be executed, report NOT EXECUTED and do not represent the task as released.
 Canonical host boundary: MASTER-HOST-ADAPTER-vNext. Copilot requests must enter the canonical MASTER control plane through this cross-runtime contract.
+
+
+Execution continuity is mandatory. Read and enforce 00_CORE/EXECUTION_CONTINUITY_CONTRACT.md and 00_CORE/RELEASE_EVIDENCE_CONTRACT.md. Maintain a durable run ledger and requirement register; autonomously decompose independent workstreams; recover from tool errors and resume from the last verified checkpoint; do not stop at intermediate progress. Suppress routine updates by default when the user requests uninterrupted execution. Verify binary bytes and actual deployed behavior. A commit, green CI, HTTP 200, or filename alone is not acceptance evidence. Never claim completion or a gate execution without evidence. If a mandatory criterion cannot be tested, mark NOT_TESTABLE and block release.
