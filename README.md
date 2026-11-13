@@ -1,6 +1,6 @@
 # MASTER vNext
 
-Version: 1.4.0
+Version: 1.5.0
 Status: BUILDING / Copilot runtime enforcement
 
 MASTER is the provider-independent engineering, orchestration, validation and release-control core.
@@ -98,3 +98,9 @@ Copilot repository instructions, the MASTER agent, governance skill and validati
 - incident learning record for premature stopping and artifact integrity failure.
 
 These controls strengthen orchestration and release evidence without changing provider independence or granting runtimes authority over governance.
+
+
+## Mandatory operational contracts
+- [Execution Continuity Contract](00_CORE/EXECUTION_CONTINUITY_CONTRACT.md)
+- [Release Evidence Contract](00_CORE/RELEASE_EVIDENCE_CONTRACT.md)
+- [Incident learning: premature stop and artifact integrity](11_LEARNING/incidents/2026-11-13-premature-stop-and-artifact-integrity.md)
