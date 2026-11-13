@@ -38,7 +38,7 @@ def _adapter():
         execute=lambda state: {"ok": True},
         validate=lambda state: [
             __import__("master_core").ValidationRecord(
-                "artifact exists", "PASS", "artifact", "artifact"
+                "artifact exists", "PASS", "artifact", "artifact", evidence=("runtime-test:artifact",)
             )
         ],
         critic=lambda state: __import__("master_core").CriticRecord("PASS"),
