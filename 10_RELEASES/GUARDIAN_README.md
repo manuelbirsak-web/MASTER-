@@ -105,3 +105,8 @@ GUARDIAN answers:
 If the answer cannot be proven:
 
 DO NOT RELEASE.
+
+
+## Evidence completeness gate
+
+GUARDIAN must inspect a requirement-to-evidence matrix for every mandatory criterion. It must reject premature completion claims, unverified binary artifacts, and claims based only on commits, CI, HTTP status or file paths. Any missing mandatory evidence is NOT_TESTABLE and blocks release unless explicitly waived by the locked specification.
