@@ -32,3 +32,12 @@ Regression tests must enforce the execution-control configuration and contract p
 - Live Firecrawl scrape: HTTP 200; HTML contains both family image references and Deep Search panel.
 - The two original source files are available in the active task workspace as IMG_5108.jpeg (600×601) and IMG_5107.jpeg (800×661).
 - This incident record does not assert that original image bytes were successfully committed.
+
+## Resolution evidence (13 November 2026)
+- The public family page was opened in a live browser session and both image elements were confirmed complete with non-zero natural dimensions: woning 300×301; family portrait 400×331.
+- Both deployed image URLs returned HTTP 200 and content type image/jpeg.
+- The live navigation opened the Birsak family section; the “Adres 346” chip updated the query and all 13 source links to “Lembangweg 346 Bandoeng”.
+- Mobile scrape at 390×844 reported no visible layout overflow or broken elements.
+- Site validation and Pages deployment both passed for commit 4ad2db0f81500ffa7af783e796ee2b7bc9565dc6, workflow run 43373797859.
+- MASTER 1.5.0 executable ledger, config, host integration and repository tests passed for commit 96ce7d1e5a0ecb1d0d7b640d7a978ccee163652f, workflow run 43374211966.
+- The website assets are reduced derivatives (300×301 and 400×331), not byte-identical copies of the 600×601 and 800×661 uploaded source files. This remains a known quality limitation and is not represented as original-resolution publication.
