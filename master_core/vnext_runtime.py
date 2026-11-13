@@ -20,6 +20,7 @@ from .critic_contract import IndependentCriticContract, CriticContractBlocked
 from .guardian_contract import GuardianReleaseContract, GuardianContractBlocked
 from .observability import ObservabilityContract, ObservabilityContractBlocked
 from .controlled_learning import ControlledLearningContract, LearningProposal
+from .execution_control import ExecutionLedger, Workstream, WorkstreamState, ControlBlocked
 
 
 PIPELINE: tuple[str, ...] = (
@@ -127,6 +128,7 @@ class ExecutionState:
     guardian: GuardianRecord | None = None
     provenance: list[dict[str, Any]] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
+    ledger: ExecutionLedger | None = None
 
     def event(self, stage: str, status: str, **data: Any) -> None:
         self.events.append({
@@ -256,7 +258,14 @@ class MasterOrchestrator:
 
     def run(self, task: Task) -> ExecutionState:
         route = self.route(task)
-        state = ExecutionState(task=task, route=route)
+        ledger = ExecutionLedger(task.task_id)
+        for requirement in task.specification.requirements:
+            ledger.register_requirement(requirement)
+        ledger.add_workstream(Workstream("PRIMARY", task.objective))
+        ledger.transition("PRIMARY", WorkstreamState.READY)
+        ledger.transition("PRIMARY", WorkstreamState.RUNNING)
+        ledger.checkpoint("ORCHESTRATION", "execute primary workstream", f"task:{task.task_id}")
+        state = ExecutionState(task=task, route=route, ledger=ledger)
         state.event("DISCOVER", "PASS", task_id=task.task_id, provider=task.provider_id or "unspecified")
         state.event("SOURCE", "PASS", count=len(task.evidence))
         state.event("EVIDENCE", "PASS", verified=sum(e.status == "VERIFIED" for e in task.evidence))
@@ -278,6 +287,8 @@ class MasterOrchestrator:
             return self._block(state, "BUILD", "builder returned no artifact")
 
         state.event("BUILD", "PASS")
+        state.ledger.checkpoint("BUILD", "validate produced artifact", f"task:{task.task_id}")
+        state.ledger.transition("PRIMARY", WorkstreamState.VALIDATING)
         state.status = Status.VALIDATING
         state.event("VALIDATION", "START")
         try:
@@ -291,7 +302,12 @@ class MasterOrchestrator:
         if failures:
             return self._block(state, "VALIDATION", "mandatory validation did not pass")
 
+        for record in state.validations:
+            if record.requirement in state.ledger.requirement_status:
+                state.ledger.set_requirement(record.requirement, record.status,
+                                             record.evidence[0] if record.evidence else "")
         state.event("VALIDATION", "PASS", checks=len(state.validations))
+        state.ledger.checkpoint("VALIDATION", "complete CRITIC and GUARDIAN gates", f"task:{task.task_id}")
         state.status = Status.CRITIC_REVIEW
         state.event("CRITIC", "START")
         try:
@@ -325,6 +341,13 @@ class MasterOrchestrator:
             state.event("OBSERVABILITY", "BLOCKED", reason=str(exc))
             return state
 
+        try:
+            state.ledger.transition("PRIMARY", WorkstreamState.RELEASED,
+                                    output_ref=f"artifact:{self._digest(state.artifact)}",
+                                    evidence_ref=f"provenance:{state.provenance[-1]['digest']}")
+            state.ledger.assert_releasable()
+        except ControlBlocked as exc:
+            return self._block(state, "RELEASE", str(exc))
         state.status = Status.RELEASED
         state.event("OBSERVABILITY", "PASS", event_count=len(state.events))
         state.event("CONTROLLED_LEARNING", "PASS", mutation=False, governance_mutation=False)
@@ -355,6 +378,17 @@ class MasterOrchestrator:
 
     def _block(self, state: ExecutionState, stage: str, reason: str) -> ExecutionState:
         state.status = Status.BLOCKED
+        if state.ledger is not None:
+            state.ledger.record_failure(stage, reason, "reinspect authoritative state; repair and resume from last checkpoint")
+            primary = state.ledger.workstreams.get("PRIMARY")
+            if primary is not None and WorkstreamState.BLOCKED in {
+                WorkstreamState.BLOCKED for _ in [0]
+            }:
+                try:
+                    if primary.state not in {WorkstreamState.RELEASED, WorkstreamState.BLOCKED}:
+                        state.ledger.transition("PRIMARY", WorkstreamState.BLOCKED)
+                except ControlBlocked:
+                    pass
         state.event(stage, "BLOCKED", reason=reason)
         return state
 
