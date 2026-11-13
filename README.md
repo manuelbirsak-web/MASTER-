@@ -84,3 +84,17 @@ This provides portable integration semantics. It does not claim that MASTER can 
 
 ## vNext 1.4 — Copilot Cross-Runtime Enforcement
 Copilot repository instructions, the MASTER agent, governance skill and validation skill now explicitly require the canonical cross-runtime host contract. The Copilot integration validator checks for this contract in addition to the existing MASTER gates.
+
+
+## vNext 1.5 — Execution Continuity & Release Evidence
+- mandatory requirement register and autonomous workstream decomposition;
+- durable run ledger/checkpoint and deterministic resume after tool failure or interruption;
+- continue-until-released-or-blocked execution semantics;
+- default suppression of routine progress updates when completion-only reporting is requested;
+- binary artifact integrity checks against supplied source files;
+- live deployment verification, responsive/browser smoke tests and exact-SHA evidence;
+- mandatory requirement-to-evidence matrix; NOT_TESTABLE blocks release;
+- no unverified completion or gate claims;
+- incident learning record for premature stopping and artifact integrity failure.
+
+These controls strengthen orchestration and release evidence without changing provider independence or granting runtimes authority over governance.
