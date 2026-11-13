@@ -62,3 +62,7 @@ No layer may silently assume the authority of another layer.
 ## Learning
 
 Controlled learning may propose changes. It may never silently modify canonical governance. A change requires specification, validation, CRITIC and GUARDIAN before becoming authoritative.
+
+
+## Execution continuity and evidence enforcement (vNext 1.5)
+The canonical architecture includes a mandatory run ledger, requirement register, workstream dependency/state control, serializable checkpoints, bounded retries, binary artifact verification and evidence-gated release. `master_core/execution_control.py` provides the executable contract; `vnext_runtime.py` binds the ledger to the primary execution path. The host/runtime adapter is responsible for persisting snapshots across process restarts and honoring completion-only reporting preferences. Missing mandatory evidence blocks release.
