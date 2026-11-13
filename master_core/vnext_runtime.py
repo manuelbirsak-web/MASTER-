@@ -381,9 +381,7 @@ class MasterOrchestrator:
         if state.ledger is not None:
             state.ledger.record_failure(stage, reason, "reinspect authoritative state; repair and resume from last checkpoint")
             primary = state.ledger.workstreams.get("PRIMARY")
-            if primary is not None and WorkstreamState.BLOCKED in {
-                WorkstreamState.BLOCKED for _ in [0]
-            }:
+            if primary is not None:
                 try:
                     if primary.state not in {WorkstreamState.RELEASED, WorkstreamState.BLOCKED}:
                         state.ledger.transition("PRIMARY", WorkstreamState.BLOCKED)
