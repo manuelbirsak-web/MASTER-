@@ -139,3 +139,8 @@ It does not answer:
 "Is the result aesthetically good?"
 
 That distinction belongs to CRITIC.
+
+
+## Artifact and deployment acceptance
+
+Apply 00_CORE/RELEASE_EVIDENCE_CONTRACT.md. Validate actual artifact bytes and source identity; do not accept paths or filenames as proof. For websites, test the exact deployed SHA, asset responses/content types, responsive rendering, navigation and primary interactions. CI success and a deployment job are necessary but not sufficient. Missing mandatory evidence is NOT_TESTABLE and blocks release.
