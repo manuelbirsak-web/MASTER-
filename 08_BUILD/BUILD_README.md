@@ -116,3 +116,14 @@ BUILD answers:
 It does not answer:
 
 "Is this artifact correct and ready for release?"
+
+
+## Execution ledger and integrity
+The executable controls are implemented in `master_core/execution_control.py`:
+- requirement status register with evidence references;
+- dependency-aware workstream transitions;
+- serializable snapshots and restoration for checkpoint/resume;
+- bounded retry counts and recorded recovery actions;
+- artifact byte-size, SHA-256 and file-signature verification.
+
+`master_core/vnext_runtime.py` creates and updates the ledger during governed execution and checks it before RELEASE. Hosts must persist snapshots across process boundaries and call `verify_artifact` for file-backed deliverables before marking them accepted.
