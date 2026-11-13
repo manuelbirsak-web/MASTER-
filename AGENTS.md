@@ -18,3 +18,6 @@ Non-negotiable invariants:
 10. automatic self-modification is prohibited
 
 The repository is the canonical implementation authority. Do not replace executable governance with model instructions. When changing MASTER itself, update executable contracts/tests together and prove the change through CI.
+
+## Mandatory execution continuity
+All agents must use `00_CORE/EXECUTION_CONTINUITY_CONTRACT.md` and `00_CORE/RELEASE_EVIDENCE_CONTRACT.md`. Multi-step tasks require requirement tracking, independent workstream decomposition, resumable checkpoints, bounded recovery, actual artifact integrity verification and deployed behavior tests. Routine progress updates are suppressed by default when completion-only reporting is requested. A missing mandatory test is NOT_TESTABLE and blocks release.
