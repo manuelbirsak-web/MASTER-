@@ -19,3 +19,7 @@ Before RELEASE: run the repository test suite, MASTER configuration validation a
 A successful Copilot response is not evidence of MASTER release. Repository evidence and CI are authoritative.
 
 Canonical host contract: MASTER-HOST-ADAPTER-vNext. Runtime/provider execution must enter the MASTER control plane through this cross-runtime contract.
+
+
+## Execution continuity (mandatory)
+Follow 00_CORE/EXECUTION_CONTINUITY_CONTRACT.md. Lock a requirement register, split independent workstreams, maintain a durable checkpoint, and continue autonomously until RELEASED or genuinely BLOCKED. Tool errors require bounded recovery and state reinspection, not task termination. Suppress routine progress updates by default when the user requests completion-only reporting. Verify binary content and deployed behavior; never infer correctness from a filename, commit, or CI alone. Completion requires a requirement-to-evidence matrix under 00_CORE/RELEASE_EVIDENCE_CONTRACT.md.
