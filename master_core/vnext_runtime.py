@@ -305,7 +305,7 @@ class MasterOrchestrator:
         for record in state.validations:
             if record.requirement in state.ledger.requirement_status:
                 state.ledger.set_requirement(record.requirement, record.status,
-                                             record.evidence[0] if record.evidence else "")
+                                             record.evidence[0] if record.evidence else f"validation-record:{record.requirement}")
         state.event("VALIDATION", "PASS", checks=len(state.validations))
         state.ledger.checkpoint("VALIDATION", "complete CRITIC and GUARDIAN gates", f"task:{task.task_id}")
         state.status = Status.CRITIC_REVIEW
