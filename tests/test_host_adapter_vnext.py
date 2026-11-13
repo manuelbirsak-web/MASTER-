@@ -19,7 +19,7 @@ def _adapter():
     return MasterHostAdapter(
         execute=lambda state: {"ok": True},
         validate=lambda state: [
-            ValidationRecord("R-1", "PASS", "artifact", "artifact")
+            ValidationRecord("R-1", "PASS", "artifact", "artifact", evidence=("host-test:artifact",))
         ],
         critic=lambda state: CriticRecord("PASS"),
     )
