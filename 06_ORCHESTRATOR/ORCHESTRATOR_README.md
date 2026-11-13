@@ -147,3 +147,8 @@ ORCHESTRATOR answers:
 "What must happen next, who or what should do it, and under which controlled conditions?"
 
 It is the control plane of MASTER. we
+
+
+## Execution continuity and workstream control
+
+The Orchestrator must enforce 00_CORE/EXECUTION_CONTINUITY_CONTRACT.md. For multi-step tasks it creates a requirement register and decomposes work into parallelizable workstreams with explicit dependencies, outputs and acceptance tests. It maintains durable checkpoints and resumes after interruption or tool failure by re-reading the authoritative state. It continues until all mandatory requirements are released or an unavoidable blocker is proven. Routine progress updates are suppressed by default when the user asks for uninterrupted work. A tool failure is a recoverable event, not a terminal task state.
