@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 import hashlib
+import json
 
 
 class ControlBlocked(RuntimeError):
@@ -47,6 +48,7 @@ class ExecutionLedger:
     workstreams: dict[str, Workstream] = field(default_factory=dict)
     checkpoints: list[dict[str, object]] = field(default_factory=list)
     failures: list[dict[str, str]] = field(default_factory=list)
+    retry_counts: dict[str, int] = field(default_factory=dict)
 
     def register_requirement(self, requirement_id: str) -> None:
         if not requirement_id.strip():
@@ -99,6 +101,49 @@ class ExecutionLedger:
 
     def record_failure(self, category: str, error: str, recovery_action: str) -> None:
         self.failures.append({"category": category, "error": error, "recovery_action": recovery_action})
+
+    def record_retry(self, operation_id: str, *, max_attempts: int = 3) -> int:
+        if max_attempts < 1:
+            raise ControlBlocked("max_attempts must be positive.")
+        count = self.retry_counts.get(operation_id, 0) + 1
+        if count > max_attempts:
+            raise ControlBlocked(f"Retry limit reached for {operation_id}: {max_attempts}")
+        self.retry_counts[operation_id] = count
+        return count
+
+    def snapshot(self) -> str:
+        payload = {
+            "run_id": self.run_id,
+            "requirement_status": self.requirement_status,
+            "workstreams": [{
+                "workstream_id": w.workstream_id, "objective": w.objective,
+                "dependencies": list(w.dependencies), "state": w.state.value,
+                "output_ref": w.output_ref, "evidence_refs": w.evidence_refs,
+            } for w in self.workstreams.values()],
+            "checkpoints": self.checkpoints, "failures": self.failures,
+            "retry_counts": self.retry_counts,
+        }
+        return json.dumps(payload, sort_keys=True)
+
+    @classmethod
+    def restore(cls, serialized: str) -> "ExecutionLedger":
+        try:
+            data = json.loads(serialized)
+            ledger = cls(run_id=data["run_id"])
+            ledger.requirement_status = dict(data["requirement_status"])
+            ledger.workstreams = {
+                item["workstream_id"]: Workstream(
+                    item["workstream_id"], item["objective"],
+                    tuple(item["dependencies"]), WorkstreamState(item["state"]),
+                    item.get("output_ref"), list(item.get("evidence_refs", [])),
+                ) for item in data["workstreams"]
+            }
+            ledger.checkpoints = list(data["checkpoints"])
+            ledger.failures = list(data["failures"])
+            ledger.retry_counts = dict(data.get("retry_counts", {}))
+            return ledger
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise ControlBlocked(f"Invalid execution checkpoint: {exc}") from exc
 
     def assert_releasable(self) -> None:
         incomplete = {k: v for k, v in self.requirement_status.items() if v not in {"PASS", "NOT_APPLICABLE"}}
