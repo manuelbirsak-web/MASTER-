@@ -2,7 +2,7 @@ from master_core.copilot_adapter import CopilotInvocation, CopilotMasterAdapter
 from master_core.vnext_runtime import CriticRecord, Status, ValidationRecord
 
 def validate(state):
-    return [ValidationRecord("artifact exists", "PASS", "artifact", "artifact")]
+    return [ValidationRecord("artifact exists", "PASS", "artifact", "artifact", evidence=("copilot-test:artifact",))]
 
 def critic(state):
     return CriticRecord(status="PASS")
