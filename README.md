@@ -104,3 +104,10 @@ These controls strengthen orchestration and release evidence without changing pr
 - [Execution Continuity Contract](00_CORE/EXECUTION_CONTINUITY_CONTRACT.md)
 - [Release Evidence Contract](00_CORE/RELEASE_EVIDENCE_CONTRACT.md)
 - [Incident learning: premature stop and artifact integrity](11_LEARNING/incidents/2026-11-13-premature-stop-and-artifact-integrity.md)
+
+
+## Executable continuity controls (vNext 1.5)
+- `master_core/execution_control.py` implements a requirement register, dependency-aware workstreams, serializable checkpoints, bounded retries and file integrity verification.
+- `master_core/vnext_runtime.py` integrates the ledger into the canonical release path; every locked requirement must be evidenced as PASS or NOT_APPLICABLE and the primary workstream must reach RELEASED.
+- Regression coverage: `tests/test_execution_control.py` and `tests/test_execution_continuity.py`.
+- Hosts remain responsible for durable storage of checkpoint snapshots across process restarts and for suppressing user-facing progress messages according to the contract.
