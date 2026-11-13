@@ -13,7 +13,8 @@
     "ai",
     "cost_control",
     "learning",
-    "implementation"
+    "implementation",
+    "execution_control"
   ],
   "properties": {
     "system": {
@@ -299,6 +300,66 @@
           "const": true
         },
         "copilot_cross_runtime_contract_enforced": {
+          "const": true
+        }
+      }
+    },
+    "execution_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "persistent_run_state_required",
+        "requirement_register_required",
+        "autonomous_workstream_decomposition",
+        "continue_until_release_or_blocked",
+        "progress_updates_suppressed_by_default",
+        "checkpoint_and_resume_required",
+        "artifact_integrity_checks_required",
+        "deployment_verification_required",
+        "end_to_end_smoke_tests_required",
+        "retry_recovery_required",
+        "no_unverified_completion_claims",
+        "handoff_requires_explicit_state",
+        "blocker_escalation_only_when_irreversible"
+      ],
+      "properties": {
+        "persistent_run_state_required": {
+          "const": true
+        },
+        "requirement_register_required": {
+          "const": true
+        },
+        "autonomous_workstream_decomposition": {
+          "const": true
+        },
+        "continue_until_release_or_blocked": {
+          "const": true
+        },
+        "progress_updates_suppressed_by_default": {
+          "const": true
+        },
+        "checkpoint_and_resume_required": {
+          "const": true
+        },
+        "artifact_integrity_checks_required": {
+          "const": true
+        },
+        "deployment_verification_required": {
+          "const": true
+        },
+        "end_to_end_smoke_tests_required": {
+          "const": true
+        },
+        "retry_recovery_required": {
+          "const": true
+        },
+        "no_unverified_completion_claims": {
+          "const": true
+        },
+        "handoff_requires_explicit_state": {
+          "const": true
+        },
+        "blocker_escalation_only_when_irreversible": {
           "const": true
         }
       }
