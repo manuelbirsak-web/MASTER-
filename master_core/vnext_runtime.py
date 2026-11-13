@@ -302,10 +302,25 @@ class MasterOrchestrator:
         if failures:
             return self._block(state, "VALIDATION", "mandatory validation did not pass")
 
+        validated_requirements = {record.requirement for record in state.validations}
+        missing_requirements = sorted(set(state.ledger.requirement_status) - validated_requirements)
+        if missing_requirements:
+            return self._block(
+                state, "VALIDATION",
+                f"requirements lack explicit validation records: {missing_requirements}",
+            )
         for record in state.validations:
+            if record.status == "PASS" and not record.evidence:
+                return self._block(
+                    state, "VALIDATION",
+                    f"PASS requires concrete evidence references: {record.requirement}",
+                )
             if record.requirement in state.ledger.requirement_status:
-                state.ledger.set_requirement(record.requirement, record.status,
-                                             record.evidence[0] if record.evidence else f"validation-record:{record.requirement}")
+                state.ledger.set_requirement(
+                    record.requirement,
+                    record.status,
+                    record.evidence[0] if record.evidence else "",
+                )
         state.event("VALIDATION", "PASS", checks=len(state.validations))
         state.ledger.checkpoint("VALIDATION", "complete CRITIC and GUARDIAN gates", f"task:{task.task_id}")
         state.status = Status.CRITIC_REVIEW
