@@ -111,23 +111,9 @@ drop trigger if exists relationship_reassessment_queue on public.relationship_ed
 create trigger relationship_reassessment_queue after insert or update of status on public.relationship_edges
 for each row execute function public.queue_reassessment_after_relationship();
 
-create or replace function public.record_reassessment_queue_audit()
-returns trigger language plpgsql security definer
-set search_path = public, pg_temp
-as $$
-begin
-  if length(trim(coalesce(new.change_rationale,'')))=0 then
-    raise exception 'REASSESSMENT_CHANGE_REQUIRES_RATIONALE';
-  end if;
-  insert into public.audit_events(owner_id,entity_type,entity_id,action,before_state,after_state,rationale,actor_user_id)
-  values(new.owner_id,'reassessment_queue',new.id::text,case when tg_op='INSERT' then 'CREATED' else 'UPDATED' end,
-    case when tg_op='INSERT' then null else to_jsonb(old) end,to_jsonb(new),new.change_rationale,auth.uid());
-  return new;
-end;
-$$;
 drop trigger if exists reassessment_queue_audit on public.reassessment_queue;
 create trigger reassessment_queue_audit after insert or update on public.reassessment_queue
-for each row execute function public.record_reassessment_queue_audit();
+for each row execute function public.record_research_registry_audit();
 
 create or replace function public.validate_reassessment_review_evidence()
 returns trigger language plpgsql
