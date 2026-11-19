@@ -121,11 +121,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           typeof rating.source_text !== "string" || !rating.source_text.trim()) {
         return NextResponse.json({ error: "INVALID_RAW_RATING" }, { status: 400 });
       }
-      const priorRatings = Array.isArray(nextAssessment.raw_ratings)
-        ? nextAssessment.raw_ratings
-        : nextAssessment.raw_rating && typeof nextAssessment.raw_rating === "object"
-          ? [nextAssessment.raw_rating]
-          : [];
+      const priorRatings = [
+        ...(Array.isArray(nextAssessment.raw_ratings) ? nextAssessment.raw_ratings : []),
+        ...(nextAssessment.raw_rating && typeof nextAssessment.raw_rating === "object" ? [nextAssessment.raw_rating] : [])
+      ];
       nextAssessment.raw_ratings = [...priorRatings, {
         value: rating.value,
         scale_max: rating.scale_max,
