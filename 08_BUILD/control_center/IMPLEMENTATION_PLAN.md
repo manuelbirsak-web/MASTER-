@@ -1,33 +1,43 @@
 # Control Center and Evidence Intelligence — Implementation Plan
 
-**Workstream status:** SPECIFICATION CANDIDATE · IMPLEMENTATION NOT STARTED  
+**Workstream status:** PRIVATE APP SCAFFOLD IMPLEMENTED · SECURITY/DEPLOYMENT GATES BLOCKED  
 **Target repositories:** manuelbirsak-web/MASTER- (private governance/runtime) and manuelbirsak-web/nederlands-indie-fotoarchief (public static archive).
 
 ## 1. Repository audit findings (2026-11-19)
-- The public archive is a static HTML site with inline CSS/JavaScript and supporting JSON snapshots.
-- The public site is deployed by GitHub Actions to GitHub Pages from main.
-- Existing checks include HTML/interface contract validation, Python unit tests, inline JavaScript syntax validation, browser end-to-end checks, accessibility checks, and a post-deployment smoke test.
-- The archive contains separate research pages and source/data assets; METHODOLOGY.md already defines source hierarchy, source limitations, classification rules and rights handling.
-- MASTER vNext 1.5.0 already defines separate SOURCE, EVIDENCE, RESOLUTION, VALIDATION, CRITIC, GUARDIAN, provenance and observability contracts.
-- The MASTER data model currently lists the core execution objects but does not yet formalize a typed historical research graph or the separate operator work-item registry.
+- The public archive is a static HTML site deployed to GitHub Pages from main.
+- Existing site validation and archive source assets must remain unchanged.
+- MASTER vNext 1.5.0 defines SOURCE, EVIDENCE, RESOLUTION, VALIDATION, CRITIC, GUARDIAN, provenance and observability contracts.
+- Candidate typed evidence, relationship, dependency and governance schemas are in the stacked specification PR #19.
 
-## 2. Critical hosting constraint
-GitHub Pages is static hosting. A private dashboard or private research status dataset must not be placed in the public Pages artifact. A hidden page or client-side password would not secure it.
+## 2. Implemented in this branch
+- Separate Next.js application scaffold under `08_BUILD/control_center/app`; it is not referenced by the public Pages build.
+- Server-side Supabase session client; email OTP sign-in allowlisted to the configured owner email.
+- Auth callback verifies the authenticated Supabase user ID against CONTROL_CENTER_OWNER_USER_ID; non-owner sessions are signed out.
+- Dashboard renders no private records before owner identity verification.
+- Security response headers and no-index metadata.
+- Dedicated Supabase SQL migration with owner_id scoping, row-level security, owner-only select/insert/update policies, and append-only audit_events table protected against update/delete.
+- Work-item database constraints prevent VERIFIED/CLOSED without completion evidence and WONT_FIX_WITH_REASON without a reason.
+- Dedicated GitHub Actions workflow to install and production-build the application on relevant changes.
+- No real research data or credentials are included.
 
-The authenticated host, identity provider, backend/data store, authorization model, secret management and deployment target must be selected and verified before any private dashboard is published. Until then, the secure dashboard deployment remains BLOCKED. Do not expose internal statuses in the public archive as a workaround.
+## 3. Critical blockers — not released
+- Supabase project has not been provisioned or configured.
+- Owner account UUID/email and encrypted deployment environment variables have not been configured.
+- SQL migration has not been applied to a live database; RLS has not been exercised against real sessions.
+- No private hosting provider has been selected or deployment created.
+- No browser, integration, penetration/security, backup/restore or mobile/desktop acceptance run has been performed.
+- Replit's daily agent credit limit stopped its separate build attempt; the source scaffold is being maintained in this private repository instead.
+- Independent CRITIC and GUARDIAN reviews remain NOT_EXECUTED.
 
-## 3. Delivery sequence
-A — Governance/specification: lock requirements; define typed evidence, graph edge and work-item schemas; add requirement-to-evidence traceability and immutable audit events.
+## 4. Required next sequence
+1. Run the new GitHub Actions app build and repair any failures.
+2. Select/provision a private host and dedicated Supabase project.
+3. Configure owner-only sign-in, redirect allowlist, encrypted secrets, database migration, RLS and backups.
+4. Execute adversarial authorization tests (unauthenticated, wrong user, owner), audit immutability tests and data-leak checks.
+5. Implement CRUD and evidence/identity/relationship/conflict modules against validated APIs.
+6. Import project records only after schema mapping and provenance review; never seed real family data in development.
+7. Keep public publication projection isolated; test that no private statuses, notes, or records enter public builds.
+8. Perform independent CRITIC review and GUARDIAN release gate with evidence before deployment.
 
-B — Current archive baseline: preserve public main; record current tests; inventory public claims, source links, evidence references and research pages; identify existing relationship data and missing links without changing historical conclusions.
-
-C — Evidence graph and resolver: build append-only evidence registry; implement source dependency groups and duplicate/derivative detection; implement entity aliases and candidate identity resolution; implement typed graph relationships with their own evidence and status; add false-positive, false-negative, dependency and relationship-completeness audits; keep numerical confidence disabled until calibration is independently validated.
-
-D — Private Control Center: implement the private operator interface against authenticated APIs; add work queues, evidence/identity/relationship/conflict registers, audit history and filters; enforce server-side authorization on reads and writes; verify private data is absent from public artifacts and public endpoints.
-
-E — Public projection: generate public content only from approved records; retain original source IDs, citations, document links and relevant relationship navigation; prevent internal workflow states and private notes from entering the public build; keep curated public source criticism separate from internal operational status.
-
-F — Release: run schema, unit, integration, adversarial, security, accessibility, browser and deployment tests; perform independent CRITIC review; perform GUARDIAN evidence matrix and release gate; verify the exact deployed commit and private access controls; release only when every mandatory requirement has evidence.
-
-## 4. No silent scope reduction
-If an external authentication/backend capability is unavailable, report the precise blocker and keep the private dashboard unpublished. Do not replace it with a public or weakly protected static page.
+## 5. Release rule
+Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN gates pass, the Control Center remains BLOCKED for production. A source scaffold or green compile is not a production release.
