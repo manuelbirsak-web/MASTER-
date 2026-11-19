@@ -55,6 +55,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("validate_conflict_evidence_references", relationship_lifecycle)
         self.assertIn("queue_reassessment_after_evidence_change", reassessment_migration)
         self.assertIn("queue_reassessment_after_conflict", reassessment_migration)
+        self.assertIn("'RESOLVED'", reassessment_migration)
         self.assertIn("queue_reassessment_after_relationship", reassessment_migration)
         self.assertIn("REASSESSMENT_CLOSURE_REQUIRES_NOTE_AND_EVIDENCE", reassessment_migration)
         self.assertIn("RAW_RATING_HISTORY_IS_APPEND_ONLY", rating_guard)
