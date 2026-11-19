@@ -79,7 +79,7 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 - Added owner- and origin-guarded relationship PATCH API with optimistic concurrency, evidence-reference validation, status validation and mandatory change rationale. Database audit trigger records before/after state.
 - Added relationship review controls to the UI, including counter-evidence and rejection rationale.
 - Added owner-scoped conflict PATCH with optimistic concurrency and validation that resolution evidence exists; prior resolutions are retained in a history array when a later resolution is recorded, and resolution data is not cleared when reopening a conflict.
-- Added PostgreSQL integration coverage for contested relationship constraints and static contract checks for relationship/conflict review APIs.
+- Added PostgreSQL integration coverage for contested relationship constraints and rejection of orphaned/cross-owner graph and conflict references, plus static contract checks for relationship/conflict review APIs.
 
 
 ## 9. Current implementation boundary (2026-11-19)
