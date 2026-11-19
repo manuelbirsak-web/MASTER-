@@ -34,6 +34,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         relationship_lifecycle = (MIGRATIONS / "003_relationship_lifecycle.sql").read_text()
         reassessment_migration = (MIGRATIONS / "004_reassessment_queue.sql").read_text()
         rating_guard = (MIGRATIONS / "005_raw_rating_history_guard.sql").read_text()
+        graph_guard = (MIGRATIONS / "006_graph_history_guard.sql").read_text()
         for table in ("work_items", "audit_events"):
             self.assertIn(f"alter table public.{table} enable row level security", baseline)
         for table in ("evidence_objects", "relationship_edges", "source_dependency_groups"):
@@ -61,6 +62,10 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("INVALID_RAW_RATING_OBSERVATION", rating_guard)
         self.assertIn("guard_evidence_provenance_arrays", rating_guard)
         self.assertIn("EVIDENCE_PROVENANCE_ENTRIES_CANNOT_BE_REMOVED", rating_guard)
+        self.assertIn("RELATIONSHIP_EVIDENCE_IS_APPEND_ONLY", graph_guard)
+        self.assertIn("DEPENDENCY_PROVENANCE_IS_APPEND_ONLY", graph_guard)
+        self.assertIn("CONFLICT_RESOLUTION_HISTORY_IS_APPEND_ONLY", graph_guard)
+        self.assertIn("CONFLICT_POSITION_STATEMENT_IS_IMMUTABLE", graph_guard)
         evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
         self.assertIn("statusByType", evidence_api)
         self.assertIn("user.id === ownerId", evidence_api)
