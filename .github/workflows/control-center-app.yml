@@ -29,5 +29,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Static security contract tests
+        run: python -m unittest discover -s ../../../../tests -p 'test_control_center_security_contract.py'
       - name: TypeScript and production build
         run: npm run build
