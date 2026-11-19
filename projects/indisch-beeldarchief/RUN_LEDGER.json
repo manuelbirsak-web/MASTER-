@@ -104,12 +104,12 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "ZIP inventory and checksum reviewed; 70/70 mapping explicitly uncertified"
+      "checkpoint": "ZIP SHA-256 verified. Direct visual confirmation: source result 60 (Jacob Marinus Birsak, 22-11-1912) matches CBG screenshot IMG_5150 / code B13337 and original scan NL-HaCBG_1796_B13337.jpg. Source result 27 Hubert Manuel candidate IMG_5038/B13325 is disproved as a direct application match (Francine Rijken applicant; Hubert only related-person card). Source result 33 same name with no DOB remains unresolved; do not merge with row60."
     },
     {
       "id": "IND-WS07",
       "status": "IN_PROGRESS",
-      "checkpoint": "Atjih/Hubert Manuel research context and PDF page-18 Jacobus Marinus lead recorded as separate unresolved evidence"
+      "checkpoint": "PDF page 18 visually confirms separate entry Birsak, Jacobus Marinus, service no. 57511, rank Soldaat (source provenance remains third-party PDFCoffee). Hubert Manuel related-card in CBG screenshot is not a direct application match; identity relationships remain separate hypotheses."
     },
     {
       "id": "IND-WS08",
@@ -132,23 +132,27 @@
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": [
-      44618499521,
-      44618499434
+      44622275303,
+      44622275294
     ],
-    "master_validation_result": "PASS on commit c570f36b15e3bcf272f10e073ae74afa11285515; newest commit acadc21c8bedc4c5dd68272cddf343e84f9d0bcd is awaiting its own checks. These validate documentation only, not MASTER runtime execution or release approval.",
+    "master_validation_result": "Previous commit faac27ed0998ac02c19926a94bed8a24b1d4947d passed MASTER Validation and Copilot Gate; latest commit 44d1b2ee6b0b92b46ddc426f70d2f519a0867ce3 checks are in progress. Documentation gates only, not MASTER runtime or release approval.",
     "public_archive_pr": 3,
-    "public_archive_head": "b80b0a2a7ba9d0a0f039e9ce1e303177469453b1",
+    "public_archive_head": "5ae6bab094e374c636424557ece4b73bb7f16cf8",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "acadc21c8bedc4c5dd68272cddf343e84f9d0bcd",
-    "public_archive_static_run": 44621634814,
-    "public_archive_static_result": "PASS on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1.",
-    "public_archive_browser_run": 44621654212,
-    "public_archive_browser_result": "PENDING on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1.",
+    "master_recovery_latest_commit": "44d1b2ee6b0b92b46ddc426f70d2f519a0867ce3",
+    "public_archive_static_run": 44622100174,
+    "public_archive_static_result": "PASS on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8.",
+    "public_archive_browser_run": 44622100158,
+    "public_archive_browser_result": "IN_PROGRESS on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
-    "vercel_preview": "previewDeploymentsDisabled=true submitted via Vercel connector. Vercel deployment inventory showed no preview for head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1; old previews remain. Project details still show historical deployment/domain metadata; full effect not independently confirmed."
+    "vercel_preview": "Vercel previewDeploymentsDisabled=true was submitted. Vercel inventory after newest public PR head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 showed no new preview after bff6ebc... Older preview deployments remain; none deleted. The same no-preview result is to be checked after head 5ae6bab...",
+    "passport_positive_case": "Result position 60 -> Jacob Marinus Birsak, DOB 22-11-1912 -> CBG B13337 -> scan NL-HaCBG_1796_B13337.jpg; visually confirmed on screenshot and original scan.",
+    "passport_false_positive_case": "Result position 27 Hubert Manuel -> candidate IMG_5038/B13325 is not his own application; screenshot is Francine Rijken applicant page, Hubert appears only as related-person card; scan B13325 is Francine's.",
+    "passport_unresolved": "Result position 33 Jacob Marinus with no DOB remains unresolved and distinct from result position 60 pending source evidence.",
+    "pdf_page18": "PDF page 18 / printed page 8 visually reads Birsak, Jacobus Marinus; service number 57511; Soldaat. Original source/provenance and relation to Hubert Manuel remain unverified."
   },
   "tool_failures": [
     {
@@ -185,8 +189,15 @@
       "resolution": "Added exact tab/gallery diagnostic logging and changed display thumbnail host from thumb.wikimedia.org to upload.wikimedia.org without changing source links. Await current-head browser audit.",
       "retry_count": 1,
       "status": "CORRECTIVE CHANGE COMMITTED; VALIDATION PENDING"
+    },
+    {
+      "event": "E2E run 44621635030 on head 6a97c5... still timed out in waitForLoadedGallery, outside the first per-tab diagnostic wrapper.",
+      "classification": "test observability gap",
+      "resolution": "Moved the diagnostic state capture into the shared waitForLoadedGallery helper so every gallery wait reports the active view and gallery state. New exact-head run 44622100158 is in progress.",
+      "retry_count": 1,
+      "status": "DIAGNOSTIC IMPROVED; VALIDATION PENDING"
     }
   ],
-  "next_deterministic_action": "Poll browser audit run 44621654212 on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. If it fails, inspect the new tab/gallery diagnostic state, fix the actual failure, then rerun. Inspect Lighthouse JSON and confirm the existing Best Practices threshold passes. After E2E and Lighthouse pass, run/inspect live per-tab retrieval benchmark and require human relevance review.",
-  "updated_at": "2026-11-19T21:45:00+01:00"
+  "next_deterministic_action": "Inspect browser audit run 44622100158 on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8. The shared wait helper now emits state for every timeout. Diagnose actual active view/gallery state, then inspect Lighthouse artifact and verify whether Wikimedia thumbnail cookie issue is resolved by host rewrite. If gates pass, inspect live benchmark and conduct human relevance review.",
+  "updated_at": "2026-11-19T21:47:30+01:00"
 }
