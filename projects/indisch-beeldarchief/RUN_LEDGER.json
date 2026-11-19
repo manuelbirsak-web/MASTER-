@@ -1,0 +1,157 @@
+{
+  "task_id": "IND-ARCHIEF-RECOVERY-2026-11-19-001",
+  "project": "Indisch Beeldarchief / Indonesie",
+  "governing_standard": "MASTER vNext 1.5",
+  "current_stage": "EXECUTION",
+  "overall_status": "IN_PROGRESS",
+  "release_status": "BLOCKED",
+  "route": {
+    "objective": "Recover, consolidate and complete the existing public historical archive and its private research governance without restarting, losing evidence, or adding recurring infrastructure costs.",
+    "constraints": [
+      "Preserve existing work and source bytes.",
+      "Use only the existing public archive repository and private MASTER repository.",
+      "Follow MASTER issue #21: zero-recurring-cost GitHub-native private governance; no separate Control Center, Supabase, Replit, paid hosting or new database.",
+      "Public output contains only reviewed and rights-cleared material.",
+      "Do not merge, deploy, delete or change infrastructure without the relevant gates."
+    ],
+    "required_evidence": [
+      "Complete project conversation and requirement reconciliation",
+      "Exact repository/branch/PR/workflow inventories",
+      "Source-level and file-level provenance/checksums",
+      "Exact-SHA automated test and browser evidence",
+      "Human relevance review for historical image retrieval",
+      "Public/private leak-boundary evidence",
+      "Independent CRITIC and GUARDIAN evidence"
+    ],
+    "unresolved_questions": [
+      "Exhaustive reconciliation of all project chats and prior user decisions is not yet complete.",
+      "The 70 passport search-result positions are not yet individually mapped to verified CBG records/scans.",
+      "The page-18 PDF entry 'Birsak, Jacobus Marinus' / service number 57511 is not yet checked against the original page and archival source; relation to Hubert Manuel Birsak is unknown.",
+      "The precise public site final acceptance scope must be reconciled with all prior project conversations."
+    ],
+    "selected_skills": [
+      "GitHub repository, PR, issue and Actions inspection",
+      "Vercel project inspection (read-only only)",
+      "Python archive inventory, checksums and PDF text extraction",
+      "Historical source/evidence and identity-resolution review",
+      "Web application source and CI failure analysis"
+    ],
+    "selected_agents": {
+      "orchestrator": "NOT_EXECUTED — route prepared from canonical MASTER contracts; no callable MASTER runtime invocation was available in this ChatGPT execution surface.",
+      "specialists": "NOT_EXECUTED as separate agents; relevant domain work was performed directly with connected tools and source inspection.",
+      "critic": "NOT_EXECUTED — mandatory independent review remains blocked.",
+      "guardian": "NOT_EXECUTED — mandatory independent release gate remains blocked."
+    },
+    "required_tools": [
+      "GitHub connector (read/write within existing repositories)",
+      "Vercel connector (read-only project status)",
+      "Project Files and mounted workspace files",
+      "Container/Python for archive and PDF inspection"
+    ],
+    "execution_plan": [
+      "Create and maintain the single private recovery register.",
+      "Reconcile all project decisions and classify competing PR/branch paths.",
+      "Repair the known public archive validation and taxonomy defects.",
+      "Complete source, passport and family identity evidence workstreams.",
+      "Enforce GitHub-native public/private publication controls.",
+      "Complete full website acceptance and release gates."
+    ],
+    "validation_plan": [
+      "MASTER repository CI and schema/gate checks",
+      "Public archive static validation, Python unit tests and JavaScript syntax",
+      "Browser E2E and WCAG checks",
+      "Mobile Lighthouse and payload/network review",
+      "Live retrieval benchmark with human relevance adjudication",
+      "Exact deployed SHA and asset verification",
+      "Independent CRITIC and GUARDIAN reviews"
+    ],
+    "release_conditions": [
+      "All mandatory IND-R requirements PASS or explicitly NOT_APPLICABLE with evidence.",
+      "All public archive workflows pass on the exact release SHA.",
+      "Human relevance benchmark is reviewed; no unsupported historical labels or rights violations remain.",
+      "Private/public leak tests pass.",
+      "All critical source and identity conflicts are resolved or explicitly excluded from publication.",
+      "Independent CRITIC PASS and GUARDIAN RELEASE evidence exist.",
+      "Exact deployed commit, pages URL, assets, interactions and mobile/desktop behavior are verified."
+    ]
+  },
+  "workstreams": [
+    {
+      "id": "IND-WS01",
+      "status": "IN_PROGRESS",
+      "checkpoint": "Initial requirements recovered; exhaustive chat reconciliation pending"
+    },
+    {
+      "id": "IND-WS02",
+      "status": "IN_PROGRESS",
+      "checkpoint": "Two canonical repositories and candidate PR paths inventoried; full branch/diff classification pending"
+    },
+    {
+      "id": "IND-WS03",
+      "status": "IN_PROGRESS",
+      "checkpoint": "Static validator typo, Unicode normalization defect and taxonomy false positives diagnosed; source fixes committed to PR #3; CI pending"
+    },
+    {
+      "id": "IND-WS04",
+      "status": "BLOCKED",
+      "checkpoint": "Human per-tab relevance review not performed; benchmark skipped on prior failed E2E"
+    },
+    {
+      "id": "IND-WS05",
+      "status": "IN_PROGRESS",
+      "checkpoint": "README/METHODOLOGY source and rights boundaries reviewed; full source coverage audit pending"
+    },
+    {
+      "id": "IND-WS06",
+      "status": "IN_PROGRESS",
+      "checkpoint": "ZIP inventory and checksum reviewed; 70/70 mapping explicitly uncertified"
+    },
+    {
+      "id": "IND-WS07",
+      "status": "IN_PROGRESS",
+      "checkpoint": "Atjih/Hubert Manuel research context and PDF page-18 Jacobus Marinus lead recorded as separate unresolved evidence"
+    },
+    {
+      "id": "IND-WS08",
+      "status": "BLOCKED",
+      "checkpoint": "GitHub-native governance selected by issue #21; PR #22 draft; automated leak/projection tests not yet implemented"
+    },
+    {
+      "id": "IND-WS09",
+      "status": "BLOCKED",
+      "checkpoint": "Prior Lighthouse Best Practices failure and 28.8 MiB transfer measured; current browser/Lighthouse rerun pending"
+    },
+    {
+      "id": "IND-WS10",
+      "status": "BLOCKED",
+      "checkpoint": "No independent CRITIC or GUARDIAN execution"
+    }
+  ],
+  "checkpoints": {
+    "master_recovery_branch": "recovery/indisch-beeldarchief-baseline",
+    "master_recovery_pr": 25,
+    "master_recovery_commit": "42abb177ab333af950626b2da4531f98594f8621",
+    "master_validation_runs": [
+      44617655618,
+      44617655503
+    ],
+    "master_validation_result": "PASS for documentation baseline only; not a MASTER runtime execution or release approval",
+    "public_archive_pr": 3,
+    "public_archive_head": "32892177e35d214c2bd74829577b6315e4a3f266",
+    "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
+    "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
+    "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
+    "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138"
+  },
+  "tool_failures": [
+    {
+      "event": "Public archive CI run 44617821634 on intermediate head 56ff4e1bc16f19e98d33c420b0024f3b95159493 failed because the first correction to the static validator still omitted the arrow token.",
+      "classification": "implementation correction",
+      "resolution": "Corrected both assertions to match the exact source expression and committed 32892177e35d214c2bd74829577b6315e4a3f266.",
+      "retry_count": 1,
+      "status": "CORRECTED; new head awaits CI"
+    }
+  ],
+  "next_deterministic_action": "Inspect Actions for public archive head 32892177e35d214c2bd74829577b6315e4a3f266. If no PR workflows start, use the available supported GitHub workflow trigger route or report the permission/tool limitation. Then inspect each exact failing job and continue repair without weakening gates.",
+  "updated_at": "2026-11-19T21:21:30+01:00"
+}
