@@ -57,6 +57,30 @@ def main():
         """, (OWNER,))
         assert conn.execute("SELECT count(*) FROM public.audit_events").fetchone()[0] == 2
         assert conn.execute("SELECT count(*) FROM public.work_items").fetchone()[0] == 1
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id,owner_id,object_type,status,label,aliases,source_refs,evidence_refs,change_rationale)
+            VALUES ('EV-PROVENANCE',%s,'SOURCE','UNASSESSED','Provenance',
+                    '["Hubert Birsak"]'::jsonb,'["SRC-ORIGINAL"]'::jsonb,'["EXCERPT-1"]'::jsonb,
+                    'integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects SET aliases='[]'::jsonb,change_rationale='Remove alias'
+            WHERE id='EV-PROVENANCE'
+        """)
+        conn.execute("""
+            UPDATE public.evidence_objects
+            SET aliases='["Hubert Birsak","H. Birsak"]'::jsonb,
+                source_refs='["SRC-ORIGINAL","SRC-REGISTER"]'::jsonb,
+                evidence_refs='["EXCERPT-1","EXCERPT-2"]'::jsonb,
+                change_rationale='Append provenance references'
+            WHERE id='EV-PROVENANCE'
+        """)
+        assert conn.execute("SELECT jsonb_array_length(aliases),jsonb_array_length(source_refs),jsonb_array_length(evidence_refs) FROM public.evidence_objects WHERE id='EV-PROVENANCE'").fetchone() == (2,2,2)
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects SET source_refs='["SRC-REGISTER"]'::jsonb,
+                change_rationale='Replace source references' WHERE id='EV-PROVENANCE'
+        """)
         expect_db_error(conn, """
             INSERT INTO public.evidence_objects
             (id,owner_id,object_type,status,label,assessment,change_rationale)
