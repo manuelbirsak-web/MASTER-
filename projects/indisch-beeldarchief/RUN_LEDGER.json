@@ -89,12 +89,12 @@
     {
       "id": "IND-WS03",
       "status": "IN_PROGRESS",
-      "checkpoint": "Unicode normalization, token boundaries, explicit KNIL/Bersiap taxonomy, validator assertion, Rijksmuseum cultural vocabulary and Dutch street-scene term corrected in PR #3 branch; static Pages validation/deploy job passed on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; browser audit pending."
+      "checkpoint": "Static Pages validation passes on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. Unicode normalization, token boundaries, KNIL/Bersiap taxonomy, validator, Rijksmuseum culture and street-scene terms corrected. Thumbnail host changed to avoid Wikimedia thumb cookie; awaiting browser/Lighthouse validation."
     },
     {
       "id": "IND-WS04",
-      "status": "BLOCKED",
-      "checkpoint": "Browser audit pending; live per-tab relevance benchmark has not yet run or been human-reviewed."
+      "status": "IN_PROGRESS",
+      "checkpoint": "Browser run 44618283667 on prior head failed with a gallery-load timeout; diagnostic state logging added. Current-head browser run 44621654212 pending. Live benchmark/human relevance review not yet complete."
     },
     {
       "id": "IND-WS05",
@@ -119,7 +119,7 @@
     {
       "id": "IND-WS09",
       "status": "IN_PROGRESS",
-      "checkpoint": "Static validation passed on PR #3 head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; responsive browser/WCAG/Lighthouse run 44618283667 pending."
+      "checkpoint": "Static validation PASS on head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. Prior browser run failed gallery wait; prior Lighthouse Best Practices 77/100 due Wikimedia thumb third-party cookies; thumbnail host change now awaiting current-head audit."
     },
     {
       "id": "IND-WS10",
@@ -137,18 +137,18 @@
     ],
     "master_validation_result": "PASS on commit c570f36b15e3bcf272f10e073ae74afa11285515; newest commit acadc21c8bedc4c5dd68272cddf343e84f9d0bcd is awaiting its own checks. These validate documentation only, not MASTER runtime execution or release approval.",
     "public_archive_pr": 3,
-    "public_archive_head": "bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9",
+    "public_archive_head": "b80b0a2a7ba9d0a0f039e9ce1e303177469453b1",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
     "master_recovery_latest_commit": "acadc21c8bedc4c5dd68272cddf343e84f9d0bcd",
-    "public_archive_static_run": 44618284063,
-    "public_archive_static_result": "PASS on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; deployment job skipped because event was pull_request, as intended.",
-    "public_archive_browser_run": 44618283667,
-    "public_archive_browser_result": "PENDING on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9.",
+    "public_archive_static_run": 44621634814,
+    "public_archive_static_result": "PASS on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1.",
+    "public_archive_browser_run": 44621654212,
+    "public_archive_browser_result": "PENDING on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
-    "vercel_preview": "Existing GitHub/Vercel integration automatically generated preview check/URL for PR #3; no manual deployment or Vercel setting change."
+    "vercel_preview": "previewDeploymentsDisabled=true submitted via Vercel connector. Vercel deployment inventory showed no preview for head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1; old previews remain. Project details still show historical deployment/domain metadata; full effect not independently confirmed."
   },
   "tool_failures": [
     {
@@ -178,8 +178,15 @@
       "resolution": "Added straatbeeld/stadsbeeld and street scene; local Node.js exact-fixture test passed; latest browser CI pending.",
       "retry_count": 1,
       "status": "CORRECTED; latest browser workflow PENDING"
+    },
+    {
+      "event": "Browser audit run 44618283667 timed out waiting for a loaded image after a tab switch; Lighthouse Best Practices remained 77/100 due Wikimedia thumb third-party cookies.",
+      "classification": "browser integration/performance failure",
+      "resolution": "Added exact tab/gallery diagnostic logging and changed display thumbnail host from thumb.wikimedia.org to upload.wikimedia.org without changing source links. Await current-head browser audit.",
+      "retry_count": 1,
+      "status": "CORRECTIVE CHANGE COMMITTED; VALIDATION PENDING"
     }
   ],
-  "next_deterministic_action": "Poll browser audit run 44618283667 on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9. After completion, inspect E2E/WCAG/Lighthouse logs and both artifacts; if PASS, inspect the live per-tab benchmark and require human relevance review; if FAIL, fix the exact cause and re-run the full acceptance path.",
-  "updated_at": "2026-11-19T21:25:30+01:00"
+  "next_deterministic_action": "Poll browser audit run 44621654212 on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. If it fails, inspect the new tab/gallery diagnostic state, fix the actual failure, then rerun. Inspect Lighthouse JSON and confirm the existing Best Practices threshold passes. After E2E and Lighthouse pass, run/inspect live per-tab retrieval benchmark and require human relevance review.",
+  "updated_at": "2026-11-19T21:45:00+01:00"
 }
