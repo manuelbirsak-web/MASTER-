@@ -80,7 +80,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("raw_rating", component)
         self.assertIn("raw_ratings", component)
         self.assertIn("ratingSourceRef", component)
-        self.assertIn("Oorspronkelijke bronwaardering", component)
+        self.assertIn("Bronwaardering", component)
 
     def test_no_service_role_key_in_runtime_source(self):
         for path in (APP / "src").rglob("*"):
