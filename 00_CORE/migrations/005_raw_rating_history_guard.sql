@@ -48,6 +48,8 @@ begin
       if not (old_assessment ? 'raw_ratings') then
         old_count := 1;
         first_new := 1;
+      else
+        first_new := old_count + 1;
       end if;
     end if;
   end if;
