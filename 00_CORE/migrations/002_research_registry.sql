@@ -96,6 +96,33 @@ drop trigger if exists source_dependency_groups_audit on public.source_dependenc
 create trigger source_dependency_groups_audit after insert or update on public.source_dependency_groups
 for each row execute function public.record_research_registry_audit();
 
+
+create table if not exists public.research_conflicts (
+  id text primary key,
+  owner_id uuid not null references auth.users(id) on delete restrict,
+  affected_claim_id text,
+  conflict_statement text not null check (length(trim(conflict_statement)) > 0),
+  position_a jsonb not null check (jsonb_typeof(position_a) = 'object' and jsonb_array_length(coalesce(position_a->'evidence_refs','[]'::jsonb)) > 0),
+  position_b jsonb not null check (jsonb_typeof(position_b) = 'object' and jsonb_array_length(coalesce(position_b->'evidence_refs','[]'::jsonb)) > 0),
+  status text not null check (status in ('OPEN','UNDER_REVIEW','RESOLVED','UNRESOLVED','BLOCKED','SUPERSEDED')),
+  resolution jsonb,
+  change_rationale text not null check (length(trim(change_rationale)) > 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.research_conflicts enable row level security;
+drop policy if exists owner_read on public.research_conflicts;
+create policy owner_read on public.research_conflicts for select using (auth.uid() = owner_id);
+drop policy if exists owner_insert on public.research_conflicts;
+create policy owner_insert on public.research_conflicts for insert with check (auth.uid() = owner_id);
+drop policy if exists owner_update on public.research_conflicts;
+create policy owner_update on public.research_conflicts for update using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+drop trigger if exists research_conflicts_audit on public.research_conflicts;
+create trigger research_conflicts_audit after insert or update on public.research_conflicts
+for each row execute function public.record_research_registry_audit();
+create index if not exists research_conflicts_owner_status on public.research_conflicts(owner_id,status);
+
 create index if not exists evidence_objects_owner_type_status on public.evidence_objects(owner_id,object_type,status);
 create index if not exists relationship_edges_owner_type_status on public.relationship_edges(owner_id,edge_type,status);
 create index if not exists dependency_groups_owner_assessment on public.source_dependency_groups(owner_id,independence_assessment);
