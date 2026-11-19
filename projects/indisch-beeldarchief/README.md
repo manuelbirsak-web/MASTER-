@@ -709,7 +709,7 @@ Automated E2E tests now assert the family section is the first/default tab, disp
 At the latest checkpoint (2026-11-19), the connected GitHub integration can read workflows, commits, check-runs, jobs and logs, and can commit files/update PRs. It does **not** expose a `workflow_dispatch` or `repository_dispatch` action.
 
 Observed:
-- Exact-head Actions query for public PR #3 head `54b49f78e012424dd5f1bf0e23f17cd1f24216e2` returned zero workflow runs.
+- Exact-head Actions query for public PR #3 head `985190d7d5b662bd394656e5ea22a26c04398163` returned zero workflow runs (the earlier head `54b49f78e012424dd5f1bf0e23f17cd1f24216e2` also returned zero).
 - Exact-head check-runs returned only the inherited Vercel Preview Comments check; no GitHub Actions check.
 - The PR is configured for `pull_request` and `workflow_dispatch` in its workflow files. A brief ready-for-review → draft transition did not trigger Actions; the PR remains draft.
 - Earlier Actions runs on older commits exist, but they do not validate the latest source or E2E changes.
