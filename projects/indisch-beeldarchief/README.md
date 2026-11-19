@@ -804,7 +804,7 @@ The corrected implementation was copied to `feature/indisch-archive-final-valida
 
 - Exact current head: `090d5a62c62e3b57108cb8384d65597e6f311b92`
 - Static GitHub Pages workflow run `44626949007`: PASS (deployment step succeeded; this is not a production release).
-- Browser/WCAG/Lighthouse workflow run `44626949055`: PENDING at last poll.
+- Browser/WCAG/Lighthouse workflow run `44626983336` on branch `feature/indisch-archive-final-validation`: PENDING at last poll. The earlier run `44626949055` on the superseded branch was cancelled.
 - Previous browser run `44626540523` failed because the test returned from the genealogy page to the family-first landing view and immediately waited for the archive gallery. The current E2E now explicitly selects the archive overview before waiting.
 - The Java default-view validator failure from run `44626540571` is corrected in the current head: `view='family', place='all'`.
 - The live benchmark step now runs with `if: always()` so its artifact can be produced even if browser assertions fail. The previous run had no benchmark artifact because the step was skipped after E2E failure.
