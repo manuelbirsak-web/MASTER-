@@ -312,3 +312,25 @@ Required repair:
 6. Rerun Python tests, JavaScript syntax, full browser/WCAG checks, Lighthouse and live-source benchmark on the exact repaired SHA.
 
 The reproduction confirms the normalizer defect; no source fix has yet been committed.
+
+
+## 12. MASTER Orchestrator route and execution checkpoint
+
+This project route is structured against `06_ORCHESTRATOR/ROUTING_CONTRACT.md` and the mandatory execution-continuity/release-evidence contracts.
+
+- **task_id:** `IND-ARCHIEF-RECOVERY-2026-11-19-001`
+- **objective:** recover, consolidate and complete the existing public archive and private research governance without restarting, losing evidence or adding recurring infrastructure costs.
+- **constraints:** preserve all work and source bytes; use the two existing repositories; follow issue #21; maintain public/private separation; no unauthorized merge, deployment, deletion or infrastructure change.
+- **required evidence:** complete project requirement reconciliation, repository/branch/PR/workflow inventory, source checksums/provenance, exact-SHA tests, human relevance review, public/private leak evidence, independent CRITIC and GUARDIAN.
+- **unresolved questions:** exhaustive chat reconciliation; 70 passport result mapping; original source verification of PDF page-18 Birsak entry; final acceptance details from all prior project conversations.
+- **selected skills/routes:** GitHub repository/PR/Actions inspection; Vercel read-only inventory; Files/container/Python source inventory; historical evidence and identity-resolution review; web application/CI failure analysis.
+- **required tools:** existing GitHub connector, Vercel connector read-only, Project Files and container/Python. No new hosting/database/dashboard is required.
+- **validation plan:** MASTER repository CI; public site static/unit/JS checks; browser/WCAG; mobile Lighthouse; live retrieval benchmark with human review; exact deployment/asset checks; independent CRITIC and GUARDIAN.
+- **release conditions:** all mandatory IND-R requirements evidenced; all required workflows pass on exact release SHA; human relevance review complete; public/private leak checks pass; critical source conflicts resolved or excluded from publication; CRITIC PASS; GUARDIAN RELEASE; exact deployed revision and browser behavior verified.
+
+### Execution honesty / capability boundary
+
+The MASTER ORCHESTRATOR, CRITIC and GUARDIAN are mandatory in the canonical contract. In this ChatGPT execution, I inspected the canonical contracts and constructed this structured route, used the connected GitHub/Vercel tools, and recorded evidence. **I did not invoke the MASTER runtime or a separate ORCHESTRATOR agent, and I did not execute independent CRITIC or GUARDIAN agents.** The MASTER Validation and MASTER Copilot Gate GitHub Actions passing on this documentation branch validate repository/documentation gates only; they do not prove an ORCHESTRATOR run or release approval. These missing independent executions remain BLOCKED and must not be simulated or claimed.
+
+The durable machine-readable checkpoint is `projects/indisch-beeldarchief/RUN_LEDGER.json`. It records the task ID, route, requirement/workstream states, exact commits/run IDs, tool failure/recovery, and next deterministic action. Update it after each material state transition and re-read the authoritative GitHub state before resuming.
+
