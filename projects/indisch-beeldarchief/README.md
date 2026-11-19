@@ -388,3 +388,36 @@ Automated workflow status:
 
 The existing GitHub/Vercel app integration automatically returned a successful “Vercel Preview Comments” check and a preview URL for PR #3 branch commits. This is an automatic preview side effect; no manual Vercel deployment command or settings change was made. The preview is not proof of production release. The Vercel project previously reported `live: false` and SSO protection enabled. The inherited automatic preview integration is an unresolved deviation from the GitHub-native/no-Vercel project decision and must be reconciled before final release. Do not change or disconnect it without a controlled impact review.
 
+
+
+## 14. Earlier project vision recovered from prior conversations
+
+A further project-history retrieval on 2026-11-19 surfaced the following user-originated requirements and preferences from the 2026-11-12 project conversation. These must be reconciled with the live implementation and carried forward; they are not optional merely because they were not all present in the repository README.
+
+### 14.1 Explicit user requirements
+
+| ID | User-originated requirement | Current evidence / gap |
+|---|---|---|
+| IND-R014 | Build a public archive to discover the broadest possible set of photographs relating to all Nederlands-Indië, not just a narrow family collection. | Current sources are bounded snapshots/live APIs; coverage is not exhaustive. Build a source coverage matrix and disclose gaps. |
+| IND-R015 | Provide a distinct Java section. | Existing Java tab and place facets are present; full city coverage and query relevance still require tests. |
+| IND-R016 | Give Bandoeng/Bandung additional depth and prominence. | Existing Bandoeng tab and historical place/theme queries exist; validate all requested subtopics and relevance. |
+| IND-R017 | Test performance, functionality, usability, completeness, accuracy and visual quality before delivery. | Historical Actions show Best Practices 77/100 and taxonomy failures; full acceptance remains open. |
+| IND-R018 | Prefer a neutral public URL without the owner's personal GitHub username. | Current URL contains `manuelbirsak-web`. This is an unresolved requirement/architecture conflict with the zero-recurring-cost GitHub-native decision. Do not silently drop it or register a domain; evaluate whether a neutral GitHub organization Pages namespace can meet it without paid services or a new code repository. |
+| IND-R019 | Use available plugins/integrations where they materially improve execution. | GitHub connector used for repository/PR/Actions work; Vercel connector used read-only to inspect inherited project state. Do not add unrelated services. |
+| IND-R020 | Suppress routine interim progress updates and continue working until the requested outcome is ready, unless a genuine blocker requires user input. | Apply execution-continuity contract; maintain checkpoints instead of repeatedly asking the user to coordinate. |
+
+### 14.2 Earlier proposed release scope — approval not yet established
+
+A prior assistant proposed a Release 1.0 feature set including city tabs for Bandoeng, Batavia, Buitenzorg, Semarang, Soerabaja, Djokja, Malang and other Java locations; Bandoeng themes such as Bragaweg, Dago, alun-alun, Technische Hoogeschool, station and 1946; KNIL/military/Bersiap/independence/society topics; search, filters, pagination and favorites; source metadata and research links.
+
+Treat this as a candidate specification, not as an explicit user-approved requirement until the original user turn/approval is verified. The Java and Bandoeng scope is supported by the user's explicit earlier request and is mandatory; the full list of city/topic facets and especially favorites require confirmation from the original conversation before they are locked as must-have acceptance criteria.
+
+### 14.3 Neutral URL versus zero recurring cost
+
+This is a real unresolved requirement conflict:
+- User preference: neutral URL without a personal username.
+- Current governing technical decision: zero recurring cost and existing GitHub-native architecture.
+- Current Pages URL includes the personal username.
+
+The recovery workstream must evaluate a neutral GitHub organization Pages namespace or another no-recurring-cost route before considering any paid domain or host. No organization transfer, domain purchase, repository rename or DNS change is authorized until impact and feasibility are documented. The requirement remains OPEN, not waived.
+
