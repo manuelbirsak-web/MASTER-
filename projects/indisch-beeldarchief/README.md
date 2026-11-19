@@ -493,3 +493,15 @@ The Vercel project was an inherited automatic preview destination, inconsistent 
 - Static Pages workflow run `44621634814`: PASS on that exact head; PR event means Pages deployment/smoke are skipped.
 - Browser audit run `44621654212`: pending at the time this checkpoint was written.
 - Earlier diagnostic browser run `44621635030` targets the immediately preceding head and must not be used to approve the current head.
+
+
+### 5.2.1 Original page image inspection — Birsak entry
+
+The PDF's actual scanned page image was rendered and visually inspected (PDF page 18; printed page number 8). The entry is legible in the source image as:
+
+- Name: **Birsak, Jacobus Marinus**
+- Stamboeknummer: **57511**
+- Rank: **Soldaat**
+
+This upgrades the transcription from OCR-only to a visually verified reading of the supplied PDF page. It does **not** upgrade the document's provenance/authenticity, because the supplied file is a third-party PDFCoffee copy and the original archival publication/title/holding institution have not yet been identified. It also does **not** establish that Jacobus Marinus is the same person as Hubert Manuel Birsak. Keep this as a separate PERSON candidate and search for the original register, service file, personal card, or other primary records that can establish identity, dates and relationships.
+
