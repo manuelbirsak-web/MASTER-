@@ -96,7 +96,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("RESOLUTION_EVIDENCE_REFERENCE_NOT_FOUND", conflict_review)
         self.assertIn("history.push", conflict_review)
         audit_findings_api = (APP / "src" / "app" / "api" / "audit" / "findings" / "route.ts").read_text()
-        self.assertIn('request.headers.get("origin")', audit_findings_api)
+        self.assertIn('req.headers.get("origin")', audit_findings_api)
         self.assertIn("POSSIBLE_DUPLICATE_ENTITY", audit_findings_api)
         self.assertIn("POTENTIAL_UNSUPPORTED_CLAIM", audit_findings_api)
         self.assertIn("POTENTIAL_UNLINKED_EVIDENCE", audit_findings_api)
