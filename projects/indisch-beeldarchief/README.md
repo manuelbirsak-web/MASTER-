@@ -1,0 +1,219 @@
+# Indisch Beeldarchief — project recovery and completion register
+
+**Project key:** IND-ARCHIEF  
+**Status:** RECOVERY / BASELINE IN PROGRESS  
+**Governance:** MASTER vNext 1.5 — mandatory  
+**Canonical private tracker:** [MASTER issue #24](https://github.com/manuelbirsak-web/MASTER-/issues/24)  
+**Last evidence refresh:** 2026-11-19  
+**This document is private.** Do not copy it or its contents into the public archive.
+
+## 1. Purpose and operating rule
+
+Recover and complete the existing Indisch Beeldarchief / Indonesie project without restarting, duplicating systems, losing source material, or creating additional infrastructure.
+
+The user's intended outcome is a reliable, visually coherent, accessible, mobile-friendly and useful public historical research website, supported by rigorous private research and evidence management. The project must preserve historical uncertainty, source provenance, original files and image-rights restrictions. The public site must prefer no result over a misleading result.
+
+This register is the single private project index. All project work must be linked to issue #24 and decomposed into evidence-backed work items. A status change requires evidence. No item is complete because a draft, branch, successful build or generated candidate exists.
+
+## 2. Governing architecture and decisions
+
+### 2.1 Canonical authority
+
+- MASTER vNext 1.5 in `manuelbirsak-web/MASTER-` is the canonical governance implementation.
+- Mandatory pipeline: DISCOVER → SOURCE → EVIDENCE → RESOLUTION → SPECIFICATION → SKILL_SELECTION → ORCHESTRATION → EXECUTION → BUILD → VALIDATION → CRITIC → GUARDIAN → RELEASE → PROVENANCE → OBSERVABILITY → CONTROLLED_LEARNING.
+- Apply `00_CORE/EXECUTION_CONTINUITY_CONTRACT.md` and `00_CORE/RELEASE_EVIDENCE_CONTRACT.md`.
+- Use requirement IDs, dependency-aware workstreams, durable checkpoints, bounded recovery and exact-SHA evidence.
+- Missing mandatory evidence is NOT_TESTABLE and blocks release. CRITIC and GUARDIAN may not be claimed unless their independent execution evidence exists.
+
+### 2.2 Architecture decision: zero-cost GitHub-native private governance
+
+MASTER issue #21 is the current governing project decision:
+
+- The private MASTER repository is the sole private governance workspace.
+- GitHub Issues and structured private repository records manage backlog, evidence, identity hypotheses, relationships, conflicts, audit notes, validation and release decisions.
+- The public archive repository contains only approved public content.
+- Public content must be generated through an explicit reviewed publication boundary.
+- Do not provision a separate Control Center, Replit, Supabase, paid hosting, another database or a new dashboard.
+- Zero recurring infrastructure cost is a hard constraint.
+- Existing Vercel resources may be inventoried read-only, but are not the approved project architecture and must not be changed as part of recovery.
+
+This decision supersedes earlier candidate plans to deploy a separate private Control Center, unless the user explicitly changes the governing decision through normal MASTER change control.
+
+### 2.3 Repositories
+
+| Role | Repository | Visibility | Verified purpose |
+|---|---|---|---|
+| Public archive | `manuelbirsak-web/nederlands-indie-fotoarchief` | Public | Static HTML/CSS/JavaScript archive on GitHub Pages |
+| Governance and private research | `manuelbirsak-web/MASTER-` | Private | Canonical MASTER runtime, specifications, private project register and GitHub-native work tracking |
+
+Do not create another repository for this project.
+
+## 3. User requirements recovered so far
+
+The following requirements are supported by the project README/METHODOLOGY and prior project context. They are initial requirements, not proof that every prior conversation has been exhaustively reconciled.
+
+| ID | Requirement | Acceptance evidence | Status |
+|---|---|---|---|
+| IND-R001 | Preserve the existing project and all valuable work; do not restart or silently discard material. | Repository/branch/file inventory, source hashes, change-impact review. | IN_PROGRESS |
+| IND-R002 | Public site is a useful research start point for historical imagery about Nederlands-Indië and the Indonesian archipelago, with particular attention to Java/Bandoeng, KNIL/military history, daily life and decolonisation. | Coverage matrix, tested navigation and content review. | BASELINED |
+| IND-R003 | Default image period is 1800–1959; relevant undated images may remain when source context supports relevance. Never invent a date. | Automated date/metadata rules and sampled source review. | BASELINED |
+| IND-R004 | Remove irrelevant, modern or incorrectly classified image results; wider queries alone are not success. Prefer no result over misleading results. | Per-tab relevance benchmark, false-positive/false-negative review and documented precision. | BLOCKED_BY_REVIEW |
+| IND-R005 | Distinguish KNIL from generic military; assign KNIL only from explicit source evidence or recognized full-name variants. | Positive/negative classification tests and source-level audit. | BASELINED |
+| IND-R006 | Use Bersiap only where the individual source description explicitly says Bersiap; do not infer it from date, location or generic violence. | Positive/negative classification tests. | BASELINED |
+| IND-R007 | Preserve source hierarchy, provenance, source wording, uncertainty and original bytes; never silently merge people, dates, places, units or relationships. | Evidence register, source locators, append-only history and review evidence. | IN_PROGRESS |
+| IND-R008 | Enforce image rights per digital image/source. CNE is not permission; metadata-only records must not display thumbnails. | Rights allowlist tests and deployed asset inspection. | BASELINED |
+| IND-R009 | Public website must be checked for load speed, functionality, usability, completeness, accuracy, visual quality, accessibility and responsive behavior. | Exact-SHA CI, browser, WCAG, Lighthouse and manual acceptance records. | BLOCKED |
+| IND-R010 | Keep private work, unresolved hypotheses, personal notes and internal audit states out of public HTML, JavaScript, metadata, assets and workflow artifacts. | Automated leak/projection tests and build-artifact inspection. | NOT_IMPLEMENTED |
+| IND-R011 | Maintain private, traceable research for Birsak family records, including Atjih and Hubert Manuel Birsak. Investigate user-identified spelling variants Herbert/Bert without assuming identity; “Wilbert” is not an established alias and its origin remains to be evidenced. | Primary-source citations, separate identity hypotheses, counter-evidence and user-visible uncertainty. | IN_PROGRESS |
+| IND-R012 | Keep source scans, passport applications, family images and archival documents intact; exact duplicates may be identified but not silently deleted. | File inventory, SHA-256 manifests, duplicate report and preservation checks. | IN_PROGRESS |
+| IND-R013 | Do not publish a completion claim until all mandatory requirements have PASS/NOT_APPLICABLE evidence and independent CRITIC/GUARDIAN release evidence. | MASTER requirement-to-evidence matrix and release record. | NOT_STARTED |
+
+## 4. Verified technical baseline
+
+### 4.1 Public archive repository
+
+- Repository: `manuelbirsak-web/nederlands-indie-fotoarchief`
+- Default branch: `main`
+- Public URL: https://manuelbirsak-web.github.io/nederlands-indie-fotoarchief/
+- Implementation: static HTML, CSS and vanilla JavaScript; GitHub Pages.
+- Existing sources described by the repository:
+  - Wikimedia Commons live API search.
+  - Nationaal Archief metadata snapshot: 4,000 records as at 2026-11-13; CNE in the linked-data snapshot and therefore metadata-only in the public gallery.
+  - Rijksmuseum snapshot: 229 photo objects as at 2026-11-13; 215 with explicit image-level Public Domain Mark 1.0 or CC0 1.0, 14 metadata-only.
+  - KNIL armament metadata index: 136 source records / 107 unique descriptions; the categories are search aids, not independent visual identification.
+  - Seven public content tabs.
+  - KITLV, Utrechts Archief, NIMH, Wereldmuseum, Het Nieuwe Instituut, Europeana, Delpher and Atlas of Mutual Heritage are documented as external research entry points, not integrated data sources.
+- The repository explicitly says this is a growing research start catalogue, not a complete national image inventory.
+- Existing README and `METHODOLOGY.md` are authoritative project baselines for scope, source hierarchy, date handling, classification, rights and limitations.
+
+### 4.2 Public archive pull request and failing checks
+
+- PR #3: [Improve historical photo search yield and evidence-based categorization](https://github.com/manuelbirsak-web/nederlands-indie-fotoarchief/pull/3)
+- State: OPEN / DRAFT; 20 commits.
+- Base: `main` at `6c86363a39dbbe1ccf134546e10afb86ced8ee05`.
+- Head: `feature/search-effect-and-classification` at `5a12ba15cf307e36972c493cca06db5e3b6a4e63`.
+- Scope includes multi-cluster retrieval, deduplication, metadata normalization, evidence-based multi-label classification and a live per-tab benchmark.
+- Human relevance review is explicitly required before this PR can support a full-goal release claim.
+
+Latest inspected Actions runs for the PR head:
+- Run `43572283001`, “Deploy static site to GitHub Pages”: FAILED at `Validate HTML structure and archive interface contracts`; Python compile, unit tests and JavaScript syntax were skipped; deploy and smoke jobs were skipped.
+- Run `43572283006`, “Browser, accessibility and Lighthouse audit”: FAILED at responsive browser/WCAG checks and mobile Lighthouse. The live historical retrieval benchmark step was skipped.
+- These results are release blockers. The exact failure logs and current head must be rechecked before fixing; do not assume the failure cause.
+
+### 4.3 MASTER implementation candidates
+
+- Issue #21: [Zero-cost GitHub-native governance decision](https://github.com/manuelbirsak-web/MASTER-/issues/21). This is the governing architecture decision.
+- PR #22: [GitHub-native governance implementation](https://github.com/manuelbirsak-web/MASTER-/pull/22). OPEN / DRAFT, based on `main`. It adds the governance document and work-item issue template but does not yet implement automated leak scanning, public projection validation, configured labels or independent CRITIC/GUARDIAN execution.
+- PR #20: [Private Control Center scaffold](https://github.com/manuelbirsak-web/MASTER-/pull/20). CLOSED, unmerged; historical candidate only.
+- PR #23: [Evidence review workflows](https://github.com/manuelbirsak-web/MASTER-/pull/23). OPEN / DRAFT, but based on `feature/private-control-center-app`, not `main`. Its isolated CI passed on the tested code head. It explicitly does not prove live Supabase/RLS, production hosting, browser/mobile acceptance, backup/restore or independent CRITIC/GUARDIAN. It belongs to the Control Center route and is not the selected architecture under issue #21.
+- Do not merge #22 or #23 merely to clear the backlog. First inspect their complete diffs, branch ancestry, reusable code and implications. Preserve the history and classify the work.
+
+### 4.4 Vercel read-only inventory
+
+- A Vercel project named `nederlands-indie-fotoarchief` exists.
+- Its reported state was `live: false`; its latest deployment had `readyState: READY` and target `production`.
+- SSO protection was enabled for deployments except custom domains.
+- This is not evidence that the public GitHub Pages site is down, nor that Vercel is required. The zero-cost GitHub-native decision governs. No Vercel settings, deployments, domains or protections were changed.
+
+## 5. Uploaded source material — preservation inventory
+
+### 5.1 Passport-application ZIP
+
+File: `Paspoortaanvragen_COMPLEET_v5.zip`  
+SHA-256: `8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570`  
+Compressed size observed in workspace: approximately 211 MB.  
+Archive entries: 170; total uncompressed size: 228,125,952 bytes.
+
+The ZIP contains 83 JPG, 71 PNG, 11 CSV, 4 TXT and 1 JPEG entries. Its included reports state:
+- 70 original search-result positions; 49 later text rows repeat positions 22–70.
+- A separate Victor Birsak request is not a passport application and is not counted among the 70.
+- 80 screenshot/OCR items (73 IMG images plus seven named CBG detail-page screenshots).
+- 75 scan files; 52 unique scan byte contents by SHA-256; 23 extra byte-identical copies retained.
+- 48 unique registration codes in the screenshot/scan mapping.
+- No scan file in this ZIP for B13309, B13339 and H13583; the report says the CBG pages state no scan is visible for privacy reasons.
+- Three files have no reliable passport registration code: IMG_5037.jpg (family dossier DOSSNL064488), IMG_5043.PNG (Mynle Adeline Schryn; cropped detail page, code not visible), and IMG_7918.jpeg (unidentified historical form).
+- Relationships copied from visible CBG detail pages are recorded in the report; spelling differences remain unnormalized.
+- All 70 source rows have candidate screenshot matches in `KOPPELING_70_RESULTATEN_KANDIDATEN.csv`, but these are explicitly unconfirmed candidates.
+- The included progress report explicitly says 70/70 person-to-registration mapping is NOT certified and that filename-to-scan mapping is not a manual content review of every scan.
+
+Preservation rule: retain the original ZIP and all internal duplicate copies. Do not replace it with an extracted/normalized derivative. Any future manifest or corrected index must point back to the original archive path and checksum.
+
+### 5.2 Prisoner-list PDF
+
+File: `pdfcoffee.com_nederlandsche-krijgsgevangenen-pdf-pdf-free.pdf`  
+SHA-256: `ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138`  
+Observed: 44 pages, approximately 9 MB.
+
+A text extraction found on PDF page 18 the OCR line:
+- “Birsak, Jacobus Marlnus” (OCR may misread the surname/given name)
+- service number 57511
+- rank “Soldaat”
+
+This is a research lead only. The original PDF page image, archival provenance, exact spelling and the relation (if any) to Hubert Manuel Birsak must be independently checked. Do not conflate this entry with Hubert Manuel Birsak (born 09-05-1908), or with any other Birsak person, without primary-source evidence. The PDF was obtained from a third-party PDFCoffee-named source; publication rights and original source provenance are unverified. Do not republish the PDF.
+
+### 5.3 Loose image uploads
+
+Additional image files are present in the current project workspace, including scans/images named:
+- `NL-HaNA_2.13.108_13_0030.jpeg`
+- `NL-HaNA_2.13.108_13_0031.jpeg`
+- `IMG_4160.png`, `IMG_4161.png`
+- `IMG_5107.jpeg`, `IMG_5108.jpeg`, `IMG_5110.jpeg`
+- `IMG_7918.jpeg`, `IMG_7919.jpeg`, `IMG_7922.jpeg`, `IMG_7923.jpeg`
+- Additional project attachment `1C4B7FA6-A835-46AE-93A2-6DF6094C8A26.png`
+
+These files have not yet been individually content-reviewed or mapped to archival records in this recovery pass. Keep original bytes and filenames; no automatic person assignment or public upload.
+
+## 6. Workstream register
+
+Statuses: NOT_STARTED / IN_PROGRESS / BLOCKED / PASS / NOT_APPLICABLE. “PASS” requires evidence and reviewer.
+
+| ID | Workstream | Dependencies | Deliverable / acceptance |
+|---|---|---|---|
+| IND-WS01 | Complete project/chat requirements reconciliation | User project history, README, METHODOLOGY, existing issues | Consolidated requirement register with source and decision provenance; unresolved conflicts surfaced, not guessed. |
+| IND-WS02 | Repository, branch, PR and workflow recovery | GitHub read access | Every active and historical candidate classified; ancestry and diff reviewed; no silent deletion. |
+| IND-WS03 | Diagnose public archive CI failures | IND-WS02 | Root cause for run 43572283001 and 43572283006 tied to exact SHA; fixes and rerun evidence. |
+| IND-WS04 | Search relevance and classification acceptance | PR #3, source benchmark, manual review | Human-reviewed precision/relevance per tab; false-positive and false-negative examples; classification regression tests. |
+| IND-WS05 | Historical source and rights coverage | README, METHODOLOGY, institution records | Source-level coverage and rights matrix; metadata-only boundaries preserved; no claim of collection completeness. |
+| IND-WS06 | Passport-application evidence resolution | ZIP inventory, CBG pages/scans | 70 source positions reconciled; candidate links confirmed/rejected with rationale; 3 no-scan cases and 3 unregistered files tracked; originals preserved. |
+| IND-WS07 | Birsak identity and relationship research | Family uploads, CBG scans, KNIL/interment/transport records, PDF lead | Separate person entities and evidence; primary-source verification; no unsupported merge; Atjih context preserved. |
+| IND-WS08 | Public/private publication boundary | Issue #21, PR #22, archive build workflow | GitHub-native private register; approved public projection; automated leak prevention and build artifact scan. |
+| IND-WS09 | Website UX, responsive, accessibility, performance and visual acceptance | IND-WS03/04 | Exact-SHA tests across desktop/mobile; WCAG and Lighthouse; human usability and visual review; no critical defects. |
+| IND-WS10 | Final release evidence, CRITIC and GUARDIAN | All mandatory workstreams | Requirement-to-evidence matrix; independent CRITIC and GUARDIAN evidence; deployment verification and provenance. |
+
+## 7. Dependency order and release gates
+
+1. **Recovery first:** complete IND-WS01 and IND-WS02. Preserve all branches, PRs and files.
+2. **Restore a green baseline:** IND-WS03. Do not add new functionality while required mainline validation is broken.
+3. **Prove data quality:** IND-WS04, IND-WS05, IND-WS06 and IND-WS07. Keep historical research private until approved.
+4. **Enforce the publication boundary:** IND-WS08. The public site receives only reviewed/approved material.
+5. **Complete product acceptance:** IND-WS09. Include functionality, content completeness, historical accuracy, usability, responsive behavior, accessibility, performance and visual consistency.
+6. **Release:** IND-WS10, only after every mandatory requirement is PASS or explicitly NOT_APPLICABLE and all required independent governance evidence exists.
+
+No Vercel/Supabase/Control Center setup is part of this path under the current zero-cost decision.
+
+## 8. Immediate next actions
+
+- [ ] Read and reconcile all relevant project conversation context and user decisions; mark coverage gaps.
+- [ ] Inventory all branches and full diffs for archive PR #3 and MASTER PRs #20, #22, #23.
+- [ ] Read current workflow logs for the two failed archive Actions runs and reproduce the first failing checks against the exact head SHA.
+- [ ] Check current default-branch commit and workflow state again before any write.
+- [ ] Review the PR #22 issue-template implementation against issue #21 and MASTER vNext 1.5 contracts.
+- [ ] Record a decision matrix for #20/#22/#23; do not merge or close any branch until reusable value and ancestry are understood.
+- [ ] Build a file-level evidence manifest for the uploaded ZIP, PDF and loose images; do not publish them.
+- [ ] Continue through the workstream dependencies and maintain a resumable checkpoint.
+
+## 9. Explicit non-claims and current blockers
+
+- The entire project conversation history has not yet been exhaustively converted into requirements. This is an initial evidence-backed baseline.
+- The full source-to-person mapping of the 70 passport-application results is not certified.
+- The PDFCoffee-named PDF's provenance and reuse rights are not verified.
+- The PDF page-18 Birsak OCR lead is not an identity match.
+- The current public archive PR #3 is not approved; its latest inspected CI/browser checks failed and the relevance benchmark was skipped.
+- The private GitHub-native governance path is not fully implemented; PR #22 is draft and has missing gates.
+- The private Control Center candidate is not production-ready and is not the selected architecture.
+- No current CRITIC or GUARDIAN review has been executed for this recovery.
+- No production release, deployment or end-to-end acceptance is claimed.
+
+## 10. Change control
+
+Update this file only from evidence-backed repository, source, test or user-decision changes. Preserve prior decisions and explain supersession explicitly. Every substantial work item must have a linked GitHub Issue, dependency, exact acceptance criteria, and evidence references. Never mark work complete from a plan, branch name, successful isolated CI or unverified assertion alone.
