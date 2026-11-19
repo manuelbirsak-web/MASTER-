@@ -97,6 +97,9 @@ create trigger work_items_audit_after_write
 after insert or update on public.work_items
 for each row execute function public.record_work_item_audit();
 
+grant select, insert, update on public.work_items to authenticated;
+grant select on public.audit_events to authenticated;
+
 create index if not exists work_items_owner_status_idx on public.work_items(owner_id, status);
 create index if not exists work_items_owner_priority_idx on public.work_items(owner_id, priority);
 create index if not exists audit_events_owner_created_idx on public.audit_events(owner_id, created_at desc);
