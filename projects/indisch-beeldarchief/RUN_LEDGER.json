@@ -90,12 +90,12 @@
     {
       "id": "IND-WS03",
       "status": "IN_PROGRESS",
-      "checkpoint": "Consolidated branch feature/indisch-archive-reconciled is zero behind current main; draft PR #6. Initial static run failed because validator hard-coded home as default; corrected to family default while place remains all in commit 99b0344. Corrected head still requires CI."
+      "checkpoint": "Consolidated current-main branch feature/indisch-archive-final-validation; draft PR #7. Exact head 090d5a62c62e3b57108cb8384d65597e6f311b92. Static workflow run 44626949007 PASS; browser run 44626949055 pending."
     },
     {
       "id": "IND-WS04",
       "status": "IN_PROGRESS",
-      "checkpoint": "PR #6 browser audit run 44626540523 for initial head 71c2ff1 was in progress at last poll; initial static run failed on validator default-view assertion. Current corrected head 99b0344 has not been tested. E2E now checks family first tab, two existing family photos, 14-person caption, 16-person caption, seven CBG records, nav order, links and horizontal overflow."
+      "checkpoint": "PR #7 E2E/WCAG/Lighthouse run 44626949055 pending. Previous run 44626540523 failed because after returning from genealogy page the test waited for archive gallery while default family view was active; corrected E2E explicitly clicks archive overview first. Benchmark step now if:always so artifact should be generated despite E2E failure."
     },
     {
       "id": "IND-WS05",
@@ -120,7 +120,7 @@
     {
       "id": "IND-WS09",
       "status": "IN_PROGRESS",
-      "checkpoint": "Vertical left navigation implemented on desktop and vertical mobile menu, no horizontal scroll. Family first; Paspoortarchief directly before 15e Bataljon; genealogy link restored. Current main content/layout and research pages preserved. PR #6 browser audit pending; static initial run failed and validator fix is on head 99b0344, not yet validated."
+      "checkpoint": "Vertical left nav desktop / vertical mobile; no horizontal overflow; family first; passport archive immediately before 15e Bataljon; genealogy link and main-branch content preserved. PR #7 exact head 090d5a62c62e3b57108cb8384d65597e6f311b92; static workflow PASS, browser workflow pending."
     },
     {
       "id": "IND-WS10",
@@ -134,16 +134,25 @@
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
     "master_validation_result": "NOT_TESTABLE for latest recovery commit; connector does not trigger Actions and no workflow_dispatch operation is exposed. Earlier docs-only validation is not a MASTER runtime execution.",
-    "public_archive_pr": 6,
-    "public_archive_head": "99b034402178e3c717381d4543e7f753bc8296ff",
+    "public_archive_pr": 7,
+    "public_archive_head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "2e8cfe2eee187e0bada2a39be34941162367073e",
-    "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
+    "master_recovery_latest_commit": "1b115b74e7e1593c459226e2614b583bae86c5a6",
+    "public_archive_static_run": {
+      "id": 44626949007,
+      "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+      "conclusion": "success"
+    },
     "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
-    "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
+    "public_archive_browser_run": {
+      "id": 44626949055,
+      "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+      "status": "pending",
+      "conclusion": null
+    },
     "public_archive_browser_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous browser run 44623066286 on 2aeb failed due gallery wait in family view. E2E now asserts family-first landing, 2 images, 14 names, 7 CBG records, external-media consent, and archive-only gallery waits.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted; Vercel deployment inventory shows no new preview deployments after bff6ebc... for later PR #3 commits, including current head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2. Older previews retained, not deleted.",
@@ -166,7 +175,7 @@
     "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
     "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run.",
     "master_runtime_boundary": "MASTER vNext runtime inspected. MasterOrchestrator.route/run, validator evidence requirements, independent CRITIC contract and built-in GuardianReleaseContract identified. This ChatGPT session does not expose a host adapter call to invoke run(); no runtime execution or independent CRITIC/GUARDIAN claimed.",
-    "public_archive_branch": "feature/indisch-archive-reconciled",
+    "public_archive_branch": "feature/indisch-archive-final-validation",
     "public_archive_behind_main": 0,
     "public_archive_static_run_initial": {
       "id": 44626540571,
@@ -189,8 +198,15 @@
     "pr_history": {
       "old_pr3": "CLOSED / SUPERSEDED",
       "temporary_sync_pr5": "CLOSED / UNMERGED",
-      "current_pr6": "OPEN / DRAFT / BASED ON CURRENT MAIN"
-    }
+      "pr6": "CLOSED / SUPERSEDED",
+      "current_pr7": "OPEN / DRAFT / EXACT HEAD 090d5a62c62e3b57108cb8384d65597e6f311b92"
+    },
+    "public_archive_previous_browser_failure": {
+      "run": 44626540523,
+      "head": "71c2ff1c80ed336d40d5f9fc63b155a61610cf56",
+      "cause": "After navigating back from genealogy page, test returned to default family view and waited for archive gallery. Fixed by explicitly clicking overview before gallery wait."
+    },
+    "public_archive_benchmark": "The benchmark step was previously skipped due E2E failure; now configured if:always(). Await PR #7 artifact and manually inspect samples/precision."
   },
   "tool_failures": [
     {
@@ -243,6 +259,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Poll browser audit 44626540523 to completion and inspect exact logs/artifacts. Create a fresh validation PR for corrected public head 99b034402178e3c717381d4543e7f753bc8296ff (close/supersede PR #6 only after new PR is open) to trigger exact-head Actions. Resolve failures. Add IMG_5110.jpeg via a supported binary-upload path. Continue MASTER runtime host integration and exact-head validation; no CRITIC/GUARDIAN/release claims.",
-  "updated_at": "2026-11-19T22:15:30+01:00"
+  "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
+  "updated_at": "2026-11-19T22:17:00+01:00"
 }
