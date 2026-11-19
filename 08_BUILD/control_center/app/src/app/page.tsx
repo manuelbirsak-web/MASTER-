@@ -5,6 +5,7 @@ import AuditHistory from "@/components/audit-history";
 import GraphRegisters from "@/components/graph-registers";
 import ConflictRegister from "@/components/conflict-register";
 import ReassessmentQueue from "@/components/reassessment-queue";
+import AuditFindings from "@/components/audit-findings";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,6 +38,7 @@ export default async function Home() {
     <GraphRegisters />
     <ConflictRegister />
     <ReassessmentQueue />
+    <AuditFindings />
     <AuditHistory />
     <p style={{ marginTop: 32, color: "#f0c674" }}>Status: PRIVATE SCAFFOLD — geen productie-release. Zie implementatieplan voor resterende gates.</p>
   </main>;
