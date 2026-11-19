@@ -12,7 +12,7 @@ export default async function Home() {
   catch { return <main style={{ maxWidth: 760, margin: "10vh auto", padding: 24 }}><h1>Control Center geblokkeerd</h1><p>Authentication backend is not configured. No private data is available.</p></main>; }
 
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) return <main style={{ maxWidth: 760, margin: "10vh auto", padding: 24 }}><h1>MASTER Control Center</h1><p>Geen actieve, geverifieerde sessie. Meld je aan via de beveiligde deployment.</p><p>Status: AUTHENTICATION_REQUIRED</p></main>;
+  if (error || !user) return <main style={{ maxWidth: 760, margin: "10vh auto", padding: 24 }}><h1>MASTER Control Center</h1><p>Geen actieve, geverifieerde sessie. Meld je aan via de beveiligde deployment.</p><p>Status: AUTHENTICATION_REQUIRED</p><p><a href="/login" style={{ color: "#8fb7d9" }}>Eigenaar aanmelden</a></p></main>;
   if (user.id !== ownerId) return <main style={{ maxWidth: 760, margin: "10vh auto", padding: 24 }}><h1>Toegang geweigerd</h1><p>Deze omgeving is uitsluitend toegankelijk voor de aangewezen eigenaar.</p></main>;
 
   const { count: openCount, error: countError } = await supabase.from("work_items").select("*", { count: "exact", head: true }).not("status", "in", '("CLOSED","WONT_FIX_WITH_REASON")');
