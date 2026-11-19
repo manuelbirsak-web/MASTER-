@@ -3,6 +3,7 @@ import WorkItems from "@/components/work-items";
 import EvidenceRegister from "@/components/evidence-register";
 import AuditHistory from "@/components/audit-history";
 import GraphRegisters from "@/components/graph-registers";
+import ConflictRegister from "@/components/conflict-register";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,6 +34,7 @@ export default async function Home() {
     <WorkItems />
     <EvidenceRegister />
     <GraphRegisters />
+    <ConflictRegister />
     <AuditHistory />
     <p style={{ marginTop: 32, color: "#f0c674" }}>Status: PRIVATE SCAFFOLD — geen productie-release. Zie implementatieplan voor resterende gates.</p>
   </main>;
