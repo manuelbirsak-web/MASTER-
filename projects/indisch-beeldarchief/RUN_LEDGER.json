@@ -80,7 +80,7 @@
     {
       "id": "IND-WS01",
       "status": "IN_PROGRESS",
-      "checkpoint": "Public family-first requirement IND-R021 reconciled from explicit prior user approval and recorded; no further user decision needed for public family section."
+      "checkpoint": "Public Family Birsak first tab and approved public family content preserved; current main family section merged into consolidated branch; full 16-person caption transcribed."
     },
     {
       "id": "IND-WS02",
@@ -89,13 +89,13 @@
     },
     {
       "id": "IND-WS03",
-      "status": "BLOCKED",
-      "checkpoint": "Source fixes committed, but latest public PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 has no Actions run. GitHub connector exposes no workflow_dispatch/repository_dispatch. Exact-head validation NOT_TESTABLE until dispatch capability/manual Actions run."
+      "status": "IN_PROGRESS",
+      "checkpoint": "Consolidated branch feature/indisch-archive-reconciled is zero behind current main; draft PR #6. Initial static run failed because validator hard-coded home as default; corrected to family default while place remains all in commit 99b0344. Corrected head still requires CI."
     },
     {
       "id": "IND-WS04",
-      "status": "BLOCKED",
-      "checkpoint": "Previous E2E run 44623066286 failed on head 2aeb... due gallery wait while activeView family; tests now assert family-first landing and explicit archive-tab waits, but latest exact head has no Actions run. Live benchmark/human relevance review remains outstanding."
+      "status": "IN_PROGRESS",
+      "checkpoint": "PR #6 browser audit run 44626540523 for initial head 71c2ff1 was in progress at last poll; initial static run failed on validator default-view assertion. Current corrected head 99b0344 has not been tested. E2E now checks family first tab, two existing family photos, 14-person caption, 16-person caption, seven CBG records, nav order, links and horizontal overflow."
     },
     {
       "id": "IND-WS05",
@@ -115,12 +115,12 @@
     {
       "id": "IND-WS08",
       "status": "IN_PROGRESS",
-      "checkpoint": "Public family page explicitly approved by user; first-tab requirement implemented. External image consent now gates both Wikimedia and Rijksmuseum thumbnails. Latest exact-head E2E/CI unavailable via current GitHub connector."
+      "checkpoint": "Public family content approved. Two repository family photos remain; full caption of supplied 16-person portrait is included, but the image binary IMG_5110.jpeg is not yet uploaded to public repo because the current GitHub connector lacks a mounted-file binary upload path. Do not claim image displayed; preserve original project upload."
     },
     {
       "id": "IND-WS09",
-      "status": "BLOCKED",
-      "checkpoint": "Family-first navigation and source notes implemented; external images opt-in. Latest PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 has no GitHub Actions run; no exact-head browser/WCAG/Lighthouse evidence. Previous Lighthouse on 2aeb had performance 95, accessibility 100, Best Practices 100, SEO 100; however E2E failed, so overall browser gate remains FAIL."
+      "status": "IN_PROGRESS",
+      "checkpoint": "Vertical left navigation implemented on desktop and vertical mobile menu, no horizontal scroll. Family first; Paspoortarchief directly before 15e Bataljon; genealogy link restored. Current main content/layout and research pages preserved. PR #6 browser audit pending; static initial run failed and validator fix is on head 99b0344, not yet validated."
     },
     {
       "id": "IND-WS10",
@@ -134,13 +134,13 @@
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
     "master_validation_result": "NOT_TESTABLE for latest recovery commit; connector does not trigger Actions and no workflow_dispatch operation is exposed. Earlier docs-only validation is not a MASTER runtime execution.",
-    "public_archive_pr": 3,
-    "public_archive_head": "985190d7d5b662bd394656e5ea22a26c04398163",
+    "public_archive_pr": 6,
+    "public_archive_head": "99b034402178e3c717381d4543e7f753bc8296ff",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "33b8e2ac48893b7a83797eed0f28c3b2105f0866",
+    "master_recovery_latest_commit": "2e8cfe2eee187e0bada2a39be34941162367073e",
     "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
     "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
     "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
@@ -162,10 +162,35 @@
       "seo": 100,
       "overall": "E2E FAILED; Lighthouse scores PASS do not override E2E failure"
     },
-    "workflow_dispatch_capability": "No GitHub workflow_dispatch/repository_dispatch tool is exposed in the connected GitHub capability set. Requires supported action or manual Actions UI.",
+    "workflow_dispatch_capability": "No workflow_dispatch/repository_dispatch tool. Creating a new PR did trigger Actions on its opened event; connector commits to an existing PR did not trigger Actions.",
     "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
     "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run.",
-    "master_runtime_boundary": "MASTER vNext runtime inspected. MasterOrchestrator.route/run, validator evidence requirements, independent CRITIC contract and built-in GuardianReleaseContract identified. This ChatGPT session does not expose a host adapter call to invoke run(); no runtime execution or independent CRITIC/GUARDIAN claimed."
+    "master_runtime_boundary": "MASTER vNext runtime inspected. MasterOrchestrator.route/run, validator evidence requirements, independent CRITIC contract and built-in GuardianReleaseContract identified. This ChatGPT session does not expose a host adapter call to invoke run(); no runtime execution or independent CRITIC/GUARDIAN claimed.",
+    "public_archive_branch": "feature/indisch-archive-reconciled",
+    "public_archive_behind_main": 0,
+    "public_archive_static_run_initial": {
+      "id": 44626540571,
+      "head": "71c2ff1c80ed336d40d5f9fc63b155a61610cf56",
+      "conclusion": "failure",
+      "cause": "Validator expected let view='home',place='all' and rejected the approved family-first default."
+    },
+    "public_archive_static_fix": {
+      "commit": "99b034402178e3c717381d4543e7f753bc8296ff",
+      "change": "Validator now requires let view='family',place='all'; all Java places remain selected by default.",
+      "validation": "NOT_TESTED on corrected head."
+    },
+    "public_archive_browser_run_initial": {
+      "id": 44626540523,
+      "head": "71c2ff1c80ed336d40d5f9fc63b155a61610cf56",
+      "status": "IN_PROGRESS at last poll",
+      "conclusion": null
+    },
+    "family_photo_16": "IMG_5110.jpeg inspected; full 16-name caption published; image binary not yet in public repo due lack of binary upload path in current GitHub connector. Original file remains in project upload. Explicit content blocker.",
+    "pr_history": {
+      "old_pr3": "CLOSED / SUPERSEDED",
+      "temporary_sync_pr5": "CLOSED / UNMERGED",
+      "current_pr6": "OPEN / DRAFT / BASED ON CURRENT MAIN"
+    }
   },
   "tool_failures": [
     {
@@ -218,6 +243,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resolve external MASTER host invocation and GitHub Actions dispatch. Execute the canonical vNext MasterOrchestrator.run with the locked task/spec/evidence, a real executor and validator, a distinct independent CRITIC callable, and GuardianReleaseContract; persist provenance. Then run exact-head public and private CI, inspect browser/Lighthouse and benchmark, complete privacy/public projection gates, and obtain independent CRITIC/GUARDIAN release evidence.",
-  "updated_at": "2026-11-19T22:04:30+01:00"
+  "next_deterministic_action": "Poll browser audit 44626540523 to completion and inspect exact logs/artifacts. Create a fresh validation PR for corrected public head 99b034402178e3c717381d4543e7f753bc8296ff (close/supersede PR #6 only after new PR is open) to trigger exact-head Actions. Resolve failures. Add IMG_5110.jpeg via a supported binary-upload path. Continue MASTER runtime host integration and exact-head validation; no CRITIC/GUARDIAN/release claims.",
+  "updated_at": "2026-11-19T22:15:30+01:00"
 }
