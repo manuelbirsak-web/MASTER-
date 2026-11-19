@@ -110,7 +110,7 @@ begin
     if new.resolution is distinct from old.resolution then
       old_history:=case when jsonb_typeof(old.resolution->'history')='array' then old.resolution->'history' else '[]'::jsonb end;
       new_history:=new.resolution->'history';
-      if jsonb_typeof(new_history)<>'array' then
+      if not (new.resolution ? 'history') or jsonb_typeof(new_history) is distinct from 'array' then
         raise exception 'CONFLICT_RESOLUTION_HISTORY_MUST_BE_PRESERVED';
       end if;
       old_count:=jsonb_array_length(old_history);
