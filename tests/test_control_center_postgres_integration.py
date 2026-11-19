@@ -38,7 +38,7 @@ def main():
         conn.execute("GRANT USAGE ON SCHEMA auth TO authenticated")
         conn.execute("GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated")
         conn.execute("INSERT INTO auth.users(id) VALUES (%s), (%s)", (OWNER, OTHER))
-        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql"):
+        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql", "004_reassessment_queue.sql"):
             conn.execute((MIGRATIONS / path).read_text(), prepare=False)
 
     with psycopg.connect(conninfo) as conn:
@@ -61,6 +61,18 @@ def main():
         conn.execute("""
             INSERT INTO public.evidence_objects
             (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('CLAIM-TEST', %s, 'CLAIM', 'UNRESOLVED', 'Unresolved claim', 'integration test')
+        """, (OWNER,))
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE target_id='CLAIM-TEST' AND trigger_type='UNRESOLVED_ITEM_REGISTERED'").fetchone()[0] == 1
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('EV-NEW', %s, 'SOURCE', 'UNASSESSED', 'New evidence', 'integration test')
+        """, (OWNER,))
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE target_id='CLAIM-TEST' AND trigger_type='EVIDENCE_ADDED'").fetchone()[0] == 1
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
             VALUES ('PERSON-TEST', %s, 'PERSON', 'CANDIDATE', 'Test person', 'integration test')
         """, (OWNER,))
         conn.execute("""
@@ -79,6 +91,7 @@ def main():
             WHERE id='RE-TEST'
         """)
         assert conn.execute("SELECT status FROM public.relationship_edges WHERE id='RE-TEST'").fetchone()[0] == "CONTESTED"
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='RELATIONSHIP_CONTESTED' AND target_id='RE-TEST'").fetchone()[0] == 1
 
         expect_db_error(conn, """
             UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
