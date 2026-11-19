@@ -64,11 +64,17 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("supabase.auth.getUser()", route)
         self.assertIn("user.id === ownerId", route)
         self.assertIn("expected_updated_at", route)
+        self.assertIn('.eq("updated_at", current.updated_at)', route)
         self.assertIn("new Set", route)
         self.assertIn("change_rationale", route)
-        self.assertIn("calibration_status: \"UNVALIDATED\"", route)
+        self.assertIn('calibration_status: "UNVALIDATED"', route)
         self.assertIn("UNCALIBRATED_NUMERIC_CONFIDENCE_FORBIDDEN", route)
         self.assertNotIn("value / rating.scale_max", route)
+        component = (APP / "src" / "components" / "evidence-register.tsx").read_text()
+        self.assertIn('method:"PATCH"', component)
+        self.assertIn("expected_updated_at", component)
+        self.assertIn("raw_rating", component)
+        self.assertIn("Oorspronkelijke bronwaardering", component)
 
     def test_no_service_role_key_in_runtime_source(self):
         for path in (APP / "src").rglob("*"):
