@@ -64,6 +64,20 @@ def main():
             VALUES ('CLAIM-TEST', %s, 'CLAIM', 'UNRESOLVED', 'Unresolved claim', 'integration test')
         """, (OWNER,))
         assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE target_id='CLAIM-TEST' AND trigger_type='UNRESOLVED_ITEM_REGISTERED'").fetchone()[0] == 1
+        queue_id = conn.execute("SELECT id FROM public.reassessment_queue WHERE target_id='CLAIM-TEST' AND trigger_type='UNRESOLVED_ITEM_REGISTERED'").fetchone()[0]
+        expect_db_error(conn, """
+            UPDATE public.reassessment_queue
+            SET status='REASSESSED', relevance_status='RELEVANT', reviewer_note=NULL,
+                reviewed_evidence_refs='[]'::jsonb, change_rationale='Invalid closure'
+            WHERE id=%s
+        """, (queue_id,))
+        conn.execute("""
+            UPDATE public.reassessment_queue
+            SET status='REASSESSED', relevance_status='RELEVANT', reviewer_note='Compared against source scan',
+                reviewed_evidence_refs='["EV-TEST"]'::jsonb, change_rationale='Reassessment completed with evidence'
+            WHERE id=%s
+        """, (queue_id,))
+        assert conn.execute("SELECT status FROM public.reassessment_queue WHERE id=%s", (queue_id,)).fetchone()[0] == "REASSESSED"
         conn.execute("""
             INSERT INTO public.evidence_objects
             (id, owner_id, object_type, status, label, change_rationale)
