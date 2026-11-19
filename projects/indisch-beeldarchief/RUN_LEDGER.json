@@ -79,7 +79,7 @@
     {
       "id": "IND-WS01",
       "status": "IN_PROGRESS",
-      "checkpoint": "Initial requirements reconciled with earlier project chat retrieval (all-Nederlands-Indië scope, Java/Bandoeng, quality criteria, neutral URL, plugin preference, no routine updates); exhaustive chat-by-chat reconciliation still pending."
+      "checkpoint": "Prior project decisions retrieved: user explicitly approved public Family Birsak section, first navigation tab, two photos, 14 names, family tree, addresses, history and qualified hypotheses; internal changelog/errors excluded. Requirement IND-R021 recorded."
     },
     {
       "id": "IND-WS02",
@@ -104,22 +104,22 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "ZIP SHA-256 verified. Result 60 Jacob Marinus 22-11-1912 confirmed to B13337. Result 27 Hubert Manuel -> B13325 disproved: Francine Rijken's scan spouse is Franciscus Alexander Birsak; Hubert appears only as a separate lower-grid CBG card on screenshot, not a relationship. Result 33 Jacob Marinus no DOB remains unresolved; B13353 scan reveals a distinct spouse Jacob Marinus born 21-08-1887 Muntok, a plausible but unconfirmed candidate."
+      "checkpoint": "Visual verification of Birsak application records and distinct identities recorded in README. Hubert row27/B13325 false direct match; Atjih B13309 spouse Hubert Maniel Birjak; Jacob Marinus 1887 vs 1912 separated; multiple other Birsak spouse records preserved."
     },
     {
       "id": "IND-WS07",
       "status": "IN_PROGRESS",
-      "checkpoint": "Atjih B13309 spouse source spelling 'Hubert Maniel Birjak' (no scan); high-priority but unproven match to Hubert Manuel Birsak 09-05-1908. Other direct Birsak spouse records: Ernanie Ernest–Caroliene Adele, Jacob Marinus 1887–Martha Pieters, Jacob Marinus 1912–parents Josef Pieter/Jacoba Cornelia, Wilhelm Ilonkius–Wilhelmina Hartmann, George Gaston Andreas–Maximiliane Solbrig, Johanna Adolfine–Charles Riedyk. No parent-child links to Hubert inferred."
+      "checkpoint": "Family evidence now triangulates CBG B13309 Atjih (1927, Padalarang), spouse source spelling Hubert Maniel Birjak, with approved family caption Theresia Birsak-Atjih (wife of Bert) and user's identification of Hubert Manuel Birsak as Bert. Strong hypothesis, not exact identity proof. Public page includes qualified source note; other Birsak identities remain separate."
     },
     {
       "id": "IND-WS08",
       "status": "IN_PROGRESS",
-      "checkpoint": "GitHub-native governance remains selected; PR #22 draft. Public archive now implements explicit opt-in before Wikimedia thumbnail requests, opt-out and explanatory WMF-Uniq notice. Automated privacy E2E tests added; current exact-SHA browser/Lighthouse validation pending."
+      "checkpoint": "Explicit public family content approved by user; public/private separation means no internal working notes/changelog, while source-backed historical facts and qualified hypotheses may be shown. External images opt-in implemented for Wikimedia and Rijksmuseum."
     },
     {
       "id": "IND-WS09",
       "status": "IN_PROGRESS",
-      "checkpoint": "Public static validation passes through head 20904d827d1ca49e031c7e6c4cba1ffa38634951; latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 awaits static/browser workflows. Earlier Lighthouse best-practices 77 due WMF-Uniq cookie; explicit opt-in now implemented to avoid third-party requests until visitor chooses. Validation pending."
+      "checkpoint": "Public site now reorders Family Birsak as first/default tab and adds qualified CBG B13309/ B13323 source notes. External Wikimedia and Rijksmuseum image requests are gated behind explicit opt-in; family local images unaffected. Exact-head CI pending."
     },
     {
       "id": "IND-WS10",
@@ -131,22 +131,19 @@
     "master_recovery_branch": "recovery/indisch-beeldarchief-baseline",
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
-    "master_validation_runs": [
-      44622643620,
-      44622643618
-    ],
-    "master_validation_result": "PASS on exact recovery PR head 233b9740c6ddc9043f0d94ff8b690a3d1ead4a9f. Documentation validation only; no MASTER runtime/ORCHESTRATOR/CRITIC/GUARDIAN execution.",
+    "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
+    "master_validation_result": "Earlier commit cf81725e118945e87d3c9b1ef65d0854338be540 had passing docs validation; current head d00c555f97e485e6ed18a7dfa60d6f3cdc040e02 requires its own checks.",
     "public_archive_pr": 3,
-    "public_archive_head": "5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7",
+    "public_archive_head": "c0e5c2591f4cc631c46a82469e236e298c896ea4",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "233b9740c6ddc9043f0d94ff8b690a3d1ead4a9f",
-    "public_archive_static_run": 44622100174,
-    "public_archive_static_result": "Static workflow passed through 20904d827d1ca49e031c7e6c4cba1ffa38634951; latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 workflow pending.",
-    "public_archive_browser_run": 44622773273,
-    "public_archive_browser_result": "Run 44622773273 for intermediate head 7df280c5450852dbf2977a0ebb92534a6927d3cd was cancelled after later commits. Latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 browser workflow has not yet been observed.",
+    "master_recovery_latest_commit": "d00c555f97e485e6ed18a7dfa60d6f3cdc040e02",
+    "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
+    "public_archive_static_result": "Latest static workflow not yet observed for exact head c0e5c2591f4cc631c46a82469e236e298c896ea4; previous head 2aebf5c static validation passed.",
+    "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
+    "public_archive_browser_result": "Latest browser/WCAG/Lighthouse workflow not yet observed for exact head c0e5c2591f4cc631c46a82469e236e298c896ea4. Previous run 44623066286 failed because waitForLoadedGallery was invoked while activeView was family (family view intentionally has no #results photo cards); this needs diagnosis/fix in E2E and current first-tab changes.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
     "passport_positive_case": "Result 60 Jacob Marinus Birsak DOB 22-11-1912 -> CBG B13337 and scan NL-HaCBG_1796_B13337.jpg; visually confirmed. Separate from Jacob Marinus born 21-08-1887 Muntok in scan B13353.",
@@ -207,6 +204,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Poll latest PR #3 head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 workflows. Validate explicit opt-in and opt-out tests, browser/WCAG, and first-visit Lighthouse (must not request Wikimedia image thumbnails before consent). Inspect Lighthouse artifact and confirm Best Practices threshold >=90 without lowering gate. If any failure, inspect exact logs and fix.",
-  "updated_at": "2026-11-19T21:52:30+01:00"
+  "next_deterministic_action": "Poll exact-head public archive workflows for c0e5c2591f4cc631c46a82469e236e298c896ea4. Diagnose family-view E2E timeout: verify initial family landing, then only wait for main gallery after clicking home; ensure no gallery wait occurs on family. Check external image opt-in covers both Commons and Rijksmuseum, then inspect Lighthouse score and E2E. Update docs and run ledger with exact evidence.",
+  "updated_at": "2026-11-19T21:58:30+01:00"
 }
