@@ -624,3 +624,35 @@ The connected GitHub capability set available in this execution exposes issue cr
 - Do not split this recovery into many separate issues merely to simulate a work register.
 
 This is a connector capability limitation, not a change to MASTER's governance requirement. A supported GitHub label-management capability or an authorized manual repository setup is required to close this gate.
+
+
+### 5.1.3 New high-priority identity hypothesis — Atjih and “Hubert Maniel Birjak”
+
+The original CBG screenshot `SCREENSHOT_CBG_Atjih_B13309.png` was visually inspected.
+
+Direct observations from the screenshot:
+- CBG record title/name: **Atjih**
+- Record: passport application from Nederlands-Indië, year **1927**
+- Registration code: **B13309**
+- Place of birth: **Padalarang**
+- Sex: female
+- The CBG page explicitly states: “Gerelateerd persoon: is huwelijkspartner van: **Hubert Maniel Birjak**”
+- The same page states no scan is visible for privacy reasons.
+
+This is a direct source statement of a spouse relationship, but the source spelling is exactly **“Hubert Maniel Birjak”** in the screenshot. Do not silently normalize it to Hubert Manuel Birsak.
+
+Cross-source comparison:
+- The source search-result inventory contains **Birsak, Hubert Manuel**, born **09-05-1908** (position 27).
+- CBG screenshot `IMG_5038.jpg` visibly shows a related-person card for **Birsak, Hubert Manuel**, born **09-05-1908**, on the Francine Ernestine Rijken page (B13325). It is not Hubert's own passport application.
+- The Atjih screenshot's **Hubert Maniel Birjak** is a plausible spelling/transcription variant of that Hubert Manuel Birsak, but the identity link is not yet proven by a direct Hubert record or original scan.
+- The user previously identified Atjih as their grandmother; that is contextual family information, not independent documentary proof of the identity link.
+
+**Assessment:** HIGH-PRIORITY IDENTITY/RELATIONSHIP HYPOTHESIS, not a confirmed merge. The Atjih–“Hubert Maniel Birjak” spouse relationship is directly asserted by the CBG record; equivalence with Hubert Manuel Birsak (09-05-1908) remains to be corroborated. Preserve the three exact source strings separately and search for:
+1. the original CBG detail record and any additional related-person pages for B13309;
+2. the underlying passport application scan if/when legally accessible;
+3. a direct CBG/CBG-linked record for Hubert Manuel Birsak born 09-05-1908;
+4. marriage, population register, civil registration or family records linking Atjih to that exact Hubert;
+5. records explaining the spellings “Birjak” and “Maniel”.
+
+Do not publish the identity merge or expose the private family relationship as a public conclusion until the evidence is assessed and the user approves public wording. This is a strong research lead and must not be lost in the candidate-matching noise.
+
