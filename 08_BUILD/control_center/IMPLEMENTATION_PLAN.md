@@ -51,3 +51,22 @@
 
 ## 5. Release rule
 Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN gates pass, the Control Center remains BLOCKED for production. A source scaffold or green compile is not a production release.
+
+## 6. Evidence review increment — PR #23 (2026-11-19)
+- Added owner-authenticated evidence PATCH workflow with exact-Origin check, mandatory change rationale, type-specific status validation and atomic optimistic concurrency (updated_at compare-and-set).
+- Evidence references and aliases are additive; this workflow does not expose a remove/replace operation.
+- Added review controls to the private evidence register.
+- Raw source ratings are stored as an append-only raw_ratings observation list. Original numerator, denominator, source wording, optional source reference and registration timestamp are preserved; no probability conversion is performed. Legacy raw_rating values are carried forward.
+- Added strict allowlisting for assessment dimensions and qualitative values; arbitrary assessment keys and uncalibrated numeric confidence fields are rejected.
+- Added static assertions for review API, append-only raw rating history and UI contract.
+- The earlier source revision c98683a passed app-build and database-security GitHub Actions jobs (run 44545724988). Later append-only rating changes are undergoing a fresh validation run; do not mark those changes validated until the latest head SHA has green checks.
+
+## 7. Next implementation sequence
+1. Complete and inspect CI for the latest PR #23 head; fix all failures before advancing.
+2. Extend evidence review UI/API to append source/evidence references and aliases with explicit provenance.
+3. Implement relationship-edge review lifecycle (update status, rationale and evidence without deleting history).
+4. Implement conflict resolution lifecycle with two-sided evidence, claim-scoped resolution and unresolved-state preservation.
+5. Implement audit-finding/work-item auto-registration and deduplication for false-positive, false-negative, dependency and relationship-completeness findings.
+6. Add graph traversal and completeness queries; distinguish candidate edges from confirmed relationships.
+7. Map and import existing project data only after source-to-schema mapping, stable IDs, duplicate/dependency analysis and provenance review.
+8. Continue to treat live Supabase, hosting, adversarial access tests, public projection leak tests, browser/mobile acceptance, CRITIC and GUARDIAN as mandatory release blockers.
