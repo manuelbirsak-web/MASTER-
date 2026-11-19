@@ -37,6 +37,10 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("AUDIT_EVENTS_ARE_APPEND_ONLY", baseline)
         self.assertIn("authenticated clients cannot forge events", baseline)
         self.assertIn("record_research_registry_audit", registry)
+        self.assertIn("evidence_status_matches_type", registry)
+        evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
+        self.assertIn("statusByType", evidence_api)
+        self.assertIn("user.id === ownerId", evidence_api)
         self.assertNotIn("for delete using", baseline.lower())
         self.assertNotIn("for delete using", registry.lower())
 
