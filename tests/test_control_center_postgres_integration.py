@@ -58,6 +58,27 @@ def main():
         assert conn.execute("SELECT count(*) FROM public.audit_events").fetchone()[0] == 2
         assert conn.execute("SELECT count(*) FROM public.work_items").fetchone()[0] == 1
         assert conn.execute("SELECT count(*) FROM public.work_items WHERE owner_id = %s", (OTHER,)).fetchone()[0] == 0
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('PERSON-TEST', %s, 'PERSON', 'CANDIDATE', 'Test person', 'integration test')
+        """, (OWNER,))
+        conn.execute("""
+            INSERT INTO public.relationship_edges
+            (id,owner_id,edge_type,source_id,target_id,status,evidence_refs,rationale,change_rationale)
+            VALUES ('RE-TEST',%s,'MENTIONS','EV-TEST','PERSON-TEST','CANDIDATE',
+                    '["EV-TEST"]'::jsonb,'Source explicitly mentions the person','integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            UPDATE public.relationship_edges SET status='CONTESTED' WHERE id='RE-TEST'
+        """)
+        conn.execute("""
+            UPDATE public.relationship_edges
+            SET status='CONTESTED', contradicting_evidence_refs='["EV-TEST"]'::jsonb,
+                change_rationale='Counter-evidence recorded'
+            WHERE id='RE-TEST'
+        """)
+        assert conn.execute("SELECT status FROM public.relationship_edges WHERE id='RE-TEST'").fetchone()[0] == "CONTESTED"
 
         expect_db_error(conn, """
             UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
