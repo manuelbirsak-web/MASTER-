@@ -217,3 +217,55 @@ No Vercel/Supabase/Control Center setup is part of this path under the current z
 ## 10. Change control
 
 Update this file only from evidence-backed repository, source, test or user-decision changes. Preserve prior decisions and explain supersession explicitly. Every substantial work item must have a linked GitHub Issue, dependency, exact acceptance criteria, and evidence references. Never mark work complete from a plan, branch name, successful isolated CI or unverified assertion alone.
+
+
+## 11. CI failure diagnosis — exact evidence recovered
+
+The failure logs for the two public archive workflows were opened and inspected, not merely inferred from their red status.
+
+### 11.1 HTML/interface validator
+
+Run `43572283001`, job `validate`, failed at the first validation step with:
+
+```text
+FAIL: KNIL-toelating moet op de expliciete classificatie-uitkomst vertrouwen
+```
+
+The Python compilation, unit tests and JavaScript syntax checks did not run because the first step failed. Deploy and smoke jobs were skipped.
+
+**Interpretation:** the current site validator's expected contract and the PR #3 branch's KNIL-admission implementation are inconsistent. The correct repair is not to weaken the test. Inspect the exact validator assertion and classification result, then make the site admission path depend on the explicit evidence-based classification output. Preserve the rule that generic soldier/date/place terms do not create a KNIL label.
+
+### 11.2 Browser taxonomy regression
+
+Run `43572283006`, job `browser-audit`, failed at `scripts/e2e_site.cjs:247` with these examples:
+
+- “Een Nederlandse soldaat in Batavia, 1948” unexpectedly received `knil`.
+- “Straatbeeld in Bandoeng, 1946” unexpectedly received `knil`.
+- “Bersiap in Batavia, 1946” unexpectedly received `knil`.
+- “Dagelijks leven op een pasar met batik en gamelan in Java” missed required `daily` and unexpectedly received `knil` and `bersiap`.
+
+The returned labels also included broad unrelated labels for these simple test strings. This is a material false-positive taxonomy problem, not just a flaky browser test. The tests must remain strict; classification rules need narrowing and positive/negative fixtures.
+
+### 11.3 Lighthouse
+
+The same browser job produced:
+- Performance: 84/100 (gate 70) — PASS.
+- Accessibility: 100/100 (gate 90) — PASS.
+- SEO: 100/100 (gate 90) — PASS.
+- Best Practices: 77/100 (gate 90) — FAIL.
+
+Lighthouse also logged an in-flight Wikimedia Commons API request and a page-load timeout warning. This indicates the live API request can remain pending during the audit and may affect deterministic browser/performance behavior. The actual Best Practices audit details still need extraction from the uploaded Lighthouse JSON artifact; the score alone is insufficient to select a fix.
+
+The search-effect benchmark step was skipped because the browser taxonomy test failed. No benchmark artifact was produced. Do not treat this as a completed relevance benchmark.
+
+### 11.4 Corrective sequence
+
+1. Read the exact validator and taxonomy implementation at the tested PR #3 head.
+2. Identify the shared classifier/admission functions responsible for the unexpected labels.
+3. Add/retain negative fixtures for generic soldier, street scene, Bersiap and daily-life descriptions.
+4. Ensure KNIL and Bersiap admission uses individual-record evidence and not broad context/date/place matches.
+5. Make live API behavior deterministic in E2E/Lighthouse tests without weakening production source coverage.
+6. Extract the Lighthouse JSON artifact and identify the exact Best Practices audit failures.
+7. Rerun the complete workflow on a new exact commit SHA; then manually review the live per-tab benchmark before any merge/release decision.
+
+These are diagnosed failure categories, not completed fixes. No production source code has been changed in this recovery pass.
