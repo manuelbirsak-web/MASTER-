@@ -12,7 +12,8 @@
     "status",
     "evidence_refs",
     "created_at",
-    "provenance"
+    "provenance",
+    "rationale"
   ],
   "properties": {
     "id": {
@@ -64,7 +65,8 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "minItems": 1
     },
     "dependency_group_ids": {
       "type": "array",
@@ -89,6 +91,9 @@
     "rationale": {
       "type": "string",
       "minLength": 1
+    },
+    "rejection_reason": {
+      "type": "string"
     },
     "created_at": {
       "type": "string",
@@ -123,5 +128,41 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "CONTESTED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "contradicting_evidence_refs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED_WITH_REASON"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "rejection_reason"
+        ]
+      }
+    }
+  ]
 }
