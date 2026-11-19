@@ -46,7 +46,7 @@ export async function POST(req:Request){
  }
  for(const [nameKey,idSet] of names){
   const ids=[...idSet].sort();if(ids.length<2)continue;
-  const key="POSSIBLE_DUPLICATE_ENTITY:"+nameKey+":"+ids.join(":");
+  const key="POSSIBLE_DUPLICATE_ENTITY:"+ids.join(":");
   const entities=records.filter(x=>ids.includes(x.id));
   candidates.set(key,{finding_type:"POSSIBLE_DUPLICATE_ENTITY",target_ids:ids,matched_name:nameKey.split(":").slice(1).join(":"),evidence_refs:[...new Set(entities.flatMap(x=>x.evidence_refs??[]))],source_refs:[...new Set(entities.flatMap(x=>x.source_refs??[]))],label:"Mogelijke dubbele entiteit",statement:"Exacte overeenkomst in genormaliseerde naam of alias. Dit is uitsluitend een kandidaat; geen identiteitsfusie of automatische samenvoeging.",method:"EXACT_NORMALIZED_LABEL_OR_ALIAS"});
  }
