@@ -51,7 +51,8 @@
         "STRONGLY_SUPPORTED",
         "CONFIRMED",
         "CONTESTED",
-        "REJECTED_WITH_REASON"
+        "REJECTED_WITH_REASON",
+        "SUPERSEDED"
       ]
     },
     "evidence_refs": {
