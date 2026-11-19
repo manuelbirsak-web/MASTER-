@@ -215,7 +215,10 @@
       "branch": "feature/indisch-archive-reconciled",
       "conclusion": "cancelled",
       "reason": "Superseded branch PR closed; new validation branch PR #7 carries identical exact head and triggered replacement run 44626983336."
-    }
+    },
+    "public_archive_photo_16": "BLOCKED_BINARY_UPLOAD: IMG_5110.jpeg is in the project upload but not public repository; public page currently shows the complete caption only. Need binary upload path or authorized manual upload.",
+    "lembangweg_346": "NOT_VERIFIED: prior conversation references 11-06-1940 post item; no matching primary source located by current Files search. Public copy correctly says the Birsak link remains unproven.",
+    "photo_scope": "1800–1959, undated only with context, no invented dates, no modern/non-photo items in photo gallery; added as IND-R022."
   },
   "tool_failures": [
     {
@@ -269,5 +272,32 @@
     }
   ],
   "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
-  "updated_at": "2026-11-19T22:17:30+01:00"
+  "updated_at": "2026-11-19T22:18:30+01:00",
+  "requirements": {
+    "IND-R022": {
+      "status": "IN_PROGRESS",
+      "summary": "Photo search scope 1800–1959; undated only with context; no invented dates; exclude modern/non-photographic items from photo results.",
+      "evidence": "User-history requirement recovered; negative taxonomy tests and manual review still pending."
+    },
+    "IND-R023": {
+      "status": "NOT_VERIFIED",
+      "summary": "Lembangweg 346 is an open research lead, not proven Birsak residence.",
+      "evidence": "Prior conversation references 11-06-1940 post item; current Project Files search did not locate primary item or direct Birsak link. Public page says link remains unproven."
+    },
+    "IND-R024": {
+      "status": "IN_PROGRESS",
+      "summary": "Birsak factsheet/introduction, family tree, addresses, sources and deep-search profiles.",
+      "evidence": "Main page and genealogy page retained; Lembangweg 346 and spelling-variant source review incomplete."
+    },
+    "IND-R025": {
+      "status": "IN_PROGRESS",
+      "summary": "Vertical left menu, family first, passport archive immediately before 15e Bataljon, no horizontal scroll; other layout restored.",
+      "evidence": "Implemented on PR #7 branch; static validation passed; browser E2E/WCAG/Lighthouse pending."
+    },
+    "IND-R026": {
+      "status": "BLOCKED_BINARY_UPLOAD",
+      "summary": "Publish supplied sixteen-person family portrait image, not only its caption.",
+      "evidence": "Original IMG_5110.jpeg preserved in project upload; caption transcribed into public page; binary file not in GitHub repository due missing binary upload capability."
+    }
+  }
 }
