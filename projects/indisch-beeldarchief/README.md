@@ -833,3 +833,15 @@ PR #7 is closed as superseded. The only active public implementation PR is now [
 - A workflow syntax issue (duplicate job-level timeout) was found and removed before PR #8's current head. The current workflow contains exactly one job timeout (25 minutes) and one benchmark step timeout (8 minutes).
 - Keep PR #8 draft/unmerged until exact-head E2E, WCAG, Lighthouse and benchmark evidence are reviewed. No production release or approval is claimed.
 
+
+
+## 22. Private governance consolidation
+
+The GitHub-native governance artifacts formerly isolated in draft PR #22 have been copied into this recovery branch:
+- `.github/ISSUE_TEMPLATE/master-work-item.yml`
+- `09_VALIDATION/GITHUB_NATIVE_GOVERNANCE_NO_CONTROL_CENTER.md`
+
+Draft PR #25 now contains all four private recovery/governance files and is the only active private implementation PR. PR #22 is closed as superseded; its branch and history remain retained. PR #25 is based on current main (zero commits behind), mergeable, and remains draft. Its latest head is `af8593958ee06286ebb961412f5708a476b7d7fe`.
+
+This reduces the private project to one canonical proposal and one run ledger. Issue #21 remains the governing no-Control-Center decision; issue #24 remains the recovery tracking issue. No merge or release is authorized without explicit user review/approval. The latest documentation head has not yet received exact-head CI evidence.
+
