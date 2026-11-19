@@ -796,3 +796,17 @@ Draft PR #6 creation successfully triggered GitHub Actions on initial head `71c2
 - No exact-head CI run has yet validated `99b0344...`. Because connector commits do not reliably trigger Actions, the next PR creation or an available dispatch capability is needed to test the corrected head.
 
 The PR remains draft/unmerged. Do not release until the corrected head passes static validation, browser/E2E, WCAG and Lighthouse, and the live retrieval benchmark is manually reviewed.
+
+
+### 21.1 Latest validation branch and active PR
+
+The corrected implementation was copied to `feature/indisch-archive-final-validation` and opened as draft PR [#7](https://github.com/manuelbirsak-web/nederlands-indie-fotoarchief/pull/7) to trigger exact-head Actions. PR #6 is closed as superseded; PR #7 is the only active public implementation PR.
+
+- Exact current head: `090d5a62c62e3b57108cb8384d65597e6f311b92`
+- Static GitHub Pages workflow run `44626949007`: PASS (deployment step succeeded; this is not a production release).
+- Browser/WCAG/Lighthouse workflow run `44626949055`: PENDING at last poll.
+- Previous browser run `44626540523` failed because the test returned from the genealogy page to the family-first landing view and immediately waited for the archive gallery. The current E2E now explicitly selects the archive overview before waiting.
+- The Java default-view validator failure from run `44626540571` is corrected in the current head: `view='family', place='all'`.
+- The live benchmark step now runs with `if: always()` so its artifact can be produced even if browser assertions fail. The previous run had no benchmark artifact because the step was skipped after E2E failure.
+- PR #7 remains draft and unmerged. No production release or CRITIC/GUARDIAN approval is claimed.
+
