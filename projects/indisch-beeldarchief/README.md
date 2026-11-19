@@ -588,3 +588,25 @@ Latest Lighthouse on head `5ae6bab094e374c636424557ece4b73bb7f16cf8`:
 - Best Practices 77/100 — FAIL, solely due to the one WMF-Uniq cookie.
 - E2E failed in the diagnostic helper itself because the Node-side `commonsRequests` variable was referenced inside browser page context. Corrected in commit `20904d827d1ca49e031c7e6c4cba1ffa38634951`; current-head workflow is required to obtain the actual gallery state.
 
+
+
+### 16.5 Explicit external-image opt-in implemented as a privacy control (validation pending)
+
+A first-visit opt-in is now implemented in PR #3:
+- External Wikimedia thumbnails are not requested until the visitor chooses “Externe foto’s laden”.
+- The notice explains that Wikimedia may set `WMF-Uniq` and links to Wikimedia's cookie statement.
+- The visitor can revoke the preference; image `src` attributes are cleared and future image requests stop.
+- The preference is stored locally only after explicit opt-in. If browser storage is unavailable, images remain opt-in for that page view.
+- Original image/source links and metadata are preserved. Only thumbnail loading is gated.
+- Automated browser tests now assert that no external image request occurs before consent, that opt-in loads images, and that opt-out clears the preference and loaded image URLs.
+
+This is a substantive privacy-by-design improvement, not an audit suppression. It must still pass exact-SHA browser/WCAG/Lighthouse checks. The public user experience must be reviewed for clarity and mobile usability before release.
+
+Commits:
+- `f97421afffcec286b266d7d37c5a30393e2e61b8`: first implementation.
+- `7df280c5450852dbf2977a0ebb92534a6927d3cd`: automated opt-in/opt-out test.
+- `97c72c341e6c2195cc057ed9e889b47b98ec3a5e`: storage-unavailable safety and image-error guard.
+- `5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7`: design-token correction for consent notice.
+
+The static workflow for the current head must be rechecked. The browser run for the earlier test commit was cancelled when later commits arrived; the current browser/Lighthouse result is pending.
+
