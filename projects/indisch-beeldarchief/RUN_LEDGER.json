@@ -140,7 +140,7 @@
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "ca5777029fadce4ff1f4e065ddb1ad9499b83a6a",
+    "master_recovery_latest_commit": "55b492950d2fbb23671959d688b30068b5a2cc35",
     "public_archive_static_run": {
       "id": 44628213925,
       "head": "5e8e92fdf2a52747d982205bfbc724cc70903809",
@@ -242,7 +242,17 @@
       "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
       "status": "in_progress",
       "cause": "Benchmark step had no request timeout and remained in progress; new workflow bounds request/step/job duration and cancels stale runs."
-    }
+    },
+    "master_recovery_pr_head": "af8593958ee06286ebb961412f5708a476b7d7fe",
+    "master_recovery_pr_status": "OPEN / DRAFT / MERGEABLE / ZERO BEHIND MAIN",
+    "master_governance_consolidation": "PR #22's two governance artifacts were copied into the recovery branch; PR #22 closed as superseded. PR #25 is the single active private proposal containing four files.",
+    "master_pr_history": {
+      "pr20": "CLOSED / UNMERGED / CONTROL CENTER CANDIDATE",
+      "pr22": "CLOSED / SUPERSEDED / GOVERNANCE ARTIFACTS INCLUDED IN PR25",
+      "pr23": "CLOSED / SUPERSEDED / EVIDENCE INTELLIGENCE CANDIDATE",
+      "pr25": "OPEN / DRAFT / CURRENT PRIVATE CONSOLIDATED PROPOSAL"
+    },
+    "master_current_head_ci": "NOT_TESTED for latest documentation head 55b492950d2fbb23671959d688b30068b5a2cc35. PR #25 was already open; connector-created commits do not reliably trigger Actions."
   },
   "tool_failures": [
     {
@@ -296,7 +306,7 @@
     }
   ],
   "next_deterministic_action": "Poll PR8 static run 44628213925 and browser run 44628213842. Verify old unbounded run 44626983336 is cancelled. If E2E fails, inspect exact logs and fix on the active branch; do not create another PR unless required to trigger a new exact-head run. Review benchmark artifact and manually audit per-tab precision. Keep PR8 draft until explicit user approval.",
-  "updated_at": "2026-11-19T22:24:45+01:00",
+  "updated_at": "2026-11-19T22:26:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
