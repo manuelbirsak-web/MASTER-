@@ -131,6 +131,11 @@ create trigger research_conflicts_audit after insert or update on public.researc
 for each row execute function public.record_research_registry_audit();
 create index if not exists research_conflicts_owner_status on public.research_conflicts(owner_id,status);
 
+grant select, insert, update on public.evidence_objects to authenticated;
+grant select, insert, update on public.relationship_edges to authenticated;
+grant select, insert, update on public.source_dependency_groups to authenticated;
+grant select, insert, update on public.research_conflicts to authenticated;
+
 create index if not exists evidence_objects_owner_type_status on public.evidence_objects(owner_id,object_type,status);
 create index if not exists relationship_edges_owner_type_status on public.relationship_edges(owner_id,edge_type,status);
 create index if not exists dependency_groups_owner_assessment on public.source_dependency_groups(owner_id,independence_assessment);
