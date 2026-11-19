@@ -142,14 +142,16 @@
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
     "master_recovery_latest_commit": "1b115b74e7e1593c459226e2614b583bae86c5a6",
     "public_archive_static_run": {
-      "id": 44626949007,
+      "id": 44626983320,
       "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+      "branch": "feature/indisch-archive-final-validation",
       "conclusion": "success"
     },
     "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
     "public_archive_browser_run": {
-      "id": 44626949055,
+      "id": 44626983336,
       "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+      "branch": "feature/indisch-archive-final-validation",
       "status": "pending",
       "conclusion": null
     },
@@ -206,7 +208,14 @@
       "head": "71c2ff1c80ed336d40d5f9fc63b155a61610cf56",
       "cause": "After navigating back from genealogy page, test returned to default family view and waited for archive gallery. Fixed by explicitly clicking overview before gallery wait."
     },
-    "public_archive_benchmark": "The benchmark step was previously skipped due E2E failure; now configured if:always(). Await PR #7 artifact and manually inspect samples/precision."
+    "public_archive_benchmark": "The benchmark step was previously skipped due E2E failure; now configured if:always(). Await PR #7 artifact and manually inspect samples/precision.",
+    "public_archive_cancelled_run": {
+      "id": 44626949055,
+      "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+      "branch": "feature/indisch-archive-reconciled",
+      "conclusion": "cancelled",
+      "reason": "Superseded branch PR closed; new validation branch PR #7 carries identical exact head and triggered replacement run 44626983336."
+    }
   },
   "tool_failures": [
     {
@@ -260,5 +269,5 @@
     }
   ],
   "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
-  "updated_at": "2026-11-19T22:17:00+01:00"
+  "updated_at": "2026-11-19T22:17:30+01:00"
 }
