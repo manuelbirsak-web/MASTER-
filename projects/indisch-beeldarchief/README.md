@@ -567,3 +567,24 @@ For the Birsak entry, record the transcription with the source's own caveat:
 
 A possible next archival search route is the Nationaal Archief's inventory **2.19.275**, which describes Netherlands Red Cross Information Bureau lists and reports concerning WWII and the Bersiap period in the Dutch East Indies, including Japanese-occupation internment, transport and liberation lists. This is a research route, not yet a verified match to this exact PDF or its Birsak entry: https://www.nationaalarchief.nl/onderzoeken/archief/2.19.275
 
+
+
+### 16.4 Wikimedia cookie finding — privacy decision required
+
+The thumbnail-host rewrite improved performance (latest Lighthouse on head `5ae6bab...`: 99/100) but did not remove the external cookie. The latest artifact still reports one `WMF-Uniq` cookie from `upload.wikimedia.org`.
+
+The Wikimedia Foundation's official cookie statement says `WMF-Uniq` is used for visitor counting, A/B testing and DDoS mitigation, with a 365-day expiry refreshed weekly:
+- https://foundation.wikimedia.org/wiki/Policy:Cookie_statement/en
+- https://meta.wikimedia.org/wiki/Edge_Uniques/FAQ
+
+This cookie is set by Wikimedia, not by the archive's own code. It is nevertheless a third-party cookie from the archive visitor's perspective because the image is embedded on the archive domain.
+
+**Do not lower the Lighthouse Best Practices gate or suppress this audit.** A privacy-by-design option is to withhold external Wikimedia image/API requests until a visitor explicitly chooses “Load external images”, explain that Wikimedia may set its `WMF-Uniq` cookie, and allow the visitor to withdraw that preference. This would preserve live imagery after opt-in but adds a deliberate first-visit interaction. Another option is to retain automatic loading and publish a narrowly scoped, reviewed third-party-resource notice, but that does not prevent the cookie from being set. This remains an unresolved release/privacy decision and must be implemented and tested before release.
+
+Latest Lighthouse on head `5ae6bab094e374c636424557ece4b73bb7f16cf8`:
+- Performance 99/100 — PASS.
+- Accessibility 100/100 — PASS.
+- SEO 100/100 — PASS.
+- Best Practices 77/100 — FAIL, solely due to the one WMF-Uniq cookie.
+- E2E failed in the diagnostic helper itself because the Node-side `commonsRequests` variable was referenced inside browser page context. Corrected in commit `20904d827d1ca49e031c7e6c4cba1ffa38634951`; current-head workflow is required to obtain the actual gallery state.
+
