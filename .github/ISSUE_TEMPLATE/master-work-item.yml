@@ -1,0 +1,65 @@
+name: MASTER work item
+description: Track private development, research review, validation or release work.
+title: "[WORK] "
+labels:
+  - state:open
+body:
+  - type: dropdown
+    id: workstream
+    attributes:
+      label: Workstream
+      options:
+        - development
+        - source-review
+        - evidence-review
+        - identity-resolution
+        - relationship-review
+        - conflict
+        - validation
+        - critic
+        - guardian
+        - release
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: State the specific outcome required.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Sources and provenance
+      description: Include source title, institution, stable URL or file path, and page/folio locator. Distinguish observation from inference.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and counter-evidence
+      description: Link evidence supporting and contradicting the proposed outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Assessment and rationale
+      description: Record status, confidence, dependencies and unresolved uncertainty.
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion evidence
+      description: Required before closing. Link commits, test runs, source records or approved public projection.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Publication boundary
+      options:
+        - label: I have checked that private notes, unpublished hypotheses, personal data and secrets are not being copied to the public archive.
+          required: true
