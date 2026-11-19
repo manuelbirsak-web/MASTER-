@@ -4,6 +4,14 @@ create table if not exists public.evidence_objects (
   owner_id uuid not null references auth.users(id) on delete restrict,
   object_type text not null check (object_type in ('SOURCE','DOCUMENT','DOCUMENT_VERSION','EXCERPT','PERSON','ORGANIZATION','PLACE','EVENT','CLAIM','HYPOTHESIS','RELATIONSHIP','RESOLUTION','AUDIT_FINDING')),
   status text not null,
+  constraint evidence_status_matches_type check (
+    (object_type in ('SOURCE','DOCUMENT','DOCUMENT_VERSION','EXCERPT') and status in ('UNASSESSED','EXTRACTED','VERIFIED','CONFIRMED','INFERRED','UNCERTAIN','CONFLICTING','REJECTED_WITH_REASON','SUPERSEDED')) or
+    (object_type in ('CLAIM','HYPOTHESIS') and status in ('DRAFT','SUPPORTED','STRONGLY_SUPPORTED','PROBABLE','POSSIBLE','CONTESTED','UNRESOLVED','REJECTED','APPROVED_FOR_PUBLICATION','SUPERSEDED')) or
+    (object_type in ('PERSON','ORGANIZATION','PLACE','EVENT') and status in ('CANDIDATE','IDENTIFIED','CONFIRMED','CONTESTED','SUPERSEDED')) or
+    (object_type = 'RELATIONSHIP' and status in ('CANDIDATE','SUPPORTED','STRONGLY_SUPPORTED','CONFIRMED','CONTESTED','REJECTED_WITH_REASON','SUPERSEDED')) or
+    (object_type = 'RESOLUTION' and status in ('DRAFT','OPEN','RESOLVED','BLOCKED','SUPERSEDED')) or
+    (object_type = 'AUDIT_FINDING' and status in ('OPEN','TRIAGED','IN_PROGRESS','BLOCKED','VERIFIED','CLOSED','SUPERSEDED'))
+  ),
   label text not null,
   statement text,
   aliases jsonb not null default '[]'::jsonb check (jsonb_typeof(aliases) = 'array'),
