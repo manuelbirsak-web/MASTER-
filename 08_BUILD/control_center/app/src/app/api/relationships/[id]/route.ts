@@ -16,8 +16,8 @@ export async function PATCH(req:Request,context:{params:Promise<{id:string}>}){
  if(current.updated_at!==expected)return NextResponse.json({error:"STALE_RELATIONSHIP_VERSION",current_updated_at:current.updated_at},{status:409});
  const nextStatus=String(b.status??current.status);
  const nextType=String(b.edge_type??current.edge_type);
- const refs=Array.isArray(b.evidence_refs)?[...new Set(b.evidence_refs.map(String))]:current.evidence_refs;
- const counter=Array.isArray(b.contradicting_evidence_refs)?[...new Set(b.contradicting_evidence_refs.map(String))]:(current.contradicting_evidence_refs??[]);
+ const refs=Array.isArray(b.evidence_refs)?[...new Set([...current.evidence_refs,...b.evidence_refs.map(String)])]:current.evidence_refs;
+ const counter=Array.isArray(b.contradicting_evidence_refs)?[...new Set([...(current.contradicting_evidence_refs??[]),...b.contradicting_evidence_refs.map(String)])]:(current.contradicting_evidence_refs??[]);
  const rationale=String(b.rationale??current.rationale).trim();
  const rejection=String(b.rejection_reason??current.rejection_reason??"").trim();
  const validFrom=b.valid_from===undefined?current.valid_from:b.valid_from;
