@@ -654,7 +654,7 @@ Cross-source comparison:
 4. marriage, population register, civil registration or family records linking Atjih to that exact Hubert;
 5. records explaining the spellings “Birjak” and “Maniel”.
 
-Do not publish the identity merge or expose the private family relationship as a public conclusion until the evidence is assessed and the user approves public wording. This is a strong research lead and must not be lost in the candidate-matching noise.
+The user has explicitly approved a prominent public Family Birsak section with the family photographs, names, family tree, addresses and history, and has asked that relevant historical facts, sources, uncertainties and research hypotheses be shown while excluding change logs, prior mistakes and internal working notes. Therefore this Atjih/Hubert link may be presented publicly as a clearly labelled research hypothesis with the exact CBG source spelling and an explicit uncertainty statement; it must not be silently merged or presented as a proven identity.
 
 
 
@@ -679,4 +679,25 @@ The remaining CBG screenshots and original application scans in the ZIP were vis
 The 70-result source text contains two entries “Birsak, Jacob Marinus”: position 33 without a date and position 60 with 22-11-1912. Position 60 is confirmed as the 1912 applicant. Position 33 is a plausible candidate for the 1887 Jacob, but must remain UNRESOLVED until the exact CBG source record for position 33 is located. This is not a duplicate that may be silently collapsed.
 
 The source scans B13323, B13353, B13355, B13367 and R05497 are separate application records. Their spouse relationships are direct evidence; they do not by themselves establish parent-child relationships among the different Birsak persons. Do not infer that Ernanie Ernest is Hubert's father merely because the dates make that possible. A primary source explicitly linking Hubert to his parents is still required.
+
+
+
+## 18. Explicit public family-page approval and first-tab requirement
+
+A prior project conversation retrieved on 2026-11-19 confirms the user's explicit approval and requirements:
+- The **“01 · FAMILIE BIRSAK”** section must be the first and prominent navigation tab.
+- The public family section must bring together the two supplied original family photographs, the numbered people/names, the family tree, relevant addresses and family history — “alles wat ik heb”.
+- Historical facts, source references, uncertainty and relevant research hypotheses may be presented publicly with proper qualification.
+- Do **not** put change history, earlier assistant mistakes, internal process explanations or internal working notes on the public site.
+
+This is not an unresolved privacy question: the user has approved the public family section. The remaining obligation is accuracy, source attribution, rights review and careful distinction between fact and hypothesis.
+
+The current public archive branch has been updated to:
+- move “01 · FAMILIE BIRSAK” to the first navigation position;
+- make the family section the default first-visit landing view (saved visitor choices remain restorable);
+- keep the external-media consent notice hidden on the family view because its two supplied family photographs are local assets, not Wikimedia/Rijksmuseum embeds;
+- add a public, clearly qualified source note linking the family caption “Theresia Birsak-Atjih / Bert” to the CBG B13309 metadata statement “Atjih / Hubert Maniel Birjak”, preserving the exact spelling and uncertainty;
+- add the CBG B13323 scan as an additional source for Ernanie Ernest Birsak and Caroliene Adele Schrijn.
+
+Automated E2E tests now assert the family section is the first/default tab, displays exactly the two family photographs and fourteen captioned people, and does not display the external-image consent banner. These changes remain unvalidated by current-head CI until the latest PR #3 workflows complete.
 
