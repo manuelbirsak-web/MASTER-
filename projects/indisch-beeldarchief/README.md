@@ -610,3 +610,17 @@ Commits:
 
 The static workflow for the current head must be rechecked. The browser run for the earlier test commit was cancelled when later commits arrived; the current browser/Lighthouse result is pending.
 
+
+
+## 17. GitHub-native governance configuration gap
+
+The private recovery issue #24 currently has no labels. The proposed PR #22 workflow expects custom workstream/state labels (for example `work:identity-resolution`, `state:blocked`).
+
+The connected GitHub capability set available in this execution exposes issue creation/update and applying existing labels, but does not expose label creation or label listing. Therefore:
+- Do not claim the custom labels are configured.
+- Keep issue #24 and `RUN_LEDGER.json` as the single active recovery register for now.
+- Keep workstream/state fields explicit in the machine-readable ledger and project README.
+- Treat creation/configuration of the required repository labels and validation that every work item has exactly one workstream/state classification as an implementation gate for PR #22.
+- Do not split this recovery into many separate issues merely to simulate a work register.
+
+This is a connector capability limitation, not a change to MASTER's governance requirement. A supported GitHub label-management capability or an authorized manual repository setup is required to close this gate.
