@@ -1,0 +1,50 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "08_BUILD" / "control_center" / "app"
+MIGRATIONS = ROOT / "00_CORE" / "migrations"
+
+
+class ControlCenterSecurityContractTests(unittest.TestCase):
+    def test_private_app_is_separate_from_public_archive(self):
+        self.assertTrue((APP / "src" / "app" / "page.tsx").is_file())
+        self.assertFalse((ROOT / "index.html").exists())
+
+    def test_dashboard_fails_closed_without_owner_and_session(self):
+        page = (APP / "src" / "app" / "page.tsx").read_text()
+        self.assertIn("CONTROL_CENTER_OWNER_USER_ID", page)
+        self.assertIn("supabase.auth.getUser()", page)
+        self.assertIn("user.id !== ownerId", page)
+
+    def test_work_item_api_checks_owner_and_origin(self):
+        route = (APP / "src" / "app" / "api" / "work-items" / "route.ts").read_text()
+        self.assertIn('request.headers.get("origin")', route)
+        self.assertIn("supabase.auth.getUser()", route)
+        self.assertIn("user.id !== ownerId", route)
+
+    def test_status_closure_requires_evidence_and_reason(self):
+        route = (APP / "src" / "app" / "api" / "work-items" / "[id]" / "route.ts").read_text()
+        self.assertIn("COMPLETION_EVIDENCE_REQUIRED", route)
+        self.assertIn("CLOSURE_REASON_REQUIRED", route)
+
+    def test_database_rls_and_append_only_audit(self):
+        baseline = (MIGRATIONS / "001_control_center.sql").read_text()
+        registry = (MIGRATIONS / "002_research_registry.sql").read_text()
+        for table in ("work_items", "audit_events"):
+            self.assertIn(f"alter table public.{table} enable row level security", baseline)
+        for table in ("evidence_objects", "relationship_edges", "source_dependency_groups"):
+            self.assertIn(f"alter table public.{table} enable row level security", registry)
+        self.assertIn("AUDIT_EVENTS_ARE_APPEND_ONLY", baseline)
+        self.assertIn("record_research_registry_audit", registry)
+        self.assertNotIn("for delete using", baseline.lower())
+        self.assertNotIn("for delete using", registry.lower())
+
+    def test_no_service_role_key_in_runtime_source(self):
+        for path in (APP / "src").rglob("*"):
+            if path.is_file():
+                self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", path.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
