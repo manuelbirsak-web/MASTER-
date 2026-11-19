@@ -61,6 +61,42 @@ drop trigger if exists audit_events_immutable on public.audit_events;
 create trigger audit_events_immutable before update or delete on public.audit_events
 for each row execute function public.reject_audit_mutation();
 
+
+create or replace function public.record_work_item_audit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  rationale_text text;
+begin
+  rationale_text := nullif(trim(coalesce(new.payload->>'change_rationale','')), '');
+  if rationale_text is null then
+    raise exception 'WORK_ITEM_CHANGE_REQUIRES_RATIONALE';
+  end if;
+
+  insert into public.audit_events (
+    owner_id, entity_type, entity_id, action, before_state, after_state, rationale, actor_user_id
+  ) values (
+    new.owner_id,
+    'WORK_ITEM',
+    new.id,
+    case when tg_op = 'INSERT' then 'CREATED' else 'UPDATED' end,
+    case when tg_op = 'INSERT' then null else to_jsonb(old) end,
+    to_jsonb(new),
+    rationale_text,
+    auth.uid()
+  );
+  return new;
+end;
+$;
+
+drop trigger if exists work_items_audit_after_write on public.work_items;
+create trigger work_items_audit_after_write
+after insert or update on public.work_items
+for each row execute function public.record_work_item_audit();
+
 create index if not exists work_items_owner_status_idx on public.work_items(owner_id, status);
 create index if not exists work_items_owner_priority_idx on public.work_items(owner_id, priority);
 create index if not exists audit_events_owner_created_idx on public.audit_events(owner_id, created_at desc);
