@@ -50,7 +50,7 @@ export default function EvidenceRegister() {
     return drafts[record.id] ?? { status:record.status, rationale:"", ratingValue:"", ratingScale:"", ratingText:"", ratingSourceRef:"" };
   }
   function setDraft(id:string, patch:Partial<ReviewDraft>) {
-    const current = drafts[id] ?? { status:records.find(x=>x.id===id)?.status ?? "UNASSESSED", rationale:"", ratingValue:"", ratingScale:"", ratingText:"" };
+    const current = drafts[id] ?? { status:records.find(x=>x.id===id)?.status ?? "UNASSESSED", rationale:"", ratingValue:"", ratingScale:"", ratingText:"", ratingSourceRef:"" };
     setDrafts(old=>({...old,[id]:{...current,...patch}}));
   }
   async function create(e:React.FormEvent<HTMLFormElement>){
