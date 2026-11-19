@@ -15,7 +15,7 @@ declare
   observation jsonb;
 begin
   if old_assessment ? 'raw_ratings' then
-    if jsonb_typeof(new_assessment->'raw_ratings') <> 'array' then
+    if not (new_assessment ? 'raw_ratings') or jsonb_typeof(new_assessment->'raw_ratings') <> 'array' then
       raise exception 'RAW_RATING_HISTORY_CANNOT_BE_REMOVED_OR_REPLACED';
     end if;
     old_ratings := old_assessment->'raw_ratings';
