@@ -26,6 +26,8 @@
 - Read-only audit-history view; database triggers append a record on each work-item/research-object write.
 - Owner-authenticated APIs check the session and owner UUID; write APIs reject requests without the configured exact Origin.
 - Static security contract tests cover owner gates, RLS, evidence statuses, closure evidence, append-only audit and absence of service-role key in runtime source.
+- GitHub Actions run 44517122273 passed both app-build and database-security jobs on the implementation source tree: Next.js production build, TypeScript/ESLint, six static security tests, PostgreSQL migrations, RLS owner-isolation and selected database invariants.
+- A release evidence matrix records precisely what passed and what remains NOT_EXECUTED; the PostgreSQL service is a test harness with mocked Supabase Auth, not a live Supabase environment.
 - No real research data or credentials are included.
 
 ## 3. Critical blockers — not released
