@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://master.local/schema/dependency-group.schema.json",
+  "title": "MASTER Source Dependency Group",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "dependency_type",
+    "member_source_ids",
+    "origin_source_ids",
+    "rationale",
+    "created_at",
+    "provenance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "dependency_type": {
+      "enum": [
+        "COPY",
+        "TRANSCRIPTION",
+        "DERIVATIVE_INDEX",
+        "SHARED_UPSTREAM_RECORD",
+        "QUOTED_OR_REPEATED_SOURCE",
+        "UNKNOWN_DEPENDENCY"
+      ]
+    },
+    "member_source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "origin_source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "derivation_chain": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "independence_assessment": {
+      "enum": [
+        "DEPENDENT",
+        "POTENTIALLY_DEPENDENT",
+        "INDEPENDENT",
+        "UNASSESSED"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_refs",
+        "actor",
+        "recorded_at"
+      ],
+      "properties": {
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
