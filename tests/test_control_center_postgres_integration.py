@@ -109,6 +109,12 @@ def main():
                 change_rationale='Attempt to append incomplete rating'
             WHERE id='EV-RATINGS'
         """)
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects
+            SET assessment=jsonb_set(assessment,'{raw_ratings}',(assessment->'raw_ratings') || '[{"value":2,"scale_max":5,"source_text":"Bad timestamp 2/5","calibration_status":"UNVALIDATED","recorded_at":"not-a-date"}]'::jsonb),
+                change_rationale='Attempt to append rating with invalid timestamp'
+            WHERE id='EV-RATINGS'
+        """)
         conn.execute("""
             UPDATE public.evidence_objects SET assessment=jsonb_set(assessment,'{raw_ratings}',(assessment->'raw_ratings') || '[{"value":3,"scale_max":5,"source_text":"3/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:05:00Z"}]'::jsonb),
                 change_rationale='Append a second source rating' WHERE id='EV-RATINGS'
