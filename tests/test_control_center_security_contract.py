@@ -14,6 +14,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         page = (APP / "src" / "app" / "page.tsx").read_text()
         self.assertIn("CONTROL_CENTER_OWNER_USER_ID", page)
         self.assertIn("supabase.auth.getUser()", page)
+        self.assertTrue((APP / "src" / "middleware.ts").is_file())
         self.assertIn("user.id !== ownerId", page)
 
     def test_work_item_api_checks_owner_and_origin(self):
@@ -37,7 +38,11 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("AUDIT_EVENTS_ARE_APPEND_ONLY", baseline)
         self.assertIn("authenticated clients cannot forge events", baseline)
         self.assertIn("record_research_registry_audit", registry)
+        self.assertEqual(baseline.count("$work_item_audit$"), 2)
         self.assertIn("evidence_status_matches_type", registry)
+        self.assertIn("position_a", registry)
+        self.assertIn("position_b", registry)
+        self.assertIn("research_conflicts", registry)
         evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
         self.assertIn("statusByType", evidence_api)
         self.assertIn("user.id === ownerId", evidence_api)
