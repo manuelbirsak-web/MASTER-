@@ -80,13 +80,14 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 - Added relationship review controls to the UI, including counter-evidence and rejection rationale.
 - Added owner-scoped conflict PATCH with optimistic concurrency and validation that resolution evidence exists; prior resolutions are retained in a history array when a later resolution is recorded, and resolution data is not cleared when reopening a conflict.
 - Added migration 004 for a deduplicated reassessment queue. Database triggers enqueue review tasks on evidence additions, unresolved claims/hypotheses, open conflicts and contested relationships; relevance remains explicitly UNASSESSED.
+- Added migration 005 to enforce append-only raw source-rating history at the database boundary, including carry-forward of legacy single-rating data. Direct authenticated database updates cannot remove, rewrite or shorten recorded ratings; newly appended observations must retain original scale/source wording and be explicitly UNVALIDATED.
 - Added owner-only queue read/triage APIs and UI. Closing an item as REASSESSED requires relevance=RELEVANT, a reviewer note and verified evidence references; NOT_RELEVANT requires an explanation. Changes are audited and use optimistic concurrency.
 - Added PostgreSQL integration coverage for contested relationship constraints, rejection of orphaned/cross-owner graph and conflict references, automatic reassessment triggers and evidence-backed queue closure, plus static contract checks for relationship/conflict review APIs.
 - Current PR #23 head `a755ded9892190279734af8289ef811e0119f641` passed both GitHub Actions jobs in run `44613745305`.
 
 
 ## 9. Current implementation boundary (2026-11-19)
-- Relationship review, conflict review and automatic reassessment queue increments are implemented in the feature branch. GitHub Actions run 44613745305 passed both app-build and database-security on head a755ded9892190279734af8289ef811e0119f641, including PostgreSQL migration/RLS/audit integration tests and the Next.js production build.
+- Relationship review, conflict review and automatic reassessment queue increments are implemented in the feature branch. GitHub Actions run 44613745305 passed both app-build and database-security on head a755ded9892190279734af8289ef811e0119f641, including PostgreSQL migration/RLS/audit integration tests and the Next.js production build. A further database-level raw-rating immutability guard and direct-write regression tests have since been added and require a fresh CI run.
 - The app is still a source-level private Control Center scaffold. No live Supabase project, credentials, private host, deployed environment, browser/mobile acceptance, backup/restore exercise, independent CRITIC or GUARDIAN review exists.
 - No source archive records have been imported. No public website changes were made in this workstream.
 - Broader duplicate/dependency audits, false-positive/false-negative review, full graph queries, import pipeline and private deployment remain outstanding.
