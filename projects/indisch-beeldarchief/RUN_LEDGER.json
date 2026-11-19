@@ -113,13 +113,13 @@
     },
     {
       "id": "IND-WS08",
-      "status": "BLOCKED",
-      "checkpoint": "Issue #4 closed as superseded; GitHub-native decision issue #21 remains governing; PR #22 draft; leak scanning and public projection validation not yet implemented."
+      "status": "IN_PROGRESS",
+      "checkpoint": "GitHub-native governance remains selected; PR #22 draft. Public archive now implements explicit opt-in before Wikimedia thumbnail requests, opt-out and explanatory WMF-Uniq notice. Automated privacy E2E tests added; current exact-SHA browser/Lighthouse validation pending."
     },
     {
       "id": "IND-WS09",
       "status": "IN_PROGRESS",
-      "checkpoint": "Static validation PASS on head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. Prior browser run failed gallery wait; prior Lighthouse Best Practices 77/100 due Wikimedia thumb third-party cookies; thumbnail host change now awaiting current-head audit."
+      "checkpoint": "Public static validation passes through head 20904d827d1ca49e031c7e6c4cba1ffa38634951; latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 awaits static/browser workflows. Earlier Lighthouse best-practices 77 due WMF-Uniq cookie; explicit opt-in now implemented to avoid third-party requests until visitor chooses. Validation pending."
     },
     {
       "id": "IND-WS10",
@@ -132,21 +132,21 @@
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": [
-      44622275303,
-      44622275294
+      44622643620,
+      44622643618
     ],
-    "master_validation_result": "Previous commit faac27ed0998ac02c19926a94bed8a24b1d4947d passed MASTER Validation and Copilot Gate; latest commit 44d1b2ee6b0b92b46ddc426f70d2f519a0867ce3 checks are in progress. Documentation gates only, not MASTER runtime or release approval.",
+    "master_validation_result": "PASS on exact recovery PR head 233b9740c6ddc9043f0d94ff8b690a3d1ead4a9f. Documentation validation only; no MASTER runtime/ORCHESTRATOR/CRITIC/GUARDIAN execution.",
     "public_archive_pr": 3,
-    "public_archive_head": "5ae6bab094e374c636424557ece4b73bb7f16cf8",
+    "public_archive_head": "5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "44d1b2ee6b0b92b46ddc426f70d2f519a0867ce3",
+    "master_recovery_latest_commit": "233b9740c6ddc9043f0d94ff8b690a3d1ead4a9f",
     "public_archive_static_run": 44622100174,
-    "public_archive_static_result": "PASS on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8.",
-    "public_archive_browser_run": 44622100158,
-    "public_archive_browser_result": "IN_PROGRESS on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8.",
+    "public_archive_static_result": "Static workflow passed through 20904d827d1ca49e031c7e6c4cba1ffa38634951; latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 workflow pending.",
+    "public_archive_browser_run": 44622773273,
+    "public_archive_browser_result": "Run 44622773273 for intermediate head 7df280c5450852dbf2977a0ebb92534a6927d3cd was cancelled after later commits. Latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 browser workflow has not yet been observed.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
     "passport_positive_case": "Result position 60 -> Jacob Marinus Birsak, DOB 22-11-1912 -> CBG B13337 -> scan NL-HaCBG_1796_B13337.jpg; visually confirmed on screenshot and original scan.",
@@ -196,8 +196,15 @@
       "resolution": "Moved the diagnostic state capture into the shared waitForLoadedGallery helper so every gallery wait reports the active view and gallery state. New exact-head run 44622100158 is in progress.",
       "retry_count": 1,
       "status": "DIAGNOSTIC IMPROVED; VALIDATION PENDING"
+    },
+    {
+      "event": "E2E diagnostic wrapper initially referenced commonsRequests inside browser page.evaluate and raised ReferenceError before reporting gallery state.",
+      "classification": "test instrumentation defect",
+      "resolution": "Moved Node-side counter to outer error formatter in commit 20904d827d1ca49e031c7e6c4cba1ffa38634951.",
+      "retry_count": 1,
+      "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Inspect browser audit run 44622100158 on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8. The shared wait helper now emits state for every timeout. Diagnose actual active view/gallery state, then inspect Lighthouse artifact and verify whether Wikimedia thumbnail cookie issue is resolved by host rewrite. If gates pass, inspect live benchmark and conduct human relevance review.",
-  "updated_at": "2026-11-19T21:48:00+01:00"
+  "next_deterministic_action": "Poll latest PR #3 head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 workflows. Validate explicit opt-in and opt-out tests, browser/WCAG, and first-visit Lighthouse (must not request Wikimedia image thumbnails before consent). Inspect Lighthouse artifact and confirm Best Practices threshold >=90 without lowering gate. If any failure, inspect exact logs and fix.",
+  "updated_at": "2026-11-19T21:51:00+01:00"
 }
