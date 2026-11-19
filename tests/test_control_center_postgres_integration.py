@@ -38,7 +38,7 @@ def main():
         conn.execute("GRANT USAGE ON SCHEMA auth TO authenticated")
         conn.execute("GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated")
         conn.execute("INSERT INTO auth.users(id) VALUES (%s), (%s)", (OWNER, OTHER))
-        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql", "004_reassessment_queue.sql", "005_raw_rating_history_guard.sql"):
+        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql", "004_reassessment_queue.sql", "005_raw_rating_history_guard.sql", "006_graph_history_guard.sql"):
             conn.execute((MIGRATIONS / path).read_text(), prepare=False)
 
     with psycopg.connect(conninfo) as conn:
@@ -188,6 +188,24 @@ def main():
         """)
         assert conn.execute("SELECT status FROM public.relationship_edges WHERE id='RE-TEST'").fetchone()[0] == "CONTESTED"
         assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='RELATIONSHIP_CONTESTED' AND target_id='RE-TEST'").fetchone()[0] == 1
+        expect_db_error(conn, """
+            UPDATE public.relationship_edges SET source_id='PERSON-TEST',change_rationale='Rewrite endpoint'
+            WHERE id='RE-TEST'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.relationship_edges SET evidence_refs='[]'::jsonb,change_rationale='Remove evidence'
+            WHERE id='RE-TEST'
+        """)
+        conn.execute("""
+            INSERT INTO public.source_dependency_groups
+            (id,owner_id,dependency_type,member_source_ids,origin_source_ids,derivation_chain,independence_assessment,rationale,change_rationale)
+            VALUES ('DG-TEST',%s,'TRANSCRIPTION','["EV-TEST","EV-NEW"]'::jsonb,'["EV-TEST"]'::jsonb,
+                    '["EV-TEST","EV-NEW"]'::jsonb,'DEPENDENT','Transcript derives from scan','integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            UPDATE public.source_dependency_groups SET member_source_ids='["EV-NEW"]'::jsonb,
+                change_rationale='Remove original source' WHERE id='DG-TEST'
+        """)
 
         expect_db_error(conn, """
             UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
@@ -199,6 +217,37 @@ def main():
                     '{"statement":"Position A","evidence_refs":["EV-TEST"]}'::jsonb,
                     '{"statement":"Position B","evidence_refs":["EV-NEW"]}'::jsonb,'OPEN','integration test')
         """, (OWNER,))
+        expect_db_error(conn, """
+            UPDATE public.research_conflicts SET conflict_statement='Rewritten conflict',change_rationale='Rewrite conflict'
+            WHERE id='CF-TEST'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.research_conflicts SET position_a='{"statement":"Position A","evidence_refs":[]}'::jsonb,
+                change_rationale='Remove conflict evidence' WHERE id='CF-TEST'
+        """)
+        conn.execute("""
+            UPDATE public.research_conflicts SET status='RESOLVED',
+                resolution='{"conclusion":"Position A is supported","evidence_refs":["EV-TEST"],"recorded_at":"2026-11-19T12:20:00Z","history":[]}'::jsonb,
+                change_rationale='Resolve with source evidence' WHERE id='CF-TEST'
+        """)
+        conn.execute("""
+            UPDATE public.research_conflicts SET status='OPEN',
+                change_rationale='Reopen for new evidence' WHERE id='CF-TEST'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.research_conflicts SET resolution=NULL,change_rationale='Erase prior resolution'
+            WHERE id='CF-TEST'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.research_conflicts SET status='RESOLVED',
+                resolution='{"conclusion":"New conclusion","evidence_refs":["EV-NEW"],"recorded_at":"2026-11-19T12:30:00Z","history":[]}'::jsonb,
+                change_rationale='Drop old resolution history' WHERE id='CF-TEST'
+        """)
+        conn.execute("""
+            UPDATE public.research_conflicts SET status='RESOLVED',
+                resolution='{"conclusion":"New conclusion","evidence_refs":["EV-NEW"],"recorded_at":"2026-11-19T12:30:00Z","history":[{"conclusion":"Position A is supported","evidence_refs":["EV-TEST"],"recorded_at":"2026-11-19T12:20:00Z"}]}'::jsonb,
+                change_rationale='Resolve with new evidence and retain prior resolution' WHERE id='CF-TEST'
+        """)
         conn.execute("""
             INSERT INTO public.evidence_objects
             (id, owner_id, object_type, status, label, change_rationale)
