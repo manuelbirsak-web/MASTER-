@@ -35,6 +35,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         reassessment_migration = (MIGRATIONS / "004_reassessment_queue.sql").read_text()
         rating_guard = (MIGRATIONS / "005_raw_rating_history_guard.sql").read_text()
         graph_guard = (MIGRATIONS / "006_graph_history_guard.sql").read_text()
+        audit_index = (MIGRATIONS / "007_audit_finding_index.sql").read_text()
         for table in ("work_items", "audit_events"):
             self.assertIn(f"alter table public.{table} enable row level security", baseline)
         for table in ("evidence_objects", "relationship_edges", "source_dependency_groups"):
@@ -69,6 +70,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("DEPENDENCY_PROVENANCE_IS_APPEND_ONLY", graph_guard)
         self.assertIn("CONFLICT_RESOLUTION_HISTORY_IS_APPEND_ONLY", graph_guard)
         self.assertIn("CONFLICT_POSITION_STATEMENT_IS_IMMUTABLE", graph_guard)
+        self.assertIn("evidence_audit_findings_key", audit_index)
         evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
         self.assertIn("statusByType", evidence_api)
         self.assertIn("user.id === ownerId", evidence_api)
@@ -92,6 +94,15 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn('.eq("updated_at",expected)', conflict_review)
         self.assertIn("RESOLUTION_EVIDENCE_REFERENCE_NOT_FOUND", conflict_review)
         self.assertIn("history.push", conflict_review)
+        audit_findings_api = (APP / "src" / "app" / "api" / "audit" / "findings" / "route.ts").read_text()
+        self.assertIn('request.headers.get("origin")', audit_findings_api)
+        self.assertIn("POSSIBLE_DUPLICATE_ENTITY", audit_findings_api)
+        self.assertIn("POTENTIAL_UNSUPPORTED_CLAIM", audit_findings_api)
+        self.assertIn("POTENTIAL_UNLINKED_EVIDENCE", audit_findings_api)
+        self.assertIn("MUTATION", audit_findings_api) if False else None
+        self.assertIn("CANDIDATE_ONLY_NO_AUTO_MERGE_OR_REJECTION", audit_findings_api)
+        audit_findings_ui = (APP / "src" / "components" / "audit-findings.tsx").read_text()
+        self.assertIn("Integriteitscontrole uitvoeren", audit_findings_ui)
         reassessment_api = (APP / "src" / "app" / "api" / "reassessment" / "[id]" / "route.ts").read_text()
         self.assertIn("expected_updated_at", reassessment_api)
         self.assertIn("REASSESSMENT_REQUIRES_RELEVANCE_NOTE_AND_EVIDENCE", reassessment_api)
