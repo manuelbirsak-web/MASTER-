@@ -10,6 +10,7 @@ create table if not exists public.reassessment_queue (
   relevance_status text not null default 'UNASSESSED' check (relevance_status in ('UNASSESSED','RELEVANT','NOT_RELEVANT')),
   status text not null default 'OPEN' check (status in ('OPEN','TRIAGED','IN_PROGRESS','REASSESSED','NOT_RELEVANT','BLOCKED')),
   reviewer_note text,
+  reviewed_evidence_refs jsonb not null default '[]'::jsonb check (jsonb_typeof(reviewed_evidence_refs) = 'array'),
   change_rationale text not null check (length(trim(change_rationale)) > 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -115,3 +116,29 @@ $$;
 drop trigger if exists reassessment_queue_audit on public.reassessment_queue;
 create trigger reassessment_queue_audit after insert or update on public.reassessment_queue
 for each row execute function public.record_reassessment_queue_audit();
+
+create or replace function public.validate_reassessment_review_evidence()
+returns trigger language plpgsql
+set search_path = public, pg_temp
+as $$
+declare ref_id text;
+begin
+  for ref_id in select jsonb_array_elements_text(coalesce(new.reviewed_evidence_refs,'[]'::jsonb))
+  loop
+    if not exists (select 1 from public.evidence_objects where id=ref_id and owner_id=new.owner_id) then
+      raise exception 'REASSESSMENT_EVIDENCE_REFERENCE_NOT_FOUND_OR_NOT_OWNED';
+    end if;
+  end loop;
+  if new.status='REASSESSED' and (new.relevance_status<>'RELEVANT' or length(trim(coalesce(new.reviewer_note,'')))=0 or jsonb_array_length(new.reviewed_evidence_refs)=0) then
+    raise exception 'REASSESSMENT_CLOSURE_REQUIRES_NOTE_AND_EVIDENCE';
+  end if;
+  if new.status='NOT_RELEVANT' and (new.relevance_status<>'NOT_RELEVANT' or length(trim(coalesce(new.reviewer_note,'')))=0) then
+    raise exception 'NOT_RELEVANT_CLOSURE_REQUIRES_NOTE';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists reassessment_review_evidence_guard on public.reassessment_queue;
+create trigger reassessment_review_evidence_guard
+before insert or update on public.reassessment_queue
+for each row execute function public.validate_reassessment_review_evidence();
