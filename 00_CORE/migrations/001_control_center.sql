@@ -67,7 +67,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $work_item_audit$
 declare
   rationale_text text;
 begin
