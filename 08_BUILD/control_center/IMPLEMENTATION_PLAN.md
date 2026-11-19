@@ -59,10 +59,10 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 - Raw source ratings are stored as an append-only raw_ratings observation list. Original numerator, denominator, source wording, optional source reference and registration timestamp are preserved; no probability conversion is performed. Legacy raw_rating values are carried forward.
 - Added strict allowlisting for assessment dimensions and qualitative values; arbitrary assessment keys and uncalibrated numeric confidence fields are rejected.
 - Added static assertions for review API, append-only raw rating history and UI contract.
-- The earlier source revision c98683a passed app-build and database-security GitHub Actions jobs (run 44545724988). Later append-only rating changes are undergoing a fresh validation run; do not mark those changes validated until the latest head SHA has green checks.
+- Latest evidence-review implementation commit `6bceb468f080dce743fba92a5f608122d06dba5c` passed both GitHub Actions jobs: `app-build` and `database-security` (run `44562251591`). This validation predates the subsequent relationship-schema correction and therefore does not validate the current branch head.
 
 ## 7. Next implementation sequence
-1. Complete and inspect CI for the latest PR #23 head; fix all failures before advancing.
+1. Re-run and inspect CI for the current PR #23 head after the relationship-schema correction; fix all failures before advancing.
 2. Extend evidence review UI/API to append source/evidence references and aliases with explicit provenance.
 3. Implement relationship-edge review lifecycle (update status, rationale and evidence without deleting history).
 4. Implement conflict resolution lifecycle with two-sided evidence, claim-scoped resolution and unresolved-state preservation.
@@ -70,3 +70,9 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 6. Add graph traversal and completeness queries; distinguish candidate edges from confirmed relationships.
 7. Map and import existing project data only after source-to-schema mapping, stable IDs, duplicate/dependency analysis and provenance review.
 8. Continue to treat live Supabase, hosting, adversarial access tests, public projection leak tests, browser/mobile acceptance, CRITIC and GUARDIAN as mandatory release blockers.
+
+
+## 8. Relationship schema consistency correction (2026-11-19)
+- Aligned `relationship-edge.schema.json` with the database/API lifecycle by allowing `SUPERSEDED`, which was already an accepted registry status but missing from the JSON Schema enum.
+- Added a regression test proving `SUPERSEDED` is valid and `CONTESTED` requires a separate `contradicting_evidence_refs` list.
+- This is a schema/test correction only. The relationship lifecycle API/UI is not yet implemented; current relationship records remain create/list only.
