@@ -334,3 +334,57 @@ The MASTER ORCHESTRATOR, CRITIC and GUARDIAN are mandatory in the canonical cont
 
 The durable machine-readable checkpoint is `projects/indisch-beeldarchief/RUN_LEDGER.json`. It records the task ID, route, requirement/workstream states, exact commits/run IDs, tool failure/recovery, and next deterministic action. Update it after each material state transition and re-read the authoritative GitHub state before resuming.
 
+
+
+## 13. Recovery updates — branch and issue consolidation (2026-11-19)
+
+### 13.1 Existing branch inventory
+
+Public archive repository:
+- `main`: current baseline.
+- `feature/search-effect-and-classification`: active PR #3; source and test corrections are being made here.
+- `feature/historical-military-search-terms`: historical branch for merged PR #2; retain for traceability.
+- `fix/gallery-navigation-persistence`: historical branch for merged PR #1; retain for traceability.
+
+Private MASTER repository:
+- `main`: canonical MASTER vNext 1.5.
+- `feature/github-native-governance-no-control-center`: PR #22; selected GitHub-native governance implementation candidate.
+- `feature/evidence-intelligence-control-center`: historical, closed/unmerged PR #19 specification candidate.
+- `feature/private-control-center-app`: historical, closed/unmerged PR #20 scaffold and base of PR #23.
+- `feature/evidence-review-workflows`: PR #23, stacked on the private Control Center branch; not the selected architecture under issue #21.
+- `recovery/indisch-beeldarchief-baseline`: current private recovery register / PR #25.
+- Other MASTER vNext, Copilot and host-integration branches are retained historical governance work. `feature/crypto-trader-paper-v1` is a separate project and is outside this archive recovery scope.
+
+No branch was deleted or force-updated.
+
+### 13.2 Superseded public issue
+
+Public archive issue #4 (“Implement private MASTER Control Center and evidence relationship layer”) was closed on 2026-11-19 with state reason `not_planned` and an explanatory comment. It is superseded by the later zero-cost GitHub-native decision in private MASTER issue #21. Its substantive requirements (evidence provenance, identity/relationship/conflict review, source dependencies, public projection and leak prevention) remain active in this private recovery register. Closing issue #4 does not mean those requirements are complete.
+
+### 13.3 Public archive source corrections committed to PR #3
+
+The following source changes are now committed on `feature/search-effect-and-classification`:
+- Corrected the double-escaped Unicode regexes in `normalizeArchiveText`.
+- Added token-boundary matching and protection against empty normalized terms.
+- Narrowed the KNIL topic vocabulary to explicit KNIL/full-name evidence; generic military terms remain in the broader military topic.
+- Explicitly map a source-described Bersiap item to the Bersiap and broader decolonization topics.
+- Added a `daily` taxonomy and Dutch street-scene compound terms.
+- Corrected both malformed KNIL source-contract assertions in `scripts/validate_site.py`.
+- Strengthened browser regression fixtures to assert exact place/topic labels and normalization output.
+- Expanded the Rijksmuseum cultural vocabulary to recognize batik, gamelan, wajang/wayang, adat, sarong and pasar malam.
+
+Local reproduction:
+- Node.js test of the corrected normalizer and five exact taxonomy fixtures passed.
+- Python regex check for the Rijksmuseum culture/society fixture passed.
+
+Automated workflow status:
+- Run `44617915053` on intermediate head `32892177e35d214c2bd74829577b6315e4a3f266`: static validator passed; Python unit tests failed at `test_culture_and_daily_life_terms_are_classified` because the culture vocabulary omitted batik/gamelan/wajang. This failure was corrected in commit `63b000eb607696359f28efb189641abcfa3eeb35`.
+- A further exact-taxonomy Node reproduction exposed that `Straatbeeld` needs an explicit street-scene compound term; corrected in commit `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`.
+- Latest PR #3 head at this checkpoint: `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`.
+- No GitHub Actions run has yet been observed for that latest head. Therefore the latest source changes are NOT_TESTED by CI and the PR remains a draft.
+- Browser audit run `44617914072` is for the earlier head `32892177e35d214c2bd74829577b6315e4a3f266`; it cannot validate the latest `Straatbeeld` fix. Its log retrieval returned a transient 404 while the job was in progress. Re-read run status/logs before retrying.
+
+### 13.4 Vercel preview side effect
+
+The existing GitHub/Vercel app integration automatically returned a successful “Vercel Preview Comments” check and a preview URL for PR #3 branch commits. This is an automatic preview side effect; no manual Vercel deployment command or settings change was made. The preview is not proof of production release. The Vercel project previously reported `live: false` and SSO protection enabled. The inherited automatic preview integration is an unresolved deviation from the GitHub-native/no-Vercel project decision and must be reconciled before final release. Do not change or disconnect it without a controlled impact review.
+
