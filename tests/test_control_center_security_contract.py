@@ -59,6 +59,8 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("REASSESSMENT_CLOSURE_REQUIRES_NOTE_AND_EVIDENCE", reassessment_migration)
         self.assertIn("RAW_RATING_HISTORY_IS_APPEND_ONLY", rating_guard)
         self.assertIn("LEGACY_RAW_RATING_MUST_BE_CARRIED_FORWARD", rating_guard)
+        self.assertIn("NEW_RATINGS_MUST_USE_APPEND_ONLY_RAW_RATINGS_ARRAY", rating_guard)
+        self.assertIn("before insert or update of assessment", rating_guard.lower())
         self.assertIn("INVALID_RAW_RATING_OBSERVATION", rating_guard)
         self.assertIn("guard_evidence_provenance_arrays", rating_guard)
         self.assertIn("EVIDENCE_PROVENANCE_ENTRIES_CANNOT_BE_REMOVED", rating_guard)
