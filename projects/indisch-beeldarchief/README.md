@@ -505,3 +505,23 @@ The PDF's actual scanned page image was rendered and visually inspected (PDF pag
 
 This upgrades the transcription from OCR-only to a visually verified reading of the supplied PDF page. It does **not** upgrade the document's provenance/authenticity, because the supplied file is a third-party PDFCoffee copy and the original archival publication/title/holding institution have not yet been identified. It also does **not** establish that Jacobus Marinus is the same person as Hubert Manuel Birsak. Keep this as a separate PERSON candidate and search for the original register, service file, personal card, or other primary records that can establish identity, dates and relationships.
 
+
+
+### 5.1.1 Visual audit sample — Hubert Manuel Birsak candidate is a false positive as a direct application match
+
+I opened the original CBG screenshot `IMG_5038.jpg` and the original scan `NL-HaCBG_1796_B13325.jpg` from the supplied ZIP.
+
+Observed directly in `IMG_5038.jpg`:
+- The page's main record is **Rijken, Francine Ernestine**, born 06-07-1919, registration code **B13325**.
+- The page shows a related-person card for **Birsak, Hubert Manuel**, born **09-05-1908**.
+- The screenshot is therefore a page for Francine Rijken that happens to display Hubert Manuel in its related-record navigation/cards; it is not a screenshot of Hubert's own application detail.
+
+Observed directly in scan `NL-HaCBG_1796_B13325.jpg`:
+- The passport application form is for **Francine Ernestine Rijken**.
+- The handwritten “gehuwd met” field contains a Birsak name (the exact full given names need a higher-resolution transcription), not Hubert Manuel's own application as applicant.
+- This scan is correctly associated with the B13325 Rijken record, not with a Hubert Manuel Birsak application.
+
+**Resolution:** candidate row 27 in `KOPPELING_70_RESULTATEN_KANDIDATEN.csv` (“birsak hubert manuel, 09-05-1908 → IMG_5038 [B13325]”) is a false positive if interpreted as a direct application match. The screenshot does provide a visible related-person reference to Hubert Manuel, but it does not prove that Hubert himself has a separate passport-application scan in this ZIP. Keep the relationship as a candidate and do not assign scan B13325 to Hubert's person record.
+
+This is a concrete example of why token/OCR candidate matching must never be promoted automatically to a confirmed person-to-document relationship. Add this case to the false-positive regression/audit set for IND-WS06/07.
+
