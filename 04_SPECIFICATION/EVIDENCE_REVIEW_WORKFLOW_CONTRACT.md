@@ -28,11 +28,12 @@ Existing references and aliases are unioned with additions. This endpoint has no
 
 ## Raw rating preservation
 
-An uncalibrated source rating such as 4/5 is stored verbatim as a structured observation:
+An uncalibrated source rating such as 4/5 is stored verbatim as a structured observation in an append-only `raw_ratings` array. Each new observation is appended; earlier ratings are retained. Legacy single `raw_rating` observations are carried forward when the first array entry is created:
 - `value`: source-reported numerator;
 - `scale_max`: source-reported denominator;
 - `source_text`: original wording or transcription;
 - `source_ref`: optional pointer to the source;
+- `recorded_at`: timestamp at which the observation was registered;
 - `calibration_status`: always `UNVALIDATED` at ingestion.
 
 The endpoint does not convert a raw rating into a percentage, probability, or confidence score. Numeric probability/confidence fields are rejected unless a separate calibrated model and validation contract are introduced.
