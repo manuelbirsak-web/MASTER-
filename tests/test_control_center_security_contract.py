@@ -58,6 +58,18 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertNotIn("for delete using", baseline.lower())
         self.assertNotIn("for delete using", registry.lower())
 
+    def test_evidence_review_api_preserves_history_and_raw_ratings(self):
+        route = (APP / "src" / "app" / "api" / "evidence" / "[id]" / "route.ts").read_text()
+        self.assertIn('request.headers.get("origin")', route)
+        self.assertIn("supabase.auth.getUser()", route)
+        self.assertIn("user.id === ownerId", route)
+        self.assertIn("expected_updated_at", route)
+        self.assertIn("new Set", route)
+        self.assertIn("change_rationale", route)
+        self.assertIn("calibration_status: \"UNVALIDATED\"", route)
+        self.assertIn("UNCALIBRATED_NUMERIC_CONFIDENCE_FORBIDDEN", route)
+        self.assertNotIn("value / rating.scale_max", route)
+
     def test_no_service_role_key_in_runtime_source(self):
         for path in (APP / "src").rglob("*"):
             if path.is_file():
