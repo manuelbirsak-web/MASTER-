@@ -4,8 +4,8 @@ returns trigger language plpgsql
 set search_path = public, pg_temp
 as $$
 declare
-  old_assessment jsonb := coalesce(old.assessment,'{}'::jsonb);
-  new_assessment jsonb := coalesce(new.assessment,'{}'::jsonb);
+  old_assessment jsonb;
+  new_assessment jsonb;
   old_ratings jsonb := '[]'::jsonb;
   new_ratings jsonb := '[]'::jsonb;
   old_count integer := 0;
@@ -14,6 +14,12 @@ declare
   i integer;
   observation jsonb;
 begin
+  if tg_op='INSERT' then
+    old_assessment := '{}'::jsonb;
+  else
+    old_assessment := coalesce(old.assessment,'{}'::jsonb);
+  end if;
+  new_assessment := coalesce(new.assessment,'{}'::jsonb);
   if old_assessment ? 'raw_ratings' then
     if not (new_assessment ? 'raw_ratings') or jsonb_typeof(new_assessment->'raw_ratings') <> 'array' then
       raise exception 'RAW_RATING_HISTORY_CANNOT_BE_REMOVED_OR_REPLACED';
@@ -79,5 +85,5 @@ end;
 $$;
 drop trigger if exists evidence_raw_rating_history_guard on public.evidence_objects;
 create trigger evidence_raw_rating_history_guard
-before update of assessment on public.evidence_objects
+before insert or update of assessment on public.evidence_objects
 for each row execute function public.guard_raw_rating_history();
