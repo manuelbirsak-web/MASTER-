@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-type Edge={id:string;edge_type:string;source_id:string;target_id:string;status:string;evidence_refs:string[];rationale:string};
+type Edge={id:string;edge_type:string;source_id:string;target_id:string;status:string;evidence_refs:string[];contradicting_evidence_refs?:string[];rejection_reason?:string|null;rationale:string;valid_from?:string|null;valid_to?:string|null;updated_at:string};
 type Group={id:string;dependency_type:string;member_source_ids:string[];origin_source_ids:string[];independence_assessment:string;rationale:string};
 export default function GraphRegisters(){
  const [edges,setEdges]=useState<Edge[]>([]);const [groups,setGroups]=useState<Group[]>([]);const [error,setError]=useState("");const [editing,setEditing]=useState<Edge|null>(null);const [editStatus,setEditStatus]=useState("CANDIDATE");const [editRefs,setEditRefs]=useState("");const [editCounter,setEditCounter]=useState("");const [editRationale,setEditRationale]=useState("");const [editChange,setEditChange]=useState("");const [editRejection,setEditRejection]=useState("");
