@@ -733,3 +733,31 @@ Important distinction preserved in the public wording:
 - Other Birsak spouse records are displayed as separate CBG records; same surname does not automatically establish a parent-child or sibling relationship.
 - Atjih B13309 retains the source spelling “Hubert Maniel Birjak” and is connected to Hubert Manuel Birsak / Bert only as a qualified research hypothesis.
 
+
+
+## 20. MASTER runtime invocation boundary
+
+The canonical MASTER repository contains an executable vNext control-plane implementation at `master_core/vnext_runtime.py`, not only the legacy v1.5 host-gateway reference.
+
+Its actual contract:
+- `MasterOrchestrator.route(task)` constructs the governed route and checks evidence, unresolved questions, locked specification, skill/agent/tool registries.
+- `MasterOrchestrator.run(task)` executes injected executor and validator callables, requires evidence-backed validation records for every requirement, invokes the injected CRITIC callable and validates reviewer independence, invokes the built-in `GuardianReleaseContract`, and only then creates provenance/release.
+- The external host must supply the executor, validator and independent CRITIC callable. The repository explicitly states that it does not intercept arbitrary external AI-product messages unless that product invokes the gateway/adapter.
+
+For this recovery execution:
+- The canonical vNext routing, execution-continuity and release contracts were inspected.
+- A structured task route and durable run ledger were prepared and maintained.
+- GitHub and Vercel connectors were used for repository, PR, Actions and deployment-state inspection.
+- **The actual `MasterOrchestrator.run()` runtime was not invoked from this ChatGPT session.** This session does not expose a host-adapter call into the user's MASTER runtime.
+- **No independent CRITIC callable/provider was executed.** CRITIC is NOT_EXECUTED.
+- The Guardian contract was inspected but not invoked by the runtime in this session. GUARDIAN is NOT_EXECUTED.
+- The MASTER Validation/Copilot GitHub workflows that passed on earlier recovery commits validate repository/documentation checks only; they are not evidence of a MASTER project run.
+
+Required technical solution outside this ChatGPT session:
+1. Provide a supported host adapter/runtime invocation that submits the locked project task, evidence and specification to `MasterOrchestrator.run()`.
+2. Bind the real executor and validator to the existing GitHub project repositories and tests.
+3. Bind CRITIC to a distinct reviewer/provider whose identity does not overlap with the executing agent.
+4. Invoke the Guardian contract and persist its release decision/provenance.
+5. Give that host a supported GitHub Actions dispatch capability so it can run exact-SHA validation and resume from the durable ledger.
+
+Until this integration exists and has execution evidence, this recovery work is **MASTER-structured but not MASTER-runtime-executed**. Do not claim MASTER compliance/release as complete.
