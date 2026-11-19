@@ -67,6 +67,7 @@ The following requirements are supported by the project README/METHODOLOGY and p
 | IND-R011 | Maintain private, traceable research for Birsak family records, including Atjih and Hubert Manuel Birsak. Investigate user-identified spelling variants Herbert/Bert without assuming identity; “Wilbert” is not an established alias and its origin remains to be evidenced. | Primary-source citations, separate identity hypotheses, counter-evidence and user-visible uncertainty. | IN_PROGRESS |
 | IND-R012 | Keep source scans, passport applications, family images and archival documents intact; exact duplicates may be identified but not silently deleted. | File inventory, SHA-256 manifests, duplicate report and preservation checks. | IN_PROGRESS |
 | IND-R013 | Do not publish a completion claim until all mandatory requirements have PASS/NOT_APPLICABLE evidence and independent CRITIC/GUARDIAN release evidence. | MASTER requirement-to-evidence matrix and release record. | NOT_STARTED |
+| IND-R021 | Make the approved public Family Birsak story the first prominent tab, including the two supplied photos, numbered names, family tree, addresses, history and source-backed hypotheses; omit changelogs, prior mistakes and internal working notes. | First-visit E2E, 2 original images, 14 captioned people, source/uncertainty review and content approval. | IN_PROGRESS |
 
 ## 4. Verified technical baseline
 
