@@ -40,7 +40,7 @@ begin
     end if;
   end if;
 
-  if new_assessment ? 'raw_rating' and not (old_assessment ? 'raw_rating') then
+  if tg_op='UPDATE' and new_assessment ? 'raw_rating' and not (old_assessment ? 'raw_rating') then
     raise exception 'NEW_RATINGS_MUST_USE_APPEND_ONLY_RAW_RATINGS_ARRAY';
   end if;
   if old_assessment ? 'raw_rating' then
