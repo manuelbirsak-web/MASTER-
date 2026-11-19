@@ -1,0 +1,81 @@
+-- Enforce append-only preservation of source-reported ratings at the database boundary.
+create or replace function public.guard_raw_rating_history()
+returns trigger language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  old_assessment jsonb := coalesce(old.assessment,'{}'::jsonb);
+  new_assessment jsonb := coalesce(new.assessment,'{}'::jsonb);
+  old_ratings jsonb := '[]'::jsonb;
+  new_ratings jsonb := '[]'::jsonb;
+  old_count integer := 0;
+  new_count integer := 0;
+  first_new integer := 0;
+  i integer;
+  observation jsonb;
+begin
+  if old_assessment ? 'raw_ratings' then
+    if jsonb_typeof(new_assessment->'raw_ratings') <> 'array' then
+      raise exception 'RAW_RATING_HISTORY_CANNOT_BE_REMOVED_OR_REPLACED';
+    end if;
+    old_ratings := old_assessment->'raw_ratings';
+    new_ratings := new_assessment->'raw_ratings';
+    old_count := jsonb_array_length(old_ratings);
+    new_count := jsonb_array_length(new_ratings);
+    if new_count < old_count then
+      raise exception 'RAW_RATING_HISTORY_CANNOT_BE_SHORTENED';
+    end if;
+    if old_count > 0 then
+      for i in 0..old_count-1 loop
+        if old_ratings->i is distinct from new_ratings->i then
+          raise exception 'RAW_RATING_HISTORY_IS_APPEND_ONLY';
+        end if;
+      end loop;
+    end if;
+  end if;
+
+  if old_assessment ? 'raw_rating' then
+    if new_assessment ? 'raw_rating' then
+      if new_assessment->'raw_rating' is distinct from old_assessment->'raw_rating' then
+        raise exception 'LEGACY_RAW_RATING_CANNOT_BE_CHANGED';
+      end if;
+    else
+      if jsonb_typeof(new_assessment->'raw_ratings') <> 'array' or
+         jsonb_array_length(new_assessment->'raw_ratings') <= old_count or
+         (new_assessment->'raw_ratings')->old_count is distinct from old_assessment->'raw_rating' then
+        raise exception 'LEGACY_RAW_RATING_MUST_BE_CARRIED_FORWARD';
+      end if;
+      if not (old_assessment ? 'raw_ratings') then
+        old_count := 1;
+        first_new := 1;
+      end if;
+    end if;
+  end if;
+
+  new_count := case when jsonb_typeof(new_assessment->'raw_ratings')='array'
+    then jsonb_array_length(new_assessment->'raw_ratings') else 0 end;
+  if first_new=0 then first_new:=old_count; end if;
+  if new_count > first_new then
+    for i in first_new..new_count-1 loop
+      observation := new_assessment->'raw_ratings'->i;
+      if jsonb_typeof(observation)<>'object' or
+         jsonb_typeof(observation->'value')<>'number' or
+         jsonb_typeof(observation->'scale_max')<>'number' or
+         (observation->>'scale_max')::numeric<=0 or
+         (observation->>'value')::numeric<0 or
+         (observation->>'value')::numeric>(observation->>'scale_max')::numeric or
+         jsonb_typeof(observation->'source_text')<>'string' or
+         length(trim(observation->>'source_text'))=0 or
+         observation->>'calibration_status'<>'UNVALIDATED' or
+         jsonb_typeof(observation->'recorded_at')<>'string' then
+        raise exception 'INVALID_RAW_RATING_OBSERVATION';
+      end if;
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists evidence_raw_rating_history_guard on public.evidence_objects;
+create trigger evidence_raw_rating_history_guard
+before update of assessment on public.evidence_objects
+for each row execute function public.guard_raw_rating_history();
