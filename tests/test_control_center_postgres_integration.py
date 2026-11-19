@@ -73,7 +73,7 @@ def main():
                 change_rationale='Attempt to rewrite rating' WHERE id='EV-RATINGS'
         """)
         conn.execute("""
-            UPDATE public.evidence_objects SET assessment=assessment || '{"raw_ratings":[{"value":3,"scale_max":5,"source_text":"3/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:05:00Z"}]}'::jsonb,
+            UPDATE public.evidence_objects SET assessment=jsonb_set(assessment,'{raw_ratings}',(assessment->'raw_ratings') || '[{"value":3,"scale_max":5,"source_text":"3/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:05:00Z"}]'::jsonb),
                 change_rationale='Append a second source rating' WHERE id='EV-RATINGS'
         """)
         assert conn.execute("SELECT jsonb_array_length(assessment->'raw_ratings') FROM public.evidence_objects WHERE id='EV-RATINGS'").fetchone()[0] == 2
