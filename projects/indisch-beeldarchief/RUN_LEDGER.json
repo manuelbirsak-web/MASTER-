@@ -132,18 +132,18 @@
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
-    "master_validation_result": "NOT_TESTABLE for latest recovery commit; no Actions run triggered by connector-created commit. Earlier commit cf81725 had passing docs checks; does not validate latest commit.",
+    "master_validation_result": "NOT_TESTABLE for latest recovery commit; no Actions run triggered by connector-created commit. Earlier commits had passing documentation checks, but latest commit requires exact-head validation.",
     "public_archive_pr": 3,
-    "public_archive_head": "54b49f78e012424dd5f1bf0e23f17cd1f24216e2",
+    "public_archive_head": "985190d7d5b662bd394656e5ea22a26c04398163",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "0446be7564753d9f98efdff7de69f19ecf1e7d67",
+    "master_recovery_latest_commit": "6244e46cd8b90b219a3137b3146c8ca96abd3f5e",
     "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_static_result": "NOT_TESTABLE on exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; GitHub Actions dispatch unavailable via connected connector. Previous head 2aeb static workflow passed.",
+    "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
     "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_browser_result": "NOT_TESTABLE on exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; no Actions workflow run. Previous run 44623066286 failed at family-view/gallery state; current E2E adds family-first landing assertion, consent coverage for Commons/Rijksmuseum, and active-view guard.",
+    "public_archive_browser_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous browser run 44623066286 on 2aeb failed due gallery wait in family view. E2E now asserts family-first landing, 2 images, 14 names, 7 CBG records, external-media consent, and archive-only gallery waits.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted; Vercel deployment inventory shows no new preview deployments after bff6ebc... for later PR #3 commits, including current head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2. Older previews retained, not deleted.",
     "passport_positive_case": "Result 60 Jacob Marinus Birsak DOB 22-11-1912 -> CBG B13337 and scan NL-HaCBG_1796_B13337.jpg; visually confirmed. Separate from Jacob Marinus born 21-08-1887 Muntok in scan B13353.",
@@ -163,7 +163,7 @@
     },
     "workflow_dispatch_capability": "No GitHub workflow_dispatch/repository_dispatch tool is exposed in the connected GitHub capability set. Requires supported action or manual Actions UI.",
     "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
-    "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK, default first-visit view, two local family images, fourteen caption names, source-backed CBG B13309 hypothesis and B13323 corroboration. Automated E2E assertions added but not executed on current head."
+    "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run."
   },
   "tool_failures": [
     {
@@ -216,6 +216,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Obtain supported GitHub Actions workflow_dispatch/repository_dispatch capability or manual Actions UI run for exact PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 and MASTER recovery head 0446be7564753d9f98efdff7de69f19ecf1e7d67. Do not mark release gates PASS until exact-head CI, E2E/WCAG/Lighthouse and live benchmark evidence are recorded. Continue historical source resolution and private/public projection controls in parallel.",
-  "updated_at": "2026-11-19T22:02:00+01:00"
+  "next_deterministic_action": "Obtain supported GitHub Actions workflow_dispatch/repository_dispatch capability or manual Actions UI run for exact public PR #3 head 985190d7d5b662bd394656e5ea22a26c04398163 and latest MASTER recovery head 6244e46cd8b90b219a3137b3146c8ca96abd3f5e. If tests fail, inspect exact logs, fix and rerun. Then perform human review of live per-tab relevance benchmark, finish private/public projection leak checks, and only then independent CRITIC/GUARDIAN.",
+  "updated_at": "2026-11-19T22:03:00+01:00"
 }
