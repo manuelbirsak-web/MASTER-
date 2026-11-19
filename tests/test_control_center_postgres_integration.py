@@ -96,6 +96,26 @@ def main():
         expect_db_error(conn, """
             UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
         """)
+        conn.execute("""
+            INSERT INTO public.research_conflicts
+            (id,owner_id,conflict_statement,position_a,position_b,status,change_rationale)
+            VALUES ('CF-TEST',%s,'Test conflict',
+                    '{"statement":"Position A","evidence_refs":["EV-TEST"]}'::jsonb,
+                    '{"statement":"Position B","evidence_refs":["EV-NEW"]}'::jsonb,'OPEN','integration test')
+        """, (OWNER,))
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('EV-CONFLICT-NEW', %s, 'SOURCE', 'UNASSESSED', 'Conflict follow-up evidence', 'integration test')
+        """, (OWNER,))
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='EVIDENCE_ADDED' AND target_type='CONFLICT' AND target_id='CF-TEST'").fetchone()[0] == 1
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('EV-REL-NEW', %s, 'SOURCE', 'UNASSESSED', 'Relationship follow-up evidence', 'integration test')
+        """, (OWNER,))
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='EVIDENCE_ADDED' AND target_type='RELATIONSHIP' AND target_id='RE-TEST'").fetchone()[0] == 1
+
         expect_db_error(conn, """
             INSERT INTO public.audit_events
             (owner_id,entity_type,entity_id,action,rationale,actor_user_id)
