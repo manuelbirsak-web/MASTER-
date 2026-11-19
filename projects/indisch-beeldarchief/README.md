@@ -525,3 +525,27 @@ Observed directly in scan `NL-HaCBG_1796_B13325.jpg`:
 
 This is a concrete example of why token/OCR candidate matching must never be promoted automatically to a confirmed person-to-document relationship. Add this case to the false-positive regression/audit set for IND-WS06/07.
 
+
+
+### 5.1.2 Visual audit sample — Jacob Marinus Birsak, 22-11-1912
+
+The original CBG detail screenshot `IMG_5150.PNG` and original scan `NL-HaCBG_1796_B13337.jpg` were opened and visually compared.
+
+Directly visible in the CBG screenshot:
+- Person: **Jacob Marinus Birsak**
+- Date of birth: **22-11-1912**
+- Registration code: **B13337**
+- Role: applicant
+
+Directly visible in the scan B13337:
+- Applicant surname and given names: **Birsak, Jacob Marinus**
+- Date of birth: **22 November 1912**
+- The form records father **Birsak, Josef Pieter** and mother **Pieters, Jacoba Cornelia** (transcription of handwritten given names should retain the source image and be rechecked at higher resolution before public citation).
+- The scan states the applicant's occupation/address and other details; transcribe only when the specific field is legible and needed.
+
+**Resolution:** original search-result position **60** (“Birsak, Jacob Marinus; 22-11-1912”) is visually confirmed against CBG screenshot IMG_5150 / registration B13337 and scan NL-HaCBG_1796_B13337.jpg. The scan is the matching applicant record, not merely a name-token candidate.
+
+Original search-result position **33** (“Birsak, Jacob Marinus”; no birth date in the source text) remains a separate unresolved row. Do not merge position 33 with position 60 solely because the name is identical. It may be a duplicate or a different person; the current supplied evidence does not decide that.
+
+This positive case and the Hubert Manuel false-positive case above should both be retained as regression fixtures: one demonstrates a confirmed direct match; the other demonstrates a related-person card that must not be mistaken for the applicant's own document.
+
