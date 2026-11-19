@@ -1,0 +1,84 @@
+from pathlib import Path
+import os
+import psycopg
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATIONS = ROOT / "00_CORE" / "migrations"
+OWNER = "11111111-1111-4111-8111-111111111111"
+OTHER = "22222222-2222-4222-8222-222222222222"
+
+
+def expect_db_error(conn, sql, params=None):
+    conn.execute("SAVEPOINT expected_failure")
+    try:
+        conn.execute(sql, params or ())
+    except psycopg.Error:
+        conn.execute("ROLLBACK TO SAVEPOINT expected_failure")
+        conn.execute("RELEASE SAVEPOINT expected_failure")
+        return
+    conn.execute("ROLLBACK TO SAVEPOINT expected_failure")
+    conn.execute("RELEASE SAVEPOINT expected_failure")
+    raise AssertionError("Statement unexpectedly succeeded")
+
+
+def main():
+    conninfo = os.environ.get("DATABASE_URL")
+    if not conninfo:
+        raise RuntimeError("DATABASE_URL is required")
+    with psycopg.connect(conninfo, autocommit=True) as conn:
+        conn.execute("CREATE ROLE anon NOLOGIN")
+        conn.execute("CREATE ROLE authenticated NOLOGIN")
+        conn.execute("CREATE SCHEMA auth")
+        conn.execute("CREATE TABLE auth.users (id uuid primary key)")
+        conn.execute("""
+            CREATE FUNCTION auth.uid() RETURNS uuid
+            LANGUAGE sql STABLE
+            AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$
+        """)
+        conn.execute("GRANT USAGE ON SCHEMA auth TO authenticated")
+        conn.execute("GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated")
+        conn.execute("INSERT INTO auth.users(id) VALUES (%s), (%s)", (OWNER, OTHER))
+        for path in ("001_control_center.sql", "002_research_registry.sql"):
+            conn.execute((MIGRATIONS / path).read_text(), prepare=False)
+
+    with psycopg.connect(conninfo) as conn:
+        conn.execute("SET ROLE authenticated")
+        conn.execute("SELECT set_config('request.jwt.claim.sub', %s, false)", (OWNER,))
+        conn.execute("""
+            INSERT INTO public.work_items
+            (id, owner_id, item_type, title, description, status, priority, payload)
+            VALUES ('WI-TEST', %s, 'DEVELOPMENT', 'Test item', 'Test description',
+                    'OPEN', 'MEDIUM', '{"change_rationale":"integration test"}'::jsonb)
+        """, (OWNER,))
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id, owner_id, object_type, status, label, change_rationale)
+            VALUES ('EV-TEST', %s, 'SOURCE', 'UNASSESSED', 'Test source', 'integration test')
+        """, (OWNER,))
+        assert conn.execute("SELECT count(*) FROM public.audit_events").fetchone()[0] == 2
+        assert conn.execute("SELECT count(*) FROM public.work_items").fetchone()[0] == 1
+        assert conn.execute("SELECT count(*) FROM public.work_items WHERE owner_id = %s", (OTHER,)).fetchone()[0] == 0
+
+        expect_db_error(conn, """
+            UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.work_items SET status='CLOSED', completion_evidence='[]'::jsonb
+            WHERE id='WI-TEST'
+        """)
+        expect_db_error(conn, """
+            INSERT INTO public.relationship_edges
+            (id,owner_id,edge_type,source_id,target_id,status,evidence_refs,rationale,change_rationale)
+            VALUES ('RE-BAD',%s,'RELATED_TO','EV-TEST','EV-OTHER','CANDIDATE','[]'::jsonb,'why','test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            INSERT INTO public.research_conflicts
+            (id,owner_id,conflict_statement,position_a,position_b,status,change_rationale)
+            VALUES ('CF-BAD',%s,'Conflict','{"statement":"A","evidence_refs":[]}'::jsonb,
+                    '{"statement":"B","evidence_refs":["EV-TEST"]}'::jsonb,'OPEN','test')
+        """, (OWNER,))
+        conn.commit()
+
+
+if __name__ == "__main__":
+    main()
