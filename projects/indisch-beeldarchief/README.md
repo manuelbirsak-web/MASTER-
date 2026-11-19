@@ -269,3 +269,24 @@ The search-effect benchmark step was skipped because the browser taxonomy test f
 7. Rerun the complete workflow on a new exact commit SHA; then manually review the live per-tab benchmark before any merge/release decision.
 
 These are diagnosed failure categories, not completed fixes. No production source code has been changed in this recovery pass.
+
+
+### 11.5 Static validator defect and classifier contract conflict
+
+Inspection of the PR #3 head source identifies a separate validator defect:
+- `index.html` contains the correct explicit equality expression `classification.topics.some(tag=>tag==='knil'||tag==='military')`.
+- `scripts/validate_site.py` searches for the malformed literal `classification.topics.some(tag=>'knil'||tag==='military')` (the first comparison is missing `===`). This causes the HTML/interface validator to reject the correct expression before tests run.
+
+The validator should be corrected to test the intended behavior or exact valid expression. Do not alter working admission code just to satisfy the malformed string assertion.
+
+There is also a taxonomy design issue to review: the `ARCHIVE_TOPICS.knil` vocabulary includes generic military terms such as `marechaussee`, `veldpolitie`, `garnizoen`, `kazerne`, `bivak`, `patrouille`, `infanterie`, `artillerie` and `cavalerie`. Those terms may support a broader military label, but they do not independently prove KNIL affiliation. The vocabulary must be separated so that explicit KNIL identification remains narrow and generic military evidence does not create a KNIL label. The E2E failure confirms false-positive labels for the current tested examples; the exact runtime mechanism still requires reproduction before coding a fix.
+
+### 11.6 Lighthouse artifact detail
+
+The downloaded Lighthouse JSON artifact (artifact `14105096446`, run `43572283006`) was inspected:
+- Best Practices failed because two third-party cookies were detected on a Wikimedia thumbnail request (`NetworkProbeLimit` and `WMF-Uniq`); the DevTools Issues panel recorded a Cookie issue for that request.
+- Total transferred payload was approximately 28.8 MiB across 30 requests. Images accounted for approximately 26.6 MB across 13 requests; 25 requests were third-party.
+- Performance was 84/100, with Total Blocking Time 640 ms and main-thread work about 2.9 s.
+- A Wikimedia Commons API request remained in flight during Lighthouse navigation and caused a page-load timeout warning.
+
+These measurements are from the historical run on 2026-11-14 and its tested merge commit, not a current production measurement. The corrective strategy should preserve the live Commons experience while avoiding unnecessary image payloads, reducing main-thread work, making automated tests deterministic, and documenting any unavoidable third-party cookie limitation. Do not lower the Lighthouse gate or claim the old score reflects the current site.
