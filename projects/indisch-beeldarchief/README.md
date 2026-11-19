@@ -513,15 +513,15 @@ I opened the original CBG screenshot `IMG_5038.jpg` and the original scan `NL-Ha
 
 Observed directly in `IMG_5038.jpg`:
 - The page's main record is **Rijken, Francine Ernestine**, born 06-07-1919, registration code **B13325**.
-- The page shows a related-person card for **Birsak, Hubert Manuel**, born **09-05-1908**.
-- The screenshot is therefore a page for Francine Rijken that happens to display Hubert Manuel in its related-record navigation/cards; it is not a screenshot of Hubert's own application detail.
+- The page's lower record grid includes a separate CBG card for **Birsak, Hubert Manuel**, born **09-05-1908**. The card is not labelled as a spouse or other relationship to Francine.
+- The screenshot is a page for Francine Rijken; the Hubert card is a separate linked/search result, not Hubert's own application detail and not evidence of a family relationship.
 
 Observed directly in scan `NL-HaCBG_1796_B13325.jpg`:
 - The passport application form is for **Francine Ernestine Rijken**.
-- The handwritten “gehuwd met” field contains a Birsak name (the exact full given names need a higher-resolution transcription), not Hubert Manuel's own application as applicant.
+- The handwritten “gehuwd met” field names **Birsak, Franciscus Alexander**, born **24-02-1912** in **Buitenzorg** (the crop was visually inspected at higher resolution). This is not Hubert Manuel Birsak.
 - This scan is correctly associated with the B13325 Rijken record, not with a Hubert Manuel Birsak application.
 
-**Resolution:** candidate row 27 in `KOPPELING_70_RESULTATEN_KANDIDATEN.csv` (“birsak hubert manuel, 09-05-1908 → IMG_5038 [B13325]”) is a false positive if interpreted as a direct application match. The screenshot does provide a visible related-person reference to Hubert Manuel, but it does not prove that Hubert himself has a separate passport-application scan in this ZIP. Keep the relationship as a candidate and do not assign scan B13325 to Hubert's person record.
+**Resolution:** candidate row 27 in `KOPPELING_70_RESULTATEN_KANDIDATEN.csv` (“birsak hubert manuel, 09-05-1908 → IMG_5038 [B13325]”) is a false positive if interpreted as a direct application match. The screenshot only displays a separate CBG card for Hubert Manuel in its lower record grid; it does not assert a relationship between Hubert and Francine. It does not prove that Hubert himself has a separate passport-application scan in this ZIP. Do not assign scan B13325 to Hubert's person record.
 
 This is a concrete example of why token/OCR candidate matching must never be promoted automatically to a confirmed person-to-document relationship. Add this case to the false-positive regression/audit set for IND-WS06/07.
 
@@ -547,7 +547,7 @@ Directly visible in the scan B13337:
 
 Original search-result position **33** (“Birsak, Jacob Marinus”; no birth date in the source text) remains a separate unresolved row. Do not merge position 33 with position 60 solely because the name is identical. It may be a duplicate or a different person; the current supplied evidence does not decide that.
 
-This positive case and the Hubert Manuel false-positive case above should both be retained as regression fixtures: one demonstrates a confirmed direct match; the other demonstrates a related-person card that must not be mistaken for the applicant's own document.
+This positive case and the Hubert Manuel false-positive case above should both be retained as regression fixtures: one demonstrates a confirmed direct match; the other demonstrates a separate record card that must not be mistaken for the applicant's own document.
 
 
 
@@ -643,8 +643,8 @@ This is a direct source statement of a spouse relationship, but the source spell
 
 Cross-source comparison:
 - The source search-result inventory contains **Birsak, Hubert Manuel**, born **09-05-1908** (position 27).
-- CBG screenshot `IMG_5038.jpg` visibly shows a related-person card for **Birsak, Hubert Manuel**, born **09-05-1908**, on the Francine Ernestine Rijken page (B13325). It is not Hubert's own passport application.
-- The Atjih screenshot's **Hubert Maniel Birjak** is a plausible spelling/transcription variant of that Hubert Manuel Birsak, but the identity link is not yet proven by a direct Hubert record or original scan.
+- CBG screenshot `IMG_5038.jpg` displays a separate lower-grid record card for **Birsak, Hubert Manuel**, born **09-05-1908**, on the Francine Ernestine Rijken page (B13325). The page's explicit spouse is **Franciscus Alexander Birsak**, not Hubert. The lower-grid card does not itself establish any relationship.
+- The Atjih screenshot's **Hubert Maniel Birjak** is a plausible spelling/transcription variant of the source-list name **Hubert Manuel Birsak**, but the identity link is not yet proven by a direct Hubert record or original scan.
 - The user previously identified Atjih as their grandmother; that is contextual family information, not independent documentary proof of the identity link.
 
 **Assessment:** HIGH-PRIORITY IDENTITY/RELATIONSHIP HYPOTHESIS, not a confirmed merge. The Atjih–“Hubert Maniel Birjak” spouse relationship is directly asserted by the CBG record; equivalence with Hubert Manuel Birsak (09-05-1908) remains to be corroborated. Preserve the three exact source strings separately and search for:
@@ -655,4 +655,28 @@ Cross-source comparison:
 5. records explaining the spellings “Birjak” and “Maniel”.
 
 Do not publish the identity merge or expose the private family relationship as a public conclusion until the evidence is assessed and the user approves public wording. This is a strong research lead and must not be lost in the candidate-matching noise.
+
+
+
+### 5.1.4 Additional Birsak spouse records — visually checked, identities kept separate
+
+The remaining CBG screenshots and original application scans in the ZIP were visually inspected. These records provide direct spouse relationships and distinct Birsak identities; they must not be merged into one family/person merely because the surname matches.
+
+| CBG record / applicant | Source-recorded spouse | Direct scan observation | Resolution |
+|---|---|---|---|
+| B13323 — Ernanie Ernest Birsak, 10-07-1877, Djokjakarta | Caroliene Adele Schrijn, 10-10-1879, Buitenzorg | Scan B13323 names Birsak Ernanie Ernest and spouse Caroliene Adele Schrijn. It also records father Frederik George Willem Birsak (31-07-1843) and mother Johanna Theresia Plasman (07-12-1851). | Direct spouse and parent fields in the scan. |
+| B13311 — Caroliene Adele Schrijn | Ernanie Ernest Birsak | CBG screenshot independently gives the reciprocal spouse link and DOB 10-10-1879. | Corroborates B13323 spouse relationship. |
+| B13353 — Martha Leonora Pieters, 21-10-1915, Mr Cornelis | Jacob Marinus Birsak | Scan B13353 names spouse Birsak, Jacob Marinus, born **21-08-1887** at **Muntok**. | This is a different Jacob Marinus from the 1912 applicant in B13337. It is a plausible match to search-result position 33 (same name, no DOB), but the exact result-to-record link remains unconfirmed. |
+| B13337 — Jacob Marinus Birsak, 22-11-1912, Sentoel | Not established by this scan | Scan B13337 identifies the applicant as Jacob Marinus Birsak and records parents Josef Pieter Birsak and Jacoba Cornelia Pieters. | Confirmed separate applicant record; do not merge with the 1887 Jacob. |
+| B13367 — Wilhelmina Hartmann, 24-06-1927, Watembonie | Wilhelm Ilonkius Birsak, 20-04-1921, Cirebon | Scan B13367 names spouse Birsak Wilhelm Ilonkius and records the date/place. | Direct spouse record; no proven link to Hubert or the other Birsak people. |
+| B13355 — Maximiliane Solbrig, 02-02-1914, Solo | George Gaston Andreas Birsak, 16-03-1910, Djokjakarta | Scan B13355 names spouse Birsak George Gaston Andreas and records DOB/place. | Direct spouse record; keep as separate person. |
+| R05497 — Charles Riedyk, 21-10-1883, Semarang | Johanna Adolfine Birsak, 06-05-1885, Djokjakarta | Scan R05497 names spouse Birsak Johanna Adolfine and records DOB/place. | Direct spouse record; keep as separate person. |
+
+**Critical identity distinction:** there are at least two source-supported people named **Jacob Marinus Birsak**:
+1. Jacob Marinus Birsak, born **21-08-1887**, Muntok, spouse of Martha Leonora Pieters (scan B13353).
+2. Jacob Marinus Birsak, born **22-11-1912**, Sentoel, applicant on scan B13337, son of Josef Pieter Birsak and Jacoba Cornelia Pieters.
+
+The 70-result source text contains two entries “Birsak, Jacob Marinus”: position 33 without a date and position 60 with 22-11-1912. Position 60 is confirmed as the 1912 applicant. Position 33 is a plausible candidate for the 1887 Jacob, but must remain UNRESOLVED until the exact CBG source record for position 33 is located. This is not a duplicate that may be silently collapsed.
+
+The source scans B13323, B13353, B13355, B13367 and R05497 are separate application records. Their spouse relationships are direct evidence; they do not by themselves establish parent-child relationships among the different Birsak persons. Do not infer that Ernanie Ernest is Hubert's father merely because the dates make that possible. A primary source explicitly linking Hubert to his parents is still required.
 
