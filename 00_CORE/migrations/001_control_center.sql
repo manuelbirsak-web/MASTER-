@@ -4,7 +4,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.work_items (
   id text primary key,
   owner_id uuid not null references auth.users(id) on delete restrict,
-  item_type text not null,
+  item_type text not null check (item_type in ('DEVELOPMENT','SOURCE_REVIEW','EVIDENCE_REVIEW','IDENTITY_REVIEW','RELATIONSHIP_REVIEW','CONFLICT','FALSE_POSITIVE_AUDIT','FALSE_NEGATIVE_AUDIT','RELATIONSHIP_COMPLETENESS_AUDIT','VALIDATION','CRITIC_FINDING','GUARDIAN_FINDING','DEPLOYMENT','SECURITY')),
   title text not null check (length(trim(title)) > 0),
   description text not null check (length(trim(description)) > 0),
   status text not null check (status in ('OPEN','TRIAGED','IN_PROGRESS','BLOCKED','READY_FOR_REVIEW','VERIFIED','CLOSED','REOPENED','WONT_FIX_WITH_REASON')),
@@ -16,7 +16,7 @@ create table if not exists public.work_items (
   updated_at timestamptz not null default now(),
   constraint work_items_close_evidence check (
     status not in ('VERIFIED','CLOSED') or
-    (jsonb_typeof(completion_evidence) = 'array' and jsonb_array_length(completion_evidence) > 0)
+    (case when jsonb_typeof(completion_evidence) = 'array' then jsonb_array_length(completion_evidence) > 0 else false end)
   ),
   constraint work_items_wont_fix_reason check (
     status <> 'WONT_FIX_WITH_REASON' or length(trim(coalesce(closure_reason,''))) > 0
