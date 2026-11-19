@@ -104,6 +104,24 @@ def main():
             VALUES ('RE-BAD',%s,'RELATED_TO','EV-TEST','EV-OTHER','CANDIDATE','[]'::jsonb,'why','test')
         """, (OWNER,))
         expect_db_error(conn, """
+            INSERT INTO public.relationship_edges
+            (id,owner_id,edge_type,source_id,target_id,status,evidence_refs,rationale,change_rationale)
+            VALUES ('RE-ORPHAN',%s,'RELATED_TO','MISSING-SOURCE','PERSON-TEST','CANDIDATE',
+                    '["EV-TEST"]'::jsonb,'Endpoint is absent','integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            INSERT INTO public.source_dependency_groups
+            (id,owner_id,dependency_type,member_source_ids,origin_source_ids,independence_assessment,rationale,change_rationale)
+            VALUES ('DG-ORPHAN',%s,'COPY','["MISSING-SOURCE"]'::jsonb,'["MISSING-SOURCE"]'::jsonb,
+                    'UNASSESSED','Source does not exist','integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            INSERT INTO public.research_conflicts
+            (id,owner_id,conflict_statement,position_a,position_b,status,change_rationale)
+            VALUES ('CF-ORPHAN',%s,'Conflict','{"statement":"A","evidence_refs":["MISSING-EVIDENCE"]}'::jsonb,
+                    '{"statement":"B","evidence_refs":["EV-TEST"]}'::jsonb,'OPEN','integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
             INSERT INTO public.research_conflicts
             (id,owner_id,conflict_statement,position_a,position_b,status,change_rationale)
             VALUES ('CF-BAD',%s,'Conflict','{"statement":"A","evidence_refs":[]}'::jsonb,
