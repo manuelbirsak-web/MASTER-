@@ -290,3 +290,25 @@ The downloaded Lighthouse JSON artifact (artifact `14105096446`, run `4357228300
 - A Wikimedia Commons API request remained in flight during Lighthouse navigation and caused a page-load timeout warning.
 
 These measurements are from the historical run on 2026-11-14 and its tested merge commit, not a current production measurement. The corrective strategy should preserve the live Commons experience while avoiding unnecessary image payloads, reducing main-thread work, making automated tests deterministic, and documenting any unavoidable third-party cookie limitation. Do not lower the Lighthouse gate or claim the old score reflects the current site.
+
+
+### 11.7 Confirmed root cause of the taxonomy false positives
+
+The PR #3 inline JavaScript normalizer was extracted and reproduced in a local Node.js test using the exact escaping present in the branch source.
+
+Observed behavior:
+- `normalizeArchiveText('Een Nederlandse soldaat in Batavia, 1948')` returned an empty string.
+- Because the classifier then evaluates `normalized.includes(normalizeArchiveText(term))`, every term normalizes to an empty string and every empty string is contained in the empty normalized source. The classifier therefore assigns almost every place/topic label to every record.
+- This reproduces the E2E failure pattern: unrelated place and topic labels, including KNIL and Bersiap, appear on generic examples.
+
+**Root cause confirmed:** the Unicode-normalization regular expressions in `normalizeArchiveText` are double-escaped in the actual JavaScript regex literals. The Unicode combining-mark removal and Unicode letter/number character-class patterns must use correct JavaScript regex escapes. This is a functional data-classification defect and explains the broad false positives.
+
+Required repair:
+1. Correct the regex escaping in the shared browser classifier.
+2. Add direct unit tests for normalization output (including Dutch diacritics and punctuation) and ensure normalized terms are never empty.
+3. Add regression tests for all five E2E examples and assert exact expected labels, not only presence/absence.
+4. Narrow the KNIL topic vocabulary so generic military terms remain `military` evidence and do not become KNIL evidence.
+5. Fix the separate malformed static-validator string assertion.
+6. Rerun Python tests, JavaScript syntax, full browser/WCAG checks, Lighthouse and live-source benchmark on the exact repaired SHA.
+
+The reproduction confirms the normalizer defect; no source fix has yet been committed.
