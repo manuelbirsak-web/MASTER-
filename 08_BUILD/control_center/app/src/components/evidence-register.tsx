@@ -12,7 +12,7 @@ type RecordItem = {
   updated_at: string;
   assessment?: Record<string, unknown>;
 };
-type ReviewDraft = { status: string; rationale: string; ratingValue: string; ratingScale: string; ratingText: string };
+type ReviewDraft = { status: string; rationale: string; ratingValue: string; ratingScale: string; ratingText: string; ratingSourceRef: string };
 const types = ["SOURCE","DOCUMENT","DOCUMENT_VERSION","EXCERPT","PERSON","ORGANIZATION","PLACE","EVENT","CLAIM","HYPOTHESIS","RELATIONSHIP","RESOLUTION","AUDIT_FINDING"];
 const defaultStatus: Record<string,string> = { SOURCE:"UNASSESSED",DOCUMENT:"UNASSESSED",DOCUMENT_VERSION:"UNASSESSED",EXCERPT:"UNASSESSED",PERSON:"CANDIDATE",ORGANIZATION:"CANDIDATE",PLACE:"CANDIDATE",EVENT:"CANDIDATE",CLAIM:"DRAFT",HYPOTHESIS:"DRAFT",RELATIONSHIP:"CANDIDATE",RESOLUTION:"OPEN",AUDIT_FINDING:"OPEN" };
 const statuses: Record<string,string[]> = {
@@ -47,7 +47,7 @@ export default function EvidenceRegister() {
   }
   useEffect(()=>{void load();},[]);
   function draftFor(record: RecordItem): ReviewDraft {
-    return drafts[record.id] ?? { status:record.status, rationale:"", ratingValue:"", ratingScale:"", ratingText:"" };
+    return drafts[record.id] ?? { status:record.status, rationale:"", ratingValue:"", ratingScale:"", ratingText:"", ratingSourceRef:"" };
   }
   function setDraft(id:string, patch:Partial<ReviewDraft>) {
     const current = drafts[id] ?? { status:records.find(x=>x.id===id)?.status ?? "UNASSESSED", rationale:"", ratingValue:"", ratingScale:"", ratingText:"" };
@@ -66,13 +66,13 @@ export default function EvidenceRegister() {
     const hasRating=!!draft.ratingValue.trim()||!!draft.ratingScale.trim()||!!draft.ratingText.trim();
     if(hasRating&&(!draft.ratingValue.trim()||!draft.ratingScale.trim()||!draft.ratingText.trim())){setError("Vul bij een bronwaardering zowel waarde, schaal als oorspronkelijke tekst in.");return;}
     const body:Record<string,unknown>={status:draft.status,change_rationale:draft.rationale,expected_updated_at:record.updated_at};
-    if(hasRating)body.raw_rating={value:Number(draft.ratingValue),scale_max:Number(draft.ratingScale),source_text:draft.ratingText};
+    if(hasRating)body.raw_rating={value:Number(draft.ratingValue),scale_max:Number(draft.ratingScale),source_text:draft.ratingText,source_ref:draft.ratingSourceRef.trim()||undefined};
     setBusy(true);setError("");
     const response=await fetch("/api/evidence/"+encodeURIComponent(record.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     setBusy(false);
     if(response.status===409){setError("Dit bewijsstuk is intussen gewijzigd. Ververs het register en beoordeel opnieuw.");await load();return;}
     if(!response.ok){setError("Beoordeling niet opgeslagen. Controleer status, bronwaardering en beveiligingsconfiguratie.");return;}
-    setDrafts(old=>({...old,[record.id]:{status:draft.status,rationale:"",ratingValue:"",ratingScale:"",ratingText:""}}));
+    setDrafts(old=>({...old,[record.id]:{status:draft.status,rationale:"",ratingValue:"",ratingScale:"",ratingText:"",ratingSourceRef:""}}));
     await load();
   }
   return <section style={{marginTop:36}}>
@@ -91,11 +91,11 @@ export default function EvidenceRegister() {
     <div style={{display:"grid",gap:10}}>
       {records.map(record=>{
         const draft=draftFor(record);
-        const rawRating=record.assessment?.raw_rating as {value?:number;scale_max?:number;source_text?:string}|undefined;
+        const rawRatings=(Array.isArray(record.assessment?.raw_ratings)?record.assessment?.raw_ratings:record.assessment?.raw_rating?[record.assessment.raw_rating]:[]) as Array<{value?:number;scale_max?:number;source_text?:string;source_ref?:string|null;recorded_at?:string}>;
         return <article key={record.id} style={{background:"#1c2633",padding:14,borderRadius:10}}>
           <strong>{record.label}</strong><p>{record.statement}</p>
           <small>{record.id} · {record.object_type} · {record.status} · {new Date(record.created_at).toLocaleString("nl-NL")}</small>
-          {rawRating&&<p>Oorspronkelijke bronwaardering: {rawRating.value}/{rawRating.scale_max} — {rawRating.source_text} <small>(niet gekalibreerd)</small></p>}
+          {rawRatings.map((rating,index)=><p key={index}>Bronwaardering {index+1}: {rating.value}/{rating.scale_max} — {rating.source_text} {rating.source_ref&&<span>· Bron: {rating.source_ref}</span>} <small>(niet gekalibreerd)</small></p>)}
           <form onSubmit={e=>void review(record,e)} style={{display:"grid",gap:8,marginTop:12,borderTop:"1px solid #405064",paddingTop:12}}>
             <strong>Bewijs beoordelen / verrijken</strong>
             <select value={draft.status} onChange={e=>setDraft(record.id,{status:e.target.value})}>
@@ -108,6 +108,7 @@ export default function EvidenceRegister() {
               <input type="number" min="0.0001" step="any" placeholder="Schaal, bv. 5" value={draft.ratingScale} onChange={e=>setDraft(record.id,{ratingScale:e.target.value})}/>
             </div>
             <input placeholder="Oorspronkelijke waarderingstekst" value={draft.ratingText} onChange={e=>setDraft(record.id,{ratingText:e.target.value})}/>
+            <input placeholder="Bron-ID of bronverwijzing (optioneel)" value={draft.ratingSourceRef} onChange={e=>setDraft(record.id,{ratingSourceRef:e.target.value})}/>
             <button disabled={busy}>Beoordeling opslaan</button>
           </form>
         </article>;
