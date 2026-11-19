@@ -819,3 +819,17 @@ The corrected implementation was copied to `feature/indisch-archive-final-valida
 - The live benchmark step now runs with `if: always()` so its artifact can be produced even if browser assertions fail. The previous run had no benchmark artifact because the step was skipped after E2E failure.
 - PR #7 remains draft and unmerged. No production release or CRITIC/GUARDIAN approval is claimed.
 
+
+
+### 21.2 Bounded validation run — active draft PR #8
+
+PR #7 is closed as superseded. The only active public implementation PR is now [#8](https://github.com/manuelbirsak-web/nederlands-indie-fotoarchief/pull/8), branch `feature/indisch-archive-final-validation-v2`.
+
+- Current exact head: `5e8e92fdf2a52747d982205bfbc724cc70903809`
+- Branch is zero commits behind current main (20 commits ahead; nine changed files).
+- Static GitHub Pages validation run `44628106576` passed. Its deploy job does not publish production from a pull request.
+- Browser/WCAG/Lighthouse run `44628213842` is pending.
+- The previous browser run `44626983336` became unbounded in the live Wikimedia benchmark because the fetch requests had no timeout. The workflow now has a 25-minute job timeout, an 8-minute benchmark-step timeout, 12-second per-request timeout, smaller page-batch limits, per-tab progress logging and cancel-in-progress concurrency. The old run should be cancelled when the new concurrency run starts.
+- A workflow syntax issue (duplicate job-level timeout) was found and removed before PR #8's current head. The current workflow contains exactly one job timeout (25 minutes) and one benchmark step timeout (8 minutes).
+- Keep PR #8 draft/unmerged until exact-head E2E, WCAG, Lighthouse and benchmark evidence are reviewed. No production release or approval is claimed.
+
