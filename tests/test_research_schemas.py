@@ -84,3 +84,20 @@ def test_work_item_cannot_close_without_completion_evidence():
         "history":[{"timestamp":"2026-11-19T12:00:00Z","actor":"system","from_status":"OPEN","to_status":"CLOSED","reason":"Attempted close"}],
     }
     assert list(load_validator("work_item").iter_errors(record))
+
+
+def test_relationship_schema_supports_superseded_and_requires_contested_evidence():
+    validator = load_validator("relationship")
+    base = {
+        "id": "REL-0003", "type": "SAME_PERSON_AS", "source_id": "PERSON-0001",
+        "target_id": "PERSON-0002", "evidence_refs": ["EVD-0001"],
+        "rationale": "Identity comparison requires review.",
+        "created_at": "2026-11-19T12:00:00Z",
+        "provenance": {"source_refs": ["SRC-0001"], "actor": "reviewer", "recorded_at": "2026-11-19T12:00:00Z"},
+    }
+    superseded = {**base, "status": "SUPERSEDED"}
+    assert list(validator.iter_errors(superseded)) == []
+    contested_without_counter_evidence = {**base, "status": "CONTESTED"}
+    assert list(validator.iter_errors(contested_without_counter_evidence))
+    contested_with_counter_evidence = {**contested_without_counter_evidence, "contradicting_evidence_refs": ["EVD-0002"]}
+    assert list(validator.iter_errors(contested_with_counter_evidence)) == []
