@@ -128,7 +128,7 @@ def main():
             (id, owner_id, object_type, status, label, change_rationale)
             VALUES ('EV-REL-NEW', %s, 'SOURCE', 'UNASSESSED', 'Relationship follow-up evidence', 'integration test')
         """, (OWNER,))
-        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='EVIDENCE_ADDED' AND target_type='RELATIONSHIP' AND target_id='RE-TEST'").fetchone()[0] == 1
+        assert conn.execute("SELECT count(*) FROM public.reassessment_queue WHERE trigger_type='EVIDENCE_ADDED' AND trigger_id='EV-REL-NEW' AND target_type='RELATIONSHIP' AND target_id='RE-TEST'").fetchone()[0] == 1
 
         expect_db_error(conn, """
             INSERT INTO public.audit_events
