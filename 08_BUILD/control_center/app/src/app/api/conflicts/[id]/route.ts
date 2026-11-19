@@ -20,8 +20,11 @@ export async function PATCH(req:Request,context:{params:Promise<{id:string}>}){
   if(!conclusion||!refs.length)return NextResponse.json({error:"RESOLUTION_REQUIRES_EVIDENCE"},{status:422});
   const {data:evidenceRows,error:evidenceError}=await supabase.from("evidence_objects").select("id").in("id",refs);
   if(evidenceError||evidenceRows?.length!==refs.length)return NextResponse.json({error:"RESOLUTION_EVIDENCE_REFERENCE_NOT_FOUND"},{status:422});
-  const history=Array.isArray(resolution?.history)?resolution!.history as unknown[]:[];
-  resolution={conclusion,evidence_refs:refs,history:[...history,...(resolution?[{conclusion:resolution.conclusion,evidence_refs:resolution.evidence_refs,recorded_at:resolution.recorded_at??current.updated_at}]:[]),{conclusion,evidence_refs:refs,recorded_at:new Date().toISOString()}]};
+  const history=Array.isArray(resolution?.history)?[...(resolution!.history as unknown[])]:[];
+  if(resolution&&typeof resolution.conclusion==="string"&&Array.isArray(resolution.evidence_refs)){
+    history.push({conclusion:resolution.conclusion,evidence_refs:resolution.evidence_refs,recorded_at:resolution.recorded_at??current.updated_at});
+  }
+  resolution={conclusion,evidence_refs:refs,recorded_at:new Date().toISOString(),history};
  }
  const {data,error}=await supabase.from("research_conflicts").update({status,resolution,change_rationale:reason,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id).eq("updated_at",expected).select("id,status,resolution,updated_at").maybeSingle();
  if(error)return NextResponse.json({error:"CONFLICT_UPDATE_FAILED"},{status:500});
