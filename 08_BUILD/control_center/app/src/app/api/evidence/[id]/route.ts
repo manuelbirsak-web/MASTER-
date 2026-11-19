@@ -127,9 +127,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     .update(patch)
     .eq("id", id)
     .eq("owner_id", auth.user.id)
+    .eq("updated_at", current.updated_at)
     .select("id,object_type,status,label,statement,aliases,assessment,source_refs,evidence_refs,updated_at")
     .single();
 
-  if (error || !data) return NextResponse.json({ error: "EVIDENCE_UPDATE_FAILED" }, { status: 500 });
+  if (error || !data) return NextResponse.json({ error: "STALE_EVIDENCE_VERSION" }, { status: 409 });
   return NextResponse.json({ record: data }, { headers: { "Cache-Control": "no-store" } });
 }
