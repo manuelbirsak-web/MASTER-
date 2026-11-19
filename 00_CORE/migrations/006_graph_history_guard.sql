@@ -84,11 +84,11 @@ begin
     raise exception 'CONFLICT_IDENTITY_IS_IMMUTABLE';
   end if;
   foreach field_name in array array['position_a','position_b'] loop
-    if (to_jsonb(old)->field_name - 'evidence_refs') is distinct from (to_jsonb(new)->field_name - 'evidence_refs') then
+    if ((to_jsonb(old)->field_name) - 'evidence_refs') is distinct from ((to_jsonb(new)->field_name) - 'evidence_refs') then
       raise exception 'CONFLICT_POSITION_STATEMENT_IS_IMMUTABLE';
     end if;
-    old_refs:=coalesce(to_jsonb(old)->field_name->'evidence_refs','[]'::jsonb);
-    new_refs:=coalesce(to_jsonb(new)->field_name->'evidence_refs','[]'::jsonb);
+    old_refs:=coalesce((to_jsonb(old)->field_name)->'evidence_refs','[]'::jsonb);
+    new_refs:=coalesce((to_jsonb(new)->field_name)->'evidence_refs','[]'::jsonb);
     if jsonb_typeof(old_refs)<>'array' or jsonb_typeof(new_refs)<>'array' then
       raise exception 'CONFLICT_EVIDENCE_REFERENCES_MUST_REMAIN_ARRAYS';
     end if;
