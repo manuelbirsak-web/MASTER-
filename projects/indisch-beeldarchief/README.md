@@ -381,8 +381,9 @@ Automated workflow status:
 - Run `44617915053` on intermediate head `32892177e35d214c2bd74829577b6315e4a3f266`: static validator passed; Python unit tests failed at `test_culture_and_daily_life_terms_are_classified` because the culture vocabulary omitted batik/gamelan/wajang. This failure was corrected in commit `63b000eb607696359f28efb189641abcfa3eeb35`.
 - A further exact-taxonomy Node reproduction exposed that `Straatbeeld` needs an explicit street-scene compound term; corrected in commit `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`.
 - Latest PR #3 head at this checkpoint: `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`.
-- No GitHub Actions run has yet been observed for that latest head. Therefore the latest source changes are NOT_TESTED by CI and the PR remains a draft.
-- Browser audit run `44617914072` is for the earlier head `32892177e35d214c2bd74829577b6315e4a3f266`; it cannot validate the latest `Straatbeeld` fix. Its log retrieval returned a transient 404 while the job was in progress. Re-read run status/logs before retrying.
+- Static Pages workflow run `44618284063` on exact head `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9` completed successfully. This confirms the static validator, Python compile, unit tests and JavaScript syntax checks passed; the Pages deployment/smoke jobs were skipped because this was a pull-request event.
+- Browser audit run `44618283667` is pending on the same exact head `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`. Responsive browser, WCAG, live search benchmark and Lighthouse acceptance are therefore not yet validated.
+- Earlier browser audit run `44617914072` targeted the preceding head `32892177e35d214c2bd74829577b6315e4a3f266`; it cannot validate the latest `Straatbeeld` fix. Its log retrieval returned a transient 404 while the job was in progress. Re-read run status/logs before retrying.
 
 ### 13.4 Vercel preview side effect
 
