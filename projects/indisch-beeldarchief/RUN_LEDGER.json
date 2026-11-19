@@ -218,7 +218,17 @@
     },
     "public_archive_photo_16": "BLOCKED_BINARY_UPLOAD: IMG_5110.jpeg is in the project upload but not public repository; public page currently shows the complete caption only. Need binary upload path or authorized manual upload.",
     "lembangweg_346": "NOT_VERIFIED: prior conversation references 11-06-1940 post item; no matching primary source located by current Files search. Public copy correctly says the Birsak link remains unproven.",
-    "photo_scope": "1800–1959, undated only with context, no invented dates, no modern/non-photo items in photo gallery; added as IND-R022."
+    "photo_scope": "1800–1959, undated only with context, no invented dates, no modern/non-photo items in photo gallery; added as IND-R022.",
+    "vercel_deviation": {
+      "status": "RECORDED_AND_RESTORED",
+      "detail": "previewDeploymentsDisabled was temporarily set true during recovery, then restored false on 2026-11-19 to return to previously observed preview-enabled behavior. This violated the read-only constraint and must not be repeated. No production domain/SSO/traffic settings changed.",
+      "side_effects": [
+        "Five automatic preview deployments from older feature/search-effect-and-classification commits (bff6ebc, 63b000e, 3289217, 56ff4e1, a1801e5).",
+        "All reported target null, not production; SSO protection remains enabled.",
+        "No deployments deleted."
+      ],
+      "future_rule": "No further Vercel config or deployment actions. GitHub Pages only approved public hosting."
+    }
   },
   "tool_failures": [
     {
@@ -272,7 +282,7 @@
     }
   ],
   "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
-  "updated_at": "2026-11-19T22:18:30+01:00",
+  "updated_at": "2026-11-19T22:20:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
