@@ -121,13 +121,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           typeof rating.source_text !== "string" || !rating.source_text.trim()) {
         return NextResponse.json({ error: "INVALID_RAW_RATING" }, { status: 400 });
       }
-      nextAssessment.raw_rating = {
+      const priorRatings = Array.isArray(nextAssessment.raw_ratings)
+        ? nextAssessment.raw_ratings
+        : nextAssessment.raw_rating && typeof nextAssessment.raw_rating === "object"
+          ? [nextAssessment.raw_rating]
+          : [];
+      nextAssessment.raw_ratings = [...priorRatings, {
         value: rating.value,
         scale_max: rating.scale_max,
         source_text: rating.source_text.trim(),
-        source_ref: typeof rating.source_ref === "string" ? rating.source_ref : null,
-        calibration_status: "UNVALIDATED"
-      };
+        source_ref: typeof rating.source_ref === "string" && rating.source_ref.trim() ? rating.source_ref.trim() : null,
+        calibration_status: "UNVALIDATED",
+        recorded_at: new Date().toISOString()
+      }];
+      delete nextAssessment.raw_rating;
     }
     patch.assessment = nextAssessment;
   }
