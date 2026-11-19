@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import WorkItems from "@/components/work-items";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,10 +23,11 @@ export default async function Home() {
     <p>Privé beheeromgeving voor ontwikkeling, bronnen, bewijs, identiteiten, relaties en kwaliteitsbewaking.</p>
     <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16, marginTop: 32 }}>
       <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Open werkitems</h2><strong style={{ fontSize: 32 }}>{countError ? "—" : openCount ?? 0}</strong><p>Actuele telling uit de beveiligde database.</p></article>
-      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Bronnen & bewijs</h2><p>Review en provenance — implementatie volgt.</p></article>
-      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Identiteiten & relaties</h2><p>Entiteiten, naamvarianten en onderbouwde relaties — implementatie volgt.</p></article>
-      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Conflicten & kwaliteit</h2><p>Validatie, false-positive/negative audits en release gates — implementatie volgt.</p></article>
+      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Bronnen & bewijs</h2><p>Review en provenance — volgende module.</p></article>
+      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Identiteiten & relaties</h2><p>Entiteiten, naamvarianten en onderbouwde relaties — volgende module.</p></article>
+      <article style={{ background: "#1c2633", borderRadius: 12, padding: 20 }}><h2>Conflicten & kwaliteit</h2><p>Validatie, false-positive/negative audits en release gates — volgende module.</p></article>
     </section>
+    <WorkItems />
     <p style={{ marginTop: 32, color: "#f0c674" }}>Status: PRIVATE SCAFFOLD — geen productie-release. Zie implementatieplan voor resterende gates.</p>
   </main>;
 }
