@@ -36,6 +36,7 @@ MASTER issue #21 is the current governing project decision:
 - Do not provision a separate Control Center, Replit, Supabase, paid hosting, another database or a new dashboard.
 - Zero recurring infrastructure cost is a hard constraint.
 - Existing Vercel resources may be inventoried read-only, but are not the approved project architecture and must not be changed as part of recovery.
+- Recorded deviation on 2026-11-19: `previewDeploymentsDisabled` was temporarily set to `true` during recovery, then restored to `false` to return to the previously observed configuration. This was outside the read-only rule and must not be repeated. No production domain, SSO or traffic settings were changed. The restoration caused five automatic preview deployments from older feature-branch commits; they have target `null` (not production) and remain SSO-protected. They were not deleted.
 
 This decision supersedes earlier candidate plans to deploy a separate private Control Center, unless the user explicitly changes the governing decision through normal MASTER change control.
 
@@ -485,13 +486,13 @@ Corrective change committed to PR #3:
 
 ### 16.2 Vercel preview containment
 
-The Vercel project was an inherited automatic preview destination, inconsistent with the zero-cost GitHub-native architecture decision in issue #21.
+The Vercel project is inherited and is not an approved hosting path under issue #21. GitHub Pages remains the only approved public hosting path.
 
-- Set `previewDeploymentsDisabled=true` through the existing Vercel integration.
-- No production deployment, domain, SSO or production traffic setting was intentionally changed.
-- A subsequent Vercel deployment inventory showed no preview deployment for the newest PR #3 head `b80b0a2a7ba9d0a0f039e9ce1e303177469453b1`; older preview deployments remain in Vercel history.
-- No old deployment was deleted.
-- The Vercel project details endpoint still reports historical deployment/domain metadata, so the setting's full account-level effect is not independently confirmed. Continue to verify that new PR commits no longer create Vercel previews. GitHub Pages remains the only approved public hosting path.
+- During recovery, `previewDeploymentsDisabled=true` was temporarily submitted through the Vercel integration. This was an unintended deviation from the read-only constraint.
+- On 2026-11-19 the setting was restored to `previewDeploymentsDisabled=false`, returning to the previously observed preview-enabled behavior. No production domain, SSO, production deployment or production traffic setting was changed.
+- The restoration was followed by five automatic preview deployments from older `feature/search-effect-and-classification` commits (`bff6ebc`, `63b000e`, `3289217`, `56ff4e1`, `a1801e5`). Each reported target `null`, not production, and the project retains SSO protection. No deployment was deleted.
+- The current Vercel project reports `live=false`; the preview URLs are not the public archive release and must not be used as canonical links.
+- Do not make any further Vercel configuration or deployment changes. Treat the incident as recorded operational deviation; continue using GitHub Pages only.
 
 ### 16.3 Latest public archive checkpoint
 
