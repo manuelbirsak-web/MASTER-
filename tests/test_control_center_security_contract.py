@@ -99,7 +99,6 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("POSSIBLE_DUPLICATE_ENTITY", audit_findings_api)
         self.assertIn("POTENTIAL_UNSUPPORTED_CLAIM", audit_findings_api)
         self.assertIn("POTENTIAL_UNLINKED_EVIDENCE", audit_findings_api)
-        self.assertIn("MUTATION", audit_findings_api) if False else None
         self.assertIn("CANDIDATE_ONLY_NO_AUTO_MERGE_OR_REJECTION", audit_findings_api)
         audit_findings_ui = (APP / "src" / "components" / "audit-findings.tsx").read_text()
         self.assertIn("Integriteitscontrole uitvoeren", audit_findings_ui)
