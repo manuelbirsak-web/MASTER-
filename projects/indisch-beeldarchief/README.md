@@ -105,7 +105,7 @@ Latest inspected Actions runs for the PR head:
 - Issue #21: [Zero-cost GitHub-native governance decision](https://github.com/manuelbirsak-web/MASTER-/issues/21). This is the governing architecture decision.
 - PR #22: [GitHub-native governance implementation](https://github.com/manuelbirsak-web/MASTER-/pull/22). OPEN / DRAFT, based on `main`. It adds the governance document and work-item issue template but does not yet implement automated leak scanning, public projection validation, configured labels or independent CRITIC/GUARDIAN execution.
 - PR #20: [Private Control Center scaffold](https://github.com/manuelbirsak-web/MASTER-/pull/20). CLOSED, unmerged; historical candidate only.
-- PR #23: [Evidence review workflows](https://github.com/manuelbirsak-web/MASTER-/pull/23). OPEN / DRAFT, but based on `feature/private-control-center-app`, not `main`. Its isolated CI passed on the tested code head. It explicitly does not prove live Supabase/RLS, production hosting, browser/mobile acceptance, backup/restore or independent CRITIC/GUARDIAN. It belongs to the Control Center route and is not the selected architecture under issue #21.
+- PR #23: [Evidence review workflows](https://github.com/manuelbirsak-web/MASTER-/pull/23). CLOSED / UNMERGED on 2026-11-19 as superseded by issue #21. It was based on `feature/private-control-center-app`, not `main`; its isolated CI passed on the tested code head but did not prove live Supabase/RLS, production hosting, browser/mobile acceptance, backup/restore or independent CRITIC/GUARDIAN. The branch is retained. Its evidence/relationship schema contracts and append-only provenance/dependency concepts are candidates for selective reuse in GitHub-native records; the hosted app/migrations are not the selected architecture.
 - Do not merge #22 or #23 merely to clear the backlog. First inspect their complete diffs, branch ancestry, reusable code and implications. Preserve the history and classify the work.
 
 ### 4.4 Vercel read-only inventory
@@ -421,4 +421,34 @@ This is a real unresolved requirement conflict:
 - Current Pages URL includes the personal username.
 
 The recovery workstream must evaluate a neutral GitHub organization Pages namespace or another no-recurring-cost route before considering any paid domain or host. No organization transfer, domain purchase, repository rename or DNS change is authorized until impact and feasibility are documented. The requirement remains OPEN, not waived.
+
+
+
+## 15. Consolidation decision matrix
+
+| Item | Classification | Action / reason |
+|---|---|---|
+| Public archive PR #1 | RETAINED HISTORICAL / MERGED | Already merged; its navigation/filter persistence changes are part of the current mainline history. |
+| Public archive PR #2 | RETAINED HISTORICAL / MERGED | Already merged; historical military search vocabulary remains in the baseline. |
+| Public archive PR #3 | ACTIVE COMPLETION CANDIDATE | Keep open/draft; current taxonomy and validator fixes are being tested. No merge until browser/WCAG/Lighthouse, benchmark and human relevance review pass. |
+| Public archive issue #4 | SUPERSEDED / CLOSED | Closed with explanation because the separate Control Center proposal was superseded by MASTER issue #21; its requirements remain active privately. |
+| MASTER PR #19 | RETAINED HISTORICAL / CLOSED UNMERGED | Candidate evidence-engine spec and JSON schemas are preserved in Git history. Do not merge wholesale; selectively review schemas for GitHub-native registers. |
+| MASTER PR #20 | RETAINED HISTORICAL / CLOSED UNMERGED | Candidate hosted Control Center scaffold. No production use; preserve branch/history. |
+| MASTER PR #22 | ACTIVE IMPLEMENTATION CANDIDATE | Keep open/draft. It implements the GitHub-native no-Control-Center direction, but labels, leak scanning, public projection checks and independent review gates remain incomplete. |
+| MASTER PR #23 | SUPERSEDED / CLOSED UNMERGED | Closed under issue #21. Preserve branch/history; selectively reuse evidence/data-integrity requirements after review. |
+| MASTER PR #25 | ACTIVE RECOVERY BASELINE | Keep draft until requirement reconciliation, route, checkpoint and inventory receive independent review. |
+| MASTER PR #18 crypto-trader branch | OUT OF SCOPE | Separate project; do not mix with Indonesie/Indisch Beeldarchief. |
+
+### Selective reuse from candidate evidence specifications
+
+PR #19 and PR #23 contain useful, already-written data contracts. The most valuable reusable concepts are:
+- stable IDs for sources, documents, excerpts, people, places, events, claims, hypotheses, relationships and audit findings;
+- separate source, extraction, identity, relationship and claim assessments;
+- source dependency groups to prevent copied/transcribed/derivative records being counted as independent corroboration;
+- explicit supporting and contradicting evidence for relationships and conflicts;
+- append-only history and evidence-preserving rejection/supersession;
+- false-positive, false-negative, dependency and relationship-completeness audits;
+- explicit publication eligibility and public projection controls.
+
+These are candidate contracts, not yet canonical project data. The next implementation should selectively adopt them as private JSON/Markdown schemas or issue templates in the existing MASTER repository, without reviving the hosted Control Center or introducing a new database.
 
