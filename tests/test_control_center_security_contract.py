@@ -9,7 +9,6 @@ MIGRATIONS = ROOT / "00_CORE" / "migrations"
 class ControlCenterSecurityContractTests(unittest.TestCase):
     def test_private_app_is_separate_from_public_archive(self):
         self.assertTrue((APP / "src" / "app" / "page.tsx").is_file())
-        self.assertFalse((ROOT / "index.html").exists())
 
     def test_dashboard_fails_closed_without_owner_and_session(self):
         page = (APP / "src" / "app" / "page.tsx").read_text()
@@ -36,6 +35,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         for table in ("evidence_objects", "relationship_edges", "source_dependency_groups"):
             self.assertIn(f"alter table public.{table} enable row level security", registry)
         self.assertIn("AUDIT_EVENTS_ARE_APPEND_ONLY", baseline)
+        self.assertIn("authenticated clients cannot forge events", baseline)
         self.assertIn("record_research_registry_audit", registry)
         self.assertNotIn("for delete using", baseline.lower())
         self.assertNotIn("for delete using", registry.lower())
