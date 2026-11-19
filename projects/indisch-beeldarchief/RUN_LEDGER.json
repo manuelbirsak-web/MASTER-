@@ -141,11 +141,11 @@
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
     "master_recovery_latest_commit": "0446be7564753d9f98efdff7de69f19ecf1e7d67",
     "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_static_result": "NOT_TESTABLE: no Actions run for exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; GitHub connector lacks workflow_dispatch/repository_dispatch.",
+    "public_archive_static_result": "NOT_TESTABLE on exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; GitHub Actions dispatch unavailable via connected connector. Previous head 2aeb static workflow passed.",
     "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_browser_result": "NOT_TESTABLE on latest head. Previous run 44623066286 on 2aebf5c failed due gallery wait while activeView family. Latest E2E now asserts family-first landing and waits only on archive tabs; not yet executed.",
+    "public_archive_browser_result": "NOT_TESTABLE on exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; no Actions workflow run. Previous run 44623066286 failed at family-view/gallery state; current E2E adds family-first landing assertion, consent coverage for Commons/Rijksmuseum, and active-view guard.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
-    "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
+    "vercel_preview": "previewDeploymentsDisabled=true submitted; Vercel deployment inventory shows no new preview deployments after bff6ebc... for later PR #3 commits, including current head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2. Older previews retained, not deleted.",
     "passport_positive_case": "Result 60 Jacob Marinus Birsak DOB 22-11-1912 -> CBG B13337 and scan NL-HaCBG_1796_B13337.jpg; visually confirmed. Separate from Jacob Marinus born 21-08-1887 Muntok in scan B13353.",
     "passport_false_positive_case": "Result 27 Hubert Manuel -> B13325 is false as direct match. CBG IMG_5038 lower-grid shows separate Hubert Manuel record card, not a relationship. Main record is Francine Rijken; scan B13325 explicitly lists spouse Franciscus Alexander Birsak.",
     "passport_unresolved": "Result 33 Jacob Marinus with no DOB remains unresolved. Possible candidate: spouse Jacob Marinus born 21-08-1887 Muntok in scan B13353, but exact result-to-record mapping not yet proven.",
@@ -162,7 +162,8 @@
       "overall": "E2E FAILED; Lighthouse scores PASS do not override E2E failure"
     },
     "workflow_dispatch_capability": "No GitHub workflow_dispatch/repository_dispatch tool is exposed in the connected GitHub capability set. Requires supported action or manual Actions UI.",
-    "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment."
+    "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
+    "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK, default first-visit view, two local family images, fourteen caption names, source-backed CBG B13309 hypothesis and B13323 corroboration. Automated E2E assertions added but not executed on current head."
   },
   "tool_failures": [
     {
@@ -215,6 +216,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Obtain GitHub Actions dispatch capability or run workflows manually for exact public PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 and MASTER recovery head 0446be7564753d9f98efdff7de69f19ecf1e7d67. Then fix actual failures, review live benchmark manually, implement remaining public/private leak validation, and proceed to CRITIC/GUARDIAN only after all mandatory workstreams pass.",
-  "updated_at": "2026-11-19T22:00:30+01:00"
+  "next_deterministic_action": "Obtain supported GitHub Actions workflow_dispatch/repository_dispatch capability or manual Actions UI run for exact PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 and MASTER recovery head 0446be7564753d9f98efdff7de69f19ecf1e7d67. Do not mark release gates PASS until exact-head CI, E2E/WCAG/Lighthouse and live benchmark evidence are recorded. Continue historical source resolution and private/public projection controls in parallel.",
+  "updated_at": "2026-11-19T22:02:00+01:00"
 }
