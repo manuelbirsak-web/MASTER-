@@ -99,8 +99,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       return NextResponse.json({ error: "INVALID_ASSESSMENT_PATCH" }, { status: 400 });
     }
     const assessmentPatch = (incomingAssessment ?? {}) as Record<string, unknown>;
-    if ("probability" in assessmentPatch || "confidence_percentage" in assessmentPatch || "confidence_score" in assessmentPatch) {
-      return NextResponse.json({ error: "UNCALIBRATED_NUMERIC_CONFIDENCE_FORBIDDEN" }, { status: 422 });
+    const allowedDimensions: Record<string, string[]> = {
+      source_assessment: ["NOT_APPLICABLE","UNASSESSED","LOW","MODERATE","HIGH","AUTHORITATIVE"],
+      extraction_assessment: ["NOT_APPLICABLE","UNASSESSED","LOW","MODERATE","HIGH","VERIFIED"],
+      identity_assessment: ["NOT_APPLICABLE","UNASSESSED","POSSIBLE","PROBABLE","STRONGLY_SUPPORTED","CONFIRMED","CONTESTED"],
+      relationship_assessment: ["NOT_APPLICABLE","UNASSESSED","POSSIBLE","PROBABLE","STRONGLY_SUPPORTED","CONFIRMED","CONTESTED"],
+      claim_assessment: ["NOT_APPLICABLE","UNASSESSED","POSSIBLE","PROBABLE","STRONGLY_SUPPORTED","CONFIRMED","CONTESTED"]
+    };
+    for (const [key, value] of Object.entries(assessmentPatch)) {
+      if (!allowedDimensions[key] || typeof value !== "string" || !allowedDimensions[key].includes(value)) {
+        return NextResponse.json({ error: "INVALID_ASSESSMENT_DIMENSION", field: key }, { status: 422 });
+      }
     }
 
     const nextAssessment = { ...existingAssessment, ...assessmentPatch };
