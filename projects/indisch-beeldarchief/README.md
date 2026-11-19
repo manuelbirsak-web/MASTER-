@@ -452,3 +452,44 @@ PR #19 and PR #23 contain useful, already-written data contracts. The most valua
 
 These are candidate contracts, not yet canonical project data. The next implementation should selectively adopt them as private JSON/Markdown schemas or issue templates in the existing MASTER repository, without reviving the hosted Control Center or introducing a new database.
 
+
+
+## 16. Latest browser gate and Vercel preview containment (2026-11-19)
+
+### 16.1 Browser audit failure on head bff6ebc
+
+Run `44618283667` completed FAILED on exact PR #3 head `bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9`.
+
+- E2E/browser step failed with a 20-second timeout in `waitForLoadedGallery` after a tab switch at `scripts/e2e_site.cjs:258`.
+- This run did not report a taxonomy assertion failure. The exact tab and gallery state were not included in the original log.
+- A diagnostic wrapper is now committed in the E2E test. On the next failure it will report active tab, `aria-busy`, card count, loaded image count, visible result text and count.
+- Do not weaken the requirement that each tab must render at least one relevant historical photo and a loaded image.
+
+Lighthouse results on that exact head:
+- Performance 88/100 — PASS (minimum 70).
+- Accessibility 100/100 — PASS (minimum 90).
+- SEO 100/100 — PASS (minimum 90).
+- Best Practices 77/100 — FAIL (minimum 90).
+- The downloaded Lighthouse JSON artifact confirms the only scored Best Practices failure is two third-party cookies from a `thumb.wikimedia.org` image request: `NetworkProbeLimit` and `WMF-Uniq`. DevTools Issues reports the corresponding Cookie issue.
+- This is a source-host cookie issue, not evidence of a first-party application cookie or private-data leak.
+
+Corrective change committed to PR #3:
+- For display thumbnails only, rewrite the host `thumb.wikimedia.org` to `upload.wikimedia.org`, preserving the image path and query string. The original source URL and source link remain unchanged.
+- This is intended to avoid the cookie-setting thumbnail host while preserving Wikimedia's thumbnail path. It remains UNVALIDATED until the next Lighthouse run passes the existing threshold and image loading is confirmed.
+
+### 16.2 Vercel preview containment
+
+The Vercel project was an inherited automatic preview destination, inconsistent with the zero-cost GitHub-native architecture decision in issue #21.
+
+- Set `previewDeploymentsDisabled=true` through the existing Vercel integration.
+- No production deployment, domain, SSO or production traffic setting was intentionally changed.
+- A subsequent Vercel deployment inventory showed no preview deployment for the newest PR #3 head `b80b0a2a7ba9d0a0f039e9ce1e303177469453b1`; older preview deployments remain in Vercel history.
+- No old deployment was deleted.
+- The Vercel project details endpoint still reports historical deployment/domain metadata, so the setting's full account-level effect is not independently confirmed. Continue to verify that new PR commits no longer create Vercel previews. GitHub Pages remains the only approved public hosting path.
+
+### 16.3 Latest public archive checkpoint
+
+- Latest PR #3 head: `b80b0a2a7ba9d0a0f039e9ce1e303177469453b1`.
+- Static Pages workflow run `44621634814`: PASS on that exact head; PR event means Pages deployment/smoke are skipped.
+- Browser audit run `44621654212`: pending at the time this checkpoint was written.
+- Earlier diagnostic browser run `44621635030` targets the immediately preceding head and must not be used to approve the current head.
