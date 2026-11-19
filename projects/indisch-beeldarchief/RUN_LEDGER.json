@@ -134,24 +134,25 @@
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
     "master_validation_result": "NOT_TESTABLE for latest recovery commit; connector does not trigger Actions and no workflow_dispatch operation is exposed. Earlier docs-only validation is not a MASTER runtime execution.",
-    "public_archive_pr": 7,
-    "public_archive_head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
+    "public_archive_pr": 8,
+    "public_archive_head": "5e8e92fdf2a52747d982205bfbc724cc70903809",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "1b115b74e7e1593c459226e2614b583bae86c5a6",
+    "master_recovery_latest_commit": "ca5777029fadce4ff1f4e065ddb1ad9499b83a6a",
     "public_archive_static_run": {
-      "id": 44626983320,
-      "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
-      "branch": "feature/indisch-archive-final-validation",
-      "conclusion": "success"
+      "id": 44628106576,
+      "head": "c1fefceb1ee7aa2ef58a772188107c9d17950235",
+      "branch": "feature/indisch-archive-final-validation-v2",
+      "conclusion": "success",
+      "note": "The current head 5e8e is a later workflow-only correction; the previous exact code commit static check passed. PR8 static run for current head is queued 44628213925."
     },
     "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
     "public_archive_browser_run": {
-      "id": 44626983336,
-      "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
-      "branch": "feature/indisch-archive-final-validation",
+      "id": 44628213842,
+      "head": "5e8e92fdf2a52747d982205bfbc724cc70903809",
+      "branch": "feature/indisch-archive-final-validation-v2",
       "status": "pending",
       "conclusion": null
     },
@@ -177,7 +178,7 @@
     "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
     "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run.",
     "master_runtime_boundary": "MASTER vNext runtime inspected. MasterOrchestrator.route/run, validator evidence requirements, independent CRITIC contract and built-in GuardianReleaseContract identified. This ChatGPT session does not expose a host adapter call to invoke run(); no runtime execution or independent CRITIC/GUARDIAN claimed.",
-    "public_archive_branch": "feature/indisch-archive-final-validation",
+    "public_archive_branch": "feature/indisch-archive-final-validation-v2",
     "public_archive_behind_main": 0,
     "public_archive_static_run_initial": {
       "id": 44626540571,
@@ -198,17 +199,21 @@
     },
     "family_photo_16": "IMG_5110.jpeg inspected; full 16-name caption published; image binary not yet in public repo due lack of binary upload path in current GitHub connector. Original file remains in project upload. Explicit content blocker.",
     "pr_history": {
-      "old_pr3": "CLOSED / SUPERSEDED",
-      "temporary_sync_pr5": "CLOSED / UNMERGED",
+      "pr3": "CLOSED / SUPERSEDED",
+      "sync_pr5": "CLOSED / UNMERGED",
       "pr6": "CLOSED / SUPERSEDED",
-      "current_pr7": "OPEN / DRAFT / EXACT HEAD 090d5a62c62e3b57108cb8384d65597e6f311b92"
+      "pr7": "CLOSED / SUPERSEDED",
+      "current_pr8": "OPEN / DRAFT / BASED ON CURRENT MAIN"
     },
     "public_archive_previous_browser_failure": {
       "run": 44626540523,
       "head": "71c2ff1c80ed336d40d5f9fc63b155a61610cf56",
       "cause": "After navigating back from genealogy page, test returned to default family view and waited for archive gallery. Fixed by explicitly clicking overview before gallery wait."
     },
-    "public_archive_benchmark": "The benchmark step was previously skipped due E2E failure; now configured if:always(). Await PR #7 artifact and manually inspect samples/precision.",
+    "public_archive_benchmark": {
+      "status": "PENDING",
+      "details": "Benchmark now logs per-tab progress, uses 12-second request timeout, 5 baseline batches, 7 expanded batches, 8-minute step timeout and always runs. Previous unbounded run 44626983336 is expected to be cancelled by concurrency cancel-in-progress."
+    },
     "public_archive_cancelled_run": {
       "id": 44626949055,
       "head": "090d5a62c62e3b57108cb8384d65597e6f311b92",
@@ -231,7 +236,8 @@
     },
     "release_authorization": "EXPLICIT USER APPROVAL REQUIRED. PR #7 must remain draft/unmerged; no production deployment or outgoing communication until the user has reviewed and approved the complete concept.",
     "deep_search_scope": "Current page is a multi-source research portal, not federated search. Full source coverage (including GitHub/Notion where accessible), downloads, uncertainty queue and all group photo members remain to be audited.",
-    "identity_authority": "User confirms Bert = Hubert Manuel Birsak and Atjih is grandmother. Preserve CBG literal transcription Hubert Maniel Birjak. No unsupported Herbert/Wilbert identity or birth/death facts."
+    "identity_authority": "User confirms Bert = Hubert Manuel Birsak and Atjih is grandmother. Preserve CBG literal transcription Hubert Maniel Birjak. No unsupported Herbert/Wilbert identity or birth/death facts.",
+    "workflow_guardrails": "Browser workflow: cancel-in-progress=true; job timeout 25m; benchmark step timeout 8m; fetch timeout 12s; per-tab progress logs. Duplicate timeout key removed."
   },
   "tool_failures": [
     {
@@ -284,8 +290,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
-  "updated_at": "2026-11-19T22:22:00+01:00",
+  "next_deterministic_action": "Poll PR8 static run 44628213925 and browser run 44628213842. Verify old unbounded run 44626983336 is cancelled. If E2E fails, inspect exact logs and fix on the active branch; do not create another PR unless required to trigger a new exact-head run. Review benchmark artifact and manually audit per-tab precision. Keep PR8 draft until explicit user approval.",
+  "updated_at": "2026-11-19T22:24:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
