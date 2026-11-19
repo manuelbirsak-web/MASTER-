@@ -37,10 +37,11 @@
       "Web application source and CI failure analysis"
     ],
     "selected_agents": {
-      "orchestrator": "NOT_EXECUTED — route prepared from canonical MASTER contracts; no callable MASTER runtime invocation was available in this ChatGPT execution surface.",
+      "orchestrator": "NOT_EXECUTED as the actual master_core.vnext_runtime.MasterOrchestrator.run() host call; structured route prepared against the canonical routing contract and recorded in README/RUN_LEDGER.",
       "specialists": "NOT_EXECUTED as separate agents; relevant domain work was performed directly with connected tools and source inspection.",
-      "critic": "NOT_EXECUTED — mandatory independent review remains blocked.",
-      "guardian": "NOT_EXECUTED — mandatory independent release gate remains blocked."
+      "critic": "NOT_EXECUTED; no independent reviewer/provider callable available in this ChatGPT execution surface.",
+      "guardian": "NOT_EXECUTED; GuardianReleaseContract inspected but not invoked by the vNext runtime in this session.",
+      "master_runtime": "NOT_EXECUTED; canonical master_core/vnext_runtime.py exists and requires an external host to supply executor, validator and independent CRITIC callable."
     },
     "required_tools": [
       "GitHub connector (read/write within existing repositories)",
@@ -132,14 +133,14 @@
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
-    "master_validation_result": "NOT_TESTABLE for latest recovery commit; no Actions run triggered by connector-created commit. Earlier commits had passing documentation checks, but latest commit requires exact-head validation.",
+    "master_validation_result": "NOT_TESTABLE for latest recovery commit; connector does not trigger Actions and no workflow_dispatch operation is exposed. Earlier docs-only validation is not a MASTER runtime execution.",
     "public_archive_pr": 3,
     "public_archive_head": "985190d7d5b662bd394656e5ea22a26c04398163",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "6244e46cd8b90b219a3137b3146c8ca96abd3f5e",
+    "master_recovery_latest_commit": "33b8e2ac48893b7a83797eed0f28c3b2105f0866",
     "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
     "public_archive_static_result": "NOT_TESTABLE on exact head 985190d7d5b662bd394656e5ea22a26c04398163; exact-head Actions query returns zero runs. Previous static workflow passed on head 2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5.",
     "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
@@ -163,7 +164,8 @@
     },
     "workflow_dispatch_capability": "No GitHub workflow_dispatch/repository_dispatch tool is exposed in the connected GitHub capability set. Requires supported action or manual Actions UI.",
     "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment.",
-    "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run."
+    "family_first_landing": "Implemented in PR #3: first nav tab 01 · FAMILIE BIRSAK; default first-visit view; 2 local family photos; 14 captioned people; 7 additional CBG source records in collapsible register; Atjih/Hubert qualified hypothesis; Ernanie/Caroliene source corroboration. Exact-head E2E not run.",
+    "master_runtime_boundary": "MASTER vNext runtime inspected. MasterOrchestrator.route/run, validator evidence requirements, independent CRITIC contract and built-in GuardianReleaseContract identified. This ChatGPT session does not expose a host adapter call to invoke run(); no runtime execution or independent CRITIC/GUARDIAN claimed."
   },
   "tool_failures": [
     {
@@ -216,6 +218,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Obtain supported GitHub Actions workflow_dispatch/repository_dispatch capability or manual Actions UI run for exact public PR #3 head 985190d7d5b662bd394656e5ea22a26c04398163 and latest MASTER recovery head 6244e46cd8b90b219a3137b3146c8ca96abd3f5e. If tests fail, inspect exact logs, fix and rerun. Then perform human review of live per-tab relevance benchmark, finish private/public projection leak checks, and only then independent CRITIC/GUARDIAN.",
-  "updated_at": "2026-11-19T22:03:00+01:00"
+  "next_deterministic_action": "Resolve external MASTER host invocation and GitHub Actions dispatch. Execute the canonical vNext MasterOrchestrator.run with the locked task/spec/evidence, a real executor and validator, a distinct independent CRITIC callable, and GuardianReleaseContract; persist provenance. Then run exact-head public and private CI, inspect browser/Lighthouse and benchmark, complete privacy/public projection gates, and obtain independent CRITIC/GUARDIAN release evidence.",
+  "updated_at": "2026-11-19T22:04:30+01:00"
 }
