@@ -179,5 +179,183 @@
       },
       "additionalProperties": true
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "SOURCE",
+              "DOCUMENT",
+              "DOCUMENT_VERSION",
+              "EXCERPT"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "UNASSESSED",
+              "EXTRACTED",
+              "VERIFIED",
+              "CONFIRMED",
+              "INFERRED",
+              "UNCERTAIN",
+              "CONFLICTING",
+              "REJECTED_WITH_REASON",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "CLAIM",
+              "HYPOTHESIS"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "DRAFT",
+              "SUPPORTED",
+              "STRONGLY_SUPPORTED",
+              "PROBABLE",
+              "POSSIBLE",
+              "CONTESTED",
+              "UNRESOLVED",
+              "REJECTED",
+              "APPROVED_FOR_PUBLICATION",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "RELATIONSHIP"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "CANDIDATE",
+              "SUPPORTED",
+              "STRONGLY_SUPPORTED",
+              "CONFIRMED",
+              "CONTESTED",
+              "REJECTED_WITH_REASON",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "PERSON",
+              "ORGANIZATION",
+              "PLACE",
+              "EVENT"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "CANDIDATE",
+              "IDENTIFIED",
+              "CONFIRMED",
+              "CONTESTED",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "RESOLUTION"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "DRAFT",
+              "OPEN",
+              "RESOLVED",
+              "BLOCKED",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "AUDIT_FINDING"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "OPEN",
+              "TRIAGED",
+              "IN_PROGRESS",
+              "BLOCKED",
+              "VERIFIED",
+              "CLOSED",
+              "SUPERSEDED"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
