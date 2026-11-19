@@ -64,8 +64,8 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 ## 7. Next implementation sequence
 1. Re-run and inspect CI for the current PR #23 head after the relationship-schema correction; fix all failures before advancing.
 2. Extend evidence review UI/API to append source/evidence references and aliases with explicit provenance.
-3. Implement relationship-edge review lifecycle (update status, rationale and evidence without deleting history).
-4. Implement conflict resolution lifecycle with two-sided evidence, claim-scoped resolution and unresolved-state preservation.
+3. Complete relationship-edge review lifecycle: status changes, counter-evidence, rejection reasons, validity dates, rationale and optimistic concurrency; database audit retains before/after snapshots.
+4. Complete conflict resolution lifecycle: owner-scoped optimistic concurrency, verified resolution evidence, and preserved resolution history when a conflict is reopened or moved to another state.
 5. Implement audit-finding/work-item auto-registration and deduplication for false-positive, false-negative, dependency and relationship-completeness findings.
 6. Add graph traversal and completeness queries; distinguish candidate edges from confirmed relationships.
 7. Map and import existing project data only after source-to-schema mapping, stable IDs, duplicate/dependency analysis and provenance review.
@@ -75,4 +75,15 @@ Until all security, persistence, integration, acceptance, CRITIC and GUARDIAN ga
 ## 8. Relationship schema consistency correction (2026-11-19)
 - Aligned `relationship-edge.schema.json` with the database/API lifecycle by allowing `SUPERSEDED`, which was already an accepted registry status but missing from the JSON Schema enum.
 - Added a regression test proving `SUPERSEDED` is valid and `CONTESTED` requires a separate `contradicting_evidence_refs` list.
-- This is a schema/test correction only. The relationship lifecycle API/UI is not yet implemented; current relationship records remain create/list only.
+- Added migration 003 with database constraints for counter-evidence on CONTESTED relationships, rejection reasons on REJECTED_WITH_REASON relationships and valid date ranges.
+- Added owner- and origin-guarded relationship PATCH API with optimistic concurrency, evidence-reference validation, status validation and mandatory change rationale. Database audit trigger records before/after state.
+- Added relationship review controls to the UI, including counter-evidence and rejection rationale.
+- Added owner-scoped conflict PATCH with optimistic concurrency and validation that resolution evidence exists; prior resolutions are retained in a history array when a later resolution is recorded, and resolution data is not cleared when reopening a conflict.
+- Added PostgreSQL integration coverage for contested relationship constraints and static contract checks for relationship/conflict review APIs.
+
+
+## 9. Current implementation boundary (2026-11-19)
+- Relationship and conflict review increments are implemented in the feature branch but remain subject to the current head's CI run.
+- The app is still a source-level private Control Center scaffold. No live Supabase project, credentials, private host, deployed environment, browser/mobile acceptance, backup/restore exercise, independent CRITIC or GUARDIAN review exists.
+- No source archive records have been imported. No public website changes were made in this workstream.
+- Automatic reassessment queue, duplicate/dependency audits, false-positive/false-negative review, full graph queries, import pipeline and private deployment remain outstanding.
