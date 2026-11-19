@@ -96,6 +96,10 @@ def main():
                     'integration test')
         """, (OWNER,))
         expect_db_error(conn, """
+            UPDATE public.evidence_objects SET assessment=assessment || '{"raw_rating":{"value":2,"scale_max":5,"source_text":"Legacy write"}}'::jsonb,
+                change_rationale='Attempt to create new legacy rating' WHERE id='EV-RATINGS'
+        """)
+        expect_db_error(conn, """
             UPDATE public.evidence_objects SET assessment='{"raw_ratings":[]}'::jsonb,
                 change_rationale='Attempt to remove rating' WHERE id='EV-RATINGS'
         """)
