@@ -13,7 +13,7 @@ async function sendSignInLink(formData: FormData) {
   if (!origin) redirect("/login?error=configuration");
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: origin + "/auth/callback" }
+    options: { emailRedirectTo: origin + "/auth/callback", shouldCreateUser: false }
   });
   if (error) redirect("/login?error=send-failed");
   redirect("/login?sent=1");
