@@ -20,6 +20,9 @@
 - Dedicated GitHub Actions workflow to install and production-build the application on relevant changes.
 - Owner-only development backlog: create/list work items, filter by lifecycle status, and change status with mandatory rationale and closure evidence.
 - Typed evidence/object register for sources, documents, excerpts, people, organizations, places, events, claims, hypotheses, relationships, resolutions and audit findings.
+- Relationship graph register with evidence references on each edge; source dependency register to distinguish independent origins from copies, transcriptions and derivative indexes.
+- Conflict register requires a separate evidence-backed position for each side; the database rejects conflicts missing evidence on either side.
+- Supabase SSR session-refresh middleware and owner-only OTP sign-in with account creation disabled.
 - Read-only audit-history view; database triggers append a record on each work-item/research-object write.
 - Owner-authenticated APIs check the session and owner UUID; write APIs reject requests without the configured exact Origin.
 - Static security contract tests cover owner gates, RLS, evidence statuses, closure evidence, append-only audit and absence of service-role key in runtime source.
