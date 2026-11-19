@@ -549,3 +549,21 @@ Original search-result position **33** (“Birsak, Jacob Marinus”; no birth da
 
 This positive case and the Hubert Manuel false-positive case above should both be retained as regression fixtures: one demonstrates a confirmed direct match; the other demonstrates a related-person card that must not be mistaken for the applicant's own document.
 
+
+
+### 5.2.2 Source's own provenance statement and historical caveat
+
+The first page of the supplied PDF was also inspected. The document itself states that the list was received from the **Agence Centrale des Prisonniers de Guerre in Geneva**; the names had been telegraphed to that agency by the relevant Japanese authority. It explicitly warns that not all names may have been transmitted correctly and invites corrections to be sent to the Information Bureau of the Netherlands Red Cross in London. It also states that the rank designations are those supplied by the Japanese.
+
+This is important provenance information contained in the document itself. It supports describing the list as a wartime/WWII prisoner-of-war list associated with the Java camp and the Central Prisoners of War Agency, but it is still a provenance statement printed in a third-party copy. The original issuing/holding record, exact publication date and archival reference have not yet been established.
+
+For the Birsak entry, record the transcription with the source's own caveat:
+- Source reading: Birsak, Jacobus Marinus
+- Stamboeknummer: 57511
+- Rank as printed: Soldaat
+- Context: the supplied list's Java-camp section
+- Source warning: names may contain transmission errors; rank is as reported by the Japanese authority
+- Identity relation to Hubert Manuel Birsak: unproven
+
+A possible next archival search route is the Nationaal Archief's inventory **2.19.275**, which describes Netherlands Red Cross Information Bureau lists and reports concerning WWII and the Bersiap period in the Dutch East Indies, including Japanese-occupation internment, transport and liberation lists. This is a research route, not yet a verified match to this exact PDF or its Birsak entry: https://www.nationaalarchief.nl/onderzoeken/archief/2.19.275
+
