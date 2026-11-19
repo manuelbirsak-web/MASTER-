@@ -48,7 +48,7 @@ create policy "owner updates own work items" on public.work_items for update usi
 drop policy if exists "owner reads own audit events" on public.audit_events;
 create policy "owner reads own audit events" on public.audit_events for select using (auth.uid() = owner_id);
 drop policy if exists "owner appends own audit events" on public.audit_events;
-create policy "owner appends own audit events" on public.audit_events for insert with check (auth.uid() = owner_id and actor_user_id = auth.uid());
+-- Audit writes are performed only by SECURITY DEFINER database triggers; authenticated clients cannot forge events.
 
 create or replace function public.reject_audit_mutation()
 returns trigger language plpgsql as $$
