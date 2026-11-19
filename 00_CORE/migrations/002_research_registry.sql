@@ -108,7 +108,15 @@ create table if not exists public.research_conflicts (
   resolution jsonb,
   change_rationale text not null check (length(trim(change_rationale)) > 0),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint conflict_resolution_requires_evidence check (
+    status <> 'RESOLVED' or (
+      resolution is not null and
+      length(trim(coalesce(resolution->>'conclusion',''))) > 0 and
+      jsonb_typeof(resolution->'evidence_refs') = 'array' and
+      jsonb_array_length(resolution->'evidence_refs') > 0
+    )
+  )
 );
 
 alter table public.research_conflicts enable row level security;
