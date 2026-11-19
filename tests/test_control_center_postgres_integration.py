@@ -38,7 +38,7 @@ def main():
         conn.execute("GRANT USAGE ON SCHEMA auth TO authenticated")
         conn.execute("GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated")
         conn.execute("INSERT INTO auth.users(id) VALUES (%s), (%s)", (OWNER, OTHER))
-        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql", "004_reassessment_queue.sql"):
+        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql", "004_reassessment_queue.sql", "005_raw_rating_history_guard.sql"):
             conn.execute((MIGRATIONS / path).read_text(), prepare=False)
 
     with psycopg.connect(conninfo) as conn:
@@ -57,6 +57,41 @@ def main():
         """, (OWNER,))
         assert conn.execute("SELECT count(*) FROM public.audit_events").fetchone()[0] == 2
         assert conn.execute("SELECT count(*) FROM public.work_items").fetchone()[0] == 1
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id,owner_id,object_type,status,label,assessment,change_rationale)
+            VALUES ('EV-RATINGS',%s,'SOURCE','UNASSESSED','Rating history',
+                    '{"raw_ratings":[{"value":4,"scale_max":5,"source_text":"4/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:00:00Z"}]}'::jsonb,
+                    'integration test')
+        """, (OWNER,))
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects SET assessment='{"raw_ratings":[]}'::jsonb,
+                change_rationale='Attempt to remove rating' WHERE id='EV-RATINGS'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects SET assessment='{"raw_ratings":[{"value":5,"scale_max":5,"source_text":"5/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:00:00Z"}]}'::jsonb,
+                change_rationale='Attempt to rewrite rating' WHERE id='EV-RATINGS'
+        """)
+        conn.execute("""
+            UPDATE public.evidence_objects SET assessment=assessment || '{"raw_ratings":[{"value":3,"scale_max":5,"source_text":"3/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:05:00Z"}]}'::jsonb,
+                change_rationale='Append a second source rating' WHERE id='EV-RATINGS'
+        """)
+        assert conn.execute("SELECT jsonb_array_length(assessment->'raw_ratings') FROM public.evidence_objects WHERE id='EV-RATINGS'").fetchone()[0] == 2
+        conn.execute("""
+            INSERT INTO public.evidence_objects
+            (id,owner_id,object_type,status,label,assessment,change_rationale)
+            VALUES ('EV-LEGACY',%s,'SOURCE','UNASSESSED','Legacy rating',
+                    '{"raw_rating":{"value":3,"scale_max":5,"source_text":"Legacy 3/5"}}'::jsonb,
+                    'integration test')
+        """, (OWNER,))
+        conn.execute("""
+            UPDATE public.evidence_objects SET assessment='{"raw_ratings":[{"value":3,"scale_max":5,"source_text":"Legacy 3/5"},{"value":4,"scale_max":5,"source_text":"New 4/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:10:00Z"}]}'::jsonb,
+                change_rationale='Carry forward legacy rating and append new rating' WHERE id='EV-LEGACY'
+        """)
+        expect_db_error(conn, """
+            UPDATE public.evidence_objects SET assessment='{"raw_ratings":[{"value":4,"scale_max":5,"source_text":"New 4/5","source_ref":"EV-TEST","calibration_status":"UNVALIDATED","recorded_at":"2026-11-19T12:10:00Z"}]}'::jsonb,
+                change_rationale='Attempt to discard legacy rating' WHERE id='EV-LEGACY'
+        """)
         assert conn.execute("SELECT count(*) FROM public.work_items WHERE owner_id = %s", (OTHER,)).fetchone()[0] == 0
         conn.execute("""
             INSERT INTO public.evidence_objects
