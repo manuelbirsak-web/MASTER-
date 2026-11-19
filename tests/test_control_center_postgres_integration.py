@@ -57,6 +57,13 @@ def main():
         """, (OWNER,))
         assert conn.execute("SELECT count(*) FROM public.audit_events").fetchone()[0] == 2
         assert conn.execute("SELECT count(*) FROM public.work_items").fetchone()[0] == 1
+        expect_db_error(conn, """
+            INSERT INTO public.evidence_objects
+            (id,owner_id,object_type,status,label,assessment,change_rationale)
+            VALUES ('EV-RATING-INVALID',%s,'SOURCE','UNASSESSED','Invalid rating',
+                    '{"raw_ratings":[{"value":4,"scale_max":5,"source_text":"4/5"}]}'::jsonb,
+                    'integration test')
+        """, (OWNER,))
         conn.execute("""
             INSERT INTO public.evidence_objects
             (id,owner_id,object_type,status,label,assessment,change_rationale)
