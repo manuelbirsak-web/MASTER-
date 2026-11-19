@@ -1,0 +1,38 @@
+name: Control Center App Validation
+
+on:
+  pull_request:
+    paths:
+      - "08_BUILD/control_center/app/**"
+      - "00_CORE/migrations/**"
+      - ".github/workflows/control-center-app.yml"
+  push:
+    branches: [main, feature/private-control-center-app]
+    paths:
+      - "08_BUILD/control_center/app/**"
+      - "00_CORE/migrations/**"
+      - ".github/workflows/control-center-app.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  app-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 08_BUILD/control_center/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static security contract tests
+        run: python -m unittest discover -s ../../../tests -p 'test_control_center_security_contract.py'
+      - name: TypeScript and production build
+        run: npm run build
