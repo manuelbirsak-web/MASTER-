@@ -63,6 +63,17 @@ def main():
             UPDATE public.audit_events SET rationale = 'tampered' WHERE entity_id = 'WI-TEST'
         """)
         expect_db_error(conn, """
+            INSERT INTO public.audit_events
+            (owner_id,entity_type,entity_id,action,rationale,actor_user_id)
+            VALUES (%s,'FORGED','FORGED','CREATED','forged event',%s)
+        """, (OWNER, OWNER))
+        expect_db_error(conn, """
+            INSERT INTO public.work_items
+            (id, owner_id, item_type, title, description, status, priority, payload)
+            VALUES ('WI-OTHER', %s, 'DEVELOPMENT', 'Other item', 'Must be denied',
+                    'OPEN', 'MEDIUM', '{"change_rationale":"test"}'::jsonb)
+        """, (OTHER,))
+        expect_db_error(conn, """
             UPDATE public.work_items SET status='CLOSED', completion_evidence='[]'::jsonb
             WHERE id='WI-TEST'
         """)
@@ -77,6 +88,10 @@ def main():
             VALUES ('CF-BAD',%s,'Conflict','{"statement":"A","evidence_refs":[]}'::jsonb,
                     '{"statement":"B","evidence_refs":["EV-TEST"]}'::jsonb,'OPEN','test')
         """, (OWNER,))
+        conn.execute("RESET ROLE")
+        expect_db_error(conn, """
+            UPDATE public.audit_events SET rationale = 'tampered by owner' WHERE entity_id = 'WI-TEST'
+        """)
         conn.commit()
 
 
