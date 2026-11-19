@@ -79,7 +79,7 @@
     {
       "id": "IND-WS01",
       "status": "IN_PROGRESS",
-      "checkpoint": "Prior project decisions retrieved: user explicitly approved public Family Birsak section, first navigation tab, two photos, 14 names, family tree, addresses, history and qualified hypotheses; internal changelog/errors excluded. Requirement IND-R021 recorded."
+      "checkpoint": "Public family-first requirement IND-R021 reconciled from explicit prior user approval and recorded; no further user decision needed for public family section."
     },
     {
       "id": "IND-WS02",
@@ -88,13 +88,13 @@
     },
     {
       "id": "IND-WS03",
-      "status": "IN_PROGRESS",
-      "checkpoint": "Static Pages validation passes on exact head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1. Unicode normalization, token boundaries, KNIL/Bersiap taxonomy, validator, Rijksmuseum culture and street-scene terms corrected. Thumbnail host changed to avoid Wikimedia thumb cookie; awaiting browser/Lighthouse validation."
+      "status": "BLOCKED",
+      "checkpoint": "Source fixes committed, but latest public PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 has no Actions run. GitHub connector exposes no workflow_dispatch/repository_dispatch. Exact-head validation NOT_TESTABLE until dispatch capability/manual Actions run."
     },
     {
       "id": "IND-WS04",
-      "status": "IN_PROGRESS",
-      "checkpoint": "Browser run 44618283667 on prior head failed with a gallery-load timeout; diagnostic state logging added. Current-head browser run 44621654212 pending. Live benchmark/human relevance review not yet complete."
+      "status": "BLOCKED",
+      "checkpoint": "Previous E2E run 44623066286 failed on head 2aeb... due gallery wait while activeView family; tests now assert family-first landing and explicit archive-tab waits, but latest exact head has no Actions run. Live benchmark/human relevance review remains outstanding."
     },
     {
       "id": "IND-WS05",
@@ -114,12 +114,12 @@
     {
       "id": "IND-WS08",
       "status": "IN_PROGRESS",
-      "checkpoint": "Explicit public family content approved by user; public/private separation means no internal working notes/changelog, while source-backed historical facts and qualified hypotheses may be shown. External images opt-in implemented for Wikimedia and Rijksmuseum."
+      "checkpoint": "Public family page explicitly approved by user; first-tab requirement implemented. External image consent now gates both Wikimedia and Rijksmuseum thumbnails. Latest exact-head E2E/CI unavailable via current GitHub connector."
     },
     {
       "id": "IND-WS09",
-      "status": "IN_PROGRESS",
-      "checkpoint": "Public site now reorders Family Birsak as first/default tab and adds qualified CBG B13309/ B13323 source notes. External Wikimedia and Rijksmuseum image requests are gated behind explicit opt-in; family local images unaffected. Exact-head CI pending."
+      "status": "BLOCKED",
+      "checkpoint": "Family-first navigation and source notes implemented; external images opt-in. Latest PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 has no GitHub Actions run; no exact-head browser/WCAG/Lighthouse evidence. Previous Lighthouse on 2aeb had performance 95, accessibility 100, Best Practices 100, SEO 100; however E2E failed, so overall browser gate remains FAIL."
     },
     {
       "id": "IND-WS10",
@@ -132,18 +132,18 @@
     "master_recovery_pr": 25,
     "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": "PENDING_FOR_LATEST_HEAD",
-    "master_validation_result": "Earlier commit cf81725e118945e87d3c9b1ef65d0854338be540 had passing docs validation; current head d00c555f97e485e6ed18a7dfa60d6f3cdc040e02 requires its own checks.",
+    "master_validation_result": "NOT_TESTABLE for latest recovery commit; no Actions run triggered by connector-created commit. Earlier commit cf81725 had passing docs checks; does not validate latest commit.",
     "public_archive_pr": 3,
-    "public_archive_head": "c0e5c2591f4cc631c46a82469e236e298c896ea4",
+    "public_archive_head": "54b49f78e012424dd5f1bf0e23f17cd1f24216e2",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
     "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
-    "master_recovery_latest_commit": "d00c555f97e485e6ed18a7dfa60d6f3cdc040e02",
+    "master_recovery_latest_commit": "0446be7564753d9f98efdff7de69f19ecf1e7d67",
     "public_archive_static_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_static_result": "Latest static workflow not yet observed for exact head c0e5c2591f4cc631c46a82469e236e298c896ea4; previous head 2aebf5c static validation passed.",
+    "public_archive_static_result": "NOT_TESTABLE: no Actions run for exact head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2; GitHub connector lacks workflow_dispatch/repository_dispatch.",
     "public_archive_browser_run": "PENDING_FOR_LATEST_HEAD",
-    "public_archive_browser_result": "Latest browser/WCAG/Lighthouse workflow not yet observed for exact head c0e5c2591f4cc631c46a82469e236e298c896ea4. Previous run 44623066286 failed because waitForLoadedGallery was invoked while activeView was family (family view intentionally has no #results photo cards); this needs diagnosis/fix in E2E and current first-tab changes.",
+    "public_archive_browser_result": "NOT_TESTABLE on latest head. Previous run 44623066286 on 2aebf5c failed due gallery wait while activeView family. Latest E2E now asserts family-first landing and waits only on archive tabs; not yet executed.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
     "passport_positive_case": "Result 60 Jacob Marinus Birsak DOB 22-11-1912 -> CBG B13337 and scan NL-HaCBG_1796_B13337.jpg; visually confirmed. Separate from Jacob Marinus born 21-08-1887 Muntok in scan B13353.",
@@ -151,7 +151,18 @@
     "passport_unresolved": "Result 33 Jacob Marinus with no DOB remains unresolved. Possible candidate: spouse Jacob Marinus born 21-08-1887 Muntok in scan B13353, but exact result-to-record mapping not yet proven.",
     "pdf_page18": "PDF page 18 / printed page 8 visually reads Birsak, Jacobus Marinus; service number 57511; Soldaat. Original source/provenance and relation to Hubert Manuel remain unverified.",
     "atjih_hubert_hypothesis": "CBG B13309 Atjih (1927, Padalarang) directly states spouse 'Hubert Maniel Birjak'; possible match to source result Hubert Manuel Birsak (09-05-1908) remains unproven. No scan visible due privacy.",
-    "birsak_relationships": "Visual scan review records distinct spouse links: Ernanie Ernest Birsak–Caroliene Adele Schrijn; Martha Leonora Pieters–Jacob Marinus Birsak (21-08-1887 Muntok); Maximiliane Solbrig–George Gaston Andreas Birsak (16-03-1910 Djokjakarta); Wilhelmina Hartmann–Wilhelm Ilonkius Birsak (20-04-1921 Cirebon); Charles Riedyk–Johanna Adolfine Birsak (06-05-1885 Djokjakarta). No cross-person parent-child merges inferred."
+    "birsak_relationships": "Visual scan review records distinct spouse links: Ernanie Ernest Birsak–Caroliene Adele Schrijn; Martha Leonora Pieters–Jacob Marinus Birsak (21-08-1887 Muntok); Maximiliane Solbrig–George Gaston Andreas Birsak (16-03-1910 Djokjakarta); Wilhelmina Hartmann–Wilhelm Ilonkius Birsak (20-04-1921 Cirebon); Charles Riedyk–Johanna Adolfine Birsak (06-05-1885 Djokjakarta). No cross-person parent-child merges inferred.",
+    "public_archive_previous_lighthouse": {
+      "run": 44623066286,
+      "head": "2aebf5c4cd3ae24536c3039f2729da9cdc57c8e5",
+      "performance": 95,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "overall": "E2E FAILED; Lighthouse scores PASS do not override E2E failure"
+    },
+    "workflow_dispatch_capability": "No GitHub workflow_dispatch/repository_dispatch tool is exposed in the connected GitHub capability set. Requires supported action or manual Actions UI.",
+    "pr3_status": "OPEN / DRAFT; temporarily marked ready and immediately restored to draft to test trigger behavior; no Actions run triggered; no merge/deployment."
   },
   "tool_failures": [
     {
@@ -204,6 +215,6 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Poll exact-head public archive workflows for c0e5c2591f4cc631c46a82469e236e298c896ea4. Diagnose family-view E2E timeout: verify initial family landing, then only wait for main gallery after clicking home; ensure no gallery wait occurs on family. Check external image opt-in covers both Commons and Rijksmuseum, then inspect Lighthouse score and E2E. Update docs and run ledger with exact evidence.",
-  "updated_at": "2026-11-19T21:58:30+01:00"
+  "next_deterministic_action": "Obtain GitHub Actions dispatch capability or run workflows manually for exact public PR #3 head 54b49f78e012424dd5f1bf0e23f17cd1f24216e2 and MASTER recovery head 0446be7564753d9f98efdff7de69f19ecf1e7d67. Then fix actual failures, review live benchmark manually, implement remaining public/private leak validation, and proceed to CRITIC/GUARDIAN only after all mandatory workstreams pass.",
+  "updated_at": "2026-11-19T22:00:30+01:00"
 }
