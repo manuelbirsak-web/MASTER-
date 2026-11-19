@@ -38,7 +38,7 @@ def main():
         conn.execute("GRANT USAGE ON SCHEMA auth TO authenticated")
         conn.execute("GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated")
         conn.execute("INSERT INTO auth.users(id) VALUES (%s), (%s)", (OWNER, OTHER))
-        for path in ("001_control_center.sql", "002_research_registry.sql"):
+        for path in ("001_control_center.sql", "002_research_registry.sql", "003_relationship_lifecycle.sql"):
             conn.execute((MIGRATIONS / path).read_text(), prepare=False)
 
     with psycopg.connect(conninfo) as conn:
