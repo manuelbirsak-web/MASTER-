@@ -761,3 +761,38 @@ Required technical solution outside this ChatGPT session:
 5. Give that host a supported GitHub Actions dispatch capability so it can run exact-SHA validation and resume from the durable ledger.
 
 Until this integration exists and has execution evidence, this recovery work is **MASTER-structured but not MASTER-runtime-executed**. Do not claim MASTER compliance/release as complete.
+
+
+## 21. Consolidated public implementation branch — current main preserved
+
+The original public PR #3 was based on an older main and was 145 commits behind. A temporary main→feature sync PR was found non-mergeable and closed without merging. To avoid losing any intervening work, a new branch was created from current main and the nine-file PR #3 diff was merged using a three-way comparison. The result is now zero commits behind main.
+
+- New consolidated branch: `feature/indisch-archive-reconciled`
+- New draft PR: [#6](https://github.com/manuelbirsak-web/nederlands-indie-fotoarchief/pull/6)
+- Current head after the Java-default validator correction: `99b034402178e3c717381d4543e7f753bc8296ff`
+- The new branch retains all current main files, including `research/paspoortaanvragen.html`, `research/15e-bataljon-tjikoedapateuh.html`, `research/familie-birsak-genealogie.html`, current family photographs and the main-branch family/source content.
+- Old PR #3 is closed as superseded; its branch/history remain. Temporary sync PR #5 is closed unmerged.
+
+### Navigation/layout requirements reconciled
+
+Prior project-history retrieval confirms the user required the tab menu alone to be made vertical/clear, all other page-layout changes reverted, and no horizontal scrolling. The consolidated branch now:
+- places a vertical navigation sidebar at the far left on desktop and a vertical menu above content on mobile;
+- starts with `01 · FAMILIE BIRSAK`;
+- places `02 · Paspoortarchief Birsak` immediately before `03 · 15e Bataljon & Tjikoedapateuh`;
+- retains the genealogy link and all seven archive views;
+- restores current-main family content and existing research pages, rather than replacing them with the older PR #3 snapshot;
+- adds E2E assertions for menu order, target-page responses, and no horizontal overflow at desktop and mobile widths.
+
+### Sixteen-person family portrait
+
+The supplied `IMG_5110.jpeg` was inspected. Its full sixteen-name caption has been transcribed into the public family page, while the original image binary is not yet present in the GitHub repository. The current GitHub connector exposes text-file and Git-blob operations but no direct binary-file upload from the mounted project attachment. The original upload remains preserved in the project; the public page currently has the caption but not the image. This remains a content-completion blocker. Do not fabricate a replacement or claim the portrait is displayed.
+
+### CI evidence and correction
+
+Draft PR #6 creation successfully triggered GitHub Actions on initial head `71c2ff1c80ed336d40d5f9fc63b155a61610cf56`:
+- Static workflow failed because an existing validator hard-coded `let view='home',place='all'`. This contradicted the approved family-first default; the actual all-places state remains `place='all'`.
+- The validator was corrected to require `let view='family',place='all'` while preserving the all-places filter. Correction commit: `99b034402178e3c717381d4543e7f753bc8296ff`.
+- The browser audit for the initial head `71c2ff1...` was still running at the last check; its exact logs/conclusion have not yet been recorded.
+- No exact-head CI run has yet validated `99b0344...`. Because connector commits do not reliably trigger Actions, the next PR creation or an available dispatch capability is needed to test the corrected head.
+
+The PR remains draft/unmerged. Do not release until the corrected head passes static validation, browser/E2E, WCAG and Lighthouse, and the live retrieval benchmark is manually reviewed.
