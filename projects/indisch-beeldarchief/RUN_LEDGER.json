@@ -148,7 +148,7 @@
     "public_archive_browser_run": 44622100158,
     "public_archive_browser_result": "IN_PROGRESS on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
-    "vercel_preview": "Vercel previewDeploymentsDisabled=true was submitted. Vercel inventory after newest public PR head b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 showed no new preview after bff6ebc... Older preview deployments remain; none deleted. The same no-preview result is to be checked after head 5ae6bab...",
+    "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
     "passport_positive_case": "Result position 60 -> Jacob Marinus Birsak, DOB 22-11-1912 -> CBG B13337 -> scan NL-HaCBG_1796_B13337.jpg; visually confirmed on screenshot and original scan.",
     "passport_false_positive_case": "Result position 27 Hubert Manuel -> candidate IMG_5038/B13325 is not his own application; screenshot is Francine Rijken applicant page, Hubert appears only as related-person card; scan B13325 is Francine's.",
     "passport_unresolved": "Result position 33 Jacob Marinus with no DOB remains unresolved and distinct from result position 60 pending source evidence.",
@@ -199,5 +199,5 @@
     }
   ],
   "next_deterministic_action": "Inspect browser audit run 44622100158 on exact head 5ae6bab094e374c636424557ece4b73bb7f16cf8. The shared wait helper now emits state for every timeout. Diagnose actual active view/gallery state, then inspect Lighthouse artifact and verify whether Wikimedia thumbnail cookie issue is resolved by host rewrite. If gates pass, inspect live benchmark and conduct human relevance review.",
-  "updated_at": "2026-11-19T21:47:30+01:00"
+  "updated_at": "2026-11-19T21:48:00+01:00"
 }
