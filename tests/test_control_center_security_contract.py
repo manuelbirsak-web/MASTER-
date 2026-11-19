@@ -41,6 +41,9 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
         self.assertIn("statusByType", evidence_api)
         self.assertIn("user.id === ownerId", evidence_api)
+        audit_api = (APP / "src" / "app" / "api" / "audit" / "route.ts").read_text()
+        self.assertIn("supabase.auth.getUser()", audit_api)
+        self.assertIn(".order(\"created_at\", { ascending: false })", audit_api)
         self.assertNotIn("for delete using", baseline.lower())
         self.assertNotIn("for delete using", registry.lower())
 
