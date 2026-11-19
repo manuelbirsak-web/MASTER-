@@ -7,7 +7,7 @@ on:
       - "00_CORE/migrations/**"
       - ".github/workflows/control-center-app.yml"
   push:
-    branches: [main]
+    branches: [main, feature/private-control-center-app]
     paths:
       - "08_BUILD/control_center/app/**"
       - "00_CORE/migrations/**"
