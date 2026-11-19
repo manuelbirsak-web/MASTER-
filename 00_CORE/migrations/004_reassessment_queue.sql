@@ -46,7 +46,7 @@ begin
     perform public.enqueue_unresolved_research_item(new.owner_id,'UNRESOLVED_ITEM_REGISTERED',new.id,new.object_type,new.id,
       'Unresolved research item registered; review existing evidence and keep its status provisional.');
   end if;
-  if tg_op='INSERT' then
+  if tg_op='INSERT' and new.object_type in ('SOURCE','DOCUMENT','DOCUMENT_VERSION','EXCERPT') then
     for item in select id,object_type from public.evidence_objects
       where owner_id=new.owner_id and id<>new.id and object_type in ('CLAIM','HYPOTHESIS')
       and status in ('CONTESTED','UNRESOLVED','PROBABLE','POSSIBLE')
