@@ -90,7 +90,7 @@ begin
   );
   return new;
 end;
-$;
+$work_item_audit$;
 
 drop trigger if exists work_items_audit_after_write on public.work_items;
 create trigger work_items_audit_after_write
