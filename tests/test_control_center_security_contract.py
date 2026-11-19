@@ -68,6 +68,9 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("new Set", route)
         self.assertIn("change_rationale", route)
         self.assertIn('calibration_status: "UNVALIDATED"', route)
+        self.assertIn("priorRatings", route)
+        self.assertIn("nextAssessment.raw_ratings", route)
+        self.assertIn("delete nextAssessment.raw_rating", route)
         self.assertIn("allowedDimensions", route)
         self.assertIn("INVALID_ASSESSMENT_DIMENSION", route)
         self.assertNotIn("value / rating.scale_max", route)
@@ -75,6 +78,8 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn('method:"PATCH"', component)
         self.assertIn("expected_updated_at", component)
         self.assertIn("raw_rating", component)
+        self.assertIn("raw_ratings", component)
+        self.assertIn("ratingSourceRef", component)
         self.assertIn("Oorspronkelijke bronwaardering", component)
 
     def test_no_service_role_key_in_runtime_source(self):
