@@ -79,22 +79,22 @@
     {
       "id": "IND-WS01",
       "status": "IN_PROGRESS",
-      "checkpoint": "Initial requirements recovered; exhaustive chat reconciliation pending"
+      "checkpoint": "Initial requirements reconciled with earlier project chat retrieval (all-Nederlands-Indië scope, Java/Bandoeng, quality criteria, neutral URL, plugin preference, no routine updates); exhaustive chat-by-chat reconciliation still pending."
     },
     {
       "id": "IND-WS02",
       "status": "IN_PROGRESS",
-      "checkpoint": "Two canonical repositories and candidate PR paths inventoried; full branch/diff classification pending"
+      "checkpoint": "Both repository branch inventories retrieved; public issue #4 closed as superseded by MASTER issue #21; full PR diff classification remains pending."
     },
     {
       "id": "IND-WS03",
       "status": "IN_PROGRESS",
-      "checkpoint": "Static validator typo, Unicode normalization defect and taxonomy false positives diagnosed; source fixes committed to PR #3; CI pending"
+      "checkpoint": "Unicode normalization, token boundaries, explicit KNIL/Bersiap taxonomy, validator assertion, Rijksmuseum cultural vocabulary and Dutch street-scene term corrected in PR #3 branch; static Pages validation/deploy job passed on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; browser audit pending."
     },
     {
       "id": "IND-WS04",
       "status": "BLOCKED",
-      "checkpoint": "Human per-tab relevance review not performed; benchmark skipped on prior failed E2E"
+      "checkpoint": "Browser audit pending; live per-tab relevance benchmark has not yet run or been human-reviewed."
     },
     {
       "id": "IND-WS05",
@@ -114,12 +114,12 @@
     {
       "id": "IND-WS08",
       "status": "BLOCKED",
-      "checkpoint": "GitHub-native governance selected by issue #21; PR #22 draft; automated leak/projection tests not yet implemented"
+      "checkpoint": "Issue #4 closed as superseded; GitHub-native decision issue #21 remains governing; PR #22 draft; leak scanning and public projection validation not yet implemented."
     },
     {
       "id": "IND-WS09",
-      "status": "BLOCKED",
-      "checkpoint": "Prior Lighthouse Best Practices failure and 28.8 MiB transfer measured; current browser/Lighthouse rerun pending"
+      "status": "IN_PROGRESS",
+      "checkpoint": "Static validation passed on PR #3 head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; responsive browser/WCAG/Lighthouse run 44618283667 pending."
     },
     {
       "id": "IND-WS10",
@@ -130,18 +130,25 @@
   "checkpoints": {
     "master_recovery_branch": "recovery/indisch-beeldarchief-baseline",
     "master_recovery_pr": 25,
-    "master_recovery_commit": "42abb177ab333af950626b2da4531f98594f8621",
+    "master_recovery_commit": "c570f36b15e3bcf272f10e073ae74afa11285515",
     "master_validation_runs": [
-      44617655618,
-      44617655503
+      44618499521,
+      44618499434
     ],
-    "master_validation_result": "PASS for documentation baseline only; not a MASTER runtime execution or release approval",
+    "master_validation_result": "PASS on commit c570f36b15e3bcf272f10e073ae74afa11285515; newest commit acadc21c8bedc4c5dd68272cddf343e84f9d0bcd is awaiting its own checks. These validate documentation only, not MASTER runtime execution or release approval.",
     "public_archive_pr": 3,
-    "public_archive_head": "32892177e35d214c2bd74829577b6315e4a3f266",
+    "public_archive_head": "bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9",
     "public_archive_base": "6c86363a39dbbe1ccf134546e10afb86ced8ee05",
     "public_archive_latest_actions": "No Actions run yet observed for head 32892177e35d214c2bd74829577b6315e4a3f266 at checkpoint time",
     "source_zip_sha256": "8c12738cba96f0d51ef816e9032444b7343d9399d077c426a53bd08f9694b570",
-    "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138"
+    "source_pdf_sha256": "ead85146d4e4f9f22324702217baffe46164092ec075f625e5ad883330d0a138",
+    "master_recovery_latest_commit": "acadc21c8bedc4c5dd68272cddf343e84f9d0bcd",
+    "public_archive_static_run": 44618284063,
+    "public_archive_static_result": "PASS on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9; deployment job skipped because event was pull_request, as intended.",
+    "public_archive_browser_run": 44618283667,
+    "public_archive_browser_result": "PENDING on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9.",
+    "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
+    "vercel_preview": "Existing GitHub/Vercel integration automatically generated preview check/URL for PR #3; no manual deployment or Vercel setting change."
   },
   "tool_failures": [
     {
@@ -150,8 +157,29 @@
       "resolution": "Corrected both assertions to match the exact source expression and committed 32892177e35d214c2bd74829577b6315e4a3f266.",
       "retry_count": 1,
       "status": "CORRECTED; new head awaits CI"
+    },
+    {
+      "event": "Browser audit log retrieval for run 44617914072 returned HTTP 404 while the job was still in progress.",
+      "classification": "transient artifact/log availability",
+      "resolution": "Re-read run state and defer log retrieval until completion; no source changes or retry against stale job.",
+      "retry_count": 0,
+      "status": "WAITING_FOR_COMPLETION"
+    },
+    {
+      "event": "Static Python unit test on intermediate head 32892177e35d214c2bd74829577b6315e4a3f266 failed because Rijksmuseum culture vocabulary omitted batik/gamelan/wajang.",
+      "classification": "pre-existing implementation gap exposed by CI",
+      "resolution": "Added explicit culture terms; local regex test passed; subsequent exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9 static validation/deploy job passed.",
+      "retry_count": 1,
+      "status": "CORRECTED; latest static workflow PASS"
+    },
+    {
+      "event": "Exact taxonomy reproduction found the word-boundary matcher needed a Dutch compound term for 'Straatbeeld'.",
+      "classification": "test-driven taxonomy refinement",
+      "resolution": "Added straatbeeld/stadsbeeld and street scene; local Node.js exact-fixture test passed; latest browser CI pending.",
+      "retry_count": 1,
+      "status": "CORRECTED; latest browser workflow PENDING"
     }
   ],
-  "next_deterministic_action": "Inspect Actions for public archive head 32892177e35d214c2bd74829577b6315e4a3f266. If no PR workflows start, use the available supported GitHub workflow trigger route or report the permission/tool limitation. Then inspect each exact failing job and continue repair without weakening gates.",
-  "updated_at": "2026-11-19T21:21:30+01:00"
+  "next_deterministic_action": "Poll browser audit run 44618283667 on exact head bff6ebc283a7d4c0fdbfd1de960a8332e20f77f9. After completion, inspect E2E/WCAG/Lighthouse logs and both artifacts; if PASS, inspect the live per-tab benchmark and require human relevance review; if FAIL, fix the exact cause and re-run the full acceptance path.",
+  "updated_at": "2026-11-19T21:25:30+01:00"
 }
