@@ -54,6 +54,18 @@ begin
       perform public.enqueue_unresolved_research_item(new.owner_id,'EVIDENCE_ADDED',new.id,item.object_type,item.id,
         'New evidence object registered; relevance to this unresolved item is not yet established.');
     end loop;
+    for item in select id from public.research_conflicts
+      where owner_id=new.owner_id and status in ('OPEN','UNDER_REVIEW','UNRESOLVED','BLOCKED')
+    loop
+      perform public.enqueue_unresolved_research_item(new.owner_id,'EVIDENCE_ADDED',new.id,'CONFLICT',item.id,
+        'New evidence object registered; assess whether it changes either side of this open conflict.');
+    end loop;
+    for item in select id from public.relationship_edges
+      where owner_id=new.owner_id and status='CONTESTED'
+    loop
+      perform public.enqueue_unresolved_research_item(new.owner_id,'EVIDENCE_ADDED',new.id,'RELATIONSHIP',item.id,
+        'New evidence object registered; assess whether it changes this contested relationship.');
+    end loop;
   end if;
   return new;
 end;
