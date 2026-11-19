@@ -702,3 +702,22 @@ The current public archive branch has been updated to:
 
 Automated E2E tests now assert the family section is the first/default tab, displays exactly the two family photographs and fourteen captioned people, and does not display the external-image consent banner. These changes remain unvalidated by current-head CI until the latest PR #3 workflows complete.
 
+
+
+## 19. Current CI execution blocker — GitHub Actions dispatch unavailable
+
+At the latest checkpoint (2026-11-19), the connected GitHub integration can read workflows, commits, check-runs, jobs and logs, and can commit files/update PRs. It does **not** expose a `workflow_dispatch` or `repository_dispatch` action.
+
+Observed:
+- Exact-head Actions query for public PR #3 head `54b49f78e012424dd5f1bf0e23f17cd1f24216e2` returned zero workflow runs.
+- Exact-head check-runs returned only the inherited Vercel Preview Comments check; no GitHub Actions check.
+- The PR is configured for `pull_request` and `workflow_dispatch` in its workflow files. A brief ready-for-review → draft transition did not trigger Actions; the PR remains draft.
+- Earlier Actions runs on older commits exist, but they do not validate the latest source or E2E changes.
+
+Therefore the latest public archive changes are **NOT_TESTED by GitHub Actions**. The latest MASTER recovery documentation commit also requires its own repository validation.
+
+Required technical remedy:
+- provide a connected GitHub capability that can dispatch the existing workflows (with appropriate Actions/workflow permission), or
+- run the existing workflows manually from the repository's GitHub Actions UI against the exact PR head SHA.
+
+Do not merge, deploy, mark requirements PASS, or claim CRITIC/GUARDIAN/release until exact-head evidence is recorded. This is a technical integration limitation, not permission to weaken MASTER validation.
