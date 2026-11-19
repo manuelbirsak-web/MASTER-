@@ -61,15 +61,15 @@ begin
     for i in first_new..new_count-1 loop
       observation := new_assessment->'raw_ratings'->i;
       if jsonb_typeof(observation)<>'object' or
-         jsonb_typeof(observation->'value')<>'number' or
-         jsonb_typeof(observation->'scale_max')<>'number' or
+         jsonb_typeof(observation->'value') is distinct from 'number' or
+         jsonb_typeof(observation->'scale_max') is distinct from 'number' or
          (observation->>'scale_max')::numeric<=0 or
          (observation->>'value')::numeric<0 or
          (observation->>'value')::numeric>(observation->>'scale_max')::numeric or
-         jsonb_typeof(observation->'source_text')<>'string' or
+         jsonb_typeof(observation->'source_text') is distinct from 'string' or
          length(trim(observation->>'source_text'))=0 or
-         observation->>'calibration_status'<>'UNVALIDATED' or
-         jsonb_typeof(observation->'recorded_at')<>'string' then
+         observation->>'calibration_status' is distinct from 'UNVALIDATED' or
+         jsonb_typeof(observation->'recorded_at') is distinct from 'string' then
         raise exception 'INVALID_RAW_RATING_OBSERVATION';
       end if;
     end loop;
