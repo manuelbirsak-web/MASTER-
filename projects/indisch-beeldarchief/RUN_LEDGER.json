@@ -104,12 +104,12 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "ZIP SHA-256 verified. Direct visual confirmation: source result 60 (Jacob Marinus Birsak, 22-11-1912) matches CBG screenshot IMG_5150 / code B13337 and original scan NL-HaCBG_1796_B13337.jpg. Source result 27 Hubert Manuel candidate IMG_5038/B13325 is disproved as a direct application match (Francine Rijken applicant; Hubert only related-person card). Source result 33 same name with no DOB remains unresolved; do not merge with row60."
+      "checkpoint": "ZIP SHA-256 verified. Result 60 Jacob Marinus 22-11-1912 confirmed to B13337. Result 27 Hubert Manuel -> B13325 disproved: Francine Rijken's scan spouse is Franciscus Alexander Birsak; Hubert appears only as a separate lower-grid CBG card on screenshot, not a relationship. Result 33 Jacob Marinus no DOB remains unresolved; B13353 scan reveals a distinct spouse Jacob Marinus born 21-08-1887 Muntok, a plausible but unconfirmed candidate."
     },
     {
       "id": "IND-WS07",
       "status": "IN_PROGRESS",
-      "checkpoint": "PDF page 18 visually confirms separate entry Birsak, Jacobus Marinus, service no. 57511, rank Soldaat (source provenance remains third-party PDFCoffee). Hubert Manuel related-card in CBG screenshot is not a direct application match; identity relationships remain separate hypotheses."
+      "checkpoint": "Atjih B13309 spouse source spelling 'Hubert Maniel Birjak' (no scan); high-priority but unproven match to Hubert Manuel Birsak 09-05-1908. Other direct Birsak spouse records: Ernanie Ernest–Caroliene Adele, Jacob Marinus 1887–Martha Pieters, Jacob Marinus 1912–parents Josef Pieter/Jacoba Cornelia, Wilhelm Ilonkius–Wilhelmina Hartmann, George Gaston Andreas–Maximiliane Solbrig, Johanna Adolfine–Charles Riedyk. No parent-child links to Hubert inferred."
     },
     {
       "id": "IND-WS08",
@@ -149,10 +149,12 @@
     "public_archive_browser_result": "Run 44622773273 for intermediate head 7df280c5450852dbf2977a0ebb92534a6927d3cd was cancelled after later commits. Latest head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 browser workflow has not yet been observed.",
     "public_issue4": "CLOSED as superseded by MASTER issue #21; requirements preserved in private recovery register.",
     "vercel_preview": "previewDeploymentsDisabled=true submitted through Vercel connector. Vercel deployment inventory confirms no new preview deployments for public PR #3 heads b80b0a2a7ba9d0a0f039e9ce1e303177469453b1 or 5ae6bab094e374c636424557ece4b73bb7f16cf8. Last preview remains bff6ebc... Older preview deployments are retained, not deleted. Production deployment on main remains historical/READY; public release path is GitHub Pages.",
-    "passport_positive_case": "Result position 60 -> Jacob Marinus Birsak, DOB 22-11-1912 -> CBG B13337 -> scan NL-HaCBG_1796_B13337.jpg; visually confirmed on screenshot and original scan.",
-    "passport_false_positive_case": "Result position 27 Hubert Manuel -> candidate IMG_5038/B13325 is not his own application; screenshot is Francine Rijken applicant page, Hubert appears only as related-person card; scan B13325 is Francine's.",
-    "passport_unresolved": "Result position 33 Jacob Marinus with no DOB remains unresolved and distinct from result position 60 pending source evidence.",
-    "pdf_page18": "PDF page 18 / printed page 8 visually reads Birsak, Jacobus Marinus; service number 57511; Soldaat. Original source/provenance and relation to Hubert Manuel remain unverified."
+    "passport_positive_case": "Result 60 Jacob Marinus Birsak DOB 22-11-1912 -> CBG B13337 and scan NL-HaCBG_1796_B13337.jpg; visually confirmed. Separate from Jacob Marinus born 21-08-1887 Muntok in scan B13353.",
+    "passport_false_positive_case": "Result 27 Hubert Manuel -> B13325 is false as direct match. CBG IMG_5038 lower-grid shows separate Hubert Manuel record card, not a relationship. Main record is Francine Rijken; scan B13325 explicitly lists spouse Franciscus Alexander Birsak.",
+    "passport_unresolved": "Result 33 Jacob Marinus with no DOB remains unresolved. Possible candidate: spouse Jacob Marinus born 21-08-1887 Muntok in scan B13353, but exact result-to-record mapping not yet proven.",
+    "pdf_page18": "PDF page 18 / printed page 8 visually reads Birsak, Jacobus Marinus; service number 57511; Soldaat. Original source/provenance and relation to Hubert Manuel remain unverified.",
+    "atjih_hubert_hypothesis": "CBG B13309 Atjih (1927, Padalarang) directly states spouse 'Hubert Maniel Birjak'; possible match to source result Hubert Manuel Birsak (09-05-1908) remains unproven. No scan visible due privacy.",
+    "birsak_relationships": "Visual scan review records distinct spouse links: Ernanie Ernest Birsak–Caroliene Adele Schrijn; Martha Leonora Pieters–Jacob Marinus Birsak (21-08-1887 Muntok); Maximiliane Solbrig–George Gaston Andreas Birsak (16-03-1910 Djokjakarta); Wilhelmina Hartmann–Wilhelm Ilonkius Birsak (20-04-1921 Cirebon); Charles Riedyk–Johanna Adolfine Birsak (06-05-1885 Djokjakarta). No cross-person parent-child merges inferred."
   },
   "tool_failures": [
     {
@@ -206,5 +208,5 @@
     }
   ],
   "next_deterministic_action": "Poll latest PR #3 head 5d212e4bd2f2bb0f72f88979d8ea3fc979daa8d7 workflows. Validate explicit opt-in and opt-out tests, browser/WCAG, and first-visit Lighthouse (must not request Wikimedia image thumbnails before consent). Inspect Lighthouse artifact and confirm Best Practices threshold >=90 without lowering gate. If any failure, inspect exact logs and fix.",
-  "updated_at": "2026-11-19T21:51:00+01:00"
+  "updated_at": "2026-11-19T21:52:30+01:00"
 }
