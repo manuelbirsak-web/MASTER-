@@ -75,9 +75,11 @@ begin
          jsonb_typeof(observation->'source_text') is distinct from 'string' or
          length(trim(observation->>'source_text'))=0 or
          observation->>'calibration_status' is distinct from 'UNVALIDATED' or
-         jsonb_typeof(observation->'recorded_at') is distinct from 'string' then
+         jsonb_typeof(observation->'recorded_at') is distinct from 'string' or
+         (observation ? 'source_ref' and jsonb_typeof(observation->'source_ref') not in ('string','null')) then
         raise exception 'INVALID_RAW_RATING_OBSERVATION';
       end if;
+      perform (observation->>'recorded_at')::timestamptz;
     end loop;
   end if;
   return new;
