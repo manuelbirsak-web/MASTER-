@@ -33,6 +33,7 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         registry = (MIGRATIONS / "002_research_registry.sql").read_text()
         relationship_lifecycle = (MIGRATIONS / "003_relationship_lifecycle.sql").read_text()
         reassessment_migration = (MIGRATIONS / "004_reassessment_queue.sql").read_text()
+        rating_guard = (MIGRATIONS / "005_raw_rating_history_guard.sql").read_text()
         for table in ("work_items", "audit_events"):
             self.assertIn(f"alter table public.{table} enable row level security", baseline)
         for table in ("evidence_objects", "relationship_edges", "source_dependency_groups"):
@@ -55,6 +56,9 @@ class ControlCenterSecurityContractTests(unittest.TestCase):
         self.assertIn("queue_reassessment_after_conflict", reassessment_migration)
         self.assertIn("queue_reassessment_after_relationship", reassessment_migration)
         self.assertIn("REASSESSMENT_CLOSURE_REQUIRES_NOTE_AND_EVIDENCE", reassessment_migration)
+        self.assertIn("RAW_RATING_HISTORY_IS_APPEND_ONLY", rating_guard)
+        self.assertIn("LEGACY_RAW_RATING_MUST_BE_CARRIED_FORWARD", rating_guard)
+        self.assertIn("INVALID_RAW_RATING_OBSERVATION", rating_guard)
         evidence_api = (APP / "src" / "app" / "api" / "evidence" / "route.ts").read_text()
         self.assertIn("statusByType", evidence_api)
         self.assertIn("user.id === ownerId", evidence_api)
