@@ -228,7 +228,10 @@
         "No deployments deleted."
       ],
       "future_rule": "No further Vercel config or deployment actions. GitHub Pages only approved public hosting."
-    }
+    },
+    "release_authorization": "EXPLICIT USER APPROVAL REQUIRED. PR #7 must remain draft/unmerged; no production deployment or outgoing communication until the user has reviewed and approved the complete concept.",
+    "deep_search_scope": "Current page is a multi-source research portal, not federated search. Full source coverage (including GitHub/Notion where accessible), downloads, uncertainty queue and all group photo members remain to be audited.",
+    "identity_authority": "User confirms Bert = Hubert Manuel Birsak and Atjih is grandmother. Preserve CBG literal transcription Hubert Maniel Birjak. No unsupported Herbert/Wilbert identity or birth/death facts."
   },
   "tool_failures": [
     {
@@ -282,7 +285,7 @@
     }
   ],
   "next_deterministic_action": "Poll browser audit 44626949055; inspect E2E/WCAG/Lighthouse logs and mobile report. Verify benchmark artifact exists, inspect per-tab counts and samples, then conduct manual precision/relevance review. Do not merge/deploy until all gates pass. Resolve IMG_5110 binary upload path and external MASTER runtime/CRITIC/GUARDIAN invocation before claiming full completion.",
-  "updated_at": "2026-11-19T22:20:00+01:00",
+  "updated_at": "2026-11-19T22:22:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
@@ -308,6 +311,21 @@
       "status": "BLOCKED_BINARY_UPLOAD",
       "summary": "Publish supplied sixteen-person family portrait image, not only its caption.",
       "evidence": "Original IMG_5110.jpeg preserved in project upload; caption transcribed into public page; binary file not in GitHub repository due missing binary upload capability."
+    },
+    "IND-R027": {
+      "status": "REQUIRED_APPROVAL",
+      "summary": "No public merge, production release, outgoing communication or external submission without explicit prior user approval; present drafts for user review first.",
+      "evidence": "User history 2026-11-18 19:12:55; PR #7 remains draft/unmerged; no production deployment."
+    },
+    "IND-R028": {
+      "status": "IN_PROGRESS",
+      "summary": "Deep Search coverage of relevant research sources/tools including GitHub/Notion context where accessible; downloadable docs/photos; doubtful cases separate; include other group photo members.",
+      "evidence": "Current deep search is a multi-source portal, not federated search. Coverage/downloadability/uncertainty queue audit incomplete."
+    },
+    "IND-R029": {
+      "status": "IN_PROGRESS",
+      "summary": "User-confirmed family context: Bert = Hubert Manuel Birsak; Atjih is grandmother. Preserve exact CBG spellings; Herbert/Bert are evidence-led variants; Wilbert is not accepted without primary source.",
+      "evidence": "Prior user statements 2026-10-24 and 2026-11-18. CBG B13309 source spelling preserved as Hubert Maniel Birjak; relation remains qualified hypothesis."
     }
   }
 }
