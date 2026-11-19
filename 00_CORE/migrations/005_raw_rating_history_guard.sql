@@ -87,3 +87,50 @@ drop trigger if exists evidence_raw_rating_history_guard on public.evidence_obje
 create trigger evidence_raw_rating_history_guard
 before insert or update of assessment on public.evidence_objects
 for each row execute function public.guard_raw_rating_history();
+
+-- Provenance references and aliases are additive: existing entries cannot be removed or reordered.
+create or replace function public.guard_evidence_provenance_arrays()
+returns trigger language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  field_name text;
+  old_values jsonb;
+  new_values jsonb;
+  old_count integer;
+  new_count integer;
+  i integer;
+begin
+  foreach field_name in array array['source_refs','evidence_refs','aliases'] loop
+    old_values := coalesce(to_jsonb(old)->field_name,'[]'::jsonb);
+    new_values := coalesce(to_jsonb(new)->field_name,'[]'::jsonb);
+    if jsonb_typeof(old_values)<>'array' or jsonb_typeof(new_values)<>'array' then
+      raise exception 'EVIDENCE_PROVENANCE_FIELDS_MUST_REMAIN_ARRAYS';
+    end if;
+    old_count := jsonb_array_length(old_values);
+    new_count := jsonb_array_length(new_values);
+    if new_count<old_count then
+      raise exception 'EVIDENCE_PROVENANCE_ENTRIES_CANNOT_BE_REMOVED';
+    end if;
+    if old_count>0 then
+      for i in 0..old_count-1 loop
+        if old_values->i is distinct from new_values->i then
+          raise exception 'EVIDENCE_PROVENANCE_ENTRIES_ARE_APPEND_ONLY';
+        end if;
+      end loop;
+    end if;
+    if new_count>old_count then
+      for i in old_count..new_count-1 loop
+        if jsonb_typeof(new_values->i) is distinct from 'string' or length(trim(new_values->>i))=0 then
+          raise exception 'EVIDENCE_PROVENANCE_ENTRY_INVALID';
+        end if;
+      end loop;
+    end if;
+  end loop;
+  return new;
+end;
+$$;
+drop trigger if exists evidence_provenance_arrays_guard on public.evidence_objects;
+create trigger evidence_provenance_arrays_guard
+before update of source_refs,evidence_refs,aliases on public.evidence_objects
+for each row execute function public.guard_evidence_provenance_arrays();
