@@ -721,3 +721,15 @@ Required technical remedy:
 - run the existing workflows manually from the repository's GitHub Actions UI against the exact PR head SHA.
 
 Do not merge, deploy, mark requirements PASS, or claim CRITIC/GUARDIAN/release until exact-head evidence is recorded. This is a technical integration limitation, not permission to weaken MASTER validation.
+
+
+### 18.1 Additional public family-source coverage
+
+The public Family Birsak section now includes a collapsed “Aanvullende CBG-paspoortaanvragen met de naam Birsak” source register. It presents the separately verified CBG application records B13323, B13337, B13353, B13355, B13367 and R05497, plus B13309 (Atjih), with exact source names/dates and explicit warnings where cross-person family links remain unproven.
+
+Important distinction preserved in the public wording:
+- Jacob Marinus Birsak born 21-08-1887 at Muntok (spouse listed on Martha Pieters' B13353 application) is not the same source-supported person as Jacob Marinus Birsak born 22-11-1912 at Sentoel (applicant B13337).
+- B13323 provides direct application evidence for Ernanie Ernest Birsak, his spouse Caroliene Adele Schrijn and his named parents.
+- Other Birsak spouse records are displayed as separate CBG records; same surname does not automatically establish a parent-child or sibling relationship.
+- Atjih B13309 retains the source spelling “Hubert Maniel Birjak” and is connected to Hubert Manuel Birsak / Bert only as a qualified research hypothesis.
+
