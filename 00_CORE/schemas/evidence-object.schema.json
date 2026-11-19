@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://master.local/schema/evidence-object.schema.json",
+  "title": "MASTER Evidence Intelligence Object",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "version",
+    "status",
+    "created_at",
+    "provenance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "type": {
+      "enum": [
+        "SOURCE",
+        "DOCUMENT",
+        "DOCUMENT_VERSION",
+        "EXCERPT",
+        "PERSON",
+        "ORGANIZATION",
+        "PLACE",
+        "EVENT",
+        "CLAIM",
+        "HYPOTHESIS",
+        "RELATIONSHIP",
+        "RESOLUTION",
+        "AUDIT_FINDING"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "label": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_assessment": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "UNASSESSED",
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "AUTHORITATIVE"
+          ]
+        },
+        "extraction_assessment": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "UNASSESSED",
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "VERIFIED"
+          ]
+        },
+        "identity_assessment": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "UNASSESSED",
+            "POSSIBLE",
+            "PROBABLE",
+            "STRONGLY_SUPPORTED",
+            "CONFIRMED",
+            "CONTESTED"
+          ]
+        },
+        "relationship_assessment": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "UNASSESSED",
+            "POSSIBLE",
+            "PROBABLE",
+            "STRONGLY_SUPPORTED",
+            "CONFIRMED",
+            "CONTESTED"
+          ]
+        },
+        "claim_assessment": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "UNASSESSED",
+            "POSSIBLE",
+            "PROBABLE",
+            "STRONGLY_SUPPORTED",
+            "CONFIRMED",
+            "CONTESTED"
+          ]
+        }
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supports_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradicts_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependency_group_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source_refs"
+      ],
+      "properties": {
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actor": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
