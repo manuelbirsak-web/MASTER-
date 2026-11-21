@@ -139,8 +139,8 @@ def verify_bytes(data: bytes, source: SourceRecord) -> str:
     if len(data) != source.size_bytes:
         raise SourceTruthBlocked("Actual byte size differs from the source registry.")
     signatures = {
-        "image/jpeg": (b"\\xff\\xd8\\xff",),
-        "image/png": (b"\\x89PNG\\r\\n\\x1a\\n",),
+        "image/jpeg": (b"\xff\\xd8\xff",),
+        "image/png": (b"\x89PNG\r\n\x1a\n",),
         "application/pdf": (b"%PDF-",),
     }
     expected_signatures = signatures.get(source.mime_type)
