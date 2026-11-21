@@ -134,10 +134,20 @@ def validate_claim(claim: ClaimRecord, *, sources: Mapping[str, SourceRecord],
 
 
 def verify_bytes(data: bytes, source: SourceRecord) -> str:
-    """Verify actual bytes against the registered source; never trust its filename."""
+    """Verify actual bytes, signature, size and digest; never trust the filename."""
     source.validate_integrity_metadata()
     if len(data) != source.size_bytes:
         raise SourceTruthBlocked("Actual byte size differs from the source registry.")
+    signatures = {
+        "image/jpeg": (b"\\xff\\xd8\\xff",),
+        "image/png": (b"\\x89PNG\\r\\n\\x1a\\n",),
+        "application/pdf": (b"%PDF-",),
+    }
+    expected_signatures = signatures.get(source.mime_type)
+    if expected_signatures is None:
+        raise SourceTruthBlocked(f"No governed signature validator for MIME type: {source.mime_type}")
+    if not any(data.startswith(signature) for signature in expected_signatures):
+        raise SourceTruthBlocked("Actual bytes do not match the declared MIME signature.")
     digest = hashlib.sha256(data).hexdigest()
     if digest.lower() != source.sha256.lower():
         raise SourceTruthBlocked("Actual SHA-256 differs from the source registry.")
