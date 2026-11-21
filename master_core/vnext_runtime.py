@@ -21,6 +21,7 @@ from .guardian_contract import GuardianReleaseContract, GuardianContractBlocked
 from .observability import ObservabilityContract, ObservabilityContractBlocked
 from .controlled_learning import ControlledLearningContract, LearningProposal
 from .execution_control import ExecutionLedger, Workstream, WorkstreamState, ControlBlocked
+from .source_truth import SourceRecord, ClaimRecord, ExecutionEvent, validate_claim
 
 
 PIPELINE: tuple[str, ...] = (
@@ -73,6 +74,10 @@ class Task:
     required_tools: tuple[str, ...] = ()
     required_tool_capabilities: tuple[str, ...] = ()
     provider_id: str | None = None
+    multimodal_required: bool = False
+    source_records: tuple[SourceRecord, ...] = ()
+    claims: tuple[ClaimRecord, ...] = ()
+    execution_events: tuple[ExecutionEvent, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -206,6 +211,19 @@ class MasterOrchestrator:
             raise MasterBlocked(f"Required evidence missing: {missing}")
         if task.unresolved_questions:
             raise MasterBlocked(f"Unresolved questions: {task.unresolved_questions}")
+        if task.multimodal_required and not task.source_records:
+            raise MasterBlocked("Multimodal evidence requires a source registry; refusing unbound media.")
+        source_ids = [record.source_id for record in task.source_records]
+        if len(source_ids) != len(set(source_ids)):
+            raise MasterBlocked("Duplicate source_id in source registry.")
+        source_map = {record.source_id: record for record in task.source_records}
+        try:
+            for record in task.source_records:
+                record.assert_primary_displayable()
+            for claim in task.claims:
+                validate_claim(claim, sources=source_map, events=task.execution_events)
+        except Exception as exc:
+            raise MasterBlocked(f"Source/claim truth gate blocked: {exc}") from exc
         if task.specification is None:
             raise MasterBlocked("Specification is required.")
         if not task.specification.locked:
@@ -268,6 +286,8 @@ class MasterOrchestrator:
         state = ExecutionState(task=task, route=route, ledger=ledger)
         state.event("DISCOVER", "PASS", task_id=task.task_id, provider=task.provider_id or "unspecified")
         state.event("SOURCE", "PASS", count=len(task.evidence))
+        if task.multimodal_required:
+            state.event("SOURCE_TRUTH", "PASS", sources=len(task.source_records), claims=len(task.claims))
         state.event("EVIDENCE", "PASS", verified=sum(e.status == "VERIFIED" for e in task.evidence))
         state.event("RESOLUTION", "PASS")
         state.event("SPECIFICATION", "PASS",
