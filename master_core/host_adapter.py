@@ -31,6 +31,7 @@ class HostInvocation:
     provider_id: str | None = None
     multimodal_required: bool = False
     source_records: Sequence[SourceRecord] = ()
+    source_bytes: Mapping[str, bytes] = None
     claims: Sequence[ClaimRecord] = ()
     execution_events: Sequence[ExecutionEvent] = ()
 
@@ -86,6 +87,7 @@ class MasterHostAdapter:
             provider_id=request.provider_id,
             multimodal_required=request.multimodal_required,
             source_records=tuple(request.source_records),
+            source_bytes=dict(request.source_bytes or {}),
             claims=tuple(request.claims),
             execution_events=tuple(request.execution_events),
         )
