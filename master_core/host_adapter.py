@@ -12,7 +12,6 @@ from .vnext_runtime import (
     CriticRecord, EvidenceRecord, MasterOrchestrator, Specification, Status, Task, ValidationRecord,
 )
 from .source_truth import SourceRecord, ClaimRecord, ExecutionEvent
-)
 
 
 @dataclass(frozen=True)
