@@ -5,7 +5,7 @@ surface a business result unless the vNext control plane reaches RELEASE.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 from .vnext_runtime import (
@@ -31,7 +31,7 @@ class HostInvocation:
     provider_id: str | None = None
     multimodal_required: bool = False
     source_records: Sequence[SourceRecord] = ()
-    source_bytes: Mapping[str, bytes] = None
+    source_bytes: Mapping[str, bytes] = field(default_factory=dict)
     claims: Sequence[ClaimRecord] = ()
     execution_events: Sequence[ExecutionEvent] = ()
 
