@@ -21,7 +21,7 @@ from .guardian_contract import GuardianReleaseContract, GuardianContractBlocked
 from .observability import ObservabilityContract, ObservabilityContractBlocked
 from .controlled_learning import ControlledLearningContract, LearningProposal
 from .execution_control import ExecutionLedger, Workstream, WorkstreamState, ControlBlocked
-from .source_truth import SourceRecord, ClaimRecord, ExecutionEvent, validate_claim
+from .source_truth import SourceRecord, ClaimRecord, ExecutionEvent, validate_claim, verify_bytes
 
 
 PIPELINE: tuple[str, ...] = (
@@ -76,6 +76,7 @@ class Task:
     provider_id: str | None = None
     multimodal_required: bool = False
     source_records: tuple[SourceRecord, ...] = ()
+    source_bytes: Mapping[str, bytes] = field(default_factory=dict)
     claims: tuple[ClaimRecord, ...] = ()
     execution_events: tuple[ExecutionEvent, ...] = ()
 
@@ -220,6 +221,10 @@ class MasterOrchestrator:
         try:
             for record in task.source_records:
                 record.assert_primary_displayable()
+                payload = task.source_bytes.get(record.source_id)
+                if payload is None:
+                    raise ValueError(f"Actual source bytes missing: {record.source_id}")
+                verify_bytes(payload, record)
             for claim in task.claims:
                 validate_claim(claim, sources=source_map, events=task.execution_events)
         except Exception as exc:
