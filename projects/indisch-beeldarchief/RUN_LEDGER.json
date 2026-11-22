@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Batches 22-11-2026: B13325/B13329/B13331/B13335, B13299 and Z01243 visually verified from original ZIP scans. Results 37->B13329, 38->B13299, 39->Z01243 mapped to own applications; total 22 own CBG applications directly visually verified (+ M12945 external). Z01243 confirms Hanriette Anny as daughter of Frederik George Willem × Johanna Theresia Plasman."
+      "checkpoint": "Batches 22-11-2026: B13325/B13329/B13331/B13335, B13299, Z01243 and B13357 visually verified. Results 37->B13329, 38->B13299, 39->Z01243, 40->B13357 mapped to own applications; total 23 own CBG applications directly visually verified (+ M12945 external)."
     },
     {
       "id": "IND-WS07",
@@ -261,18 +261,19 @@
         "B13331",
         "B13335",
         "B13299",
-        "Z01243"
+        "Z01243",
+        "B13357"
       ],
-      "verified_own_cbg_applications": 22,
+      "verified_own_cbg_applications": 23,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357",
       "commits": {
-        "inventory_csv": "b4185e9e18a41c57dbecc165e14d6aa1afcca857",
-        "inventory_readme": "32080a914187cd1810041f6dc837e90eac70c54e",
-        "scan_audit": "4368ab7f5b544237378e4605197d25cda8aa1696",
+        "inventory_csv": "3ac237a37094b27379f53d6e02e8225883118db3",
+        "inventory_readme": "83b1d7087e517ca0b98f5049685a5d56aa527871",
+        "scan_audit": "939a52f011c3a3844c1efbf065ff619069a7d52a",
         "genealogy_phase4": "f13820a9436419102579549e8a3ff13cc8f4628e",
         "genealogy_phase2": "12c150edba89aef36fddd4d58012845245a59df5",
-        "pva": "a05d705bcfceb11c1908da562685f9a3f15d0165"
+        "pva": "77b62ba2b77a4902536d66136d6f8d0abb30d07b"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
@@ -353,8 +354,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume the 70-result mapping at result 40 (Peter Birsak, 28-04-1939). Check whether an original CBG application exists in the v5 ZIP and confirm applicant name/date/parents before assigning a code. Keep similarly named Peter Birsak records separate.",
-  "updated_at": "2026-11-22T22:30:00+01:00",
+  "next_deterministic_action": "Resume the 70-result mapping at result 41 (Carolus Franciscus van der Heijden, 07-09-1910). Determine whether this is an own CBG application or only a spouse entry on Travilla Caroline Ernanie's form; do not assign a partner code as his own application.",
+  "updated_at": "2026-11-22T22:34:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
