@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Visual verification of Birsak application records and distinct identities recorded in README. Hubert row27/B13325 false direct match; Atjih B13309 spouse Hubert Maniel Birjak; Jacob Marinus 1887 vs 1912 separated; multiple other Birsak spouse records preserved."
+      "checkpoint": "Batch 22-11-2026: B13325/B13329/B13331/B13335 reopened from CRC-verified v5 ZIP; four originals visually inspected and SHA-256 recorded. Result 37 -> B13329 directly verified; total own CBG applications visually verified now 20 (+ M12945 external). B13335 parentage Charles Arthur × Anthonetta confirmed; given names provisional 'Annie Petja'."
     },
     {
       "id": "IND-WS07",
@@ -252,7 +252,51 @@
       "pr23": "CLOSED / SUPERSEDED / EVIDENCE INTELLIGENCE CANDIDATE",
       "pr25": "OPEN / DRAFT / CURRENT PRIVATE CONSOLIDATED PROPOSAL"
     },
-    "master_current_head_ci": "NOT_TESTED for latest documentation head 55b492950d2fbb23671959d688b30068b5a2cc35. PR #25 was already open; connector-created commits do not reliably trigger Actions."
+    "master_current_head_ci": "NOT_TESTED for latest documentation head 55b492950d2fbb23671959d688b30068b5a2cc35. PR #25 was already open; connector-created commits do not reliably trigger Actions.",
+    "passport_batch_2026_11_22": {
+      "status": "COMPLETED_AND_COMMITTED",
+      "records": [
+        "B13325",
+        "B13329",
+        "B13331",
+        "B13335"
+      ],
+      "verified_own_cbg_applications": 20,
+      "external_own_code": "M12945",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329",
+      "commits": {
+        "inventory_csv": "869f0a6aeb605e6b14c11ef744b8ad5cb02d1b3b",
+        "inventory_readme": "07ccf5474f0a858785ecefcd0b33d4bccf9148c9",
+        "scan_audit": "cf663f59491e1acc32c5d290315defc5f93a1b5a",
+        "genealogy_phase4": "f13820a9436419102579549e8a3ff13cc8f4628e",
+        "genealogy_phase2": "6a4de08b652caa78aafee86b6e04dda79634079c"
+      },
+      "unresolved": [
+        "B13329 mother's name not reliably legible",
+        "B13335 first names provisional: Annie Petja",
+        "B13331 handwritten divorce annotation not fully transcribed"
+      ]
+    },
+    "master_runtime_review_2026_11_22": {
+      "canonical_repo": "manuelbirsak-web/MASTER-",
+      "version": "vNext 1.5.0",
+      "implementation": "master_core/vnext_runtime.py; MasterOrchestrator.run() requires executor, validator and independent CRITIC callable and invokes GuardianReleaseContract",
+      "chat_host_invocation": "NOT_AVAILABLE_IN_CURRENT_CHATGPT_TOOL_SURFACE",
+      "runtime_execution": "NOT_EXECUTED",
+      "independent_critic": "NOT_EXECUTED",
+      "guardian_release": "NOT_EXECUTED",
+      "ci_evidence": {
+        "pr": 28,
+        "head": "541d4fab8fdddd4595bdafe6beca2c31928186d4",
+        "validation_run": 44953596507,
+        "validation": "PASS",
+        "copilot_gate_run": 44953596374,
+        "copilot_gate": "PASS",
+        "pr_state": "OPEN_DRAFT_UNMERGED",
+        "scope": "repository code regression only; not this project run or release approval"
+      },
+      "release": "BLOCKED"
+    }
   },
   "tool_failures": [
     {
@@ -305,8 +349,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Poll PR8 static run 44628213925 and browser run 44628213842. Verify old unbounded run 44626983336 is cancelled. If E2E fails, inspect exact logs and fix on the active branch; do not create another PR unless required to trigger a new exact-head run. Review benchmark artifact and manually audit per-tab precision. Keep PR8 draft until explicit user approval.",
-  "updated_at": "2026-11-19T22:26:00+01:00",
+  "next_deterministic_action": "Resume scan reconciliation from the next unprocessed original result position after 37. Verify one source form per bounded batch; before assigning a CBG code, compare the original form's applicant name/date against the row. Keep partner-only records out of the own-application column. Commit each batch and verify its SHA before proceeding.",
+  "updated_at": "2026-11-22T22:18:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
