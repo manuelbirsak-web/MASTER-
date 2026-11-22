@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Passport mapping reviewed through result 67: own applications include result 54->B13321, 61->B13351, 67->H13891 (Travilla); result 62->B13331 already verified. Partner-only: 41 Carolus on H13891, 47 George Gaston on B13355, 50 Victor on B13351, 63 Wilhelm Ilonkius on B13367, 68 Frans Eduard on B13349. Duplicates: 44 Ernanie->B13323, 46 Luthera->H06109, 58 Lucie->result53/M12945, 59 Charles->B13313, 64 Franciscus Alexander->B13327. Total 31 own CBG applications directly visually verified (+ M12945 external)."
+      "checkpoint": "70-result mapping now fully classified: 32 own CBG applications with original scans directly visually verified; 7 partner-only; 7 duplicate candidates; 1 external own code M12945 without scan; 1 secondary-only Theresia Henriette; 22 OPEN. Additional own scan B13335 (Irene Olga, 10-10-1939 Semarang) is outside the 70 result positions. Thus 33 own CBG application cards directly verified in the ZIP, plus external M12945. B13335 prior transcription corrected."
     },
     {
       "id": "IND-WS07",
@@ -274,7 +274,7 @@
         "B13367",
         "H13891"
       ],
-      "verified_own_cbg_applications": 31,
+      "verified_own_cbg_applications": 32,
       "external_own_code": "M12945",
       "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open; Result 16 Luthera -> H06109; result 18 Alfred Hartsteen -> H06049; result 46 Luthera is duplicate of result 16; Result 47 George Gaston Andreas Birsak -> spouse-only on Maximiliane Solbrig's B13355; no own application; Result 61 Maria Louisa Creutzburg -> own B13351; Result 50 Victor Birsak -> spouse-only on B13351; Result 54 Erna Marcella Lijtsman Piernbaum -> own B13321; spouse Alvonst Robert Birsak; Result 62 Henriette Marie -> B13331; result 63 Wilhelm Ilonkius -> spouse-only on B13367; result 67 Travilla Caroline Ernanie -> own H13891",
       "commits": {
@@ -290,7 +290,17 @@
         "B13335 first names provisional: Annie Petja",
         "B13331 handwritten divorce annotation not fully transcribed",
         "B13299 spouse section crossed out; no partner assigned"
-      ]
+      ],
+      "zip_own_application_cards": 33,
+      "extra_scan_outside_70": "B13335 Irene Olga Birsak 10-10-1939 Semarang",
+      "classification_70": {
+        "own_direct": 32,
+        "partner_only": 7,
+        "duplicate_candidates": 7,
+        "external_own_without_scan": 1,
+        "secondary_only": 1,
+        "open": 22
+      }
     },
     "master_runtime_review_2026_11_22": {
       "canonical_repo": "manuelbirsak-web/MASTER-",
@@ -364,8 +374,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume at result 66 (Theresia Henriëtte Birsak, 25-09-1907). Determine whether an own application exists in the ZIP or only secondary/family references; keep her separate from Henriette Marie Birsak (B13331) and other similar names.",
-  "updated_at": "2026-11-22T23:20:00+01:00",
+  "next_deterministic_action": "Close remaining genealogy position 66 as secondary-only (no own CBG code); then execute a bounded per-file integrity reconciliation of the 170 entries in Paspoortaanvragen_COMPLEET_v5.zip against the private repository Git tree using Git blob SHA-1, starting with batches of 10–20 files. Record exact matches, missing paths, and mismatches; do not infer equality from equal file count or byte totals.",
+  "updated_at": "2026-11-22T23:30:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
