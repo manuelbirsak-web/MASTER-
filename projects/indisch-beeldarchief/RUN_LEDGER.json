@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Passport mapping reviewed through result 61: own cards directly verified include results 37->B13329, 38->B13299, 39->Z01243, 40->B13357, 43->W09625, 48->W09687, 16->H06109, 18->H06049, 54->B13321, 61->B13351. Partner-only: 41 Carolus on H13891, 47 George Gaston on B13355, 50 Victor on B13351, 68 Frans Eduard on B13349. Duplicate candidates: 44 Ernanie->B13323, 46 Luthera->H06109. Total 30 own CBG applications directly visually verified (+ M12945 external)."
+      "checkpoint": "Passport mapping reviewed through result 67: own applications include result 54->B13321, 61->B13351, 67->H13891 (Travilla); result 62->B13331 already verified. Partner-only: 41 Carolus on H13891, 47 George Gaston on B13355, 50 Victor on B13351, 63 Wilhelm Ilonkius on B13367, 68 Frans Eduard on B13349. Duplicates: 44 Ernanie->B13323, 46 Luthera->H06109, 58 Lucie->result53/M12945, 59 Charles->B13313, 64 Franciscus Alexander->B13327. Total 31 own CBG applications directly visually verified (+ M12945 external)."
     },
     {
       "id": "IND-WS07",
@@ -270,18 +270,20 @@
         "H06049",
         "B13355",
         "B13351",
-        "B13321"
+        "B13321",
+        "B13367",
+        "H13891"
       ],
-      "verified_own_cbg_applications": 30,
+      "verified_own_cbg_applications": 31,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open; Result 16 Luthera -> H06109; result 18 Alfred Hartsteen -> H06049; result 46 Luthera is duplicate of result 16; Result 47 George Gaston Andreas Birsak -> spouse-only on Maximiliane Solbrig's B13355; no own application; Result 61 Maria Louisa Creutzburg -> own B13351; Result 50 Victor Birsak -> spouse-only on B13351; Result 54 Erna Marcella Lijtsman Piernbaum -> own B13321; spouse Alvonst Robert Birsak",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open; Result 16 Luthera -> H06109; result 18 Alfred Hartsteen -> H06049; result 46 Luthera is duplicate of result 16; Result 47 George Gaston Andreas Birsak -> spouse-only on Maximiliane Solbrig's B13355; no own application; Result 61 Maria Louisa Creutzburg -> own B13351; Result 50 Victor Birsak -> spouse-only on B13351; Result 54 Erna Marcella Lijtsman Piernbaum -> own B13321; spouse Alvonst Robert Birsak; Result 62 Henriette Marie -> B13331; result 63 Wilhelm Ilonkius -> spouse-only on B13367; result 67 Travilla Caroline Ernanie -> own H13891",
       "commits": {
-        "inventory_csv": "3f691432d7eefa79b79c8deb5cc9c4345e4aa8fe",
-        "inventory_readme": "2c0ae47632640baa7bfa14eb3e15b93c41506b2d",
-        "scan_audit": "ac7f4c3b84badba827168d3b5c164f033b667073",
+        "inventory_csv": "a6dd334ec6e57a02f37c10b8cecd72f566cdad1",
+        "inventory_readme": "5f33a9fdd7416dca8cb5beb4463b72ba120a02a2",
+        "scan_audit": "30b48cd045a6040af7868cfda64525e50bfd8af2",
         "genealogy_phase4": "f3eaed6b8f6836bd3c5c6d26eb4e3fe7ce21c240",
         "genealogy_phase2": "12c150edba89aef36fddd4d58012845245a59df5",
-        "pva": "91390d8d30d10eb15a9ae02260e29e6fe96ae5ca"
+        "pva": "c325e3a19edcca952cc9092b48d9866f947f1185"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
@@ -362,8 +364,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume at result 57 (Suzanna Hendrika Birsak, 27-01-1909). Verify the original B13363 scan and preserve the known date/place conflict (CBG card vs other records); do not silently normalize.",
-  "updated_at": "2026-11-22T23:10:00+01:00",
+  "next_deterministic_action": "Resume at result 66 (Theresia Henriëtte Birsak, 25-09-1907). Determine whether an own application exists in the ZIP or only secondary/family references; keep her separate from Henriette Marie Birsak (B13331) and other similar names.",
+  "updated_at": "2026-11-22T23:20:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
