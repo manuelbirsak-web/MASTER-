@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Batch 22-11-2026: B13325/B13329/B13331/B13335 reopened from CRC-verified v5 ZIP; four originals visually inspected and SHA-256 recorded. Result 37 -> B13329 directly verified; total own CBG applications visually verified now 20 (+ M12945 external). B13335 parentage Charles Arthur × Anthonetta confirmed; given names provisional 'Annie Petja'."
+      "checkpoint": "Batches 22-11-2026: B13325/B13329/B13331/B13335 and B13299 visually verified from original ZIP scans. Results 37->B13329 and 38->B13299 mapped to own applications; total 21 own CBG applications directly visually verified (+ M12945 external)."
     },
     {
       "id": "IND-WS07",
@@ -259,22 +259,25 @@
         "B13325",
         "B13329",
         "B13331",
-        "B13335"
+        "B13335",
+        "B13299"
       ],
-      "verified_own_cbg_applications": 20,
+      "verified_own_cbg_applications": 21,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299",
       "commits": {
-        "inventory_csv": "869f0a6aeb605e6b14c11ef744b8ad5cb02d1b3b",
-        "inventory_readme": "07ccf5474f0a858785ecefcd0b33d4bccf9148c9",
-        "scan_audit": "cf663f59491e1acc32c5d290315defc5f93a1b5a",
+        "inventory_csv": "1e11964d281deafe787731b4c7fd88ca0f9d4dee",
+        "inventory_readme": "fbc0ace6a964cc27acd3d8775c3d1e5070a000e7",
+        "scan_audit": "554242c9a3314b4887b9e2b2678705ddce609dbe",
         "genealogy_phase4": "f13820a9436419102579549e8a3ff13cc8f4628e",
-        "genealogy_phase2": "6a4de08b652caa78aafee86b6e04dda79634079c"
+        "genealogy_phase2": "6a4de08b652caa78aafee86b6e04dda79634079c",
+        "pva": "10cbb8b3aaee3a521e8c59273b1467d6a960c7b6"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
         "B13335 first names provisional: Annie Petja",
-        "B13331 handwritten divorce annotation not fully transcribed"
+        "B13331 handwritten divorce annotation not fully transcribed",
+        "B13299 spouse section crossed out; no partner assigned"
       ]
     },
     "master_runtime_review_2026_11_22": {
@@ -349,8 +352,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume scan reconciliation from the next unprocessed original result position after 37. Verify one source form per bounded batch; before assigning a CBG code, compare the original form's applicant name/date against the row. Keep partner-only records out of the own-application column. Commit each batch and verify its SHA before proceeding.",
-  "updated_at": "2026-11-22T22:18:00+01:00",
+  "next_deterministic_action": "Resume the 70-result mapping at result 39. For each batch, inspect the applicant identity on the original CBG card, compare name/date/place, calculate SHA-256, update the validated mapping and evidence report, commit, and verify. Do not count spouse-only entries as own applications.",
+  "updated_at": "2026-11-22T22:25:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
