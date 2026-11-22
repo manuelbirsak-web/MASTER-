@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Batches 22-11-2026: results 37->B13329, 38->B13299, 39->Z01243, 40->B13357 verified as own CBG applications. Result 41 Carolus Franciscus van der Heijden is correctly classified as spouse-only on Travilla's H13891; no own application found in ZIP. Total own applications directly visually verified remains 23 (+ M12945 external)."
+      "checkpoint": "Passport scan mapping through result 48: results 37->B13329, 38->B13299, 39->Z01243, 40->B13357 are own applications; result 41 Carolus van der Heijden is spouse-only on H13891; result 42 Alvonst is preverified B13301; results 43->W09625 and 48->W09687 are reciprocal own applications. Total 25 own CBG applications directly visually verified (+ M12945 external). W09687 parent identity conflict (Ferdinand/Frederik; Salatiga/Ambarawa; 1853/1851) remains open; no sibling merge."
     },
     {
       "id": "IND-WS07",
@@ -263,18 +263,20 @@
         "B13299",
         "Z01243",
         "B13357",
-        "H13891"
+        "H13891",
+        "W09625",
+        "W09687"
       ],
-      "verified_own_cbg_applications": 23,
+      "verified_own_cbg_applications": 25,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open",
       "commits": {
-        "inventory_csv": "d330e2579af0e81d08901eb4556939b5baee31c5",
-        "inventory_readme": "83b1d7087e517ca0b98f5049685a5d56aa527871",
-        "scan_audit": "b586b384feb181c078bc93cbf7eb8e42f95654b5",
-        "genealogy_phase4": "f13820a9436419102579549e8a3ff13cc8f4628e",
+        "inventory_csv": "793576cad0ab6a08d89913b3224ffd2617153cde",
+        "inventory_readme": "dd7637109f997674d9d83b426e97ea388afe3a46",
+        "scan_audit": "86c284471ad4174c6809dc0636acc8b70f9785c0",
+        "genealogy_phase4": "5f50505cbeb3809ce7968d3f6969b9a3009a9e87",
         "genealogy_phase2": "12c150edba89aef36fddd4d58012845245a59df5",
-        "pva": "45ff81385f3e8f445e2444fdfaf117f7554db743"
+        "pva": "f332fbf9b3c62865d3f6a364a557b87002201dd5"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
@@ -355,8 +357,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume the 70-result mapping at result 43 (Henri Everdinus Bart Willemsen, 10-05-1879). Determine whether the record is only the spouse entry linked to Ambrosina Theresia Birsak or whether a separate own CBG application exists; do not assign a partner-only code as his own.",
-  "updated_at": "2026-11-22T22:38:00+01:00",
+  "next_deterministic_action": "Resume the 70-result mapping at result 44 (Ernanie Ernest Birsak without DOB). Check whether it is a duplicate of the already verified own application B13323; do not assign a second code without a distinct original application.",
+  "updated_at": "2026-11-22T22:45:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
