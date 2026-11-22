@@ -15,7 +15,7 @@ The user's intended outcome is a reliable, visually coherent, accessible, mobile
 
 This register is the single private project index. All project work must be linked to issue #24 and decomposed into evidence-backed work items. A status change requires evidence. No item is complete because a draft, branch, successful build or generated candidate exists.
 
-**Latest checkpoint (22-11-2026):** passport scan batch B13325/B13329/B13331/B13335/B13299/Z01243/B13357/H13891/W09625/W09687/H06109/H06049/B13355/B13351/B13321/B13367/H13891 completed and recorded in `RUN_LEDGER.json`; 31 own CBG applications are now directly visually verified (plus external M12945). The canonical MASTER vNext 1.5 runtime was inspected, but its host adapter was not callable from the current ChatGPT tool surface; runtime, independent CRITIC and GUARDIAN remain NOT_EXECUTED and release remains BLOCKED.
+**Latest checkpoint (22-11-2026):** the 70-result CBG list is fully classified: 32 own applications have a directly checked original scan; 7 partner-only; 7 duplicate candidates; 1 external own code M12945 without scan; 1 secondary-only person; 22 OPEN. The ZIP contains 33 directly checked own application cards, including additional B13335 (Irene Olga Birsak, 10-10-1939 Semarang) outside the 70 result positions. Earlier B13335 transcription was corrected. All changes are checkpointed in `RUN_LEDGER.json`. The canonical MASTER vNext 1.5 runtime was inspected, but its host adapter was not callable from the current ChatGPT tool surface; runtime, independent CRITIC and GUARDIAN remain NOT_EXECUTED and release remains BLOCKED.
 
 ## 2. Governing architecture and decisions
 
