@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Passport scan mapping through result 48: results 37->B13329, 38->B13299, 39->Z01243, 40->B13357 are own applications; result 41 Carolus van der Heijden is spouse-only on H13891; result 42 Alvonst is preverified B13301; results 43->W09625 and 48->W09687 are reciprocal own applications. Total 25 own CBG applications directly visually verified (+ M12945 external). W09687 parent identity conflict (Ferdinand/Frederik; Salatiga/Ambarawa; 1853/1851) remains open; no sibling merge."
+      "checkpoint": "Passport mapping reviewed through result 48: results 37->B13329, 38->B13299, 39->Z01243, 40->B13357, 43->W09625, 48->W09687 are own applications; 41 Carolus van der Heijden is spouse-only on H13891; 44 Ernanie is duplicate candidate of B13323; 16 Luthera->H06109, 18 Alfred->H06049; 46 Luthera is duplicate of result 16. Total 27 own CBG applications directly visually verified (+ M12945 external). W09687 and Victor birthdate conflict remain open."
     },
     {
       "id": "IND-WS07",
@@ -265,18 +265,20 @@
         "B13357",
         "H13891",
         "W09625",
-        "W09687"
+        "W09687",
+        "H06109",
+        "H06049"
       ],
-      "verified_own_cbg_applications": 25,
+      "verified_own_cbg_applications": 27,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243; Result 40 Peter Birsak 28-04-1939 -> own application B13357; Result 41 Carolus Franciscus van der Heijden -> spouse-only on H13891, no own CBG code assigned; Result 43 Henri Everdinus Bart Willemsen -> own W09625; Result 48 Ambrosina Theresia Birsak -> own W09687; reciprocal spouse proof; parent identity conflict kept open; Result 16 Luthera -> H06109; result 18 Alfred Hartsteen -> H06049; result 46 Luthera is duplicate of result 16",
       "commits": {
-        "inventory_csv": "793576cad0ab6a08d89913b3224ffd2617153cde",
-        "inventory_readme": "dd7637109f997674d9d83b426e97ea388afe3a46",
-        "scan_audit": "86c284471ad4174c6809dc0636acc8b70f9785c0",
-        "genealogy_phase4": "5f50505cbeb3809ce7968d3f6969b9a3009a9e87",
+        "inventory_csv": "dd594a1d6b1e6e4ef541ee200feb5dc4a71fdce1",
+        "inventory_readme": "810948221cfad3b1bebfae7cccbbd7206d52a6e1",
+        "scan_audit": "415a47322aa287cf83f8a13fc4d65c94c919251f",
+        "genealogy_phase4": "03ac6c5f80b91d86d0e3e4a9543cc1d08d416e73",
         "genealogy_phase2": "12c150edba89aef36fddd4d58012845245a59df5",
-        "pva": "f332fbf9b3c62865d3f6a364a557b87002201dd5"
+        "pva": "3cc3a760c50ef401cc7b5674fe34e22da13dab1f"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
@@ -357,8 +359,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume the 70-result mapping at result 44 (Ernanie Ernest Birsak without DOB). Check whether it is a duplicate of the already verified own application B13323; do not assign a second code without a distinct original application.",
-  "updated_at": "2026-11-22T22:45:00+01:00",
+  "next_deterministic_action": "Resume at result 47 (George Gaston Andreas Birsak without DOB). Compare it to the spouse record for George Gaston Andreas in B13355 (Maximiliane Solbrig) and determine whether a distinct own application exists; do not count the spouse entry as an own card.",
+  "updated_at": "2026-11-22T22:52:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
