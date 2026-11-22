@@ -105,7 +105,7 @@
     {
       "id": "IND-WS06",
       "status": "IN_PROGRESS",
-      "checkpoint": "Batches 22-11-2026: B13325/B13329/B13331/B13335 and B13299 visually verified from original ZIP scans. Results 37->B13329 and 38->B13299 mapped to own applications; total 21 own CBG applications directly visually verified (+ M12945 external)."
+      "checkpoint": "Batches 22-11-2026: B13325/B13329/B13331/B13335, B13299 and Z01243 visually verified from original ZIP scans. Results 37->B13329, 38->B13299, 39->Z01243 mapped to own applications; total 22 own CBG applications directly visually verified (+ M12945 external). Z01243 confirms Hanriette Anny as daughter of Frederik George Willem × Johanna Theresia Plasman."
     },
     {
       "id": "IND-WS07",
@@ -260,18 +260,19 @@
         "B13329",
         "B13331",
         "B13335",
-        "B13299"
+        "B13299",
+        "Z01243"
       ],
-      "verified_own_cbg_applications": 21,
+      "verified_own_cbg_applications": 22,
       "external_own_code": "M12945",
-      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299",
+      "new_mapping": "Result 37 Georgine Aleida Birsak -> own CBG application B13329; Result 38 Alfride Hendrik Birsak -> own CBG application B13299; Result 39 Hanriette Anny Birsak -> own CBG application Z01243",
       "commits": {
-        "inventory_csv": "1e11964d281deafe787731b4c7fd88ca0f9d4dee",
-        "inventory_readme": "fbc0ace6a964cc27acd3d8775c3d1e5070a000e7",
-        "scan_audit": "554242c9a3314b4887b9e2b2678705ddce609dbe",
+        "inventory_csv": "b4185e9e18a41c57dbecc165e14d6aa1afcca857",
+        "inventory_readme": "32080a914187cd1810041f6dc837e90eac70c54e",
+        "scan_audit": "4368ab7f5b544237378e4605197d25cda8aa1696",
         "genealogy_phase4": "f13820a9436419102579549e8a3ff13cc8f4628e",
-        "genealogy_phase2": "6a4de08b652caa78aafee86b6e04dda79634079c",
-        "pva": "10cbb8b3aaee3a521e8c59273b1467d6a960c7b6"
+        "genealogy_phase2": "12c150edba89aef36fddd4d58012845245a59df5",
+        "pva": "a05d705bcfceb11c1908da562685f9a3f15d0165"
       },
       "unresolved": [
         "B13329 mother's name not reliably legible",
@@ -352,8 +353,8 @@
       "status": "CORRECTED; next exact-SHA browser run pending"
     }
   ],
-  "next_deterministic_action": "Resume the 70-result mapping at result 39. For each batch, inspect the applicant identity on the original CBG card, compare name/date/place, calculate SHA-256, update the validated mapping and evidence report, commit, and verify. Do not count spouse-only entries as own applications.",
-  "updated_at": "2026-11-22T22:25:00+01:00",
+  "next_deterministic_action": "Resume the 70-result mapping at result 40 (Peter Birsak, 28-04-1939). Check whether an original CBG application exists in the v5 ZIP and confirm applicant name/date/parents before assigning a code. Keep similarly named Peter Birsak records separate.",
+  "updated_at": "2026-11-22T22:30:00+01:00",
   "requirements": {
     "IND-R022": {
       "status": "IN_PROGRESS",
