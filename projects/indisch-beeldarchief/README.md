@@ -4,7 +4,7 @@
 **Status:** RECOVERY / BASELINE IN PROGRESS  
 **Governance:** MASTER vNext 1.5 — mandatory  
 **Canonical private tracker:** [MASTER issue #24](https://github.com/manuelbirsak-web/MASTER-/issues/24)  
-**Last evidence refresh:** 2026-11-19  
+**Last evidence refresh:** 2026-11-22  
 **This document is private.** Do not copy it or its contents into the public archive.
 
 ## 1. Purpose and operating rule
@@ -14,6 +14,8 @@ Recover and complete the existing Indisch Beeldarchief / Indonesie project witho
 The user's intended outcome is a reliable, visually coherent, accessible, mobile-friendly and useful public historical research website, supported by rigorous private research and evidence management. The project must preserve historical uncertainty, source provenance, original files and image-rights restrictions. The public site must prefer no result over a misleading result.
 
 This register is the single private project index. All project work must be linked to issue #24 and decomposed into evidence-backed work items. A status change requires evidence. No item is complete because a draft, branch, successful build or generated candidate exists.
+
+**Latest checkpoint (22-11-2026):** passport scan batch B13325/B13329/B13331/B13335 completed and recorded in `RUN_LEDGER.json`; 20 own CBG applications are now directly visually verified (plus external M12945). The canonical MASTER vNext 1.5 runtime was inspected, but its host adapter was not callable from the current ChatGPT tool surface; runtime, independent CRITIC and GUARDIAN remain NOT_EXECUTED and release remains BLOCKED.
 
 ## 2. Governing architecture and decisions
 
