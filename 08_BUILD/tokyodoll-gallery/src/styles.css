@@ -1,0 +1,31 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1f1f2;background:#101114;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#27212a 0%,#101114 55%);min-height:100vh}
+button,input,select{font:inherit}
+.shell{max-width:1440px;margin:0 auto;padding:0 28px}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b2b31}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.13em}.brand-mark{width:38px;height:38px;border:1px solid #b29ba7;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#e2c7d5}.brand strong{display:block;font-size:12px}.brand small{display:block;font-size:9px;color:#929099;margin-top:4px}
+.source-link,footer a{color:#d2c0cb;text-decoration:none;font-size:12px}
+.intro{padding:64px 0 38px}.eyebrow{font-size:10px;letter-spacing:.24em;color:#c18eaa;font-weight:700}.intro h1{font-size:clamp(40px,7vw,76px);line-height:1.02;letter-spacing:-.06em;margin:16px 0}.intro h1 em{font-family:Georgia,serif;font-weight:400;color:#cba8bb}.intro p{max-width:620px;color:#a7a5ad;font-size:14px;line-height:1.7}
+.stats{display:flex;gap:42px;margin-top:34px}.stats div{display:grid;gap:5px}.stats strong{font-size:24px;font-weight:600}.stats span{color:#898791;font-size:11px}
+.filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(170px,1fr) minmax(240px,2fr) auto;gap:12px;align-items:end;padding:18px;background:#191a1f;border:1px solid #303038;border-radius:14px}
+.filters label{display:grid;gap:8px;color:#9997a2;font-size:9px;letter-spacing:.14em;font-weight:700}
+.filters select,.filters input:not([type=checkbox]){height:43px;border:1px solid #393a43;border-radius:8px;background:#111216;color:#f3f1f4;padding:0 12px;outline:none;min-width:0}
+.filters select:focus,.filters input:focus{border-color:#bd8ca7}
+.fixture-toggle{display:flex!important;flex-direction:row;align-items:center;gap:8px;height:43px;white-space:nowrap;letter-spacing:0!important}
+.fixture-toggle input{accent-color:#ba88a1}
+.notice{margin:16px 0;padding:12px 14px;background:#24202a;border:1px solid #594153;border-radius:8px;color:#cfb0c2;font-size:12px}
+.result-bar{display:flex;justify-content:space-between;padding:24px 2px 14px;color:#92919a;font-size:11px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.tile{overflow:hidden;background:#191a1f;border:1px solid #2d2e35;border-radius:11px;min-width:0}
+.preview{position:relative;display:block;width:100%;height:230px;border:0;background:#222329;cursor:pointer;padding:0;overflow:hidden}
+.preview img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s,opacity .2s}
+.tile:hover .preview img{transform:scale(1.035)}
+.open-icon{position:absolute;right:10px;top:10px;background:#111b;color:#fff;border:1px solid #ffffff35;border-radius:7px;padding:6px 8px;font-size:13px}
+.image-missing:before{content:"Preview niet beschikbaar";display:grid;place-items:center;height:230px;color:#aaa;font-size:12px}
+.tile-meta{padding:13px;display:grid;gap:7px}.tile-meta strong{font-size:13px}.tile-meta span{font-size:12px;color:#c5a7b8}.tile-meta small{font-size:10px;color:#83818b}
+.text-action{justify-self:start;border:0;background:none;color:#d8bbcb;padding:5px 0 0;cursor:pointer;font-size:11px}
+.empty{border:1px dashed #44434c;border-radius:12px;padding:50px;display:grid;gap:8px;text-align:center;color:#a8a6ad}.empty strong{color:#f4f1f3}
+footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #2b2b31;margin-top:56px;padding:24px 0 40px;color:#777680;font-size:10px}
+@media(max-width:760px){.shell{padding:0 16px}.intro{padding:48px 0 28px}.stats{gap:22px}.stats strong{font-size:20px}.filters{grid-template-columns:1fr 1fr}.search-label{grid-column:1/-1}.fixture-toggle{grid-column:1/-1}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview{height:clamp(150px,46vw,230px)}.tile-meta{padding:10px}.result-bar{gap:12px}.result-bar span:last-child{text-align:right}footer{flex-direction:column}}
+@media(max-width:380px){.gallery{grid-template-columns:1fr}.preview{height:260px}}
