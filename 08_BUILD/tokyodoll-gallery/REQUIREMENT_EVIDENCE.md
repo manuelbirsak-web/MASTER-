@@ -1,23 +1,31 @@
 # Requirement Evidence — TOKYODOLL-GALLERY-2026-11-24
 
-| Requirement | Evidence | Status at implementation commit |
+| Requirement | Evidence | Status |
 |---|---|---|
-| R-001 page 38 fixture | tests/parser.test.js | PENDING EXECUTION |
-| R-002 parse model/set and image pair | crawler/parser.js | PENDING EXECUTION |
-| R-003 separate thumbnail/original | crawler/parser.js; src/main.jsx | PENDING EXECUTION |
-| R-004 model and dependent set filters | src/main.jsx | PENDING BUILD/SMOKE |
-| R-005 open original URL | src/main.jsx openOriginal | PENDING BROWSER TEST |
-| R-006 source provenance | parser.js catalog record | PENDING EXECUTION |
-| R-007 deduplication and audit | crawler/cli.js | PENDING EXECUTION |
-| R-008 39-page crawl/checkpoint/resume | crawler/cli.js | NOT EXECUTED |
-| R-009 metadata-only crawler | crawler/cli.js | CODE REVIEW PENDING |
-| R-010 fail-closed on access controls | parser.js, cli.js | PENDING TEST |
-| R-011 broken preview distinction | src/main.jsx, styles.css | PENDING BROWSER TEST |
-| R-012 mobile and keyboard accessibility | src/main.jsx, styles.css | PENDING BROWSER TEST |
-| R-013 source/rights notice | README.md, src/main.jsx | PENDING BROWSER TEST |
-| R-014 no credentials committed | source tree review | PENDING SECRET SCAN |
+| Thread page 38 parser fixture | tests/parser.test.js and local synthetic fixture | PARTIAL PASS |
+| thumbnail/original pairing | same anchor href and child img src | PASS on synthetic fixture |
+| model/set extraction | assertion for Beghe B / 030A | PASS on synthetic fixture |
+| model and dependent set dropdowns | src/main.jsx | IMPLEMENTED; browser test pending |
+| direct original link navigation | src/main.jsx | IMPLEMENTED; browser test pending |
+| crawl pages 1–39; resume | crawler/cli.js | IMPLEMENTED; live crawl not run |
+| deduplication/provenance | crawler/cli.js and parser.js | IMPLEMENTED; end-to-end pending |
+| access-control fail-closed | parser.js and cli.js | PASS on synthetic status/challenge cases |
+| responsive UI and empty state | src/styles.css and src/main.jsx | IMPLEMENTED; browser test pending |
+| metadata-only / no image mirroring | crawler/cli.js | CODE REVIEW PENDING |
+| no credentials committed | source review | NOT EXECUTED |
 
-CRITIC: NOT EXECUTED.
-GUARDIAN: NOT EXECUTED.
-Deployment: NOT CONFIGURED / NOT VERIFIED.
-Overall release: BLOCKED until mandatory evidence is complete.
+## Executed checks
+- node --check crawler/parser.js: PASS
+- node --check crawler/cli.js: PASS
+- Node assertions against a synthetic fixture: PASS (two pairs, model, set, URL separation and challenge detection)
+
+## Not executed
+- npm install timed out in this execution environment.
+- Full npm test suite: NOT EXECUTED.
+- Vite production build: NOT EXECUTED.
+- Live crawl of the 39 source pages: NOT EXECUTED.
+- Browser/mobile/deployment tests: NOT EXECUTED.
+- Independent CRITIC: NOT EXECUTED.
+- GUARDIAN: NOT EXECUTED.
+
+Overall status: BLOCKED — no release or deployment claim is made.
