@@ -18,23 +18,20 @@ npm run build
 
 ## Private Cloudflare Pages deployment
 
-The Pages Function in `functions/_middleware.js` protects every route, including static assets.
+Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-Set these **encrypted production environment variables** in Cloudflare Pages before enabling any deployment:
-
-- `GALLERY_USERNAME`: a unique login name.
-- `GALLERY_PASSWORD`: a long, unique password (at least 24 random characters).
-
-If either variable is missing, the middleware returns HTTP 503 and does not serve the gallery. Anonymous or incorrect logins receive HTTP 401. Authenticated responses are marked private/no-store and noindex.
+Configure one Cloudflare Access application/policy to cover every hostname used by this project, including the active `*.pages.dev` preview hostname and any production/custom hostname. Permit only the intended email identity. Do not expose an unprotected Pages alias.
 
 Use these Pages build settings:
 
 - Root directory: `08_BUILD/tokyodoll-gallery`
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Production branch: `feature/tokyodoll-gallery-index` only after the credentials are configured.
+- Production branch: keep disabled until the release gates below pass.
 
-Do not enable preview deployments until equivalent encrypted variables and access controls are configured for the preview environment. Do not merge this pull request or enable a production deployment until an unauthenticated test returns HTTP 401 (or 503 when secrets are intentionally absent) and a valid login returns the gallery.
+The browser now scans one catalog chunk at a time and retains only the 60 results for the current page. This avoids loading all 81,826 catalog records into iPhone/iPad memory. Model and set filters, text search and result counts are computed across the complete chunk set.
+
+Do not merge or enable production until: anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
 
 ## Crawler
 
