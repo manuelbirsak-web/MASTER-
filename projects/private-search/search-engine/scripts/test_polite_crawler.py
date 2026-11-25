@@ -3,7 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 
-from polite_crawler import CrawlError, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url
+from polite_crawler import CrawlError, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url, sniff_image_type, image_dimensions
 
 
 class CrawlerPolicyTests(unittest.TestCase):
@@ -70,6 +70,14 @@ class CrawlerPolicyTests(unittest.TestCase):
         self.assertNotIn("javascript:alert(1)", urls)
         self.assertTrue(all(item["verification_status"] == "UNVERIFIED" for item in normalized))
         self.assertTrue(all(item["classification"] == "preview_or_candidate" for item in normalized))
+
+    def test_png_mime_and_dimensions_are_verified_from_header(self):
+        png = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000280000001e0")
+        self.assertEqual(sniff_image_type(png), "image/png")
+        self.assertEqual(image_dimensions(png, "image/png"), (640, 480))
+
+    def test_unknown_image_signature_is_rejected(self):
+        self.assertIsNone(sniff_image_type(b"not an image"))
 
     def test_html_extractor_omits_script_and_style(self):
         parser = TextExtractor()
