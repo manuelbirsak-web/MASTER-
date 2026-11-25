@@ -1,7 +1,25 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.6.1",
-  "status": "BLOCKED",
+  "revision": "v4.7.0",
+  "build_status": "IN_PROGRESS",
+  "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
+  "execution_policy": {
+    "build_first": true,
+    "trial_and_error": true,
+    "vendor_replies_are_build_prerequisite": false,
+    "uncertainty_is_build_blocker": false,
+    "block_only_on_proven_technical_unresolvability": true,
+    "required_loop": [
+      "BUILD",
+      "DEPLOY_TO_SPARE_TEST_DEVICE",
+      "TEST",
+      "GAP_ANALYSIS",
+      "FIX",
+      "RETEST",
+      "REGRESSION"
+    ],
+    "preserve_existing_data_and_checkpoints": true
+  },
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
   "minimum_os": "iOS 27 or later for Apple DDM IKEv2",
@@ -14,15 +32,21 @@
     "apple_ios27_ikev2_device_enrollment": "documented; no supervision required",
     "simplemdm_custom_ddm_asset_declarations": "documented_2026-10-29",
     "simplemdm_ddm_status_logging": "documented",
-    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed; ticket 760357 submitted; no reply found at 2026-11-25 19:21 mailbox check",
-    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed; receipt-only acknowledgement under reference LNGV40-EYGM9W received 2026-11-25 18:11 Europe/Amsterdam; no new reply at 19:21 check",
-    "support_forms": "SimpleMDM ticket 760357 submitted; hide.me email receipt acknowledged under reference LNGV40-EYGM9W; no new vendor replies at 19:21 mailbox check"
+    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
+    "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
+    "simplemdm_ticket_760357": "submitted; substantive reply not present in latest recorded mailbox check",
+    "hide_me_reference_LNGV40-EYGM9W": "automated receipt only; technical response not present in latest recorded mailbox check"
   },
-  "blockers": [
-    "hide.me must confirm native IKEv2 authentication method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
-    "SimpleMDM must confirm nested Always-On IKEv2 support, secure credential DataURL delivery, asset dependency ordering, DDM status/error visibility and least-privilege destructive-action controls",
-    "Spare-device pilot, recovery test and all critical runtime tests must pass",
-    "Independent CRITIC and GUARDIAN must pass"
+  "technical_blockers": [],
+  "release_blockers": [
+    "Spare-device pilot and all 18 critical runtime tests have not yet passed",
+    "Recovery and unenrollment have not yet been proven",
+    "Independent CRITIC and GUARDIAN have not yet passed"
+  ],
+  "block_criteria": [
+    "A mandatory capability is proven technically impossible",
+    "No supported configuration or viable workaround exists",
+    "Evidence is reproducible and documented"
   ],
   "prohibited": [
     "Install VPN client app",
@@ -30,5 +54,8 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-25T19:21:51+01:00"
+  "last_mailbox_check": "2026-11-25T19:21:51+01:00",
+  "runtime_test_status": "NOT_STARTED",
+  "critic_status": "NOT_RUN",
+  "guardian_status": "NOT_RUN"
 }
