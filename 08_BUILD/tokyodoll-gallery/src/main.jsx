@@ -75,7 +75,7 @@ function App() {
     </section>
 
     {notice && <div className="notice">{notice}</div>}
-    <div className="result-bar"><span>{filtered.length.toLocaleString("nl-NL")} resultaten</span><span>Originele URL wordt rechtstreeks geopend</span></div>
+    <div className="result-bar"><span>{filtered.length.toLocaleString("nl-NL")} resultaten</span><span>Exacte afbeeldingsbestemming wordt geopend</span></div>
 
     {filtered.length === 0 ? <div className="empty"><strong>Geen resultaten</strong><span>Pas de filters aan of voer de crawler uit voor meer data.</span></div> :
       <section className="gallery" aria-label="Galerij">
@@ -88,7 +88,8 @@ function App() {
             <strong>{item.model || "Onbekend model"}</strong>
             <span>Set {item.set || "Onbekend"}</span>
             <small>Pagina {item.sourcePage ?? "—"} · {item.sourceHost || "bron onbekend"}</small>
-            <button className="text-action" onClick={() => openOriginal(item.originalUrl)}>Open origineel ↗</button>
+            <small>{item.originalKind === "image-viewer" ? "Viewerlink · direct bestand niet vastgesteld" : "Direct afbeeldingsbestand"}</small>
+            <button className="text-action" onClick={() => openOriginal(item.originalUrl)}>{item.originalKind === "image-viewer" ? "Open afbeeldingsviewer ↗" : "Open origineel ↗"}</button>
           </div>
         </article>)}
       </section>
