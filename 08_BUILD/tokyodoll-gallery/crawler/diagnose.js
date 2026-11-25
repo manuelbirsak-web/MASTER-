@@ -92,6 +92,9 @@ for (let index = 0; index < pages.length; index++) {
       const metaImages = ["meta[property='og:image']", "meta[name='twitter:image']", "meta[property='og:image:secure_url']"]
         .map(selector => viewer$(selector).attr("content")).filter(Boolean);
       const imageSources = viewer$("img").map((_, img) => viewer$(img).attr("src") || viewer$(img).attr("data-src") || "").get().filter(Boolean).slice(0, 12);
+      const rawUrls = [...new Set((viewerHtml.match(/https?:\\?\/\\?\/[^"'<>\\s]+/g) || []).map(x => x.replaceAll("\\/", "/").replace(/\\\\u0026/g, "&")))];
+      const imageRelatedUrls = rawUrls.map(safeUrl).filter(x => x && (/imx\\.to|image|upload|\\.(?:jpe?g|png|webp|gif)/i.test(x.host + x.path))).slice(0, 30);
+      const scriptSources = viewer$("script[src]").map((_, el) => viewer$(el).attr("src")).get().slice(0, 12);
       const safeUrl = value => {
         try { const parsed = new URL(value, viewerUrl); return { host: parsed.hostname, path: parsed.pathname.slice(0, 140), directByExtension: imageExtension.test(parsed.pathname) }; }
         catch { return null; }
@@ -102,7 +105,9 @@ for (let index = 0; index < pages.length; index++) {
         finalHost: new URL(viewerResponse.url).hostname,
         title: viewer$("title").text().trim(),
         metaImages: metaImages.map(safeUrl).filter(Boolean),
-        imageSources: imageSources.map(safeUrl).filter(Boolean)
+        imageSources: imageSources.map(safeUrl).filter(Boolean),
+        imageRelatedUrls,
+        scriptSources: scriptSources.map(safeUrl).filter(Boolean)
       }));
     } else {
       console.log(JSON.stringify({ viewerInspection: false, reason: "no viewer link located in first post containers" }));
