@@ -54,6 +54,8 @@
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/test_polite_crawler.py",
         "projects/private-search/search-engine/scripts/tika_client.py",
+        "projects/private-search/search-engine/scripts/test_tika_client.py",
+        "projects/private-search/search-engine/scripts/tika_client.py",
         "projects/private-search/search-engine/scripts/test_tika_client.py"
       ]
     },
@@ -70,13 +72,14 @@
     {
       "id": "WS-06",
       "name": "Crawler/index candidate benchmark",
-      "status": "COMPOSE_PREPARED_CRAWLER_PROTOTYPE_ADDED_NOT_STARTED",
+      "status": "CRAWLER_AND_TIKA_PROTOTYPES_COMMITTED_NOT_EXECUTED",
       "evidence": [
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "projects/private-search/search-engine/deploy/benchmark/README.md",
         "OpenSearch 3.10.1 official release documentation",
         "Apache Solr 10.1.0 official release documentation",
-        "Apache Tika 4.2.0 official Docker documentation"
+        "Apache Tika 4.2.0 official Docker documentation",
+        "Apache Tika 4.2.0 minimal image; local-only parsing service"
       ]
     },
     {
@@ -113,18 +116,23 @@
     "Added a bounded Tika client that accepts local bytes only, with a 20 MiB input and 2 MiB output limit.",
     "Integrated optional PDF text extraction into the source-policy-gated crawler.",
     "Added Tika client tests for loopback restrictions, credential rejection, size limits and HTTP PUT semantics.",
-    "Verified Apache Tika 4.2.0 release and Docker configuration against current official documentation."
+    "Verified Apache Tika 4.2.0 release and Docker configuration against current official documentation.",
+    "Added an isolated Apache Tika 4.2.0 minimal document parser with loopback-only binding, memory/CPU limits and read-only root filesystem.",
+    "Added a Tika client with loopback endpoint validation, 20 MiB input cap and 2 MiB output cap.",
+    "Integrated optional PDF text extraction into the crawler.",
+    "Required a configurable operator contact in the crawler User-Agent and complete source-registry review/opt-out fields.",
+    "Added Tika client regression tests and included crawler, federator and parser modules in CI syntax/unit test configuration."
   ],
   "pending_actions": [
-    "Run all Python syntax and unit tests in an actual Python 3.12 runtime; GitHub Actions result is not available yet.",
-    "Start SearXNG, OpenSearch, Solr and Tika Compose services on a Docker host and verify health/readiness.",
-    "Execute index loading and benchmark queries against both OpenSearch and Solr.",
-    "Execute federated search and test provider timeout/degradation with both services running.",
-    "Execute crawler and PDF parsing only against reviewed/approved sources and with network-level egress filtering in place.",
-    "Expand synthetic corpus and graded relevance queries to the full benchmark protocol.",
-    "Compare Apache Nutch 1.23 with the targeted crawler under identical source-policy and recovery tests.",
-    "Implement media metadata/original-asset resolution and source-specific adapters.",
-    "Run requirement-to-evidence validation, independent CRITIC and GUARDIAN before any release."
+    "Run all committed Python syntax and unit tests in an actual Python runtime; CI status is not available.",
+    "Start SearXNG, OpenSearch, Solr and Tika services on a Docker host and verify service readiness.",
+    "Run corpus ingestion, index comparison and federated search with live local services.",
+    "Test PDF parsing with benign synthetic PDF fixtures and parser resource limits.",
+    "Provision network-level egress restrictions to close DNS-rebinding and resolution-time SSRF gaps before any production crawler operation.",
+    "Expand the synthetic benchmark corpus and query judgments.",
+    "Compare Apache Nutch 1.23 with the targeted crawler.",
+    "Implement media metadata/original-asset resolution and more source adapters.",
+    "Execute full validation, independent CRITIC and GUARDIAN before release."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -141,12 +149,12 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — current files fetched and inspected through GitHub connector",
-    "json_files": "PASS — latest requirements.json, benchmark fixtures and run-ledger parsed successfully",
-    "source_review": "PARTIAL — code statically inspected; no committed test suite executed",
+    "repository_files": "PASS — crawler, federation, Tika client, tests, CI and Compose configuration fetched and statically inspected.",
+    "json_files": "PASS — latest requirements, query corpus, document corpus and run-ledger parsed successfully from GitHub.",
+    "source_review": "PARTIAL — code inspection only; tests not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no status checks available from connected GitHub interface",
+    "github_actions": "NOT_VERIFIED — no status checks returned.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
