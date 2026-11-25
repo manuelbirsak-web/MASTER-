@@ -31,10 +31,11 @@ def validate_endpoint(value: str, allow_remote: bool = False) -> str:
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("endpoint cannot contain credentials, query or fragment")
     try:
-        if parsed.port not in (None, 80, 443, 8080, 9200, 8983):
-            raise ValueError("endpoint port is not allowlisted")
+        port = parsed.port
     except ValueError as exc:
         raise ValueError("endpoint port is invalid") from exc
+    if port not in (None, 80, 443, 8080, 9200, 8983):
+        raise ValueError("endpoint port is not allowlisted")
     host = parsed.hostname.lower()
     if host not in {"127.0.0.1", "localhost", "::1"}:
         if not allow_remote:
