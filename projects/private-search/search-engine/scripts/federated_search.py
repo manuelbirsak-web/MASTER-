@@ -85,19 +85,27 @@ def search_searxng(base_url: str, query: str, limit: int, timeout: float, catego
     data = _http_json(base_url + "/search", "POST", form, timeout)
     results = []
     for item in data.get("results", [])[:limit]:
-        url = item.get("url")
-        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        page_url = item.get("url")
+        result_url = item.get("img_src") if category == "images" else page_url
+        if not isinstance(result_url, str) or not result_url.startswith(("http://", "https://")):
             continue
-        results.append({
+        if category == "images" and (not isinstance(page_url, str) or not page_url.startswith(("http://", "https://"))):
+            page_url = None
+        result = {
             "title": str(item.get("title") or "")[:500],
-            "url": url,
-            "canonical_key": canonical_key(url),
+            "url": result_url,
+            "canonical_key": canonical_key(result_url),
             "snippet": str(item.get("content") or "")[:2000],
             "source": "external_provider",
             "provider": str(item.get("engine") or "searxng"),
-            "content_type": str(item.get("category") or "general"),
+            "content_type": "image" if category == "images" else str(item.get("category") or "general"),
             "published_at": item.get("publishedDate")
-        })
+        }
+        if category == "images":
+            result["source_page"] = page_url
+            result["media"] = {"verification_status": "UNVERIFIED_EXTERNAL_PREVIEW",
+                               "mime_verified": False, "original_asset_status": "NOT_ASSERTED"}
+        results.append(result)
     return results
 
 
