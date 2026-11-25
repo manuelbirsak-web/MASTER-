@@ -101,6 +101,8 @@ class TextExtractor(HTMLParser):
         self.title_parts: list[str] = []
         self.in_title = False
         self.canonical_href: str | None = None
+        self.media_candidates: list[dict] = []
+        self._media_seen: set[str] = set()
         self.skip_depth = 0
 
     def handle_starttag(self, tag, attrs):
@@ -110,6 +112,16 @@ class TextExtractor(HTMLParser):
             self.in_title = True
         if tag == "link" and "canonical" in attr_map.get("rel", "").lower().split():
             self.canonical_href = attr_map.get("href")
+        if tag == "meta":
+            meta_name = (attr_map.get("property") or attr_map.get("name") or "").lower()
+            if meta_name in {"og:image", "og:image:url", "twitter:image", "twitter:image:src"}:
+                self._add_media(attr_map.get("content"), "social_preview")
+        if tag == "img":
+            self._add_media(attr_map.get("src"), "img_src",
+                            attr_map.get("width"), attr_map.get("height"), attr_map.get("alt"))
+            for candidate in self._parse_srcset(attr_map.get("srcset", "")):
+                self._add_media(candidate["url"], "img_srcset",
+                                candidate.get("width"), None, attr_map.get("alt"))
         if tag in {"script", "style", "noscript", "svg"}:
             self.skip_depth += 1
 
@@ -127,6 +139,38 @@ class TextExtractor(HTMLParser):
             self.title_parts.append(data)
         if not self.skip_depth:
             self.parts.append(data)
+
+    def _add_media(self, value, source, width=None, height=None, alt=None):
+        if not value:
+            return
+        candidate = value.strip()
+        if not candidate or candidate.startswith("data:"):
+            return
+        if candidate not in self._media_seen:
+            self._media_seen.add(candidate)
+            self.media_candidates.append({
+                "url": candidate,
+                "source": source,
+                "declared_width": width,
+                "declared_height": height,
+                "alt": (alt or "")[:300],
+                "verification_status": "UNVERIFIED",
+                "classification": "preview_or_candidate"
+            })
+
+    @staticmethod
+    def _parse_srcset(value):
+        candidates = []
+        for part in value.split(","):
+            bits = part.strip().split()
+            if not bits:
+                continue
+            descriptor = bits[1] if len(bits) > 1 else ""
+            width = None
+            if descriptor.endswith("w"):
+                width = descriptor[:-1]
+            candidates.append({"url": bits[0], "width": width})
+        return candidates
 
     def text(self) -> str:
         return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
@@ -234,12 +278,16 @@ class PoliteCrawler:
         text = ""
         title = ""
         canonical_url = None
+        media_candidates = []
         extraction_status = "EXTRACTED"
         if content_type == "text/html":
             parser = TextExtractor()
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
             title = parser.title()[:500]
+            media_candidates = parser.media_candidates
+            for item in media_candidates:
+                item["url"] = urllib.parse.urljoin(final_url, item["url"])
             if parser.canonical_href:
                 candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
                 parsed_canonical = urllib.parse.urlsplit(candidate)
@@ -261,6 +309,7 @@ class PoliteCrawler:
             "final_url": final_url,
             "canonical_url": canonical_url,
             "title": title,
+            "media_candidates": media_candidates,
             "status": status,
             "content_type": content_type,
             "fetched_at": datetime.now(timezone.utc).isoformat(),
