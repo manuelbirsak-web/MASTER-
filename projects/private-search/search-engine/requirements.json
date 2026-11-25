@@ -121,6 +121,34 @@
       "evidence": [
         "SearXNG is AGPL-3.0; legal applicability review pending."
       ]
+    },
+    {
+      "id": "SE-017",
+      "requirement": "Federate external SearXNG results and first-party index results with explicit provenance, URL deduplication and graceful partial failure.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/federated_search.py"
+      ]
+    },
+    {
+      "id": "SE-018",
+      "requirement": "Crawler must require a reviewed, approved source registry entry and enforce explicit seed URLs, robots policy, host delay, size limits and MIME allowlist.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/polite_crawler.py",
+        "projects/private-search/search-engine/source-registry-template.csv"
+      ]
+    },
+    {
+      "id": "SE-019",
+      "requirement": "Crawler SSRF protections must be reinforced by network-level egress controls that prevent private, loopback, link-local and metadata-service access, including DNS-rebinding scenarios.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested."
+      ]
     }
   ]
 }
