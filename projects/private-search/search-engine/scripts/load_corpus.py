@@ -53,7 +53,16 @@ def load_opensearch(base_url: str, index: str, docs: list[dict]) -> int:
                 "declared_height": {"type": "keyword"},
                 "alt": {"type": "text"},
                 "verification_status": {"type": "keyword"},
-                "classification": {"type": "keyword"}
+                "classification": {"type": "keyword"},
+                "verified_content_type": {"type": "keyword"},
+                "mime_verified": {"type": "boolean"},
+                "dimensions_verified": {"type": "boolean"},
+                "width": {"type": "integer"},
+                "height": {"type": "integer"},
+                "byte_size": {"type": "long"},
+                "asset_sha256": {"type": "keyword"},
+                "largest_verified_candidate_on_page": {"type": "boolean"},
+                "original_asset_status": {"type": "keyword"}
             }}
         }}
     }).encode())
