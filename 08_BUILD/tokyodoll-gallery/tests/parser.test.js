@@ -21,7 +21,7 @@ test("page 38 fixture extracts distinct thumbnail and original URLs", () => {
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg");
   assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
-  assert.match(result.items[0].sourcePost, /post124001194/);
+  assert.match(result.items[0].sourcePost, /p=124001194/);
 });
 
 test("page 38 fixture identifies model Beghe B and set 030A", () => {
