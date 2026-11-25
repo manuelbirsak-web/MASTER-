@@ -68,7 +68,11 @@ The benchmark scripts use only Python's standard library. They do not start serv
 cd projects/private-search/search-engine
 ```
 
-1. Start a local OpenSearch or Solr instance using that product's official local-development instructions. Keep ports bound to loopback; do not expose a security-disabled development instance to a LAN or the internet.
+1. Start the local index comparison stack from `deploy/benchmark/`:
+   ```bash
+   cd deploy/benchmark && docker compose up -d
+   ```
+   Keep ports bound to loopback; do not expose the security-disabled development instances to a LAN or the internet. In a separate terminal, start SearXNG from `deploy/local-dev/` after copying and editing its `.env.example` as described in that directory's README.
 2. Load the synthetic corpus:
    ```bash
    python scripts/load_corpus.py --backend opensearch --base-url http://127.0.0.1:9200
