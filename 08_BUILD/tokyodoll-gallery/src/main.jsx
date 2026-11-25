@@ -15,7 +15,8 @@ async function fetchJson(url, label, signal) {
 }
 
 function uniqueSorted(values) {
-  return [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b, "nl"));
+  // Callers may provide Set instances while building the compact catalogue.
+  return [...new Set(Array.from(values || []).filter(Boolean))].sort((a,b) => a.localeCompare(b, "nl"));
 }
 function itemMatches(item, query) {
   const needle = query.trim().toLocaleLowerCase("nl-NL");
