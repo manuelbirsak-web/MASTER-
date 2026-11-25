@@ -70,11 +70,16 @@ for (let index = 0; index < pages.length; index++) {
     examples
   }));
   if (page === 1) {
-    const firstViewer = posts.find((_, postEl) => {
+    let viewerHref = null;
+    posts.each((_, postEl) => {
+      if (viewerHref) return;
       const body = $(postEl).find(bodySelector).first();
-      return body.find("a[href^='https://imx.to/i/'], a[href^='/i/']").length > 0;
+      const anchor = body.find("a[href]").filter((__, el) => {
+        const href = $(el).attr("href") || "";
+        return /(?:^|\/)i\//i.test(href) && $(el).find("img").length > 0;
+      }).first();
+      if (anchor.length) viewerHref = anchor.attr("href");
     });
-    const viewerHref = firstViewer ? $(firstViewer).find(bodySelector).first().find("a[href^='https://imx.to/i/'], a[href^='/i/']").first().attr("href") : null;
     if (viewerHref) {
       const viewerUrl = new URL(viewerHref, url).href;
       const viewerResponse = await fetch(viewerUrl, {
@@ -99,6 +104,8 @@ for (let index = 0; index < pages.length; index++) {
         metaImages: metaImages.map(safeUrl).filter(Boolean),
         imageSources: imageSources.map(safeUrl).filter(Boolean)
       }));
+    } else {
+      console.log(JSON.stringify({ viewerInspection: false, reason: "no viewer link located in first post containers" }));
     }
   }
   if (index < pages.length - 1) await sleep(2500);
