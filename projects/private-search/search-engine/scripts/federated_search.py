@@ -183,7 +183,7 @@ def main() -> int:
     parser.add_argument("query")
     parser.add_argument("--searxng", default=os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"))
     parser.add_argument("--opensearch", default=os.getenv("OPENSEARCH_URL", "http://127.0.0.1:9200"))
-    parser.add_argument("--index", default="private-search-benchmark")
+    parser.add_argument("--index", default="private-search-content")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--allow-remote-endpoints", action="store_true")
