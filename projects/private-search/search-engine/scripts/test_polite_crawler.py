@@ -28,6 +28,10 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("file:///etc/passwd", {"example.org"})
 
+    def test_rejects_plain_http(self):
+        with self.assertRaises(CrawlError):
+            validate_url("http://example.org/", {"example.org"})
+
     def test_rejects_userinfo(self):
         with self.assertRaises(CrawlError):
             validate_url("https://user:pass@example.org/", {"example.org"})
