@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.2",
+  "revision": "v4.3",
   "status": "BLOCKED",
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
@@ -14,13 +14,14 @@
     "apple_ios27_ikev2_device_enrollment": "documented; no supervision required",
     "simplemdm_custom_ddm_asset_declarations": "documented_2026-10-29",
     "simplemdm_ddm_status_logging": "documented",
-    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed",
-    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed",
-    "support_forms": "inspected_not_submitted"
+    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed; support_ticket_760357_submitted_2026-11-25",
+    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed; form_prefilled_but_submission_blocked_by_google_recaptcha_2026-11-25",
+    "support_forms": "SimpleMDM_submitted_ticket_760357; hide_me_requires_owner_captcha_completion"
   },
   "blockers": [
     "hide.me confirms native IKEv2 authentication method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
     "SimpleMDM confirms nested Always-On IKEv2 support, secure credential DataURL delivery, asset dependency ordering, DDM status/error visibility and least-privilege destructive-action controls",
+    "hide.me technical support request must be submitted after owner completes Google reCAPTCHA",
     "Spare-device pilot, recovery test and all critical runtime tests pass",
     "Independent CRITIC and GUARDIAN pass"
   ],
