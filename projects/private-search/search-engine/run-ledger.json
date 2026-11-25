@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "51892e706396313df5546ecfdbcf2b1b87b02508",
+  "last_verified_commit": "a4d85fe8ec2f7849fc3498e547bb1ea7d355943b",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -52,7 +52,9 @@
         "projects/private-search/search-engine/scripts/federated_search.py",
         "projects/private-search/search-engine/scripts/test_federated_search.py",
         "projects/private-search/search-engine/scripts/polite_crawler.py",
-        "projects/private-search/search-engine/scripts/test_polite_crawler.py"
+        "projects/private-search/search-engine/scripts/test_polite_crawler.py",
+        "projects/private-search/search-engine/scripts/tika_client.py",
+        "projects/private-search/search-engine/scripts/test_tika_client.py"
       ]
     },
     {
@@ -73,7 +75,8 @@
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "projects/private-search/search-engine/deploy/benchmark/README.md",
         "OpenSearch 3.10.1 official release documentation",
-        "Apache Solr 10.1.0 official release documentation"
+        "Apache Solr 10.1.0 official release documentation",
+        "Apache Tika 4.2.0 official Docker documentation"
       ]
     },
     {
@@ -105,17 +108,23 @@
     "Added crawler regression tests for allowlists, suffix spoofing, malformed ports, public-host checks, registry approval and HTML extraction.",
     "Added a federated search orchestrator combining SearXNG and OpenSearch with provenance labels, URL deduplication and graceful partial failures.",
     "Added federated-search regression tests for canonicalization, deduplication, loopback-only endpoints and partial provider failure.",
-    "Expanded requirements and acceptance criteria for source approval, federated provenance and network-level SSRF controls."
+    "Expanded requirements and acceptance criteria for source approval, federated provenance and network-level SSRF controls.",
+    "Added Apache Tika 4.2.0 as a loopback-only, resource-limited document parsing service.",
+    "Added a bounded Tika client that accepts local bytes only, with a 20 MiB input and 2 MiB output limit.",
+    "Integrated optional PDF text extraction into the source-policy-gated crawler.",
+    "Added Tika client tests for loopback restrictions, credential rejection, size limits and HTTP PUT semantics.",
+    "Verified Apache Tika 4.2.0 release and Docker configuration against current official documentation."
   ],
   "pending_actions": [
-    "Run repository Python syntax checks and all unit tests; GitHub Actions execution is not confirmed.",
-    "Start SearXNG, OpenSearch and Solr local stacks and verify health endpoints.",
-    "Execute real federated search queries and record provider partial-failure behavior.",
-    "Execute the crawler only against domains reviewed and explicitly approved in the source registry; network-level egress filtering must be in place before production crawling.",
-    "Implement sandboxed PDF/document parsing and media metadata extraction.",
-    "Expand synthetic corpus and graded query set to the full benchmark protocol.",
-    "Compare Nutch 1.x with the targeted crawler under the same policy and recovery tests.",
-    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN; do not release until all critical gates pass."
+    "Run all Python syntax and unit tests in an actual Python 3.12 runtime; GitHub Actions result is not available yet.",
+    "Start SearXNG, OpenSearch, Solr and Tika Compose services on a Docker host and verify health/readiness.",
+    "Execute index loading and benchmark queries against both OpenSearch and Solr.",
+    "Execute federated search and test provider timeout/degradation with both services running.",
+    "Execute crawler and PDF parsing only against reviewed/approved sources and with network-level egress filtering in place.",
+    "Expand synthetic corpus and graded relevance queries to the full benchmark protocol.",
+    "Compare Apache Nutch 1.23 with the targeted crawler under identical source-policy and recovery tests.",
+    "Implement media metadata/original-asset resolution and source-specific adapters.",
+    "Run requirement-to-evidence validation, independent CRITIC and GUARDIAN before any release."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -132,12 +141,12 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest crawler, federation, benchmark, CI and deployment files fetched for static inspection.",
-    "json_files": "PASS — latest requirements.json, benchmark/queries.json, benchmark/corpus.json and run-ledger.json fetched from the branch and parsed successfully.",
-    "source_review": "PARTIAL — code inspected; no executable test suite run",
+    "repository_files": "PASS — current files fetched and inspected through GitHub connector",
+    "json_files": "PASS — latest requirements.json, benchmark fixtures and run-ledger parsed successfully",
+    "source_review": "PARTIAL — code statically inspected; no committed test suite executed",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no status checks available from the connected GitHub interface",
+    "github_actions": "NOT_VERIFIED — no status checks available from connected GitHub interface",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
