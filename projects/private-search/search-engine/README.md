@@ -55,3 +55,31 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `benchmark-plan.md` — reproducible comparison and test corpus.
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
+
+## Local benchmark smoke test
+
+The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint.
+
+1. Start a local OpenSearch or Solr instance using that product's official local-development instructions. Keep ports bound to loopback; do not expose a security-disabled development instance to a LAN or the internet.
+2. Load the synthetic corpus:
+   ```bash
+   python scripts/load_corpus.py --backend opensearch --base-url http://127.0.0.1:9200
+   ```
+   Or, with a pre-created Solr core:
+   ```bash
+   python scripts/load_corpus.py --backend solr --base-url http://127.0.0.1:8983
+   ```
+3. Run the identical query set:
+   ```bash
+   python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200
+   ```
+   Or:
+   ```bash
+   python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983
+   ```
+4. Run unit tests:
+   ```bash
+   python -m unittest discover -s scripts -p 'test_*.py' -v
+   ```
+
+The included corpus is synthetic and intentionally small. Smoke-test results are not representative of production relevance, coverage, throughput or scaling. Expand and freeze the benchmark corpus/query judgments before making a component selection.
