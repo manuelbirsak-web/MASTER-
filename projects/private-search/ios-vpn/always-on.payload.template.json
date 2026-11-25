@@ -1,0 +1,32 @@
+{
+  "VisibleName": "PRIVATE SEARCH — hide.me Always-On",
+  "UIToggleEnabled": false,
+  "TunnelConfigurations": [
+    {
+      "ProtocolType": "IKEv2",
+      "Interfaces": ["Cellular", "WiFi"],
+      "IKEV2": {
+        "HostName": "REPLACE_WITH_HIDE_ME_MEMBER_AREA_SERVER_FQDN",
+        "LocalIdentifier": "BLOCKED_UNTIL_HIDE_ME_CONFIRMS_LOCAL_IDENTIFIER",
+        "RemoteIdentifier": "hide.me",
+        "Authentication": {
+          "Method": "None",
+          "ExtendedAuth": {
+            "Enabled": true,
+            "CredentialsAssetReference": "REPLACE_WITH_MDM_CREDENTIAL_ASSET_IDENTIFIER"
+          }
+        },
+        "NetworkRouting": {
+          "IncludeAllNetworks": true,
+          "ExcludeLocalNetworks": false,
+          "ExcludeAPNs": false,
+          "ExcludeCellularServices": false,
+          "ExcludeDeviceCommunication": false
+        },
+        "EnableCertificateRevocationCheck": true
+      }
+    }
+  ],
+  "AllowCaptiveWebSheet": false,
+  "AllowAllCaptiveNetworkPlugins": false
+}
