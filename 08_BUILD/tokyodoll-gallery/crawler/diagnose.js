@@ -3,6 +3,7 @@ import { THREAD_BASE, threadPageUrl, detectChallenge } from "./parser.js";
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pages = [1, 38];
+const imageExtension = /\.(?:jpe?g|png|webp|gif|avif|bmp|tiff?)(?:$|[?#])/i;
 
 for (let index = 0; index < pages.length; index++) {
   const page = pages[index];
@@ -23,28 +24,50 @@ for (let index = 0; index < pages.length; index++) {
   }
 
   const $ = cheerio.load(html);
-  const postSelectors = ["li.postbit", "li.postbitlegacy", ".postcontainer", "li[id^='post_']", "[id^='post_']", ".postbit"];
-  const bodySelectors = ["blockquote.postcontent", ".postcontent", ".post_message", ".postbody", ".content"];
-  const selectorCounts = Object.fromEntries(postSelectors.map(selector => [selector, $(selector).length]));
-  const bodyCounts = Object.fromEntries(bodySelectors.map(selector => [selector, $(selector).length]));
-  let imageAnchorsInsideBodies = 0;
-  for (const selector of bodySelectors) {
-    $(selector).each((_, el) => { imageAnchorsInsideBodies += $(el).find("a[href] img").length; });
-  }
-  const firstPost = $(postSelectors.join(",")).first();
+  const posts = $("li.postbitlegacy, li.postbit, .postcontainer");
+  const bodySelector = "blockquote.postcontent, .postcontent, .post_message";
+  let imageAnchors = 0;
+  let directAnchors = 0;
+  let viewerAnchors = 0;
+  const examples = [];
+  const hostCounts = {};
+  posts.each((_, postEl) => {
+    const body = $(postEl).find(bodySelector).first();
+    body.find("a[href]").each((__, anchor) => {
+      const img = $(anchor).find("img").first();
+      if (!img.length) return;
+      const href = $(anchor).attr("href") || "";
+      let parsed;
+      try { parsed = new URL(href, url); } catch { return; }
+      if (!["http:", "https:"].includes(parsed.protocol)) return;
+      imageAnchors++;
+      const direct = imageExtension.test(parsed.pathname);
+      if (direct) directAnchors++; else viewerAnchors++;
+      hostCounts[parsed.hostname] = (hostCounts[parsed.hostname] || 0) + 1;
+      if (examples.length < 12) {
+        let thumb;
+        try { thumb = new URL(img.attr("data-src") || img.attr("data-original") || img.attr("src") || "", url); } catch {}
+        examples.push({
+          hrefHost: parsed.hostname,
+          hrefPath: parsed.pathname.slice(0, 110),
+          directByExtension: direct,
+          thumbnailHost: thumb?.hostname || null,
+          thumbnailPath: thumb?.pathname?.slice(0, 90) || null
+        });
+      }
+    });
+  });
   console.log(JSON.stringify({
     page,
     status: response.status,
     title: $("title").text().trim(),
     htmlBytes: Buffer.byteLength(html),
-    totalImages: $("img").length,
-    totalImageAnchors: $("a:has(img)").length,
-    imageAnchorsInsideBodies,
-    postSelectorCounts: selectorCounts,
-    bodySelectorCounts: bodyCounts,
-    firstPostTag: firstPost.length ? firstPost[0].tagName : null,
-    firstPostId: firstPost.attr("id") || null,
-    firstPostClasses: firstPost.attr("class") || null
+    postContainers: posts.length,
+    bodyImageAnchors: imageAnchors,
+    directImageAnchors: directAnchors,
+    viewerOrNonFileAnchors: viewerAnchors,
+    sourceHosts: hostCounts,
+    examples
   }));
   if (index < pages.length - 1) await sleep(2500);
 }
