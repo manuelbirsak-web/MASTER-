@@ -135,6 +135,9 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=10.0)
     parser.add_argument("--output", default="benchmark-results.json")
     args = parser.parse_args()
+    base = urllib.parse.urlsplit(args.base_url)
+    if base.scheme not in ("http", "https") or not base.hostname or base.username or base.password or base.query or base.fragment:
+        parser.error("--base-url must be an http(s) URL without embedded credentials, query or fragment")
     if args.rows < 10 or args.timeout <= 0:
         parser.error("--rows must be >= 10 and --timeout must be positive")
     results = run(args)
