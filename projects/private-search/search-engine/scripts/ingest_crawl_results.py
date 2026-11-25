@@ -92,6 +92,36 @@ def request(url: str, method: str, body: bytes | None = None, content_type: str 
         return response.status, response.read().decode("utf-8", errors="replace")
 
 
+def merge_media_results(docs: list[dict], media_results: list[dict]) -> list[dict]:
+    verified = {}
+    for item in media_results:
+        if not item.get("mime_verified") or not item.get("source_page") or not item.get("url"):
+            continue
+        verified[(item["source_page"], item.get("source_page_hash", ""), item["url"])] = item
+    for doc in docs:
+        enriched = []
+        for candidate in doc.get("media_candidates", []):
+            key = (doc["url"], doc.get("content_hash", ""), candidate.get("url"))
+            evidence = verified.get(key)
+            updated = dict(candidate)
+            if evidence:
+                updated.update({
+                    "verification_status": evidence.get("verification_status", "FETCHED_AND_MIME_VERIFIED"),
+                    "verified_content_type": evidence.get("content_type"),
+                    "mime_verified": True,
+                    "dimensions_verified": bool(evidence.get("dimensions_verified")),
+                    "width": evidence.get("width"),
+                    "height": evidence.get("height"),
+                    "byte_size": evidence.get("byte_size"),
+                    "asset_sha256": evidence.get("sha256"),
+                    "largest_verified_candidate_on_page": bool(evidence.get("largest_verified_candidate_on_page")),
+                    "original_asset_status": "NOT_ASSERTED"
+                })
+            enriched.append(updated)
+        doc["media_candidates"] = enriched
+    return docs
+
+
 def ingest(base_url: str, index: str, docs: list[dict]) -> int:
     if not docs:
         return 0
@@ -115,7 +145,16 @@ def ingest(base_url: str, index: str, docs: list[dict]) -> int:
                 "declared_height": {"type": "keyword"},
                 "alt": {"type": "text"},
                 "verification_status": {"type": "keyword"},
-                "classification": {"type": "keyword"}
+                "classification": {"type": "keyword"},
+                "verified_content_type": {"type": "keyword"},
+                "mime_verified": {"type": "boolean"},
+                "dimensions_verified": {"type": "boolean"},
+                "width": {"type": "integer"},
+                "height": {"type": "integer"},
+                "byte_size": {"type": "long"},
+                "asset_sha256": {"type": "keyword"},
+                "largest_verified_candidate_on_page": {"type": "boolean"},
+                "original_asset_status": {"type": "keyword"}
             }}
         }}
     }
@@ -149,6 +188,7 @@ def main() -> int:
     parser.add_argument("--registry", required=True, help="Reviewed source registry.")
     parser.add_argument("--base-url", default="http://127.0.0.1:9200")
     parser.add_argument("--index", default="private-search-content")
+    parser.add_argument("--media-results", default=None, help="Optional JSONL output from media_probe.py.")
     args = parser.parse_args()
     try:
         base_url = validate_endpoint(args.base_url)
@@ -157,6 +197,9 @@ def main() -> int:
             raise ValueError("no reviewed, approved source registry entries")
         records = [json.loads(line) for line in Path(args.input).read_text(encoding="utf-8").splitlines() if line.strip()]
         docs = [doc for record in records if (doc := build_document(record, source_ids))]
+        if args.media_results:
+            media_records = [json.loads(line) for line in Path(args.media_results).read_text(encoding="utf-8").splitlines() if line.strip()]
+            docs = merge_media_results(docs, media_records)
         count = ingest(base_url, args.index, docs)
     except (OSError, ValueError, RuntimeError, urllib.error.URLError) as exc:
         print(json.dumps({"status": "ERROR", "error_type": type(exc).__name__}))
