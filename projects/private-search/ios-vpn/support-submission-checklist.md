@@ -57,3 +57,14 @@ Release remains BLOCKED until both vendor confirmations are received and validat
 - No new technical confirmations, ticket changes, or evidence affecting release eligibility.
 - No VPN configuration changed; no device enrollment or runtime tests performed.
 - Release remains BLOCKED; critical tests remain 0/18; CRITIC and GUARDIAN remain unrun.
+
+
+## Execution policy update — 2026-11-25 (supersedes earlier release wording)
+
+The historical mailbox entries above remain evidence of what was received at those times. Their earlier statement that vendor confirmation is a prerequisite for release is superseded by the approved BUILD FIRST / trial-and-error policy.
+
+- Vendor responses are a parallel evidence channel; absence of a reply does not stop build, deployment to a spare test device, debugging or iterative testing.
+- Do not change the recorded facts: SimpleMDM ticket 760357 was submitted; hide.me reference LNGV40-EYGM9W is an automated receipt only.
+- Continue safe implementation using official documentation and explicit test variables. Do not guess production credentials, server endpoints or authentication values.
+- A technical BLOCK requires reproducible evidence that a mandatory capability is impossible and no viable supported workaround exists.
+- Release remains NO-GO until all 18 critical tests, recovery, CRITIC and GUARDIAN pass. This is a release gate, not a reason to stop the build.
