@@ -80,8 +80,8 @@ def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> d
         return json.loads(raw.decode("utf-8"))
 
 
-def search_searxng(base_url: str, query: str, limit: int, timeout: float) -> list[dict]:
-    form = {"q": query, "format": "json", "categories": "general", "_form": "1"}
+def search_searxng(base_url: str, query: str, limit: int, timeout: float, category: str = "general") -> list[dict]:
+    form = {"q": query, "format": "json", "categories": category, "_form": "1"}
     data = _http_json(base_url + "/search", "POST", form, timeout)
     results = []
     for item in data.get("results", [])[:limit]:
@@ -101,9 +101,21 @@ def search_searxng(base_url: str, query: str, limit: int, timeout: float) -> lis
     return results
 
 
-def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout: float) -> list[dict]:
+def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout: float,
+                      category: str = "general") -> list[dict]:
     url = base_url + "/" + urllib.parse.quote(index) + "/_search"
-    payload = {"size": limit, "query": {"multi_match": {"query": query, "fields": ["title^3", "body"]}}}
+    if category == "images":
+        payload = {
+            "size": limit,
+            "query": {"bool": {
+                "must": [{"multi_match": {"query": query, "fields": ["title^3", "body"]}}],
+                "filter": [{"nested": {"path": "media_candidates",
+                    "query": {"term": {"media_candidates.mime_verified": True}},
+                    "inner_hits": {"size": 5}}}]
+            }}
+        }
+    else:
+        payload = {"size": limit, "query": {"multi_match": {"query": query, "fields": ["title^3", "body"]}}}
     data = _http_json(url, "POST", payload, timeout)
     results = []
     for hit in data.get("hits", {}).get("hits", [])[:limit]:
@@ -112,17 +124,44 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
         if not isinstance(original_url, str) or not original_url.startswith(("http://", "https://")):
             continue
         canonical_url = source.get("canonical_url") or original_url
-        results.append({
-            "title": str(source.get("title") or "")[:500],
-            "url": original_url,
-            "canonical_url": canonical_url,
-            "canonical_key": canonical_key(canonical_url),
-            "snippet": str(source.get("body") or "")[:2000],
-            "source": "first_party_index",
-            "provider": str(source.get("source_id") or "private-search-index"),
-            "content_type": str(source.get("content_type") or "web"),
-            "published_at": source.get("fetched_at")
-        })
+        if category == "images":
+            inner_hits = hit.get("inner_hits", {}).get("media_candidates", {}).get("hits", {}).get("hits", [])
+            for media_hit in inner_hits:
+                media = media_hit.get("_source", {})
+                if not media.get("mime_verified") or not media.get("url"):
+                    continue
+                results.append({
+                    "title": str(source.get("title") or "")[:500],
+                    "url": media["url"],
+                    "canonical_url": canonical_url,
+                    "canonical_key": canonical_key(media["url"]),
+                    "source_page": original_url,
+                    "snippet": str(media.get("alt") or source.get("body") or "")[:2000],
+                    "source": "first_party_index",
+                    "provider": str(source.get("source_id") or "private-search-index"),
+                    "content_type": str(media.get("verified_content_type") or "image"),
+                    "media": {
+                        "width": media.get("width"),
+                        "height": media.get("height"),
+                        "byte_size": media.get("byte_size"),
+                        "mime_verified": True,
+                        "dimensions_verified": bool(media.get("dimensions_verified")),
+                        "largest_verified_candidate_on_page": bool(media.get("largest_verified_candidate_on_page")),
+                        "original_asset_status": media.get("original_asset_status", "NOT_ASSERTED")
+                    }
+                })
+        else:
+            results.append({
+                "title": str(source.get("title") or "")[:500],
+                "url": original_url,
+                "canonical_url": canonical_url,
+                "canonical_key": canonical_key(canonical_url),
+                "snippet": str(source.get("body") or "")[:2000],
+                "source": "first_party_index",
+                "provider": str(source.get("source_id") or "private-search-index"),
+                "content_type": str(source.get("content_type") or "web"),
+                "published_at": source.get("fetched_at")
+            })
     return results
 
 
@@ -146,17 +185,19 @@ def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
 
 def federated_search(query: str, searxng_url: str, opensearch_url: str, index: str,
                      limit: int = 20, timeout: float = 5.0, allow_remote: bool = False,
-                     include_external: bool = False) -> dict:
+                     include_external: bool = False, category: str = "general") -> dict:
     query = re.sub(r"\s+", " ", query).strip()
     if not query or len(query) > 500:
         raise ValueError("query must contain 1–500 characters")
+    if category not in {"general", "images"}:
+        raise ValueError("category must be general or images")
     opensearch_url = validate_endpoint(opensearch_url, allow_remote)
     providers = [
-        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout))
+        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout, category))
     ]
     if include_external:
         searxng_url = validate_endpoint(searxng_url, allow_remote)
-        providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout)))
+        providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout, category)))
     provider_groups = []
     provider_status = []
     for name, fn in providers:
@@ -189,13 +230,14 @@ def main() -> int:
     parser.add_argument("--allow-remote-endpoints", action="store_true")
     parser.add_argument("--include-external", action="store_true",
                         help="Explicitly send the query to external search providers through SearXNG.")
+    parser.add_argument("--category", choices=("general", "images"), default="general")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100 or args.timeout <= 0:
         parser.error("--limit must be 1–100 and --timeout must be positive")
     try:
         response = federated_search(args.query, args.searxng, args.opensearch, args.index,
                                     args.limit, args.timeout, args.allow_remote_endpoints,
-                                    args.include_external)
+                                    args.include_external, args.category)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(response, ensure_ascii=False, indent=2))
