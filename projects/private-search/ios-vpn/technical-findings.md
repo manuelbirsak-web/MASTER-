@@ -38,3 +38,41 @@
 - https://simplemdm.pdq.com/hc/en-us/articles/19355848135707-Declarative-Device-Management-DDM
 - https://api.simplemdm.com/v1
 - https://hide.me/en/help/setup-ios-ikev2/
+
+
+## Additional schema verification — 25 Nov 2026 (Apple DDM source review)
+
+### Always-On and IKEv2 declaration structure
+- Apple defines the Always-On configuration type as `com.apple.configuration.network.vpn.always-on`.
+- The Always-On declaration payload contains `VisibleName`, `UIToggleEnabled`, and `TunnelConfigurations`. Each IKEv2 tunnel entry embeds an `IKEV2` dictionary with `HostName`, `LocalIdentifier`, `RemoteIdentifier`, and `Authentication`. This matches the structural approach in `always-on.payload.template.json`; the file is a payload body, not the complete DDM declaration envelope.
+- Apple separately documents `com.apple.configuration.network.vpn.ikev2` for standalone IKEv2 declarations. Do not replace the embedded IKEV2 dictionary inside the Always-On tunnel element with a second standalone declaration without a deliberate architecture change.
+- Apple confirms Device Enrollment is an allowed channel for both Always-On and IKEv2; User Enrollment is not. The Always-On declaration applies singly.
+
+### Authentication implication — critical compatibility question
+- Apple explicitly states that `Authentication.Method = None` plus `ExtendedAuth.Enabled = true` enables EAP-only authentication.
+- Apple explicitly states that setting `ExtendedAuth.Enabled = true` requires a credential asset and implies EAP-MSCHAPv2.
+- Therefore the current username/password test path is specifically an EAP-MSCHAPv2 path. This is an Apple platform fact, not proof that hide.me accepts EAP-MSCHAPv2 for its native Apple IKEv2 service.
+- hide.me's native iOS IKEv2 guide lists account/password, server from the member area, and Remote ID `hide.me`, but does not name EAP-MSCHAPv2. Its separate SSTP Connect guide does name MSCHAPv2, but that is a different protocol/client and cannot establish IKEv2 compatibility.
+- Decision: retain EAP-MSCHAPv2 only as an explicit test hypothesis; do not label it provider-confirmed or production-ready. If hide.me native IKEv2 rejects it, test only provider-documented alternatives; do not silently switch to a legacy VPN protocol or app.
+
+### Credential asset delivery model
+- Apple defines `com.apple.asset.credential.userpassword` with a required `Payload.Reference.DataURL` beginning with HTTPS. The referenced content must be a JSON document representing `com.apple.credential.usernameandpassword`, with media type `application/json`.
+- The asset reference supports optional `ContentType`, `Size`, and `Hash-SHA-256` integrity metadata. The asset Authentication type may be `MDM` or `None`; absent Authentication defaults to MDM. Under MDM authentication, the device fetch uses MDM semantics and device identity.
+- SimpleMDM's API supports custom declaration asset types and referencing an asset from another declaration by the asset declaration's `payload_uuid`. This confirms API-level asset declaration primitives, but not the exact SimpleMDM-hosted DataURL behavior, payload body acceptance, fetch authorization, or dependency activation sequence for this VPN.
+- Never put the username/password JSON or its URL token into Git. The URL and secret delivery must be handled as secret-bearing runtime configuration.
+
+### Operational hazard
+- SimpleMDM explicitly warns that malformed custom declarations can leave a device in a bad state and may require re-enrollment. The pilot therefore requires a staged declaration rollout, documented recovery route, and no production-device assignment.
+
+### Sources reviewed
+- https://developer.apple.com/documentation/devicemanagement/networkvpnalwayson
+- https://developer.apple.com/documentation/devicemanagement/networkvpnikev2
+- https://developer.apple.com/documentation/devicemanagement/networkvpnikev2authenticationobject
+- https://developer.apple.com/documentation/devicemanagement/networkvpnikev2authentication_extendedauthobject
+- https://developer.apple.com/documentation/devicemanagement/assetcredentialusernameandpassword
+- https://developer.apple.com/documentation/devicemanagement/assetcredentialusernameandpasswordreferenceobject
+- https://developer.apple.com/documentation/devicemanagement/integrating-declarative-management
+- https://api.simplemdm.com/v1
+- https://simplemdm.pdq.com/hc/en-us/articles/41221699027227-Custom-Declarations
+- https://hide.me/en/help/setup-ios-ikev2/
+- https://hide.me/en/help/how-to-connect-via-sstp-connect-on-ios/
