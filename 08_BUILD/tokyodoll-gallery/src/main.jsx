@@ -2,32 +2,17 @@ import React, { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-const SEED = {
+const EMPTY_CATALOG = {
   sourceThread: "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
-  items: [
-    {
-      id: "fixture-page38-3pvgv2",
-      model: "Beghe B",
-      set: "030A",
-      label: "TokyoDoll Beghe B - Set 030A - x150",
-      thumbnailUrl: "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg",
-      originalUrl: "https://imx.to/u/i/2023/01/21/3pvgv2.jpg",
-      sourcePage: 38,
-      sourcePost: "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection?s=8bc76f652970d5993fb5f2dc393686ba&p=124001194&viewfull=1#post124001194",
-      sourceHost: "imx.to",
-      extractionStatus: "fixture",
-      isFixture: true
-    }
-  ]
+  items: []
 };
 
 function App() {
-  const [catalog, setCatalog] = useState(SEED);
+  const [catalog, setCatalog] = useState(EMPTY_CATALOG);
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
-  const [showFixture, setShowFixture] = useState(true);
-  const [notice, setNotice] = useState("");
+    const [notice, setNotice] = useState("");
 
   React.useEffect(() => {
     fetch("./data/catalog.json")
@@ -36,19 +21,18 @@ function App() {
         setCatalog(data);
         setNotice("");
       })
-      .catch(() => setNotice("Voorbeeldrecord actief. Voer de crawler uit om de index uit te breiden."));
+      .catch(() => setNotice("Catalogus nog niet beschikbaar. Voer de crawler uit om brondata toe te voegen."));
   }, []);
 
   const items = catalog.items || [];
   const models = useMemo(() => [...new Set(items.map(x => x.model).filter(Boolean))].sort(), [items]);
   const sets = useMemo(() => [...new Set(items.filter(x => model === "all" || x.model === model).map(x => x.set).filter(Boolean))].sort(), [items, model]);
   const filtered = useMemo(() => items.filter(item => {
-    if (!showFixture && item.isFixture) return false;
     if (model !== "all" && item.model !== model) return false;
     if (setName !== "all" && item.set !== setName) return false;
     const haystack = [item.model, item.set, item.label, item.id].join(" ").toLowerCase();
     return haystack.includes(query.trim().toLowerCase());
-  }), [items, model, setName, query, showFixture]);
+  }), [items, model, setName, query]);
 
   const openOriginal = (url) => {
     if (!url || !/^https:\/\//i.test(url)) return;
@@ -58,7 +42,7 @@ function App() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <a className="source-link" href={catalog.sourceThread || SEED.sourceThread} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a>
+      <a className="source-link" href={catalog.sourceThread || EMPTY_CATALOG.sourceThread} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a>
     </header>
 
     <section className="intro">
@@ -88,7 +72,6 @@ function App() {
       <label className="search-label">ZOEKEN
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Model, set of post…" />
       </label>
-      <label className="fixture-toggle"><input type="checkbox" checked={showFixture} onChange={e => setShowFixture(e.target.checked)} /> Inclusief testrecord</label>
     </section>
 
     {notice && <div className="notice">{notice}</div>}
