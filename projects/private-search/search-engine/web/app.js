@@ -1,6 +1,7 @@
 const form = document.querySelector("#search-form");
 const queryInput = document.querySelector("#query");
 const externalToggle = document.querySelector("#external-search");
+const categorySelect = document.querySelector("#category");
 const button = document.querySelector("#search-button");
 const statusPanel = document.querySelector("#status-panel");
 const statusText = document.querySelector("#status-text");
@@ -71,6 +72,23 @@ function renderResults(data) {
     url.textContent = item.url;
     card.append(url);
 
+    if (item.media) {
+      const details = [
+        item.media.width && item.media.height ? item.media.width + " × " + item.media.height + " px" : "Dimensions unavailable",
+        item.media.byte_size ? Math.round(item.media.byte_size / 1024) + " KiB" : "",
+        item.media.mime_verified ? "MIME verified" : "Unverified"
+      ].filter(Boolean).join(" · ");
+      addText(card, "p", details + " · Original status not asserted", "media-details");
+      if (item.source_page) {
+        const source = document.createElement("a");
+        source.className = "result-url";
+        source.href = item.source_page;
+        source.rel = "noopener noreferrer";
+        source.referrerPolicy = "no-referrer";
+        source.textContent = "Source page: " + item.source_page;
+        card.append(source);
+      }
+    }
     if (item.snippet) addText(card, "p", item.snippet, "");
     resultsList.append(card);
   }
@@ -90,7 +108,7 @@ form.addEventListener("submit", async (event) => {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       cache: "no-store",
-      body: JSON.stringify({query, include_external: externalToggle.checked})
+      body: JSON.stringify({query, include_external: externalToggle.checked, category: categorySelect.value})
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Search request failed");
