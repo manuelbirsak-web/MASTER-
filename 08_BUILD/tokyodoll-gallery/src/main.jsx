@@ -12,7 +12,7 @@ function App() {
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
-    const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState("");
 
   React.useEffect(() => {
     fetch("./data/catalog.json")
@@ -96,7 +96,7 @@ function App() {
 
     <footer>
       <span>Index only · geen afbeeldingen gehost of gekopieerd</span>
-      <a href={catalog.sourceThread || SEED.sourceThread} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a>
+      <a href={catalog.sourceThread || EMPTY_CATALOG.sourceThread} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a>
     </footer>
   </main>;
 }
