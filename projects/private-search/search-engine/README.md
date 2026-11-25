@@ -58,7 +58,11 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 
 ## Local benchmark smoke test
 
-The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint.
+The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint. Run the following commands from this project directory:
+
+```bash
+cd projects/private-search/search-engine
+```
 
 1. Start a local OpenSearch or Solr instance using that product's official local-development instructions. Keep ports bound to loopback; do not expose a security-disabled development instance to a LAN or the internet.
 2. Load the synthetic corpus:
