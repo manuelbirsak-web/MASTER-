@@ -157,19 +157,19 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); setExpandedKey(null); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
       <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setPage(0); setExpandedKey(null); }}>
+        <select value={setName} onChange={e => { setSetName(e.target.value); setPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.sets.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); setExpandedKey(null); }} placeholder="Model, set of post…" />
+        <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
@@ -190,10 +190,10 @@ function App() {
       </section>}
     {catalog.totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); closeGroup(); window.scrollTo(0,0); }}>Eerste</button>
-      <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); setExpandedKey(null); window.scrollTo(0,0); }}>Vorige</button>
+      <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); closeGroup(); window.scrollTo(0,0); }}>Vorige</button>
       <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, catalog.totalGroups).toLocaleString("nl-NL")} van {catalog.totalGroups.toLocaleString("nl-NL")}</span>
-      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); setExpandedKey(null); window.scrollTo(0,0); }}>Volgende</button>
-      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(groupPageCount - 1); setExpandedKey(null); window.scrollTo(0,0); }}>Laatste</button>
+      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); closeGroup(); window.scrollTo(0,0); }}>Volgende</button>
+      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(groupPageCount - 1); closeGroup(); window.scrollTo(0,0); }}>Laatste</button>
     </nav>}
     {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
       <div className="set-dialog">
@@ -203,6 +203,7 @@ function App() {
           <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a>
           <div><span>Foto {index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>
         </article>)}</div>
+        {groupPhotos.length > photoLimit && <button className="load-more" onClick={() => setPhotoLimit(n => n + PHOTO_PAGE_SIZE)}>Toon volgende fotos</button>}
       </div>
     </div>}
     <footer><span>Index only · geen afbeeldingen gehost of gekopieerd</span><a href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a></footer>
