@@ -149,6 +149,16 @@
       "evidence": [
         "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested."
       ]
+    },
+    {
+      "id": "SE-020",
+      "requirement": "Parse supported public documents through a local, bounded, isolated parser; never allow the parser to fetch arbitrary remote URLs.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/tika_client.py",
+        "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml"
+      ]
     }
   ]
 }
