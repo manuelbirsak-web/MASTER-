@@ -29,7 +29,7 @@ R-004 MANDATORY: The UI provides model and dependent set dropdown filters.
 R-005 MANDATORY: A card opens its original image destination on the original host.
 R-006 MANDATORY: The catalog preserves source thread page and post permalink provenance.
 R-007 MANDATORY: Exact original URLs are deduplicated; conflicting metadata is retained as an audit warning.
-R-008 MANDATORY: Crawler supports pages 1–39, bounded concurrency, per-page checkpointing and deterministic resume.
+R-008 MANDATORY: Crawler supports pages 1–39 sequentially (bounded concurrency of one), with per-page checkpointing and deterministic resume.
 R-009 MANDATORY: Crawler only fetches permitted HTML pages and extracts links; it does not download or mirror images.
 R-010 MANDATORY: Fail closed on 401/403/429, CAPTCHA, challenge/interstitial pages, or unexpected source layout; checkpoint and stop.
 R-011 MANDATORY: Errors and unavailable media are visibly distinguishable; no broken image placeholders disguised as content.
