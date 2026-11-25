@@ -1,0 +1,49 @@
+{
+  "version": "0.1.0",
+  "description": "Small synthetic smoke corpus. Expand to the 100-query protocol before selecting production components.",
+  "queries": [
+    {
+      "id": "q01",
+      "query": "privacy focused search engine",
+      "relevant": [
+        "doc01",
+        "doc02"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "Apache Nutch web crawler",
+      "relevant": [
+        "doc03"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "image original resolution metadata",
+      "relevant": [
+        "doc04"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "forum crawling rate limits",
+      "relevant": [
+        "doc05"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "OpenSearch Solr indexing benchmark",
+      "relevant": [
+        "doc06"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "video search metadata",
+      "relevant": [
+        "doc07"
+      ]
+    }
+  ]
+}
