@@ -29,6 +29,13 @@ function isDirectImageUrl(value) {
   } catch { return false; }
 }
 
+function isKnownImageViewerUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.hostname.toLowerCase() === "imx.to" && /^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname);
+  } catch { return false; }
+}
+
 function parseModelSet(text) {
   const cleaned = String(text || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
   const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
@@ -68,14 +75,17 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
       if (!image.length) return;
 
       const originalUrl = normaliseUrl($(anchor).attr("href"), pageUrl);
-      const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("src");
+      const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("data-full") || image.attr("src");
       const thumbnailUrl = normaliseUrl(thumbnailRaw, pageUrl);
-      if (!originalUrl || !thumbnailUrl || !isDirectImageUrl(originalUrl)) return;
+      if (!originalUrl || !thumbnailUrl) return;
 
-      // A viewer/album URL is not a direct image and must never be presented as one.
-      if (/(?:imx\.to\/(?:i|g|a)\/|imgbox\.com\/|imagebam\.com\/)/i.test(originalUrl) && !isDirectImageUrl(originalUrl)) return;
-      if (/vipergirls\.to\/images\//i.test(originalUrl)) return;
+      const direct = isDirectImageUrl(originalUrl);
+      const viewer = isKnownImageViewerUrl(originalUrl);
+      if (!direct && !viewer) return;
 
+      // Viewer pages are retained as image-specific destinations, never mislabeled as direct files.
+      const originalKind = direct ? "direct-image" : "image-viewer";
+      const resolutionStatus = direct ? "direct-link-confirmed" : "viewer-link-unresolved";
       const key = originalUrl;
       if (seen.has(key)) return;
       seen.add(key);
@@ -84,7 +94,7 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
         id: `p${pageNumber}-${digest}`,
         model, set,
         label: label || "Unclassified image",
-        thumbnailUrl, originalUrl,
+        thumbnailUrl, originalUrl, originalKind, resolutionStatus,
         sourcePage: pageNumber, sourcePost, sourcePageUrl: pageUrl, postId,
         sourceHost: new URL(originalUrl).hostname.toLowerCase(),
         extractionStatus: model && set ? "parsed" : "needs-review"
