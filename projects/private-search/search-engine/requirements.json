@@ -169,6 +169,16 @@
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/source-registry-template.csv"
       ]
+    },
+    {
+      "id": "SE-022",
+      "requirement": "External provider query forwarding is disabled by default and requires an explicit user opt-in with clear disclosure that external providers receive the query.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/federated_search.py",
+        "projects/private-search/search-engine/scripts/test_federated_search.py"
+      ]
     }
   ]
 }
