@@ -41,4 +41,4 @@ Status: BUILD IN PROGRESS / RELEASE NOT YET ELIGIBLE (25 Nov 2026).
 
 No credentials or guessed endpoint values belong in this repository. Production remains NO-GO until release gates pass.
 
-See `technical-findings.md`, `provider-request.md`, `mdm-request.md`, `acceptance-tests.md`, `support-submission-checklist.md`, and `release-gate.json`.
+See `technical-findings.md`, `ddm-declaration-plan.md`, `provider-request.md`, `mdm-request.md`, `acceptance-tests.md`, `support-submission-checklist.md`, and `release-gate.json`.
