@@ -1,0 +1,73 @@
+name: TokyoDoll Metadata Crawl
+
+on:
+  push:
+    branches:
+      - feature/tokyodoll-gallery-index
+    paths:
+      - ".github/workflows/tokyodoll-crawl.yml"
+      - "08_BUILD/tokyodoll-gallery/crawler/**"
+      - "08_BUILD/tokyodoll-gallery/package.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tokyodoll-metadata-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout existing branch and checkpoints
+        uses: actions/checkout@v4
+        with:
+          ref: feature/tokyodoll-gallery-index
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run parser and catalog regression tests
+        run: node --test
+
+      - name: Resume low-rate metadata crawl (pages 1–39)
+        shell: bash
+        run: |
+          set +e
+          node crawler/cli.js --start 1 --end 39 --delay-ms 2500 --timeout-ms 30000 --retries 2
+          status=$?
+          echo "CRAWL_EXIT=$status" >> "$GITHUB_ENV"
+          exit 0
+
+      - name: Persist catalog, checkpoint and crawl log
+        if: always()
+        shell: bash
+        run: |
+          git add -A data/
+          if git diff --cached --quiet; then
+            echo "No crawl-state changes to persist."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Persist TokyoDoll metadata crawl progress"
+          git push origin HEAD:feature/tokyodoll-gallery-index
+
+      - name: Enforce complete crawl result
+        if: always()
+        shell: bash
+        run: |
+          status="${CRAWL_EXIT:-99}"
+          if [ "$status" -ne 0 ]; then
+            echo "Crawler stopped with exit code $status. Checkpoint and log were preserved."
+            exit "$status"
+          fi
+          echo "All requested pages completed by the crawler."
