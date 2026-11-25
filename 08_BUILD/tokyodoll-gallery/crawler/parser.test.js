@@ -17,9 +17,10 @@ test("builds forum pagination URLs with the page query parameter", () => {
   assert.equal(threadPageUrl(38), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
 });
 
-test("extracts direct original image links only from forum post bodies", () => {
+test("extracts direct and viewer image destinations only from forum post bodies", () => {
   const result = parseThreadPage(html, 38, pageUrl);
-  assert.equal(result.items.length, 1);
+  assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].originalKind, "direct-image");
   assert.equal(result.items[0].model, "Beghe B");
   assert.equal(result.items[0].set, "030A");
   assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
@@ -28,9 +29,11 @@ test("extracts direct original image links only from forum post bodies", () => {
   assert.equal(result.items[0].postId, "124001194");
 });
 
-test("does not classify viewer URLs as direct image files", () => {
+test("retains viewer URLs without classifying them as direct image files", () => {
   const result = parseThreadPage(html.replace("https://imx.to/u/i/2023/01/21/3pvgv2.jpg", "https://imx.to/i/2p9oi5"), 38, pageUrl);
-  assert.equal(result.items.length, 0);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
 });
 
 test("parses model and set labels", () => {
