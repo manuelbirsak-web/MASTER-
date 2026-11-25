@@ -9,6 +9,7 @@ For production, enforce network egress restrictions outside this process too.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import ipaddress
 import json
@@ -75,13 +76,16 @@ def validate_url(url: str, allowed_domains: set[str]) -> str:
 
 
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def __init__(self, allowed_domains: set[str]):
+    def __init__(self, allowed_domains: set[str], host_delay):
         super().__init__()
         self.allowed_domains = allowed_domains
+        self.host_delay = host_delay
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_url(newurl, self.allowed_domains)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        validated = validate_url(newurl, self.allowed_domains)
+        redirect_host = urllib.parse.urlsplit(validated).hostname or ""
+        self.host_delay(redirect_host)
+        return super().redirect_request(req, fp, code, msg, headers, validated)
 
 
 class TextExtractor(HTMLParser):
@@ -116,7 +120,7 @@ class PoliteCrawler:
         self.timeout = timeout
         self.last_request: dict[str, float] = {}
         self.robots: dict[str, urllib.robotparser.RobotFileParser] = {}
-        self.opener = urllib.request.build_opener(SafeRedirectHandler(domains))
+        self.opener = urllib.request.build_opener(SafeRedirectHandler(domains, self._host_delay))
 
     def _host_delay(self, host: str):
         now = time.monotonic()
@@ -178,21 +182,26 @@ class PoliteCrawler:
             return {"url": url, "status": "SKIPPED_ROBOTS"}
         body, content_type, final_url, status = self._fetch(url)
         text = ""
+        extraction_status = "EXTRACTED"
         if content_type == "text/html":
             parser = TextExtractor()
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
         elif content_type == "text/plain":
             text = body.decode("utf-8", errors="replace")
+        elif content_type == "application/pdf":
+            extraction_status = "FETCHED_NOT_PARSED"
         return {
             "url": url,
-            "canonical_url": final_url,
+            "final_url": final_url,
+            "canonical_url": None,
             "status": status,
             "content_type": content_type,
             "fetched_at": datetime.now(timezone.utc).isoformat(),
             "byte_size": len(body),
             "sha256": hashlib.sha256(body).hexdigest(),
             "text": text[:200000],
+            "extraction_status": extraction_status,
             "provenance": "explicit_seed_url",
             "crawler": "PrivateSearchResearchBot/0.1"
         }
@@ -201,7 +210,7 @@ class PoliteCrawler:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", action="append", required=True, help="Explicit seed URL; repeat for multiple URLs.")
-    parser.add_argument("--allow-domain", action="append", required=True, help="Exact allowed domain; repeat as needed.")
+    parser.add_argument("--registry", required=True, help="CSV source registry; only reviewed rows marked approved are eligible.")
     parser.add_argument("--output", default="crawl-results.jsonl")
     parser.add_argument("--delay", type=float, default=DEFAULT_DELAY)
     parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
@@ -209,7 +218,18 @@ def main() -> int:
     args = parser.parse_args()
     if args.delay < 1.0 or args.max_bytes < 1024 or args.timeout <= 0:
         parser.error("--delay must be >=1s, --max-bytes >=1024 and --timeout >0")
-    domains = {d.lower().rstrip(".") for d in args.allow_domain}
+    domains = set()
+    with Path(args.registry).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("permission_status", "").strip().lower() != "approved":
+                continue
+            if not row.get("reviewed_at", "").strip() or not row.get("terms_url", "").strip():
+                continue
+            domain = row.get("domain", "").strip().lower().rstrip(".")
+            if domain:
+                domains.add(domain)
+    if not domains:
+        parser.error("registry has no reviewed, approved domains with terms_url")
     crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout)
     results = []
     for url in args.url:
