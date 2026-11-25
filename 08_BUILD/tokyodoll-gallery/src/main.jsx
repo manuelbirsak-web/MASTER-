@@ -30,7 +30,7 @@ function App() {
   const filtered = useMemo(() => items.filter(item => {
     if (model !== "all" && item.model !== model) return false;
     if (setName !== "all" && item.set !== setName) return false;
-    const haystack = [item.model, item.set, item.label, item.id].join(" ").toLowerCase();
+    const haystack = [item.model, item.set, item.label, item.id, item.postId, item.sourcePost].join(" ").toLowerCase();
     return haystack.includes(query.trim().toLowerCase());
   }), [items, model, setName, query]);
 
