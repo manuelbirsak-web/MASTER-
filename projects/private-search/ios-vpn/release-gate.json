@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.9.0",
+  "revision": "v4.9.1",
   "build_status": "IN_PROGRESS",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -63,7 +63,19 @@
     "apple_credential_asset_schema": "verified_https_DataURL_and_username_password_JSON_schema",
     "simplemdm_custom_declaration_api": "verified_asset_declaration_create_update_download_assign_and_payload_uuid_reference",
     "simplemdm_asset_delivery_runtime": "not_yet_tested_on_device; hosting_and_fetch_behavior_remain_open",
-    "hide_me_eap_mschapv2_native_ikev2": "not_confirmed; provider documentation silent; explicit test hypothesis"
+    "hide_me_eap_mschapv2_native_ikev2": "not_confirmed; provider documentation silent; explicit test hypothesis",
+    "simplemdm_support_reply_2026_11_25": {
+      "sender": "Vi Zzyzx (SimpleMDM Support)",
+      "ticket": "760357",
+      "timestamp_displayed": "2026-11-25 10:15 AM MST",
+      "source": "owner-provided screenshot; original mailbox body not yet retrieved",
+      "statements": [
+        "SimpleMDM and other Apple device management platforms are intended for organizationally owned devices, not personal devices.",
+        "Many features will not function on unsupervised devices.",
+        "For VPN software-specific questions, contact the VPN vendor."
+      ],
+      "assessment": "personal-device suitability unconfirmed/high risk; not proof of technical impossibility; exact DDM Always-On IKEv2 + credential asset support unanswered"
+    }
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -87,5 +99,8 @@
   "last_mailbox_check": "2026-11-25T19:21:51+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
-  "guardian_status": "NOT_RUN"
+  "guardian_status": "NOT_RUN",
+  "blockers": [
+    "Resolve SimpleMDM personal-device suitability warning and verify exact unsupervised iOS 27 DDM Always-On IKEv2 + credential-asset workflow on spare device"
+  ]
 }
