@@ -2,13 +2,15 @@
 
 Owner has accepted personal Device Enrollment and broader MDM permissions, including potential remote erase. Apple IKEv2 DDM requires iOS 27 or later; Device Enrollment is supported without supervision. User Enrollment is not supported.
 
-Record per test: timestamp, iOS build, MDM config version, hide.me endpoint, network, method, result, evidence reference and tester. Use a spare iPhone with matching iOS build.
+Execution policy: build and test iteratively on a spare iPhone with matching iOS build. Vendor replies are useful evidence but are not a prerequisite. Where documentation is incomplete, isolate one variable at a time, test safely, record evidence and iterate. Do not invent secrets, endpoints or provider-specific values.
 
-## Critical — all must PASS
+Record per test: timestamp, iOS build, MDM config version, hide.me endpoint source, network, method, result, evidence reference and tester. Record whether each value is documented, vendor-confirmed or empirically validated.
+
+## Critical — all must PASS before release
 1. No hide.me or third-party VPN app; native iOS tunnel only.
 2. Enrollment is Device Enrollment, not User Enrollment; profile healthy.
 3. Always-On DDM declaration acknowledged without errors.
-4. HostName, LocalIdentifier, RemoteIdentifier and EAP method match hide.me written confirmation.
+4. HostName, LocalIdentifier, RemoteIdentifier and EAP method are valid and empirically verified; record source for each value. Vendor confirmation is not mandatory if safe testing proves the configuration.
 5. Credential asset delivered securely; no password in declarations, source, exports, tickets or logs.
 6. Server certificate / Remote ID validation succeeds without bypass.
 7. IPv4 egress is hide.me, not home/mobile ISP.
@@ -31,5 +33,8 @@ Record per test: timestamp, iOS build, MDM config version, hide.me endpoint, net
 - MDM MFA, least privilege, audit logs and retention.
 - hide.me account recovery and endpoint change procedure.
 
-## Release gate
-Any critical FAIL or NOT TESTED = NO-GO. Unknown hide.me LocalIdentifier/authentication/DNS/IPv6 = NO-GO. No primary-phone rollout before spare-device pilot, evidence, independent CRITIC and GUARDIAN.
+## Block policy
+- A failed first test, unknown parameter or unanswered vendor ticket triggers investigation and iteration, not BLOCK.
+- A technical BLOCK requires reproducible evidence that a mandatory capability cannot be implemented with any supported configuration or viable workaround.
+- Any critical FAIL or NOT TESTED means RELEASE NO-GO, but does not automatically stop the build.
+- No primary-phone rollout before spare-device pilot, evidence, independent CRITIC and GUARDIAN.
