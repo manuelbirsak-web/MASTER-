@@ -285,9 +285,13 @@ class PoliteCrawler:
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
             title = parser.title()[:500]
-            media_candidates = parser.media_candidates
-            for item in media_candidates:
-                item["url"] = urllib.parse.urljoin(final_url, item["url"])
+            media_candidates = []
+            for item in parser.media_candidates:
+                candidate_url = urllib.parse.urljoin(final_url, item["url"])
+                parsed_media = urllib.parse.urlsplit(candidate_url)
+                if parsed_media.scheme == "https" and parsed_media.hostname and not parsed_media.username and not parsed_media.password:
+                    item["url"] = candidate_url
+                    media_candidates.append(item)
             if parser.canonical_href:
                 candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
                 parsed_canonical = urllib.parse.urlsplit(candidate)
