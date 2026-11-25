@@ -55,6 +55,13 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
     const { model, set } = parseModelSet(label);
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
+    const postIdFromElement = (post.attr("id") || "").match(/post_(\\d+)/)?.[1];
+    let postIdFromLink = "";
+    try {
+      const parsedPostLink = new URL(postLink, pageUrl);
+      postIdFromLink = parsedPostLink.searchParams.get("p") || parsedPostLink.hash.match(/post(\\d+)/)?.[1] || "";
+    } catch { /* sourcePost already falls back to the page URL */ }
+    const postId = postIdFromElement || postIdFromLink || "";
 
     body.find("a[href]").each((__, anchor) => {
       const image = $(anchor).find("img").first();
@@ -78,7 +85,7 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
         model, set,
         label: label || "Unclassified image",
         thumbnailUrl, originalUrl,
-        sourcePage: pageNumber, sourcePost, sourcePageUrl: pageUrl,
+        sourcePage: pageNumber, sourcePost, sourcePageUrl: pageUrl, postId,
         sourceHost: new URL(originalUrl).hostname.toLowerCase(),
         extractionStatus: model && set ? "parsed" : "needs-review"
       });
