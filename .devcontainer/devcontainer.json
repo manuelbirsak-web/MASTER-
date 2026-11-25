@@ -1,0 +1,14 @@
+{
+  "name": "TokyoDoll Gallery (private Codespace)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "TokyoDoll Gallery",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "cd 08_BUILD/tokyodoll-gallery && npm install && npm test && npm run build",
+  "postAttachCommand": "cd 08_BUILD/tokyodoll-gallery && (npm run dev -- --host 0.0.0.0 > /tmp/tokyodoll-vite.log 2>&1 &)"
+}
