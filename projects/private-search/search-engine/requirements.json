@@ -208,6 +208,17 @@
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/ingest_crawl_results.py"
       ]
+    },
+    {
+      "id": "SE-026",
+      "requirement": "Provide a first-party image search category using only MIME-verified indexed image assets; external image previews must be clearly marked unverified and source pages kept separate.",
+      "priority": "high",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/media_probe.py",
+        "projects/private-search/search-engine/scripts/federated_search.py",
+        "projects/private-search/search-engine/web/app.js"
+      ]
     }
   ]
 }
