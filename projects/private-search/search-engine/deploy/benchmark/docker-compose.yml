@@ -28,6 +28,19 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  tika:
+    image: apache/tika:4.2.0
+    ports:
+      - "127.0.0.1:9998:9998"
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   opensearch-data:
   solr-data:
