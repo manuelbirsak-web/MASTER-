@@ -4,6 +4,8 @@
 
 We intend to use hide.me on a personally owned iPhone through Apple's built-in IKEv2/IPsec client, configured by Apple DDM Always-On via SimpleMDM. No hide.me app or other VPN client will be installed.
 
+Please confirm specifically for **native Apple IKEv2** (not SSTP Connect, OpenVPN or a third-party client). Your separate SSTP Connect instructions mention EAP-MSCHAPv2 and a username format; we will not assume those settings apply to IKEv2.
+
 Please confirm:
 1. Does current native iOS IKEv2 use EAP-MSCHAPv2?
 2. Exact VPN username format: hide.me username, account name, email or other?
