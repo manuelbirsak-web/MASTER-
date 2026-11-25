@@ -28,7 +28,7 @@ from pathlib import Path
 from tika_client import parse_bytes, validate_tika_url
 
 
-USER_AGENT = "PrivateSearchResearchBot/0.1 (+contact: operator-config-required)"
+USER_AGENT = "PrivateSearchResearchBot/0.1"
 DEFAULT_MAX_BYTES = 2 * 1024 * 1024
 DEFAULT_DELAY = 2.0
 ALLOWED_TYPES = {"text/html", "text/plain", "application/pdf"}
@@ -141,7 +141,8 @@ def load_approved_domains(registry_path: str) -> set[str]:
         for row in csv.DictReader(handle):
             if row.get("permission_status", "").strip().lower() != "approved":
                 continue
-            if not row.get("reviewed_at", "").strip() or not row.get("terms_url", "").strip():
+            required_policy_fields = ("reviewed_at", "terms_url", "robots_url", "opt_out_contact")
+            if any(not row.get(field, "").strip() for field in required_policy_fields):
                 continue
             domain = row.get("domain", "").strip().lower().rstrip(".")
             if domain:
@@ -150,7 +151,11 @@ def load_approved_domains(registry_path: str) -> set[str]:
 
 
 class PoliteCrawler:
-    def __init__(self, domains: set[str], delay: float, max_bytes: int, timeout: float, tika_url: str | None = None):
+    def __init__(self, domains: set[str], delay: float, max_bytes: int, timeout: float,
+                 contact: str, tika_url: str | None = None):
+        if "@" not in contact and not contact.startswith("https://"):
+            raise ValueError("crawler contact must be an email address or HTTPS URL")
+        self.user_agent = f"{USER_AGENT} (+{contact})"
         self.domains = domains
         self.delay = delay
         self.max_bytes = max_bytes
@@ -172,7 +177,7 @@ class PoliteCrawler:
         host = urllib.parse.urlsplit(url).hostname or ""
         self._host_delay(host)
         request = urllib.request.Request(url, headers={
-            "User-Agent": USER_AGENT,
+            "User-Agent": self.user_agent,
             "Accept": "text/html,text/plain,application/pdf;q=0.8",
             "Accept-Encoding": "identity",
         })
@@ -216,7 +221,7 @@ class PoliteCrawler:
     def crawl_one(self, url: str) -> dict:
         url = validate_url(url, self.domains)
         robots = self._robots_for(url)
-        if not robots.can_fetch(USER_AGENT, url):
+        if not robots.can_fetch(self.user_agent, url):
             return {"url": url, "status": "SKIPPED_ROBOTS"}
         body, content_type, final_url, status = self._fetch(url)
         text = ""
@@ -269,6 +274,7 @@ def main() -> int:
     parser.add_argument("--delay", type=float, default=DEFAULT_DELAY)
     parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     parser.add_argument("--timeout", type=float, default=10.0)
+    parser.add_argument("--contact", required=True, help="Operator contact email or HTTPS page included in the crawler User-Agent.")
     parser.add_argument("--tika-url", default=None, help="Optional loopback-only Apache Tika endpoint for PDF extraction.")
     args = parser.parse_args()
     if args.delay < 1.0 or args.max_bytes < 1024 or args.timeout <= 0:
@@ -279,7 +285,7 @@ def main() -> int:
         parser.error(f"cannot read source registry: {type(exc).__name__}")
     if not domains:
         parser.error("registry has no reviewed, approved domains with terms_url")
-    crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout, args.tika_url)
+    crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout, args.contact, args.tika_url)
     results = []
     for url in args.url:
         try:
