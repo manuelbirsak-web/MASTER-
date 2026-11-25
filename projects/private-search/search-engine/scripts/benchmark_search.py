@@ -84,7 +84,7 @@ def search_solr(base_url: str, core: str, query: str, rows: int, timeout: float)
     params = urllib.parse.urlencode({
         "q": _escape_query(query),
         "defType": "edismax",
-        "qf": "title^3 body",
+        "qf": "title_t^3 body_t",
         "fl": "id",
         "rows": str(rows),
         "wt": "json",
