@@ -25,7 +25,7 @@ def probe_candidates(records: list[dict], crawler: PoliteCrawler) -> list[dict]:
                 result["candidate_source"] = candidate.get("source")
                 result["candidate_classification"] = candidate.get("classification", "preview_or_candidate")
                 output.append(result)
-            except CrawlError as exc:
+            except (CrawlError, ValueError) as exc:
                 output.append({
                     "url": url,
                     "source_page": page_url,
