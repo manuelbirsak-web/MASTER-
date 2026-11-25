@@ -121,3 +121,11 @@ Status: PROPOSED / BENCHMARK REQUIRED
 - https://tika.apache.org/docs/4.2.x/using-tika/docker.html
 
 **Status:** Compose service and client committed; no container or parser integration test has been executed.
+
+## ADR-010 — External provider query forwarding is opt-in
+
+**Decision:** The federated search CLI queries the first-party local index by default. SearXNG/external provider forwarding is disabled unless the caller explicitly passes `--include-external`.
+
+**Rationale:** A self-hosted metasearch service can protect the user's IP from downstream providers, but the search terms still leave the user's infrastructure and are subject to each provider's own processing and retention policies. That disclosure must not be implicit.
+
+**Status:** Default and CLI opt-in implemented; unit tests committed; runtime test not executed.
