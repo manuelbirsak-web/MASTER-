@@ -22,6 +22,10 @@ class SearchApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_payload(b'{"query":"web","include_external":"yes"}')
 
+    def test_json_body_must_be_an_object(self):
+        with self.assertRaises(ValueError):
+            parse_payload(b'["web"]')
+
 
 def json_bytes(query):
     import json
