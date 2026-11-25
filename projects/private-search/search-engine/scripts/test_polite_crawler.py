@@ -59,6 +59,16 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org/", {"example.org"})
 
+    def test_html_extractor_collects_unverified_media_candidates(self):
+        parser = TextExtractor()
+        parser.feed("<meta property='og:image' content='/preview.jpg'><img src='/small.jpg' srcset='/small.jpg 320w, /large.jpg 1280w' width='320' alt='Example'>")
+        urls = [item["url"] for item in parser.media_candidates]
+        self.assertIn("/preview.jpg", urls)
+        self.assertIn("/small.jpg", urls)
+        self.assertIn("/large.jpg", urls)
+        self.assertTrue(all(item["verification_status"] == "UNVERIFIED" for item in parser.media_candidates))
+        self.assertTrue(all(item["classification"] == "preview_or_candidate" for item in parser.media_candidates))
+
     def test_html_extractor_omits_script_and_style(self):
         parser = TextExtractor()
         parser.feed("<title>Page title</title><link rel='canonical' href='/canonical'><h1>Title</h1><script>secret()</script><p>Hello</p><style>x{}</style>")
