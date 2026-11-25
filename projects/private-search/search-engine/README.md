@@ -1,0 +1,57 @@
+# PRIVATE SEARCH — Search Engine
+
+Status: DISCOVERY / SPECIFICATION BASELINE · 25 Nov 2026  
+Workstream branch: `private-search/search-engine-v1`
+
+This is a separate workstream from the existing iPhone VPN / hide.me / SimpleMDM implementation. The existing `projects/private-search/ios-vpn/` files and checkpoints are preserved unchanged.
+
+## Objective
+
+Build a self-hostable, privacy-first search platform that combines:
+1. metasearch across independent external search providers;
+2. an independently operated crawler and source-discovery pipeline;
+3. a first-party searchable index;
+4. specialized discovery for web pages, forums, images, video and documents;
+5. source provenance, canonical URLs, deduplication and quality/ranking controls.
+
+The goal is not to reimplement every mature component. Reuse proven open-source components where they satisfy requirements; build the missing integration, indexing, media-resolution, ranking and user-experience layers.
+
+## Initial architecture hypothesis
+
+- **SearXNG** — metasearch/router and initial user-facing search backend.
+- **Apache Nutch 1.x** — candidate crawler; confirm current compatibility, operational fit and plugin ecosystem before adoption.
+- **OpenSearch or Apache Solr** — candidate first-party index. Select one only after a reproducible benchmark; do not operate both by default.
+- **Apache Tika / dedicated parsers** — candidate document and metadata extraction.
+- **Custom source registry, discovery, media resolver and ranking layer** — first-party capabilities.
+
+Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external discovery/data sources. Their commercial terms, data-use rights, rate limits, storage rights and technical integration must be verified before production use.
+
+## Non-negotiable principles
+
+- Privacy by design; no user profiling or unnecessary query retention.
+- Self-hostable core and provider-independent orchestration.
+- External results and first-party indexed results remain distinguishable.
+- Preserve original source URL, canonical URL, fetch time and provenance for every indexed item.
+- No claim that a thumbnail is an original/full-resolution asset without verification.
+- Respect applicable law, site terms, robots directives and technical access controls; no authentication bypass or access-control circumvention.
+- Secrets never enter source control, logs, screenshots or test fixtures.
+- Provider failure must degrade gracefully and must not silently erase other result sources.
+- No paid API, hosting, domain, or infrastructure commitment without explicit approval.
+- Build-first: unknowns and failed first attempts trigger investigation and iteration, not automatic technical BLOCK.
+- Production release requires evidence for every mandatory requirement plus independent CRITIC and GUARDIAN.
+
+## Current execution status
+
+- Dedicated branch created from the existing PRIVATE SEARCH workstream branch.
+- No changes made to the existing iOS VPN files.
+- No software deployed, no crawler run, no paid API activated, and no infrastructure provisioned.
+- Architecture is a hypothesis pending benchmark and compatibility tests.
+- Release status: NOT RELEASED.
+
+## Work products
+
+- `specification.md` — requirement baseline and acceptance criteria.
+- `architecture-decision-record.md` — component choices and decision gates.
+- `benchmark-plan.md` — reproducible comparison and test corpus.
+- `requirements.json` — machine-readable requirement register.
+- `run-ledger.json` — durable checkpoint and next actions.
