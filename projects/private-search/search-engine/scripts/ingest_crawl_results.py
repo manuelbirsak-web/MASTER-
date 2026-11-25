@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Ingest crawler JSONL records into a first-party OpenSearch index."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import ipaddress
+import json
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+
+MAX_BULK_BYTES = 10 * 1024 * 1024
+
+
+def approved_source_ids(registry_path: str) -> dict[str, str]:
+    approved = {}
+    with Path(registry_path).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("permission_status", "").strip().lower() != "approved":
+                continue
+            if any(not row.get(field, "").strip() for field in ("reviewed_at", "terms_url", "robots_url", "opt_out_contact")):
+                continue
+            domain = row.get("domain", "").strip().lower().rstrip(".")
+            terms = urllib.parse.urlsplit(row.get("terms_url", "").strip())
+            robots = urllib.parse.urlsplit(row.get("robots_url", "").strip())
+            if not domain or terms.scheme != "https" or terms.hostname != domain:
+                continue
+            if robots.scheme != "https" or robots.hostname != domain or robots.path != "/robots.txt":
+                continue
+            if robots.username or robots.password or robots.query or robots.fragment:
+                continue
+            approved[domain] = row.get("source_id", "").strip() or domain
+    return approved
+
+
+def validate_endpoint(value: str) -> str:
+    parsed = urllib.parse.urlsplit(value)
+    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("OpenSearch endpoint must be local loopback HTTP")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("endpoint cannot contain credentials, query or fragment")
+    if parsed.port not in (None, 9200):
+        raise ValueError("only the local OpenSearch port 9200 is allowed")
+    return value.rstrip("/")
+
+
+def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
+    if record.get("status") != 200 or not record.get("url"):
+        return None
+    original_url = record["url"]
+    parsed = urllib.parse.urlsplit(original_url)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or host not in source_ids:
+        return None
+    if record.get("content_type") not in {"text/html", "text/plain", "application/pdf"}:
+        return None
+    digest = record.get("sha256") or hashlib.sha256(original_url.encode()).hexdigest()
+    return {
+        "id": hashlib.sha256((original_url + digest).encode()).hexdigest(),
+        "title": str(record.get("title") or "")[:500],
+        "body": str(record.get("text") or "")[:200000],
+        "url": original_url,
+        "canonical_url": record.get("canonical_url") or record.get("final_url") or original_url,
+        "source_id": source_ids[host],
+        "content_type": record["content_type"],
+        "fetched_at": record.get("fetched_at"),
+        "content_hash": digest,
+        "provenance": record.get("provenance", "crawler"),
+        "media_candidates": record.get("media_candidates", [])
+    }
+
+
+def request(url: str, method: str, body: bytes | None = None, content_type: str = "application/json") -> tuple[int, str]:
+    headers = {"Accept": "application/json"}
+    if body is not None:
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=15) as response:
+        return response.status, response.read().decode("utf-8", errors="replace")
+
+
+def ingest(base_url: str, index: str, docs: list[dict]) -> int:
+    if not docs:
+        return 0
+    root = base_url + "/" + urllib.parse.quote(index)
+    mapping = {
+        "mappings": {"properties": {
+            "id": {"type": "keyword"},
+            "title": {"type": "text"},
+            "body": {"type": "text"},
+            "url": {"type": "keyword", "index": False},
+            "canonical_url": {"type": "keyword", "index": False},
+            "source_id": {"type": "keyword"},
+            "content_type": {"type": "keyword"},
+            "fetched_at": {"type": "date"},
+            "content_hash": {"type": "keyword"},
+            "provenance": {"type": "keyword"},
+            "media_candidates": {"type": "nested", "properties": {
+                "url": {"type": "keyword", "index": False},
+                "source": {"type": "keyword"},
+                "declared_width": {"type": "keyword"},
+                "declared_height": {"type": "keyword"},
+                "alt": {"type": "text"},
+                "verification_status": {"type": "keyword"},
+                "classification": {"type": "keyword"}
+            }}
+        }}
+    }
+    status, body = request(root, "PUT", json.dumps(mapping).encode())
+    if status not in (200, 201):
+        try:
+            error_type = json.loads(body).get("error", {}).get("type", "")
+        except ValueError:
+            error_type = ""
+        if not (status == 400 and error_type == "resource_already_exists_exception"):
+            raise RuntimeError(f"index setup failed: HTTP {status}")
+    lines = []
+    for doc in docs:
+        lines.extend((json.dumps({"index": {"_index": index, "_id": doc["id"]}}), json.dumps(doc, ensure_ascii=False)))
+    payload = ("\n".join(lines) + "\n").encode("utf-8")
+    if len(payload) > MAX_BULK_BYTES:
+        raise ValueError("bulk payload exceeds 10 MiB; split the input file into smaller batches")
+    status, body = request(base_url + "/_bulk", "POST", payload, "application/x-ndjson")
+    if status not in (200, 201):
+        raise RuntimeError(f"bulk ingestion failed: HTTP {status}")
+    result = json.loads(body)
+    if result.get("errors"):
+        raise RuntimeError("OpenSearch reported bulk item errors")
+    request(root + "/_refresh", "POST", b"{}")
+    return len(docs)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, help="Crawler JSONL output.")
+    parser.add_argument("--registry", required=True, help="Reviewed source registry.")
+    parser.add_argument("--base-url", default="http://127.0.0.1:9200")
+    parser.add_argument("--index", default="private-search-content")
+    args = parser.parse_args()
+    try:
+        base_url = validate_endpoint(args.base_url)
+        source_ids = approved_source_ids(args.registry)
+        if not source_ids:
+            raise ValueError("no reviewed, approved source registry entries")
+        records = [json.loads(line) for line in Path(args.input).read_text(encoding="utf-8").splitlines() if line.strip()]
+        docs = [doc for record in records if (doc := build_document(record, source_ids))]
+        count = ingest(base_url, args.index, docs)
+    except (OSError, ValueError, RuntimeError, urllib.error.URLError) as exc:
+        print(json.dumps({"status": "ERROR", "error_type": type(exc).__name__}))
+        return 2
+    print(json.dumps({"status": "PASS", "indexed": count, "skipped": len(records) - count}))
+    return 0
+
+
+if __name__ == "__main__":
+    import urllib.error
+    import sys
+    sys.exit(main())
