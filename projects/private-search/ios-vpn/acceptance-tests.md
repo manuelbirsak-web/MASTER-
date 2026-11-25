@@ -1,8 +1,10 @@
 # Acceptance tests — PRIVATE SEARCH iPhone / hide.me / SimpleMDM
 
+Pilot device designated by owner: iPhone 15 Pro, currently observed on iOS 26.5.2. Owner explicitly authorized use of this device for the temporary SimpleMDM Device Enrollment pilot, including the previously disclosed MDM permission and remote-erase implications. Enrollment has NOT been performed. Before enrollment, create and verify a current backup, update to iOS 27 or later, and verify recovery/account access. Primary production target remains the iPhone 17 Pro on iOS 27.2.1 and must not be enrolled before all pilot gates pass.
+
 Owner has accepted personal Device Enrollment and broader MDM permissions, including potential remote erase. Apple IKEv2 DDM requires iOS 27 or later; Device Enrollment is supported without supervision. User Enrollment is not supported.
 
-Execution policy: build and test iteratively on a spare iPhone with matching iOS build. Vendor replies are useful evidence but are not a prerequisite. Where documentation is incomplete, isolate one variable at a time, test safely, record evidence and iterate. Do not invent secrets, endpoints or provider-specific values.
+Execution policy: build and test iteratively on the designated spare iPhone. Vendor replies are useful evidence but are not a prerequisite. Where documentation is incomplete, isolate one variable at a time, test safely, record evidence and iterate. Do not invent secrets, endpoints or provider-specific values.
 
 Record per test: timestamp, iOS build, MDM config version, hide.me endpoint source, network, method, result, evidence reference and tester. Record whether each value is documented, vendor-confirmed or empirically validated.
 
