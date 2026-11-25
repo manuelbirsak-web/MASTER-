@@ -6,7 +6,7 @@ const pageUrl = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/
 const html = `<!doctype html><html><head><title>Tokyo Doll my collection - Page 38</title></head><body>
 <a href="https://ads.example/ad.jpg"><img src="https://ads.example/ad-thumb.jpg"></a>
 <ul><li class="postbitlegacy postbitim postcontainer old" id="post_124001194">
-<h2 class="title icon">TokyoDoll Beghe B - Set 030A - x150</h2>
+<h2 class="title icon">TokyoDoll Beghe B - Set 030A - x150</h2>\n<a href="https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection?p=124001194#post124001194">post</a>
 <blockquote class="postcontent restore">
 <a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a>
 <a href="https://imx.to/i/2p9oi5"><img src="https://image.imx.to/u/t/viewer-thumb.jpg"></a>
