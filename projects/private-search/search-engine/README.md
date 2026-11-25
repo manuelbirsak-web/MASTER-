@@ -91,9 +91,9 @@ cd projects/private-search/search-engine
    ```
 4. Run the targeted crawler only after a source has been reviewed and marked `approved` in `source-registry-template.csv`. The registry must include a `terms_url` and `reviewed_at` value. The crawler is explicit-seed only, checks robots.txt, enforces per-host delay, and rejects non-public IP resolutions and cross-domain redirects:
    ```bash
-   python scripts/polite_crawler.py --registry source-registry-template.csv --url https://approved.example.org/ --output crawl-results.jsonl
+   python scripts/polite_crawler.py --registry source-registry-template.csv --url https://approved.example.org/ --tika-url http://127.0.0.1:9998 --output crawl-results.jsonl
    ```
-   Replace the example URL with a seed on a reviewed, approved registry domain. Do not mark a source approved without reviewing its terms and acquisition permissions. PDFs are fetched with provenance but not yet text-parsed.
+   Replace the example URL with a seed on a reviewed, approved registry domain. Do not mark a source approved without reviewing its terms and acquisition permissions. PDFs are parsed through the loopback-only Apache Tika service when `--tika-url` is supplied; otherwise they are marked as fetched but unparsed.
 5. Run unit tests:
    ```bash
    python -m unittest discover -s scripts -p 'test_*.py' -v
