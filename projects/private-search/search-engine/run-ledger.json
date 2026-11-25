@@ -195,8 +195,8 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest UI, API, federation, crawler, media probe, ingestion, parser, tests, CI and Compose files fetched for static inspection.",
-    "json_files": "PASS — requirements, query corpus, document corpus and run-ledger parsed successfully before latest ledger update; re-parse final revision pending.",
+    "repository_files": "PASS — latest browser UI, API, federated search, crawler, media probe, ingestion, Tika client, benchmark scripts, CI workflow and Compose definitions fetched and statically inspected.",
+    "json_files": "PASS — requirements.json (26 requirements), benchmark/queries.json, benchmark/corpus.json and run-ledger.json parsed successfully from the current branch.",
     "source_review": "PARTIAL — code inspection only; tests not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
