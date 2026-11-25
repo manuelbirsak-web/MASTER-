@@ -1,29 +1,33 @@
-# Support submission checklist — PRIVATE SEARCH v4.2
+# Support submission checklist — PRIVATE SEARCH v4.3
 
-## Current state
-Both public support forms were inspected using a clean browser session. Neither request was submitted. No vendor ticket IDs, replies, or support commitments exist.
+## Submission log — 2026-11-25
 
-## hide.me
-- URL: https://hide.me/en/help/
-- Category: Technical
-- Required: account email address and problem description
-- Login: not required during form inspection
-- Request body: use `provider-request.md`
-- Do not include VPN password, account password, or any other secret.
-
-## SimpleMDM
+### SimpleMDM
+- Status: SUBMITTED
 - URL: https://simplemdm.pdq.com/hc/en-us/requests/new
 - Product: SimpleMDM
 - Team: Technical
-- Required: full name, email, subject, description
-- Login: not required during form inspection
-- Request body: use `mdm-request.md`
-- Do not include VPN password, API key, tenant secrets, or device identifiers.
+- Ticket number: **760357**
+- Subject: Technical confirmation required: iOS 27 Always-On IKEv2 DDM with credential assets
+- Confirmation: page displayed "Nice. Ticket submitted!"
+- Contact address: supplied by project owner; intentionally not duplicated in source control.
+- Scope: exact Always-On DDM + embedded IKEv2 support, credential asset delivery/security, dependency ordering, error/status evidence, destructive-action controls, pilot/recovery, and official support status.
+- Secrets: no VPN password, API key, tenant secret, or device identifier included.
 
-## Authorization and missing input
-Before submission, obtain the account email address to use for both requests. Project continuation and acceptance of MDM enrollment risk do not establish the email address or authorize disclosure of personal contact details to external support providers.
+### hide.me
+- Status: BLOCKED — HUMAN CAPTCHA REQUIRED
+- URL: https://hide.me/en/help/
+- Category: Technical
+- Form fields were populated with the project owner's supplied contact address and the native iOS IKEv2/DDM technical questionnaire.
+- Submission attempt returned: "Security verification failed. Please try again."
+- No ticket/reference ID was generated. The request is NOT submitted.
+- The active browser session was left available for the owner to complete the Google reCAPTCHA manually. Do not attempt to bypass the challenge.
+- Secrets: no VPN password or other account secret included.
 
-## Submission evidence required
+## Authorization
+The project owner explicitly authorized both support submissions using the supplied email address. SimpleMDM submission completed. hide.me submission still requires the owner's human completion of the security verification.
+
+## Evidence and follow-up
 For each provider, record:
 - submission timestamp
 - ticket/reference ID
@@ -32,4 +36,4 @@ For each provider, record:
 - full technical response and date
 - follow-up questions and disposition
 
-Until this evidence exists, both vendor confirmations remain OPEN and release remains BLOCKED.
+Until hide.me is submitted and both technical confirmations are received and validated, release remains BLOCKED.
