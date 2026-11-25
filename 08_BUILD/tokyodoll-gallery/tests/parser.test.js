@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseThreadPage, detectChallenge, parseModelSetForTest } from "../crawler/parser.js";
+import { parseThreadPage, detectChallenge, parseModelSetForTest, threadPageUrl } from "../crawler/parser.js";
 
 const page38Fixture = `
 <!doctype html><html><head><title>Tokyo Doll my collection - Page 38</title></head><body>
@@ -16,8 +16,12 @@ const page38Fixture = `
 </ul>
 </body></html>`;
 
+test("thread pagination uses the page query parameter", () => {
+  assert.equal(threadPageUrl(38), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
+});
+
 test("page 38 fixture extracts distinct thumbnail and original URLs", () => {
-  const result = parseThreadPage(page38Fixture, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/page38");
+  const result = parseThreadPage(page38Fixture, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg");
   assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
@@ -25,7 +29,7 @@ test("page 38 fixture extracts distinct thumbnail and original URLs", () => {
 });
 
 test("page 38 fixture identifies model Beghe B and set 030A", () => {
-  const result = parseThreadPage(page38Fixture, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/page38");
+  const result = parseThreadPage(page38Fixture, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
   assert.equal(result.items[0].model, "Beghe B");
   assert.equal(result.items[0].set, "030A");
 });
