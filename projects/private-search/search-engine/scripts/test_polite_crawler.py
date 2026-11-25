@@ -43,6 +43,7 @@ class CrawlerPolicyTests(unittest.TestCase):
             "ok,example.org,https://example.org/terms,https://example.org/robots.txt,approved,2026-11-25,mailto:ops@example.org\n"
             "pending,pending.test,https://pending.test/terms,https://pending.test/robots.txt,pending,,mailto:ops@example.org\n"
             "unreviewed,unreviewed.test,https://unreviewed.test/terms,https://unreviewed.test/robots.txt,approved,,mailto:ops@example.org\n"
+            "wrongrobots,wrongrobots.test,https://wrongrobots.test/terms,https://other.test/robots.txt,approved,2026-11-25,mailto:ops@example.org\n"
         )
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder) / "registry.csv"
