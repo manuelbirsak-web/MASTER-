@@ -3,7 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 
-from polite_crawler import CrawlError, TextExtractor, load_approved_domains, validate_url
+from polite_crawler import CrawlError, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url
 
 
 class CrawlerPolicyTests(unittest.TestCase):
@@ -62,12 +62,14 @@ class CrawlerPolicyTests(unittest.TestCase):
     def test_html_extractor_collects_unverified_media_candidates(self):
         parser = TextExtractor()
         parser.feed("<meta property='og:image' content='/preview.jpg'><meta property='og:image' content='javascript:alert(1)'><img src='/small.jpg' srcset='/small.jpg 320w, /large.jpg 1280w' width='320' alt='Example'>")
-        urls = [item["url"] for item in parser.media_candidates]
-        self.assertIn("/preview.jpg", urls)
-        self.assertIn("/small.jpg", urls)
-        self.assertIn("/large.jpg", urls)
-        self.assertTrue(all(item["verification_status"] == "UNVERIFIED" for item in parser.media_candidates))
-        self.assertTrue(all(item["classification"] == "preview_or_candidate" for item in parser.media_candidates))
+        normalized = normalize_media_candidates(parser.media_candidates, "https://example.org/page")
+        urls = [item["url"] for item in normalized]
+        self.assertIn("https://example.org/preview.jpg", urls)
+        self.assertIn("https://example.org/small.jpg", urls)
+        self.assertIn("https://example.org/large.jpg", urls)
+        self.assertNotIn("javascript:alert(1)", urls)
+        self.assertTrue(all(item["verification_status"] == "UNVERIFIED" for item in normalized))
+        self.assertTrue(all(item["classification"] == "preview_or_candidate" for item in normalized))
 
     def test_html_extractor_omits_script_and_style(self):
         parser = TextExtractor()
