@@ -6,14 +6,14 @@
       "ProtocolType": "IKEv2",
       "Interfaces": ["Cellular", "WiFi"],
       "IKEV2": {
-        "HostName": "REPLACE_WITH_HIDE_ME_MEMBER_AREA_SERVER_FQDN",
-        "LocalIdentifier": "BLOCKED_UNTIL_HIDE_ME_CONFIRMS_LOCAL_IDENTIFIER",
+        "HostName": "TEST_VARIABLE_HIDE_ME_MEMBER_AREA_SERVER_FQDN",
+        "LocalIdentifier": "TEST_VARIABLE_IKEV2_CLIENT_IDENTIFIER",
         "RemoteIdentifier": "hide.me",
         "Authentication": {
           "Method": "None",
           "ExtendedAuth": {
             "Enabled": true,
-            "CredentialsAssetReference": "REPLACE_WITH_MDM_CREDENTIAL_ASSET_IDENTIFIER"
+            "CredentialsAssetReference": "TEST_VARIABLE_MDM_CREDENTIAL_ASSET_UUID"
           }
         },
         "NetworkRouting": {
