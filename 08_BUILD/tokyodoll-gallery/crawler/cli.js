@@ -126,6 +126,13 @@ for (let page = start; page <= end; page++) {
       existing.duplicateSourcePages = [...new Set([...(existing.duplicateSourcePages || [existing.sourcePage]), page])].sort((a,b) => a-b);
       if ((!existing.model || !existing.set) && item.model && item.set) {
         Object.assign(existing, { model: item.model, set: item.set, label: item.label, extractionStatus: "parsed" });
+      } else if (item.model && item.set && (existing.model !== item.model || existing.set !== item.set)) {
+        existing.metadataConflict = true;
+        existing.metadataConflicts = existing.metadataConflicts || [];
+        const conflict = { sourcePage: page, sourcePost: item.sourcePost, model: item.model, set: item.set };
+        if (!existing.metadataConflicts.some(x => x.sourcePage === conflict.sourcePage && x.model === conflict.model && x.set === conflict.set)) {
+          existing.metadataConflicts.push(conflict);
+        }
       }
     }
   }
