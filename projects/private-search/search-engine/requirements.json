@@ -1,0 +1,117 @@
+{
+  "project": "PRIVATE SEARCH — Search Engine",
+  "revision": "0.1.0",
+  "status": "DISCOVERY_SPECIFICATION_BASELINE",
+  "release_status": "NOT_RELEASED",
+  "requirements": [
+    {
+      "id": "SE-001",
+      "requirement": "Provide federated general web search across configured external providers and the first-party index.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-002",
+      "requirement": "Keep external-provider results distinguishable from first-party indexed results.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-003",
+      "requirement": "Preserve source/provider identity and original/canonical URL provenance.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-004",
+      "requirement": "Provide source categories for images, video, documents, forums and news where lawful reliable adapters exist.",
+      "priority": "high",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-005",
+      "requirement": "Separate preview/thumbnail URLs from original media URLs; label original/full-resolution only after verification.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-006",
+      "requirement": "Provide an independently operated crawler and first-party index.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-007",
+      "requirement": "Apply source-policy, robots/terms review, per-host rate limits and crawl budgets.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-008",
+      "requirement": "Protect crawler and parser against SSRF, malicious files, crawl traps and resource exhaustion.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-009",
+      "requirement": "Disable user profiling and default query-history retention; redact sensitive data from logs.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-010",
+      "requirement": "Degrade gracefully when an external provider is unavailable.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-011",
+      "requirement": "Provide reproducible benchmark evidence for relevance, coverage, latency, reliability and resource use.",
+      "priority": "high",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-012",
+      "requirement": "Support mobile and desktop search UI acceptance testing.",
+      "priority": "high",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-013",
+      "requirement": "Maintain a source registry, takedown/suppression workflow and retention policy.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": []
+    },
+    {
+      "id": "SE-014",
+      "requirement": "No paid API, hosting or public production deployment without explicit owner approval.",
+      "priority": "critical",
+      "status": "POLICY_CONTROL",
+      "evidence": [
+        "User has not authorized paid services or production deployment."
+      ]
+    },
+    {
+      "id": "SE-015",
+      "requirement": "Do not claim production release until validation, independent CRITIC, GUARDIAN and provenance gates pass.",
+      "priority": "critical",
+      "status": "POLICY_CONTROL",
+      "evidence": [
+        "MASTER repository contracts."
+      ]
+    }
+  ]
+}
