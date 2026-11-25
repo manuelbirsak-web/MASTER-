@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "13d34a14ed5f3810b1b01be1601c6fa157b36bb0",
+  "last_verified_commit": "51892e706396313df5546ecfdbcf2b1b87b02508",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -132,8 +132,8 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — fetched current branch files for static inspection",
-    "json_files": "PASS — requirements.json and benchmark fixtures parsed successfully before latest requirement updates; re-parse latest revision still required",
+    "repository_files": "PASS — latest crawler, federation, benchmark, CI and deployment files fetched for static inspection.",
+    "json_files": "PASS — latest requirements.json, benchmark/queries.json, benchmark/corpus.json and run-ledger.json fetched from the branch and parsed successfully.",
     "source_review": "PARTIAL — code inspected; no executable test suite run",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
