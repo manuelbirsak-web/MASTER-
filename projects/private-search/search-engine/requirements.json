@@ -159,6 +159,16 @@
         "projects/private-search/search-engine/scripts/tika_client.py",
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml"
       ]
+    },
+    {
+      "id": "SE-021",
+      "requirement": "Crawler must identify itself with a configurable operator contact and require source registry entries to include terms, robots review and opt-out contact metadata.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/polite_crawler.py",
+        "projects/private-search/search-engine/source-registry-template.csv"
+      ]
     }
   ]
 }
