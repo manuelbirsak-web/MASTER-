@@ -192,7 +192,7 @@ def sniff_image_type(data: bytes) -> str | None:
 
 
 def image_dimensions(data: bytes, content_type: str) -> tuple[int | None, int | None]:
-    if content_type == "image/png" and len(data) >= 24:
+    if content_type == "image/png" and len(data) >= 24 and data[12:16] == b"IHDR":
         return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
     if content_type == "image/gif" and len(data) >= 10:
         return int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
@@ -356,6 +356,9 @@ class PoliteCrawler:
         if detected_type != content_type:
             raise CrawlError("image MIME header does not match file signature")
         width, height = image_dimensions(body, detected_type)
+        if width is not None and height is not None:
+            if width <= 0 or height <= 0 or width > 50000 or height > 50000 or width * height > 100_000_000:
+                raise CrawlError("image dimensions exceed safety limits")
         return {
             "url": url,
             "final_url": final_url,
