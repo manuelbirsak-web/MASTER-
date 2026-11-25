@@ -12,8 +12,8 @@ Record per test: timestamp, iOS build, MDM config version, hide.me endpoint sour
 1. No hide.me or third-party VPN app; native iOS tunnel only.
 2. Enrollment is Device Enrollment, not User Enrollment; profile healthy.
 3. Always-On DDM declaration acknowledged without errors.
-4. HostName, LocalIdentifier, RemoteIdentifier and EAP method are valid and empirically verified; record source for each value. Vendor confirmation is not mandatory if safe testing proves the configuration.
-5. Credential asset delivered securely; no password in declarations, source, exports, tickets or logs.
+4. HostName, LocalIdentifier and RemoteIdentifier are valid and empirically verified; record source for each value. Apple DDM's EAP-only path implies EAP-MSCHAPv2 when ExtendedAuth is enabled, so prove hide.me accepts this exact method for native IKEv2 before treating the username/password path as viable. Vendor confirmation is not mandatory if safe testing proves the configuration.
+5. Credential asset delivered securely through the Apple user/password asset schema; verify HTTPS DataURL fetch, MDM device authentication, correct payload UUID reference and no password in declarations, source, exports, tickets or logs.
 6. Server certificate / Remote ID validation succeeds without bypass.
 7. IPv4 egress is hide.me, not home/mobile ISP.
 8. IPv6 is tunnelled or blocked; no ISP IPv6 leak.
