@@ -40,8 +40,21 @@ def load_opensearch(base_url: str, index: str, docs: list[dict]) -> int:
             "title": {"type": "text"},
             "body": {"type": "text"},
             "url": {"type": "keyword", "index": False},
+            "canonical_url": {"type": "keyword", "index": False},
             "source_id": {"type": "keyword"},
-            "content_type": {"type": "keyword"}
+            "content_type": {"type": "keyword"},
+            "fetched_at": {"type": "date"},
+            "content_hash": {"type": "keyword"},
+            "provenance": {"type": "keyword"},
+            "media_candidates": {"type": "nested", "properties": {
+                "url": {"type": "keyword", "index": False},
+                "source": {"type": "keyword"},
+                "declared_width": {"type": "keyword"},
+                "declared_height": {"type": "keyword"},
+                "alt": {"type": "text"},
+                "verification_status": {"type": "keyword"},
+                "classification": {"type": "keyword"}
+            }}
         }}
     }).encode())
     if status not in (200, 201):
