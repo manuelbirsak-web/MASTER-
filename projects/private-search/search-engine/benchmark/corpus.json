@@ -1,0 +1,69 @@
+{
+  "version": "0.1.0",
+  "documents": [
+    {
+      "id": "doc01",
+      "title": "Privacy-first metasearch",
+      "body": "A self-hosted metasearch service aggregates multiple search engines while avoiding user profiling.",
+      "url": "https://fixture.invalid/privacy-metasearch",
+      "source_id": "fixture-web",
+      "content_type": "text/html"
+    },
+    {
+      "id": "doc02",
+      "title": "Private search architecture",
+      "body": "Privacy by design, query minimization, no behavioral profiles and federated search.",
+      "url": "https://fixture.invalid/private-search",
+      "source_id": "fixture-docs",
+      "content_type": "text/html"
+    },
+    {
+      "id": "doc03",
+      "title": "Apache Nutch crawler",
+      "body": "Apache Nutch is an extensible web crawler with parsing and indexing plugins.",
+      "url": "https://fixture.invalid/nutch",
+      "source_id": "fixture-docs",
+      "content_type": "text/html"
+    },
+    {
+      "id": "doc04",
+      "title": "Original image resolution metadata",
+      "body": "Store preview and original image URLs separately and verify dimensions, MIME type, byte size and checksum.",
+      "url": "https://fixture.invalid/image-resolution",
+      "source_id": "fixture-media",
+      "content_type": "image/metadata"
+    },
+    {
+      "id": "doc05",
+      "title": "Polite forum crawling",
+      "body": "Forum crawlers need source policy review, robots checks, per-host rate limits and crawl budgets.",
+      "url": "https://fixture.invalid/forum-policy",
+      "source_id": "fixture-forum",
+      "content_type": "text/html"
+    },
+    {
+      "id": "doc06",
+      "title": "Search index benchmark",
+      "body": "Compare OpenSearch and Apache Solr with identical mappings, corpus, queries and resource limits.",
+      "url": "https://fixture.invalid/index-benchmark",
+      "source_id": "fixture-docs",
+      "content_type": "text/html"
+    },
+    {
+      "id": "doc07",
+      "title": "Video discovery metadata",
+      "body": "Video search results should preserve canonical source URL, title, duration, creator and thumbnail provenance.",
+      "url": "https://fixture.invalid/video-metadata",
+      "source_id": "fixture-media",
+      "content_type": "video/metadata"
+    },
+    {
+      "id": "doc08",
+      "title": "Unrelated cooking guide",
+      "body": "A recipe for vegetable soup with carrots and potatoes.",
+      "url": "https://fixture.invalid/soup",
+      "source_id": "fixture-other",
+      "content_type": "text/html"
+    }
+  ]
+}
