@@ -1,0 +1,41 @@
+# Local-only development profile. Production configuration requires a separate
+# threat model, reverse-proxy review, secrets management and release approval.
+use_default_settings:
+  engines:
+    keep_only:
+      - wikipedia
+
+general:
+  debug: false
+  instance_name: "PRIVATE SEARCH — local prototype"
+  enable_metrics: false
+
+search:
+  autocomplete: ""
+  formats:
+    - html
+    - json
+
+server:
+  # Overridden at runtime by SEARXNG_SECRET from the ignored .env file.
+  secret_key: "REPLACE_VIA_SEARXNG_SECRET_ENV"
+  bind_address: "0.0.0.0"
+  limiter: false
+  public_instance: false
+  image_proxy: true
+  method: "POST"
+  default_http_headers:
+    X-Content-Type-Options: nosniff
+    X-Download-Options: noopen
+    X-Robots-Tag: noindex, nofollow
+    Referrer-Policy: no-referrer
+
+valkey:
+  url: valkey://valkey:6379/0
+
+ui:
+  query_in_title: false
+
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0
