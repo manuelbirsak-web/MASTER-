@@ -55,6 +55,7 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `benchmark-plan.md` — reproducible comparison and test corpus.
 - `source-registry-template.csv` — source-policy register before crawling.
 - `deploy/local-dev/` — loopback-only SearXNG prototype configuration (not started).
+- `deploy/benchmark/` — pinned local OpenSearch 3.10.1 and Solr 10.1.0 comparison stack (not started).
 - `scripts/` — standard-library benchmark runner and corpus loader for OpenSearch/Solr.
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
