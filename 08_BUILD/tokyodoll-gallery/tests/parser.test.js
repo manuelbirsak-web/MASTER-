@@ -4,20 +4,24 @@ import { parseThreadPage, detectChallenge, parseModelSetForTest } from "../crawl
 
 const page38Fixture = `
 <!doctype html><html><head><title>Tokyo Doll my collection - Page 38</title></head><body>
-<div class="postcontent">
- <h3>TokyoDoll Beghe B - Set 030A - x150</h3>
- <blockquote>
-  <a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a>
-  <a href="https://imx.to/u/i/2023/01/21/3pvgv3.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv3.jpg"></a>
- </blockquote>
-</div>
+<ul>
+ <li class="postbit postbitlegacy postcontainer" id="post_124001194">
+  <h2 class="title">TokyoDoll Beghe B - Set 030A - x150</h2>
+  <a href="https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection?p=124001194#post124001194">post</a>
+  <blockquote class="postcontent restore">
+   <a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a>
+   <a href="https://imx.to/u/i/2023/01/21/3pvgv3.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv3.jpg"></a>
+  </blockquote>
+ </li>
+</ul>
 </body></html>`;
 
-test("page 38 fixture extracts a distinct thumbnail and original URL", () => {
+test("page 38 fixture extracts distinct thumbnail and original URLs", () => {
   const result = parseThreadPage(page38Fixture, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/page38");
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg");
   assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
+  assert.match(result.items[0].sourcePost, /post124001194/);
 });
 
 test("page 38 fixture identifies model Beghe B and set 030A", () => {
