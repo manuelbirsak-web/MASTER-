@@ -60,6 +60,16 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
 
+## Local browser UI
+
+Start SearXNG and OpenSearch first, then run from the project directory:
+
+```bash
+python scripts/search_api.py
+```
+
+Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser searches the first-party index by default. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
+
 ## Local benchmark smoke test
 
 The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint. Run the following commands from this project directory:
