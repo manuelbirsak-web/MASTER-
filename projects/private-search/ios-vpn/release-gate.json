@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.0",
+  "revision": "v4.10.1",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -98,7 +98,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-25T19:21:51+01:00",
+  "last_mailbox_check": "2026-11-25T20:47:39+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -117,5 +117,27 @@
     "vendor_replies_are_build_prerequisite": false,
     "no_wait_plan": "no-wait-execution-plan.md",
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
+  },
+  "mailbox_audit": {
+    "checked_at": "2026-11-25T20:47:39+01:00",
+    "latest_message_received": "2026-11-25T18:30:38Z",
+    "latest_messages_reviewed": 48,
+    "searches": [
+      "hide.me",
+      "LNGV40-EYGM9W",
+      "760357",
+      "SimpleMDM",
+      "PDQ.com",
+      "Your ticket has been updated",
+      "Vi Zzyzx",
+      "Always-On",
+      "credential assets",
+      "native Apple iOS IKEv2",
+      "Device Enrollment"
+    ],
+    "new_relevant_vendor_replies": 0,
+    "hide_me": "Previously recorded automated receipt only; reference LNGV40-EYGM9W; no new technical content",
+    "simplemdm": "No new Outlook message found for ticket 760357; prior owner-provided screenshot remains existing evidence only",
+    "action": "Audit logged; no VPN configuration change; no device enrollment; no release"
   }
 }
