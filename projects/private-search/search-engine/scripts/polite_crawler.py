@@ -179,6 +179,18 @@ class TextExtractor(HTMLParser):
         return re.sub(r"\s+", " ", " ".join(self.title_parts)).strip()
 
 
+def normalize_media_candidates(candidates: list[dict], base_url: str) -> list[dict]:
+    normalized = []
+    for item in candidates:
+        candidate_url = urllib.parse.urljoin(base_url, item.get("url", ""))
+        parsed = urllib.parse.urlsplit(candidate_url)
+        if parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password:
+            normalized_item = dict(item)
+            normalized_item["url"] = candidate_url
+            normalized.append(normalized_item)
+    return normalized
+
+
 def load_approved_domains(registry_path: str) -> set[str]:
     domains = set()
     with Path(registry_path).open(newline="", encoding="utf-8") as handle:
@@ -285,13 +297,7 @@ class PoliteCrawler:
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
             title = parser.title()[:500]
-            media_candidates = []
-            for item in parser.media_candidates:
-                candidate_url = urllib.parse.urljoin(final_url, item["url"])
-                parsed_media = urllib.parse.urlsplit(candidate_url)
-                if parsed_media.scheme == "https" and parsed_media.hostname and not parsed_media.username and not parsed_media.password:
-                    item["url"] = candidate_url
-                    media_candidates.append(item)
+            media_candidates = normalize_media_candidates(parser.media_candidates, final_url)
             if parser.canonical_href:
                 candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
                 parsed_canonical = urllib.parse.urlsplit(candidate)
