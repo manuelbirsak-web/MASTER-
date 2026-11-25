@@ -23,6 +23,7 @@ Deliver one search experience that can query external engines and a first-party 
 - No account required for basic search unless a later explicit feature requires one.
 - No advertising identifiers, cross-site tracking or user profiling.
 - Query logs disabled by default; operational logs must redact query strings, credentials and personal data unless a documented security/diagnostic need is approved.
+- External provider forwarding is disabled by default; users must explicitly opt in because external providers receive search terms and apply their own retention policies.
 - Define retention periods and access controls before production.
 - Encrypt transport; protect API keys and crawler credentials through runtime secret management.
 - Public search endpoints require abuse controls that do not become user tracking.
@@ -88,6 +89,7 @@ A release candidate must demonstrate:
 - External and first-party results are distinguishable.
 - Duplicate records are clustered or suppressed without deleting source provenance.
 - Provider timeout/failure does not prevent other providers or the local index from returning results.
+- External provider queries are sent only after an explicit user opt-in.
 - Federated results retain provider/index provenance and deduplicate canonical URLs without silently discarding provenance.
 - Search query strings and secrets are absent from default operational logs.
 - Crawler requires an explicitly reviewed/approved source-registry entry and obeys robots.txt, configured host rate limits and source-policy decisions.
