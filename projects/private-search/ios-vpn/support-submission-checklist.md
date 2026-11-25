@@ -45,3 +45,15 @@ The project owner explicitly approved sending the hide.me support request by ema
 Record every provider response with sender, timestamp, ticket/reference ID, exact technical claims, evidence links, unanswered questions, follow-up and disposition. Distinguish automated receipt from substantive engineering confirmation.
 
 Release remains BLOCKED until both vendor confirmations are received and validated, the spare-device pilot and all critical tests pass, and independent CRITIC and GUARDIAN pass.
+
+
+## Subsequent mailbox check — 2026-11-25 19:21 Europe/Amsterdam
+
+- Searched Outlook for the exact hide.me reference **LNGV40-EYGM9W**, hide.me/native Apple IKEv2/DDM Always-On VPN terms, SimpleMDM, ticket **760357**, DDM, credential assets, and PDQ.
+- Reviewed the 50 most recent Inbox messages. No new provider reply appeared after the previously recorded hide.me acknowledgement.
+- Re-fetched the hide.me acknowledgement: sender **hide.me Support <support@hide.zendesk.com>**, received **2026-11-25 17:11:05 UTC / 18:11:05 Europe/Amsterdam**, reference **LNGV40-EYGM9W**. Its content remains receipt-only: request received and under review; no technical answers.
+- SimpleMDM: no mailbox result for SimpleMDM or ticket 760357 in this check; no new technical response identified.
+- Outbound copies of the hide.me request were not counted as provider replies.
+- No new technical confirmations, ticket changes, or evidence affecting release eligibility.
+- No VPN configuration changed; no device enrollment or runtime tests performed.
+- Release remains BLOCKED; critical tests remain 0/18; CRITIC and GUARDIAN remain unrun.
