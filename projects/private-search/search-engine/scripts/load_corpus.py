@@ -44,8 +44,13 @@ def load_opensearch(base_url: str, index: str, docs: list[dict]) -> int:
             "content_type": {"type": "keyword"}
         }}
     }).encode())
-    if status not in (200, 201, 400):
-        raise RuntimeError(f"OpenSearch index setup failed: HTTP {status}")
+    if status not in (200, 201):
+        try:
+            error_type = json.loads(body).get("error", {}).get("type", "")
+        except (TypeError, ValueError):
+            error_type = ""
+        if not (status == 400 and error_type == "resource_already_exists_exception"):
+            raise RuntimeError(f"OpenSearch index setup failed: HTTP {status}")
     lines = []
     for doc in docs:
         lines.append(json.dumps({"index": {"_index": index, "_id": doc["id"]}}))
