@@ -30,7 +30,7 @@ def validate_bind_host(host: str) -> str:
     raise ValueError("search UI may bind only to a loopback address")
 
 
-def parse_payload(raw: bytes) -> tuple[str, bool]:
+def parse_payload(raw: bytes) -> tuple[str, bool, str]:
     if not raw or len(raw) > MAX_BODY:
         raise ValueError("request body must be between 1 byte and 4 KiB")
     payload = json.loads(raw.decode("utf-8"))
@@ -42,7 +42,10 @@ def parse_payload(raw: bytes) -> tuple[str, bool]:
         raise ValueError("query must contain 1–500 characters")
     if not isinstance(include_external, bool):
         raise ValueError("include_external must be a boolean")
-    return query.strip(), include_external
+    category = payload.get("category", "general")
+    if category not in {"general", "images"}:
+        raise ValueError("category must be general or images")
+    return query.strip(), include_external, category
 
 
 class SearchHandler(BaseHTTPRequestHandler):
@@ -103,7 +106,7 @@ class SearchHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > MAX_BODY:
                 raise ValueError("request body must be between 1 byte and 4 KiB")
-            query, include_external = parse_payload(self.rfile.read(length))
+            query, include_external, category = parse_payload(self.rfile.read(length))
             result = federated_search(
                 query,
                 os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"),
@@ -112,6 +115,7 @@ class SearchHandler(BaseHTTPRequestHandler):
                 limit=30,
                 timeout=5.0,
                 include_external=include_external,
+                category=category,
             )
             body = json.dumps(result, ensure_ascii=False).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
