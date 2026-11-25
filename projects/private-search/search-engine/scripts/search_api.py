@@ -108,7 +108,7 @@ class SearchHandler(BaseHTTPRequestHandler):
                 query,
                 os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"),
                 os.getenv("OPENSEARCH_URL", "http://127.0.0.1:9200"),
-                os.getenv("OPENSEARCH_INDEX", "private-search-benchmark"),
+                os.getenv("OPENSEARCH_INDEX", "private-search-content"),
                 limit=30,
                 timeout=5.0,
                 include_external=include_external,
