@@ -6,6 +6,8 @@ We intend to use hide.me on a personally owned iPhone through Apple's built-in I
 
 Please confirm specifically for **native Apple IKEv2** (not SSTP Connect, OpenVPN or a third-party client). Your separate SSTP Connect instructions mention EAP-MSCHAPv2 and a username format; we will not assume those settings apply to IKEv2.
 
+Please confirm specifically for **native Apple IKEv2** (not SSTP Connect, OpenVPN or a third-party client). Your separate SSTP Connect instructions mention EAP-MSCHAPv2; we will not assume that authentication applies to IKEv2.
+
 Please confirm:
 1. Does current native iOS IKEv2 use EAP-MSCHAPv2?
 2. Exact VPN username format: hide.me username, account name, email or other?
