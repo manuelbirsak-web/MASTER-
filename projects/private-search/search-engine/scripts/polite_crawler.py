@@ -96,24 +96,41 @@ class TextExtractor(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        self.title_parts: list[str] = []
+        self.in_title = False
+        self.canonical_href: str | None = None
         self.skip_depth = 0
 
     def handle_starttag(self, tag, attrs):
-        if tag.lower() in {"script", "style", "noscript", "svg"}:
+        tag = tag.lower()
+        attr_map = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+        if tag == "link" and "canonical" in attr_map.get("rel", "").lower().split():
+            self.canonical_href = attr_map.get("href")
+        if tag in {"script", "style", "noscript", "svg"}:
             self.skip_depth += 1
 
     def handle_endtag(self, tag):
-        if tag.lower() in {"script", "style", "noscript", "svg"} and self.skip_depth:
+        tag = tag.lower()
+        if tag == "title":
+            self.in_title = False
+        if tag in {"script", "style", "noscript", "svg"} and self.skip_depth:
             self.skip_depth -= 1
-        elif tag.lower() in {"p", "div", "br", "li", "h1", "h2", "h3"}:
+        elif tag in {"p", "div", "br", "li", "h1", "h2", "h3"}:
             self.parts.append(" ")
 
     def handle_data(self, data):
+        if self.in_title and not self.skip_depth:
+            self.title_parts.append(data)
         if not self.skip_depth:
             self.parts.append(data)
 
     def text(self) -> str:
         return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
+
+    def title(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.title_parts)).strip()
 
 
 def load_approved_domains(registry_path: str) -> set[str]:
@@ -200,11 +217,19 @@ class PoliteCrawler:
             return {"url": url, "status": "SKIPPED_ROBOTS"}
         body, content_type, final_url, status = self._fetch(url)
         text = ""
+        title = ""
+        canonical_url = None
         extraction_status = "EXTRACTED"
         if content_type == "text/html":
             parser = TextExtractor()
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
+            title = parser.title()[:500]
+            if parser.canonical_href:
+                candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
+                parsed_canonical = urllib.parse.urlsplit(candidate)
+                if parsed_canonical.scheme in ("http", "https") and parsed_canonical.hostname:
+                    canonical_url = candidate
         elif content_type == "text/plain":
             text = body.decode("utf-8", errors="replace")
         elif content_type == "application/pdf":
@@ -212,7 +237,8 @@ class PoliteCrawler:
         return {
             "url": url,
             "final_url": final_url,
-            "canonical_url": None,
+            "canonical_url": canonical_url,
+            "title": title,
             "status": status,
             "content_type": content_type,
             "fetched_at": datetime.now(timezone.utc).isoformat(),
