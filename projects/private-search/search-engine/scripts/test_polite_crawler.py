@@ -34,10 +34,10 @@ class CrawlerPolicyTests(unittest.TestCase):
 
     def test_registry_only_allows_reviewed_approved_sources(self):
         csv_data = (
-            "source_id,domain,terms_url,permission_status,reviewed_at\n"
-            "ok,example.org,https://example.org/terms,approved,2026-11-25\n"
-            "pending,pending.test,https://pending.test/terms,pending,\n"
-            "unreviewed,unreviewed.test,https://unreviewed.test/terms,approved,\n"
+            "source_id,domain,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\n"
+            "ok,example.org,https://example.org/terms,https://example.org/robots.txt,approved,2026-11-25,mailto:ops@example.org\n"
+            "pending,pending.test,https://pending.test/terms,https://pending.test/robots.txt,pending,,mailto:ops@example.org\n"
+            "unreviewed,unreviewed.test,https://unreviewed.test/terms,https://unreviewed.test/robots.txt,approved,,mailto:ops@example.org\n"
         )
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder) / "registry.csv"
