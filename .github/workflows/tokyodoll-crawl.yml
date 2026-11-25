@@ -57,7 +57,9 @@ jobs:
         if: always()
         shell: bash
         run: |
-          git add -f data/catalog.json data/checkpoint.json data/crawl-log.json 2>/dev/null || true
+          # Persist resumable state and the chunked static catalog consumed by the UI.
+          # Without public/data the deployed gallery silently falls back to an empty catalog.
+          git add -f data/catalog.json data/checkpoint.json data/crawl-log.json public/data/catalog.json public/data/pages/*.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No crawl-state changes to persist."
             exit 0
