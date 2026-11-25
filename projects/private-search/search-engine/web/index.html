@@ -24,6 +24,11 @@
       <p class="intro">Search your own index first. External search providers are optional and off by default.</p>
 
       <form id="search-form" class="search-form">
+        <label class="visually-hidden" for="category">Search category</label>
+        <select id="category" name="category" aria-label="Search category">
+          <option value="general">Web</option>
+          <option value="images">Images</option>
+        </select>
         <label class="visually-hidden" for="query">Search query</label>
         <input id="query" name="query" type="search" maxlength="500" placeholder="Search the web or your index…" autocomplete="off" required>
         <button type="submit" id="search-button"><span>Search</span><span aria-hidden="true">↗</span></button>
