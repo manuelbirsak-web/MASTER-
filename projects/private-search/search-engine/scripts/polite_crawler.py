@@ -203,7 +203,9 @@ def load_approved_domains(registry_path: str) -> set[str]:
             domain = row.get("domain", "").strip().lower().rstrip(".")
             terms = urllib.parse.urlsplit(row.get("terms_url", "").strip())
             robots = urllib.parse.urlsplit(row.get("robots_url", "").strip())
-            if not domain or terms.scheme != "https" or not terms.hostname:
+            if not domain or terms.scheme != "https" or terms.hostname != domain:
+                continue
+            if terms.username or terms.password or terms.query or terms.fragment:
                 continue
             if robots.scheme != "https" or robots.hostname != domain or robots.path != "/robots.txt":
                 continue
