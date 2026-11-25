@@ -2,9 +2,9 @@
   "task_id": "PRIVATE-SEARCH-SEARCH-ENGINE-2026-11-25-01",
   "workstream": "search-engine",
   "branch": "private-search/search-engine-v1",
-  "stage": "SPECIFICATION",
+  "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "branch-created-from-private-search/ios-hide-me-mdm-v4",
+  "last_verified_commit": "2269fea989fc8a9d6a6e5c9874c111484a28159",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -32,7 +32,7 @@
     {
       "id": "WS-03",
       "name": "Locked search-engine requirement baseline",
-      "status": "IN_PROGRESS",
+      "status": "BASELINE_DRAFT",
       "evidence": [
         "projects/private-search/search-engine/specification.md",
         "projects/private-search/search-engine/requirements.json"
@@ -41,14 +41,25 @@
     {
       "id": "WS-04",
       "name": "Reproducible benchmark harness and corpus",
-      "status": "PENDING",
-      "evidence": []
+      "status": "IMPLEMENTED_NOT_EXECUTED",
+      "evidence": [
+        "projects/private-search/search-engine/benchmark/queries.json",
+        "projects/private-search/search-engine/benchmark/corpus.json",
+        "projects/private-search/search-engine/scripts/benchmark_search.py",
+        "projects/private-search/search-engine/scripts/load_corpus.py",
+        "projects/private-search/search-engine/scripts/test_benchmark_search.py",
+        ".github/workflows/private-search-search-engine.yml"
+      ]
     },
     {
       "id": "WS-05",
       "name": "SearXNG prototype and integration tests",
-      "status": "PENDING",
-      "evidence": []
+      "status": "CONFIGURED_NOT_STARTED",
+      "evidence": [
+        "projects/private-search/search-engine/deploy/local-dev/docker-compose.yml",
+        "projects/private-search/search-engine/deploy/local-dev/core-config/settings.yml",
+        "projects/private-search/search-engine/deploy/local-dev/README.md"
+      ]
     },
     {
       "id": "WS-06",
@@ -68,14 +79,23 @@
     "Verified existing private repository and current branch.",
     "Created isolated search-engine branch; existing iOS VPN branch was not modified.",
     "Reviewed current SearXNG, Apache Nutch and Brave Search documentation.",
-    "Created search-engine specification, architecture decision record, benchmark plan and requirement register."
+    "Created search-engine specification, architecture decision record, benchmark plan and requirement register.",
+    "Created a Python-standard-library benchmark runner for OpenSearch and Solr.",
+    "Created a synthetic corpus and query set plus a corpus loader.",
+    "Added unit tests and a GitHub Actions workflow; no CI result is available yet.",
+    "Added a loopback-only SearXNG local-development profile restricted to the Wikipedia engine.",
+    "Added source registry template and AGPL-3.0 license review gate.",
+    "Ran seven independent metric assertions in the analysis environment; repository scripts and GitHub Actions remain unexecuted/unverified."
   ],
   "pending_actions": [
-    "Inspect current MASTER skill/agent/tool registries and available CI/test contracts.",
-    "Implement benchmark harness and synthetic test corpus.",
-    "Prototype SearXNG in a local/reproducible deployment configuration without public exposure.",
-    "Benchmark OpenSearch versus Solr and Nutch 1.x versus targeted crawler alternatives.",
-    "Run validation, CRITIC and GUARDIAN only when their actual execution mechanisms and evidence are available."
+    "Verify repository workflow execution and run actual Python unit/syntax/JSON checks.",
+    "Start the SearXNG stack on an available local Docker host and verify UI plus JSON API.",
+    "Add curated provider adapters only after source terms and privacy review.",
+    "Expand synthetic smoke corpus to the 100-query relevance benchmark.",
+    "Add a comparable crawler test harness for Nutch 1.x versus a targeted fetcher.",
+    "Run OpenSearch and Solr with the same corpus and collect p50/p95, relevance and resource metrics.",
+    "Lock production architecture only after measured results and license review.",
+    "Run MASTER validation, independent CRITIC and GUARDIAN when the required execution mechanisms and evidence are available."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -88,5 +108,7 @@
   ],
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
-  "release_status": "NOT_RELEASED"
+  "release_status": "NOT_RELEASED",
+  "ci_status": "NOT_VERIFIED",
+  "runtime_status": "NOT_STARTED"
 }
