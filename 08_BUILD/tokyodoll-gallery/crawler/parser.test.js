@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseThreadPage, detectChallenge, parseModelSetForTest } from "./parser.js";
+import { parseThreadPage, detectChallenge, parseModelSetForTest, threadPageUrl } from "./parser.js";
 
-const pageUrl = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/page38";
+const pageUrl = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38";
 const html = `<!doctype html><html><head><title>Tokyo Doll my collection - Page 38</title></head><body>
 <a href="https://ads.example/ad.jpg"><img src="https://ads.example/ad-thumb.jpg"></a>
 <ul><li class="postbitlegacy postbitim postcontainer old" id="post_124001194">
@@ -11,6 +11,11 @@ const html = `<!doctype html><html><head><title>Tokyo Doll my collection - Page 
 <a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a>
 <a href="https://imx.to/i/2p9oi5"><img src="https://image.imx.to/u/t/viewer-thumb.jpg"></a>
 </blockquote></li></ul></body></html>`;
+
+test("builds forum pagination URLs with the page query parameter", () => {
+  assert.equal(threadPageUrl(1), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/");
+  assert.equal(threadPageUrl(38), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
+});
 
 test("extracts direct original image links only from forum post bodies", () => {
   const result = parseThreadPage(html, 38, pageUrl);
