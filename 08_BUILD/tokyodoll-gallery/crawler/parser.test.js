@@ -41,3 +41,21 @@ test("stops on access denial and challenge pages", () => {
   assert.equal(detectChallenge("anything", 403), "HTTP_403");
   assert.equal(detectChallenge("<title>Checking your browser</title>", 200), "CHALLENGE_OR_ACCESS_DENIED");
 });
+
+
+test("retains exact IMX viewer destinations without mislabeling them as direct files", () => {
+  const viewerHtml = `<!doctype html><html><head><title>Tokyo Doll my collection</title></head><body>
+    <li class="postbitlegacy postcontainer" id="post_102042573">
+      <h2 class="title">TokyoDoll Model A - Set 001A</h2>
+      <blockquote class="postcontent">
+        <a href="https://imx.to/i/2p9oe6"><img src="https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(viewerHtml, 1, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/");
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalUrl, "https://imx.to/i/2p9oe6");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
+  assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg");
+});
