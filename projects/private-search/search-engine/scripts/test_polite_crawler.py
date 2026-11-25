@@ -61,7 +61,7 @@ class CrawlerPolicyTests(unittest.TestCase):
 
     def test_html_extractor_collects_unverified_media_candidates(self):
         parser = TextExtractor()
-        parser.feed("<meta property='og:image' content='/preview.jpg'><img src='/small.jpg' srcset='/small.jpg 320w, /large.jpg 1280w' width='320' alt='Example'>")
+        parser.feed("<meta property='og:image' content='/preview.jpg'><meta property='og:image' content='javascript:alert(1)'><img src='/small.jpg' srcset='/small.jpg 320w, /large.jpg 1280w' width='320' alt='Example'>")
         urls = [item["url"] for item in parser.media_candidates]
         self.assertIn("/preview.jpg", urls)
         self.assertIn("/small.jpg", urls)
