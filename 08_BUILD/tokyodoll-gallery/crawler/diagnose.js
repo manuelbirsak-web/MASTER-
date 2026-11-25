@@ -69,5 +69,37 @@ for (let index = 0; index < pages.length; index++) {
     sourceHosts: hostCounts,
     examples
   }));
+  if (page === 1) {
+    const firstViewer = posts.find((_, postEl) => {
+      const body = $(postEl).find(bodySelector).first();
+      return body.find("a[href^='https://imx.to/i/'], a[href^='/i/']").length > 0;
+    });
+    const viewerHref = firstViewer ? $(firstViewer).find(bodySelector).first().find("a[href^='https://imx.to/i/'], a[href^='/i/']").first().attr("href") : null;
+    if (viewerHref) {
+      const viewerUrl = new URL(viewerHref, url).href;
+      const viewerResponse = await fetch(viewerUrl, {
+        headers: { "user-agent": "TokyoDollGalleryIndex/1.1 (metadata-only; viewer destination inspection)" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(30000)
+      });
+      const viewerHtml = await viewerResponse.text();
+      const viewer$ = cheerio.load(viewerHtml);
+      const metaImages = ["meta[property='og:image']", "meta[name='twitter:image']", "meta[property='og:image:secure_url']"]
+        .map(selector => viewer$(selector).attr("content")).filter(Boolean);
+      const imageSources = viewer$("img").map((_, img) => viewer$(img).attr("src") || viewer$(img).attr("data-src") || "").get().filter(Boolean).slice(0, 12);
+      const safeUrl = value => {
+        try { const parsed = new URL(value, viewerUrl); return { host: parsed.hostname, path: parsed.pathname.slice(0, 140), directByExtension: imageExtension.test(parsed.pathname) }; }
+        catch { return null; }
+      };
+      console.log(JSON.stringify({
+        viewerInspection: true,
+        status: viewerResponse.status,
+        finalHost: new URL(viewerResponse.url).hostname,
+        title: viewer$("title").text().trim(),
+        metaImages: metaImages.map(safeUrl).filter(Boolean),
+        imageSources: imageSources.map(safeUrl).filter(Boolean)
+      }));
+    }
+  }
   if (index < pages.length - 1) await sleep(2500);
 }
