@@ -19,7 +19,7 @@ test("extracts direct original image links only from forum post bodies", () => {
   assert.equal(result.items[0].set, "030A");
   assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg");
-  assert.match(result.items[0].sourcePost, /post124001194/);
+  assert.match(result.items[0].sourcePost, /p=124001194/);
 });
 
 test("does not classify viewer URLs as direct image files", () => {
