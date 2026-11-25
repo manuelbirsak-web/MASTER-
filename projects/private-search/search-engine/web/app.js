@@ -1,0 +1,108 @@
+const form = document.querySelector("#search-form");
+const queryInput = document.querySelector("#query");
+const externalToggle = document.querySelector("#external-search");
+const button = document.querySelector("#search-button");
+const statusPanel = document.querySelector("#status-panel");
+const statusText = document.querySelector("#status-text");
+const resultsSection = document.querySelector("#results-section");
+const resultsCount = document.querySelector("#results-count");
+const resultsList = document.querySelector("#results-list");
+const providerStatus = document.querySelector("#provider-status");
+const privacyState = document.querySelector("#privacy-state");
+
+function setStatus(message, error = false) {
+  statusText.textContent = message;
+  statusPanel.classList.toggle("error", error);
+}
+
+function addText(parent, tag, value, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = value || "";
+  parent.append(node);
+  return node;
+}
+
+function renderProviders(providers) {
+  providerStatus.replaceChildren();
+  for (const provider of providers || []) {
+    const failed = provider.status !== "ok";
+    addText(providerStatus, "span",
+      provider.provider + (failed ? " unavailable" : " · " + provider.result_count + " results"),
+      "provider-chip" + (failed ? " failed" : ""));
+  }
+}
+
+function renderResults(data) {
+  resultsList.replaceChildren();
+  const results = data.results || [];
+  resultsCount.textContent = results.length + (results.length === 1 ? " result" : " results");
+  privacyState.textContent = data.external_queries_enabled ? "EXTERNAL SEARCH ENABLED" : "LOCAL INDEX ONLY";
+  renderProviders(data.provider_status);
+
+  if (!results.length) {
+    addText(resultsList, "div", "No results yet. Index some approved sources or enable external search.", "empty");
+    return;
+  }
+
+  for (const item of results) {
+    const card = document.createElement("article");
+    card.className = "result";
+    const meta = document.createElement("div");
+    meta.className = "result-top";
+    addText(meta, "span", item.source === "first_party_index" ? "YOUR INDEX" : "EXTERNAL", "result-source");
+    addText(meta, "span", item.provider || "unknown source", "result-provider");
+    card.append(meta);
+
+    const heading = document.createElement("h3");
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.rel = "noopener noreferrer";
+    link.referrerPolicy = "no-referrer";
+    link.textContent = item.title || item.url;
+    heading.append(link);
+    card.append(heading);
+
+    const url = document.createElement("a");
+    url.className = "result-url";
+    url.href = item.url;
+    url.rel = "noopener noreferrer";
+    url.referrerPolicy = "no-referrer";
+    url.textContent = item.url;
+    card.append(url);
+
+    if (item.snippet) addText(card, "p", item.snippet, "");
+    resultsList.append(card);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const query = queryInput.value.trim();
+  if (!query) return;
+  button.disabled = true;
+  button.querySelector("span").textContent = "Searching";
+  setStatus(externalToggle.checked
+    ? "Searching your index and forwarding the query to configured external providers…"
+    : "Searching your local index. No external provider receives this query…");
+  try {
+    const response = await fetch("/api/search", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      cache: "no-store",
+      body: JSON.stringify({query, include_external: externalToggle.checked})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Search request failed");
+    resultsSection.hidden = false;
+    renderResults(data);
+    setStatus(data.partial
+      ? "Partial results returned. One or more providers were unavailable."
+      : "Search completed. Query history was not saved.");
+  } catch (error) {
+    setStatus(error.message || "Search failed.", true);
+  } finally {
+    button.disabled = false;
+    button.querySelector("span").textContent = "Search";
+  }
+});
