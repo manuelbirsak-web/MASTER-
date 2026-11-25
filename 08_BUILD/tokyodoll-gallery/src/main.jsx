@@ -256,7 +256,7 @@ async function loadCatalog({ model, setName, query, page, signal }) {
 
   for (const file of manifest.pageFiles) {
     if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
-    const safeFile = String(file).replace(/^\\/+/, "");
+    const safeFile = String(file).replace(/^\/+/, "");
     if (safeFile.includes("..")) throw new Error("Ongeldig cataloguspad: " + file);
     const chunk = await fetchJson(new URL("/data/" + safeFile, window.location.origin), "Cataloguspagina " + file, signal);
     if (!Array.isArray(chunk.items)) throw new Error("Cataloguspagina bevat geen items: " + file);
@@ -309,7 +309,7 @@ async function loadGroupPhotos(group, manifest, signal) {
   const photos = [];
   for (const file of manifest.pageFiles || []) {
     if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
-    const safeFile = String(file).replace(/^\\/+/, "");
+    const safeFile = String(file).replace(/^\/+/, "");
     if (safeFile.includes("..")) throw new Error("Ongeldig cataloguspad: " + file);
     const chunk = await fetchJson(new URL("/data/" + safeFile, window.location.origin), "Cataloguspagina " + file, signal);
     for (const item of chunk.items || []) if (groupKey(item) === group.id) photos.push(item);
