@@ -189,6 +189,25 @@
         "projects/private-search/search-engine/web/",
         "projects/private-search/search-engine/scripts/search_api.py"
       ]
+    },
+    {
+      "id": "SE-024",
+      "requirement": "Crawler output ingestion must revalidate source approval and preserve original URL, canonical URL, source ID, fetch timestamp, content hash and extraction provenance in the first-party index.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/ingest_crawl_results.py"
+      ]
+    },
+    {
+      "id": "SE-025",
+      "requirement": "Image URLs discovered in HTML must remain explicitly unverified preview/candidate records until an approved, bounded media fetch confirms MIME type, dimensions and original-asset status.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/scripts/polite_crawler.py",
+        "projects/private-search/search-engine/scripts/ingest_crawl_results.py"
+      ]
     }
   ]
 }
