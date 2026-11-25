@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile benchmark scripts
-        run: python -m py_compile projects/private-search/search-engine/scripts/benchmark_search.py projects/private-search/search-engine/scripts/load_corpus.py
+        run: python -m py_compile projects/private-search/search-engine/scripts/benchmark_search.py projects/private-search/search-engine/scripts/load_corpus.py projects/private-search/search-engine/scripts/polite_crawler.py
       - name: Validate JSON fixtures
         run: |
           python -m json.tool projects/private-search/search-engine/requirements.json > /dev/null
@@ -32,4 +32,4 @@ jobs:
           python -m json.tool projects/private-search/search-engine/benchmark/corpus.json > /dev/null
       - name: Run benchmark metric unit tests
         working-directory: projects/private-search/search-engine/scripts
-        run: python -m unittest -v test_benchmark_search.py
+        run: python -m unittest discover -v -p 'test_*.py'
