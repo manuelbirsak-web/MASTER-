@@ -143,18 +143,21 @@ def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
 
 
 def federated_search(query: str, searxng_url: str, opensearch_url: str, index: str,
-                     limit: int = 20, timeout: float = 5.0, allow_remote: bool = False) -> dict:
+                     limit: int = 20, timeout: float = 5.0, allow_remote: bool = False,
+                     include_external: bool = False) -> dict:
     query = re.sub(r"\s+", " ", query).strip()
     if not query or len(query) > 500:
         raise ValueError("query must contain 1–500 characters")
-    searxng_url = validate_endpoint(searxng_url, allow_remote)
     opensearch_url = validate_endpoint(opensearch_url, allow_remote)
+    providers = [
+        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout))
+    ]
+    if include_external:
+        searxng_url = validate_endpoint(searxng_url, allow_remote)
+        providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout)))
     provider_groups = []
     provider_status = []
-    for name, fn in (
-        ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout)),
-        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout))
-    ):
+    for name, fn in providers:
         started = time.perf_counter()
         try:
             results = fn()
@@ -168,7 +171,9 @@ def federated_search(query: str, searxng_url: str, opensearch_url: str, index: s
     results = merge_results(provider_groups, limit)
     return {"results": results, "provider_status": provider_status,
             "partial": any(p["status"] != "ok" for p in provider_status),
-            "query_retention": "disabled", "result_count": len(results)}
+            "query_retention": "disabled",
+            "external_queries_enabled": include_external,
+            "result_count": len(results)}
 
 
 def main() -> int:
@@ -180,12 +185,15 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--allow-remote-endpoints", action="store_true")
+    parser.add_argument("--include-external", action="store_true",
+                        help="Explicitly send the query to external search providers through SearXNG.")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100 or args.timeout <= 0:
         parser.error("--limit must be 1–100 and --timeout must be positive")
     try:
         response = federated_search(args.query, args.searxng, args.opensearch, args.index,
-                                    args.limit, args.timeout, args.allow_remote_endpoints)
+                                    args.limit, args.timeout, args.allow_remote_endpoints,
+                                    args.include_external)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(response, ensure_ascii=False, indent=2))
