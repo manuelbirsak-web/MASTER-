@@ -63,8 +63,8 @@ def is_public_host(host: str) -> bool:
 
 def validate_url(url: str, allowed_domains: set[str]) -> str:
     parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme not in ("http", "https"):
-        raise CrawlError("unsupported URL scheme")
+    if parsed.scheme != "https":
+        raise CrawlError("only HTTPS source URLs are allowed")
     if not parsed.hostname or parsed.username or parsed.password:
         raise CrawlError("URL host missing or userinfo present")
     host = parsed.hostname.lower().rstrip(".")
@@ -76,7 +76,7 @@ def validate_url(url: str, allowed_domains: set[str]) -> str:
         port = parsed.port
     except ValueError as exc:
         raise CrawlError("invalid URL port") from exc
-    if port not in (None, 80, 443):
+    if port not in (None, 443):
         raise CrawlError("non-standard ports are not allowed")
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
 
@@ -147,9 +147,9 @@ def load_approved_domains(registry_path: str) -> set[str]:
             domain = row.get("domain", "").strip().lower().rstrip(".")
             terms = urllib.parse.urlsplit(row.get("terms_url", "").strip())
             robots = urllib.parse.urlsplit(row.get("robots_url", "").strip())
-            if not domain or terms.scheme not in ("http", "https") or not terms.hostname:
+            if not domain or terms.scheme != "https" or not terms.hostname:
                 continue
-            if robots.scheme not in ("http", "https") or robots.hostname != domain or robots.path != "/robots.txt":
+            if robots.scheme != "https" or robots.hostname != domain or robots.path != "/robots.txt":
                 continue
             if robots.username or robots.password or robots.query or robots.fragment:
                 continue
