@@ -179,6 +179,16 @@
         "projects/private-search/search-engine/scripts/federated_search.py",
         "projects/private-search/search-engine/scripts/test_federated_search.py"
       ]
+    },
+    {
+      "id": "SE-023",
+      "requirement": "Provide a responsive first-party browser UI served locally over loopback, with no third-party scripts, no request logging, no query history and explicit external-search opt-in.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/web/",
+        "projects/private-search/search-engine/scripts/search_api.py"
+      ]
     }
   ]
 }
