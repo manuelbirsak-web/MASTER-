@@ -66,3 +66,18 @@ Status: PROPOSED / BENCHMARK REQUIRED
 - OpenSearch / Solr: UNDECIDED; benchmark pending.
 - External API activation: NOT APPROVED.
 - Production deployment/crawling: NOT APPROVED.
+
+## ADR-006 — SearXNG local prototype and licensing
+
+**Decision:** Add a loopback-only SearXNG container profile for reversible local smoke testing. Keep the initial configuration restricted to the Wikipedia engine. Do not activate a broad provider set until each source is reviewed and recorded in the source registry.
+
+**Security boundary:** Host port binds to 127.0.0.1. The development profile is not suitable for LAN/public exposure. Secrets are supplied through an ignored local `.env`; no secret is committed.
+
+**License:** SearXNG is licensed under AGPL-3.0. Before distribution, modification or network-service operation, review the applicable license obligations with the intended deployment and distribution model. This is a legal-review item, not a technical blocker to local evaluation.
+
+**Evidence:**
+- https://docs.searxng.org/admin/installation-docker
+- https://docs.searxng.org/admin/settings/settings.html
+- https://github.com/searxng/searxng/blob/master/LICENSE
+
+**Status:** Configuration committed; container not started; browser/API smoke test not executed.
