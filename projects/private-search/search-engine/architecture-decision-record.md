@@ -129,3 +129,21 @@ Status: PROPOSED / BENCHMARK REQUIRED
 **Rationale:** A self-hosted metasearch service can protect the user's IP from downstream providers, but the search terms still leave the user's infrastructure and are subject to each provider's own processing and retention policies. That disclosure must not be implicit.
 
 **Status:** Default and CLI opt-in implemented; unit tests committed; runtime test not executed.
+
+## ADR-011 — Apache Nutch candidate version
+
+**Decision:** If Nutch enters the comparative crawler test, evaluate Apache Nutch 1.23, not an older 1.x release or Nutch 2.x.
+
+**Verified release facts (25 Nov 2026):**
+- Nutch 1.23 was released on 8 September 2026.
+- It requires JDK 17 at build and runtime.
+- Hadoop 3.5.0 is the minimum only when operating Nutch on a Hadoop cluster.
+- The release includes 34 fixes/improvements and addresses three CVEs.
+
+**Implication:** Nutch's persistent crawl frontier and mature plugin model may be valuable at larger scale, but its Java/Hadoop operational footprint is a measurable cost. For explicitly approved, targeted source sets, the custom sequential fetcher remains the low-complexity control candidate.
+
+**Evidence:**
+- https://nutch.apache.org/news/nutch-1.23-release/
+- https://lists.apache.org/thread/oo5r0zjsfd9hhrmymdp4wbq4chhc275j
+
+**Status:** Candidate documented; Nutch runtime not installed or tested.
