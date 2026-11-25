@@ -114,3 +114,20 @@ The historical mailbox entries above remain evidence of what was received at tho
 - New provider replies: **0**. New technical confirmations: **0**. Open questions remain unchanged: native IKEv2 authentication/EAP method and identifiers; endpoint; DDM Always-On compatibility; credential asset handling; DNS/IPv6 behavior; network transitions and fail-closed behavior; SimpleMDM support for personal unsupervised Device Enrollment and the exact Always-On IKEv2 + credential asset workflow.
 - No VPN configuration changed; no device enrolled; no runtime test performed; no release granted.
 - Release remains **NO-GO**; critical tests remain **0/18**; CRITIC and GUARDIAN remain unrun.
+
+
+## Mailbox audit — 2026-11-25 23:42 Europe/Amsterdam
+
+- Compared current Outlook mailbox results with the previously recorded hide.me reference **LNGV40-EYGM9W** and SimpleMDM ticket **760357**, including the existing owner-provided SimpleMDM screenshot from Vi Zzyzx.
+- Reviewed 100 most recent Outlook messages across two pages. The newest message was received **2026-11-25 21:47:27 UTC / 22:47:27 Europe/Amsterdam**. The messages covering the interval since the prior audit were unrelated GitHub workflow notifications and other mail; no hide.me or SimpleMDM response was present.
+- Ran targeted Outlook searches for: LNGV40-EYGM9W, 760357, SimpleMDM, Vi Zzyzx, PDQ, PDQ.com Solutions, Your ticket has been updated, organizationally owned devices, personal devices, native Apple iOS, IKEv2, LocalIdentifier, EAP-MSCHAPv2, DDM credential, Device Enrollment Always-On, Always-On VPN, credential asset, plus sender filters from:support@hide.zendesk.com, from:support@simplemdm.com, and from:support@pdq.com.
+- hide.me: the only provider-originated result remains the previously recorded automated acknowledgement, subject **Request received: Technical clarification required — native Apple iOS IKEv2 and DDM Always-On VPN**, received **2026-11-25 17:11:05 UTC / 18:11:05 Europe/Amsterdam**, reference **LNGV40-EYGM9W**. The full message was re-fetched. Exact substantive text: “Your request has been received and is being reviewed by our support staff.” It confirms receipt and review only; it contains no technical confirmation.
+- The two messages returned by searches for the hide.me request subject and IKEv2/Always-On terms are the previously sent outbound request copies (17:08:31Z and 17:10:50Z), not vendor responses. They were excluded from response status.
+- SimpleMDM: no new Outlook message found for ticket **760357**, SimpleMDM, PDQ, PDQ.com Solutions, Vi Zzyzx, the ticket-update subject, or the searched technical terms. The previous owner-provided screenshot from Vi Zzyzx remains existing evidence only; it was not counted as a new mailbox response.
+- New relevant provider replies: **0**. New technical confirmations: **0**.
+- Existing technical disposition unchanged:
+  - hide.me has not answered native IKEv2 authentication/EAP method, LocalIdentifier, server endpoint, DDM Always-On compatibility, DNS/IPv6 behavior, network transitions, or fail-closed behavior.
+  - SimpleMDM has not clarified personal-device/unsupervised Device Enrollment suitability or confirmed the exact Always-On IKEv2 + credential asset declaration/delivery workflow.
+  - The prior SimpleMDM screenshot warns that the product is intended for organizationally owned devices and that many features may not work on unsupervised devices; it does not prove technical impossibility.
+- No VPN configuration changed; no device enrolled; no runtime test performed; no release granted.
+- Release remains **NO-GO**; critical tests remain **0/18**; CRITIC and GUARDIAN remain unrun.
