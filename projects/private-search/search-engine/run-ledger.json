@@ -1,0 +1,92 @@
+{
+  "task_id": "PRIVATE-SEARCH-SEARCH-ENGINE-2026-11-25-01",
+  "workstream": "search-engine",
+  "branch": "private-search/search-engine-v1",
+  "stage": "SPECIFICATION",
+  "status": "IN_PROGRESS",
+  "last_verified_commit": "branch-created-from-private-search/ios-hide-me-mdm-v4",
+  "requirements_file": "projects/private-search/search-engine/requirements.json",
+  "workstreams": [
+    {
+      "id": "WS-01",
+      "name": "Existing MASTER and project context review",
+      "status": "PASS",
+      "evidence": [
+        "00_CORE/EXECUTION_CONTINUITY_CONTRACT.md",
+        "00_CORE/RELEASE_EVIDENCE_CONTRACT.md",
+        "projects/private-search/ios-vpn/README.md"
+      ]
+    },
+    {
+      "id": "WS-02",
+      "name": "Official component/source research",
+      "status": "PASS",
+      "evidence": [
+        "https://docs.searxng.org/user/about.html",
+        "https://docs.searxng.org/dev/engines/engine_overview.html",
+        "https://nutch.apache.org/",
+        "https://cwiki.apache.org/confluence/spaces/nutch/overview",
+        "https://api-dashboard.search.brave.com/documentation"
+      ]
+    },
+    {
+      "id": "WS-03",
+      "name": "Locked search-engine requirement baseline",
+      "status": "IN_PROGRESS",
+      "evidence": [
+        "projects/private-search/search-engine/specification.md",
+        "projects/private-search/search-engine/requirements.json"
+      ]
+    },
+    {
+      "id": "WS-04",
+      "name": "Reproducible benchmark harness and corpus",
+      "status": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "WS-05",
+      "name": "SearXNG prototype and integration tests",
+      "status": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "WS-06",
+      "name": "Crawler/index candidate benchmark",
+      "status": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "WS-07",
+      "name": "Independent validation, CRITIC, GUARDIAN",
+      "status": "NOT_RUN",
+      "evidence": []
+    }
+  ],
+  "completed_actions": [
+    "Read canonical MASTER execution continuity and release evidence contracts.",
+    "Verified existing private repository and current branch.",
+    "Created isolated search-engine branch; existing iOS VPN branch was not modified.",
+    "Reviewed current SearXNG, Apache Nutch and Brave Search documentation.",
+    "Created search-engine specification, architecture decision record, benchmark plan and requirement register."
+  ],
+  "pending_actions": [
+    "Inspect current MASTER skill/agent/tool registries and available CI/test contracts.",
+    "Implement benchmark harness and synthetic test corpus.",
+    "Prototype SearXNG in a local/reproducible deployment configuration without public exposure.",
+    "Benchmark OpenSearch versus Solr and Nutch 1.x versus targeted crawler alternatives.",
+    "Run validation, CRITIC and GUARDIAN only when their actual execution mechanisms and evidence are available."
+  ],
+  "blockers": [],
+  "decisions_required_from_owner": [],
+  "restrictions": [
+    "No paid API activation",
+    "No cloud/server provisioning",
+    "No public production deployment",
+    "No crawling of sources without policy review",
+    "Preserve existing iOS VPN branch and checkpoints"
+  ],
+  "critic_status": "NOT_RUN",
+  "guardian_status": "NOT_RUN",
+  "release_status": "NOT_RELEASED"
+}
