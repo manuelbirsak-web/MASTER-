@@ -68,8 +68,8 @@ def validate_url(url: str, allowed_domains: set[str]) -> str:
     if not parsed.hostname or parsed.username or parsed.password:
         raise CrawlError("URL host missing or userinfo present")
     host = parsed.hostname.lower().rstrip(".")
-    if not any(host == d or host.endswith("." + d) for d in allowed_domains):
-        raise CrawlError("host is not on the explicit allowlist")
+    if host not in allowed_domains:
+        raise CrawlError("host is not an exact match in the explicit source allowlist")
     if not is_public_host(host):
         raise CrawlError("host does not resolve exclusively to public IP addresses")
     try:
@@ -145,8 +145,15 @@ def load_approved_domains(registry_path: str) -> set[str]:
             if any(not row.get(field, "").strip() for field in required_policy_fields):
                 continue
             domain = row.get("domain", "").strip().lower().rstrip(".")
-            if domain:
-                domains.add(domain)
+            terms = urllib.parse.urlsplit(row.get("terms_url", "").strip())
+            robots = urllib.parse.urlsplit(row.get("robots_url", "").strip())
+            if not domain or terms.scheme not in ("http", "https") or not terms.hostname:
+                continue
+            if robots.scheme not in ("http", "https") or robots.hostname != domain or robots.path != "/robots.txt":
+                continue
+            if robots.username or robots.password or robots.query or robots.fragment:
+                continue
+            domains.add(domain)
     return domains
 
 
