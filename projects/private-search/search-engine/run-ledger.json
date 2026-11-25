@@ -110,11 +110,14 @@
     {
       "id": "WS-09",
       "name": "Media discovery and provenance",
-      "status": "CANDIDATE_EXTRACTION_IMPLEMENTED_NOT_VERIFIED",
+      "status": "MEDIA_DISCOVERY_AND_VERIFICATION_IMPLEMENTED_NOT_EXECUTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
-        "projects/private-search/search-engine/scripts/test_polite_crawler.py"
+        "projects/private-search/search-engine/scripts/test_polite_crawler.py",
+        "projects/private-search/search-engine/scripts/media_probe.py",
+        "projects/private-search/search-engine/scripts/test_media_probe.py",
+        "projects/private-search/search-engine/scripts/test_ingest_crawl_results.py"
       ]
     }
   ],
@@ -158,18 +161,24 @@
     "Marked every discovered image URL as UNVERIFIED and preview_or_candidate; unsafe URL schemes are filtered and no original/full-resolution claim is made.",
     "Added approved-source crawl-result ingestion into a dedicated OpenSearch content index with canonical URL, source ID, content hash, timestamps and media candidate provenance.",
     "Extended first-party index mapping to retain nested media candidate metadata.",
-    "Changed federated search and browser API defaults to the dedicated private-search-content index; benchmark index remains separate."
+    "Changed federated search and browser API defaults to the dedicated private-search-content index; benchmark index remains separate.",
+    "Added media candidate extraction from Open Graph, Twitter image metadata, img src and srcset.",
+    "Added approved-host image probing with robots enforcement, HTTPS-only fetches, MIME signature verification, bounded byte size and PNG/JPEG/GIF/WebP dimension parsing.",
+    "Added per-page largest verified candidate ranking without asserting that the candidate is the original asset.",
+    "Added verified media metadata merge into OpenSearch content records while preserving original-asset status as NOT_ASSERTED.",
+    "Added a first-party Images search category using nested MIME-verified media records and an external SearXNG Images category with separate source-page links.",
+    "Updated the browser UI with Web/Images category selection and visible image verification metadata."
   ],
   "pending_actions": [
-    "Execute all committed Python syntax and unit tests in a real Python 3.12 environment; GitHub Actions status is not available.",
-    "Start SearXNG, OpenSearch, Solr and Tika local services and verify readiness.",
-    "Run the browser UI against the local index and verify responsive desktop/mobile flows and external-provider opt-in.",
-    "Run an approved-source crawl, ingest results and verify indexed metadata.",
-    "Implement bounded media asset fetching/verification with exact approved-host policy, file-size limits, MIME sniffing, image dimension parsing and checksum; do not infer originals from srcset alone.",
-    "Provision network-level egress restrictions to close DNS-rebinding and resolution-time SSRF gaps before production crawling.",
-    "Expand the synthetic benchmark corpus and graded relevance query set.",
+    "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
+    "Start SearXNG, OpenSearch, Solr and Tika local services and verify service readiness.",
+    "Run a complete approved-source crawl → media probe → OpenSearch ingestion → Web/Images search cycle.",
+    "Verify browser UI on desktop and mobile and test external-provider opt-in and partial failure behavior.",
+    "Provision network-level egress filtering to close DNS-rebinding and resolution-time SSRF gaps before production crawling.",
+    "Expand synthetic corpus and relevance judgments to the full benchmark protocol.",
     "Compare Apache Nutch 1.23 with the targeted crawler.",
-    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before any release."
+    "Add video, news, forum and document-specific search adapters only after source and data-use review.",
+    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before release."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -186,17 +195,18 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — current UI, API, federator, crawler, parser, ingestion, tests, CI and Compose files fetched for static inspection.",
-    "json_files": "PASS — latest requirements, benchmark fixtures and run-ledger parsed successfully before latest requirement/ledger update; re-parse final revision pending.",
+    "repository_files": "PASS — latest UI, API, federation, crawler, media probe, ingestion, parser, tests, CI and Compose files fetched for static inspection.",
+    "json_files": "PASS — requirements, query corpus, document corpus and run-ledger parsed successfully before latest ledger update; re-parse final revision pending.",
     "source_review": "PARTIAL — code inspection only; tests not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no status checks returned.",
+    "github_actions": "NOT_VERIFIED — no status checks returned by connected GitHub interface.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
     "browser_ui": "NOT_STARTED"
-  }
+  },
+  "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through the connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
