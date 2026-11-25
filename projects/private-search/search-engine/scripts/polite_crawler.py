@@ -180,11 +180,11 @@ class TextExtractor(HTMLParser):
 
 
 def sniff_image_type(data: bytes) -> str | None:
-    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
     if data.startswith((b"GIF87a", b"GIF89a")):
         return "image/gif"
-    if data.startswith(b"\\xff\\xd8\\xff"):
+    if data.startswith(b"\xff\xd8\xff"):
         return "image/jpeg"
     if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
@@ -228,7 +228,7 @@ def image_dimensions(data: bytes, content_type: str) -> tuple[int | None, int | 
             width = 1 + int.from_bytes(data[24:27], "little")
             height = 1 + int.from_bytes(data[27:30], "little")
             return width, height
-        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\\x9d\\x01\\x2a":
+        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
             width = int.from_bytes(data[26:28], "little") & 0x3FFF
             height = int.from_bytes(data[28:30], "little") & 0x3FFF
             return width, height
