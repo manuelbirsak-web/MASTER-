@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "cfd46b699141dbf61c4ffd19a0b9d92bef0c653f",
+  "last_verified_commit": "13d34a14ed5f3810b1b01be1601c6fa157b36bb0",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -41,14 +41,18 @@
     {
       "id": "WS-04",
       "name": "Reproducible benchmark harness and corpus",
-      "status": "IMPLEMENTED_STATIC_CHECKS_PASS_RUNTIME_NOT_TESTED",
+      "status": "IMPLEMENTED_STATIC_REPOSITORY_REVIEW_ONLY_RUNTIME_NOT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/benchmark/queries.json",
         "projects/private-search/search-engine/benchmark/corpus.json",
         "projects/private-search/search-engine/scripts/benchmark_search.py",
         "projects/private-search/search-engine/scripts/load_corpus.py",
         "projects/private-search/search-engine/scripts/test_benchmark_search.py",
-        ".github/workflows/private-search-search-engine.yml"
+        ".github/workflows/private-search-search-engine.yml",
+        "projects/private-search/search-engine/scripts/federated_search.py",
+        "projects/private-search/search-engine/scripts/test_federated_search.py",
+        "projects/private-search/search-engine/scripts/polite_crawler.py",
+        "projects/private-search/search-engine/scripts/test_polite_crawler.py"
       ]
     },
     {
@@ -64,7 +68,7 @@
     {
       "id": "WS-06",
       "name": "Crawler/index candidate benchmark",
-      "status": "COMPOSE_PREPARED_NOT_STARTED",
+      "status": "COMPOSE_PREPARED_CRAWLER_PROTOTYPE_ADDED_NOT_STARTED",
       "evidence": [
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "projects/private-search/search-engine/deploy/benchmark/README.md",
@@ -95,17 +99,23 @@
     "Mapped Solr smoke-test text fields to the _default configset's analyzed *_t dynamic fields.",
     "Validated all four committed JSON documents by parsing their fetched repository contents.",
     "Inspected committed benchmark source for Solr field alignment, deduplication and loader mapping.",
-    "Executed seven independent relevance-metric assertions; these are not a substitute for executing the committed repository test suite."
+    "Executed seven independent relevance-metric assertions; these are not a substitute for executing the committed repository test suite.",
+    "Added a policy-gated explicit-seed crawler requiring reviewed and approved source registry rows.",
+    "Added robots.txt fail-closed handling, per-host request delay, redirect allowlist checks, response-size and MIME limits, and HTML title/canonical extraction.",
+    "Added crawler regression tests for allowlists, suffix spoofing, malformed ports, public-host checks, registry approval and HTML extraction.",
+    "Added a federated search orchestrator combining SearXNG and OpenSearch with provenance labels, URL deduplication and graceful partial failures.",
+    "Added federated-search regression tests for canonicalization, deduplication, loopback-only endpoints and partial provider failure.",
+    "Expanded requirements and acceptance criteria for source approval, federated provenance and network-level SSRF controls."
   ],
   "pending_actions": [
-    "Execute Python syntax checks and the committed unit tests in GitHub Actions or a local Python runtime; CI status currently has no reported check.",
-    "Start the loopback-only SearXNG and index-engine Compose stacks on a Docker host; verify service readiness and SearXNG HTML/JSON API.",
-    "Run the corpus loader and query benchmark against both OpenSearch and Solr; retain raw JSON results and hardware/runtime metadata.",
-    "Review Solr and OpenSearch mappings and ranking parity after the first real run.",
-    "Expand the synthetic smoke corpus to the planned 100-query benchmark with graded relevance judgments.",
-    "Review Nutch 1.x operational fit and build the comparative crawler benchmark.",
-    "Add external provider adapters only after source terms, privacy handling and API/storage rights are verified.",
-    "Perform full requirement-to-evidence validation, independent CRITIC and GUARDIAN; do not release before all mandatory gates pass."
+    "Run repository Python syntax checks and all unit tests; GitHub Actions execution is not confirmed.",
+    "Start SearXNG, OpenSearch and Solr local stacks and verify health endpoints.",
+    "Execute real federated search queries and record provider partial-failure behavior.",
+    "Execute the crawler only against domains reviewed and explicitly approved in the source registry; network-level egress filtering must be in place before production crawling.",
+    "Implement sandboxed PDF/document parsing and media metadata extraction.",
+    "Expand synthetic corpus and graded query set to the full benchmark protocol.",
+    "Compare Nutch 1.x with the targeted crawler under the same policy and recovery tests.",
+    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN; do not release until all critical gates pass."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -122,13 +132,15 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "json_files": "PASS — requirements.json, benchmark/queries.json, benchmark/corpus.json and run-ledger.json parsed successfully from GitHub",
-    "metric_assertions": "PASS — 7 independent assertions in analysis environment; not the committed test suite",
+    "repository_files": "PASS — fetched current branch files for static inspection",
+    "json_files": "PASS — requirements.json and benchmark fixtures parsed successfully before latest requirement updates; re-parse latest revision still required",
+    "source_review": "PARTIAL — code inspected; no executable test suite run",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no commit status checks returned",
+    "github_actions": "NOT_VERIFIED — no status checks available from the connected GitHub interface",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
+    "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN"
   }
