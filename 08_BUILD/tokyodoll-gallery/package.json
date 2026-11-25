@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "node -e \"console.error('PRIVATE BOOTSTRAP: deployment intentionally blocked until Cloudflare Access is configured and verified.'); process.exit(1)\"",
     "test": "node --test",
     "crawl": "node crawler/cli.js"
   },
