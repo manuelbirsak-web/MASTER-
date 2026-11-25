@@ -22,14 +22,14 @@ Status: DESIGN / STATIC VALIDATION ONLY. Nothing in this document has been deplo
 {
   "Reference": {
     "DataURL": "https://TEST_VARIABLE_MDM_HOSTED_ASSET_URL",
-    "ContentType": "application/json",
-    "Authentication": {
-      "Type": "MDM"
-    }
+    "ContentType": "application/json"
+  },
+  "Authentication": {
+    "Type": "MDM"
   }
 }
 ```
-- The referenced HTTPS response must be an Apple `com.apple.credential.usernameandpassword` JSON document with the credential username and password.
+- The referenced HTTPS response must be an Apple `com.apple.credential.usernameandpassword` JSON document with `UserName` and optional `Password` keys. Values are runtime secrets and must never be committed.
 - Do not commit credential values, generated URL tokens, or actual asset response bodies.
 - Obtain the asset declaration's `payload_uuid` from SimpleMDM and reference that exact UUID from `Authentication.ExtendedAuth.CredentialsAssetReference`.
 - SimpleMDM API accepts declaration type, payload, and returns a payload UUID; API-level support is documented. Hosting and fetch behavior still require pilot verification.
@@ -79,3 +79,18 @@ This means EAP-only with EAP-MSCHAPv2. hide.me's public native iOS IKEv2 guide d
 - SimpleMDM custom declarations: https://api.simplemdm.com/v1
 - SimpleMDM warning: https://simplemdm.pdq.com/hc/en-us/articles/41221699027227-Custom-Declarations
 - hide.me native IKEv2: https://hide.me/en/help/setup-ios-ikev2/
+
+
+## 6. Apple source schema cross-check (25 Nov 2026)
+The declaration and credential schema was checked against Apple's public `apple/device-management` source repository:
+- `declarative/declarations/configurations/network.vpn.always-on.yaml`
+- `declarative/declarations/configurations/network.vpn.ikev2.yaml`
+- `declarative/declarations/assets/credential.userpassword.yaml`
+- `declarative/declarations/assets/credentials/usernameandpassword.yaml`
+
+This confirms:
+- Always-On embeds the IKEv2 dictionary inside `TunnelConfigurations`; its DDM type is `com.apple.configuration.network.vpn.always-on`.
+- The credential asset's `Authentication` dictionary is a sibling of `Reference`, not a child of it.
+- The fetched credential JSON uses `UserName` and optional `Password`.
+- The nested `ExtendedAuth.CredentialsAssetReference` requires the credential asset and implies EAP-MSCHAPv2.
+- `NetworkRouting.IncludeAllNetworks=true` routes all traffic with Apple-documented system exceptions; explicit false values for APNs, cellular services, device communication and local-network exclusions request that those otherwise-excludable categories remain in the tunnel where Apple permits.
