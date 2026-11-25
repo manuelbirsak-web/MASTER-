@@ -8,7 +8,6 @@ It never prints credentials or complete result documents.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 import sys
@@ -23,21 +22,33 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUERIES = ROOT / "benchmark" / "queries.json"
 
 
+def _unique(results: list[str]) -> list[str]:
+    # Deduplicate while preserving ranking order.
+    return list(dict.fromkeys(item for item in results if item))
+
+
 def precision_at_k(results: list[str], relevant: set[str], k: int = 10) -> float:
-    top = results[:k]
+    if k <= 0:
+        raise ValueError("k must be positive")
+    top = _unique(results)[:k]
     return sum(1 for item in top if item in relevant) / k
 
 
 def recall_at_k(results: list[str], relevant: set[str], k: int = 10) -> float:
+    if k <= 0:
+        raise ValueError("k must be positive")
     if not relevant:
         return 0.0
-    return len(set(results[:k]) & relevant) / len(relevant)
+    return len(set(_unique(results)[:k]) & relevant) / len(relevant)
 
 
 def ndcg_at_k(results: list[str], relevant: set[str], k: int = 10) -> float:
+    if k <= 0:
+        raise ValueError("k must be positive")
     # Binary relevance for this smoke corpus; graded judgments are added in the
     # expanded benchmark dataset.
-    dcg = sum((1.0 / math.log2(rank + 2)) for rank, item in enumerate(results[:k]) if item in relevant)
+    top = _unique(results)[:k]
+    dcg = sum((1.0 / math.log2(rank + 2)) for rank, item in enumerate(top) if item in relevant)
     ideal_count = min(len(relevant), k)
     ideal = sum(1.0 / math.log2(rank + 2) for rank in range(ideal_count))
     return dcg / ideal if ideal else 0.0
