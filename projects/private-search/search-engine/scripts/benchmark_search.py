@@ -151,7 +151,7 @@ def main() -> int:
         "p50_latency_ms": round(median(latencies), 2) if latencies else None,
         "results": results,
     }
-    Path(args.output).write_text(json.dumps(summary, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "results"}, indent=2))
     return 0 if summary["failed"] == 0 else 2
 
