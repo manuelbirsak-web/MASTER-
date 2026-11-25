@@ -116,10 +116,18 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
         payload = {
             "size": limit,
             "query": {"bool": {
-                "must": [{"multi_match": {"query": query, "fields": ["title^3", "body"]}}],
                 "filter": [{"nested": {"path": "media_candidates",
                     "query": {"term": {"media_candidates.mime_verified": True}},
-                    "inner_hits": {"size": 5}}}]
+                    "inner_hits": {"size": 5}}}],
+                "should": [
+                    {"multi_match": {"query": query, "fields": ["title^3", "body"]}},
+                    {"nested": {"path": "media_candidates",
+                        "query": {"bool": {"must": [
+                            {"term": {"media_candidates.mime_verified": True}},
+                            {"match": {"media_candidates.alt": query}}
+                        ]}}}}
+                ],
+                "minimum_should_match": 1
             }}
         }
     else:
