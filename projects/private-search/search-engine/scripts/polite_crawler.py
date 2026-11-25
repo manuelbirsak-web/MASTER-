@@ -70,7 +70,11 @@ def validate_url(url: str, allowed_domains: set[str]) -> str:
         raise CrawlError("host is not on the explicit allowlist")
     if not is_public_host(host):
         raise CrawlError("host does not resolve exclusively to public IP addresses")
-    if parsed.port not in (None, 80, 443):
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise CrawlError("invalid URL port") from exc
+    if port not in (None, 80, 443):
         raise CrawlError("non-standard ports are not allowed")
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
 
@@ -110,6 +114,20 @@ class TextExtractor(HTMLParser):
 
     def text(self) -> str:
         return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
+
+
+def load_approved_domains(registry_path: str) -> set[str]:
+    domains = set()
+    with Path(registry_path).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("permission_status", "").strip().lower() != "approved":
+                continue
+            if not row.get("reviewed_at", "").strip() or not row.get("terms_url", "").strip():
+                continue
+            domain = row.get("domain", "").strip().lower().rstrip(".")
+            if domain:
+                domains.add(domain)
+    return domains
 
 
 class PoliteCrawler:
@@ -218,16 +236,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.delay < 1.0 or args.max_bytes < 1024 or args.timeout <= 0:
         parser.error("--delay must be >=1s, --max-bytes >=1024 and --timeout >0")
-    domains = set()
-    with Path(args.registry).open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            if row.get("permission_status", "").strip().lower() != "approved":
-                continue
-            if not row.get("reviewed_at", "").strip() or not row.get("terms_url", "").strip():
-                continue
-            domain = row.get("domain", "").strip().lower().rstrip(".")
-            if domain:
-                domains.add(domain)
+    try:
+        domains = load_approved_domains(args.registry)
+    except OSError as exc:
+        parser.error(f"cannot read source registry: {type(exc).__name__}")
     if not domains:
         parser.error("registry has no reviewed, approved domains with terms_url")
     crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout)
