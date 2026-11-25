@@ -112,6 +112,15 @@
       "evidence": [
         "MASTER repository contracts."
       ]
+    },
+    {
+      "id": "SE-016",
+      "requirement": "Review and document component licenses and third-party provider data-use terms before distribution or production service.",
+      "priority": "critical",
+      "status": "NOT_TESTED",
+      "evidence": [
+        "SearXNG is AGPL-3.0; legal applicability review pending."
+      ]
     }
   ]
 }
