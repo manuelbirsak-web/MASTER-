@@ -31,7 +31,7 @@ from tika_client import parse_bytes, validate_tika_url
 USER_AGENT = "PrivateSearchResearchBot/0.1"
 DEFAULT_MAX_BYTES = 2 * 1024 * 1024
 DEFAULT_DELAY = 2.0
-ALLOWED_TYPES = {"text/html", "text/plain", "application/pdf"}
+ALLOWED_TYPES = {"text/html", "text/plain", "application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp"}
 
 
 class CrawlError(Exception):
@@ -179,6 +179,67 @@ class TextExtractor(HTMLParser):
         return re.sub(r"\s+", " ", " ".join(self.title_parts)).strip()
 
 
+def sniff_image_type(data: bytes) -> str | None:
+    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        return "image/png"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if data.startswith(b"\\xff\\xd8\\xff"):
+        return "image/jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def image_dimensions(data: bytes, content_type: str) -> tuple[int | None, int | None]:
+    if content_type == "image/png" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if content_type == "image/gif" and len(data) >= 10:
+        return int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+    if content_type == "image/jpeg":
+        offset = 2
+        while offset + 4 <= len(data):
+            if data[offset] != 0xFF:
+                offset += 1
+                continue
+            while offset < len(data) and data[offset] == 0xFF:
+                offset += 1
+            if offset >= len(data):
+                break
+            marker = data[offset]
+            offset += 1
+            if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                continue
+            if offset + 2 > len(data):
+                break
+            segment_length = int.from_bytes(data[offset:offset + 2], "big")
+            if segment_length < 2 or offset + segment_length > len(data):
+                break
+            if marker in {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}:
+                if segment_length < 7:
+                    break
+                height = int.from_bytes(data[offset + 3:offset + 5], "big")
+                width = int.from_bytes(data[offset + 5:offset + 7], "big")
+                return width, height
+            offset += segment_length
+    if content_type == "image/webp" and len(data) >= 30:
+        chunk = data[12:16]
+        if chunk == b"VP8X":
+            width = 1 + int.from_bytes(data[24:27], "little")
+            height = 1 + int.from_bytes(data[27:30], "little")
+            return width, height
+        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\\x9d\\x01\\x2a":
+            width = int.from_bytes(data[26:28], "little") & 0x3FFF
+            height = int.from_bytes(data[28:30], "little") & 0x3FFF
+            return width, height
+        if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2F:
+            b1, b2, b3, b4 = data[21:25]
+            width = 1 + (((b2 & 0x3F) << 8) | b1)
+            height = 1 + (((b4 & 0x0F) << 10) | (b3 << 2) | ((b2 & 0xC0) >> 6))
+            return width, height
+    return None, None
+
+
 def normalize_media_candidates(candidates: list[dict], base_url: str) -> list[dict]:
     normalized = []
     for item in candidates:
@@ -282,6 +343,34 @@ class PoliteCrawler:
                 parser.parse(["User-agent: *", "Disallow: /"])
             self.robots[origin] = parser
         return self.robots[origin]
+
+    def probe_media(self, url: str) -> dict:
+        url = validate_url(url, self.domains)
+        robots = self._robots_for(url)
+        if not robots.can_fetch(self.user_agent, url):
+            return {"url": url, "status": "SKIPPED_ROBOTS"}
+        body, content_type, final_url, status = self._fetch(url)
+        if not content_type.startswith("image/"):
+            raise CrawlError("media URL did not return an allowlisted image MIME type")
+        detected_type = sniff_image_type(body)
+        if detected_type != content_type:
+            raise CrawlError("image MIME header does not match file signature")
+        width, height = image_dimensions(body, detected_type)
+        return {
+            "url": url,
+            "final_url": final_url,
+            "content_type": content_type,
+            "status": status,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "byte_size": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "width": width,
+            "height": height,
+            "mime_verified": True,
+            "dimensions_verified": width is not None and height is not None,
+            "verification_status": "FETCHED_AND_MIME_VERIFIED",
+            "original_asset_status": "NOT_ASSERTED"
+        }
 
     def crawl_one(self, url: str) -> dict:
         url = validate_url(url, self.domains)
