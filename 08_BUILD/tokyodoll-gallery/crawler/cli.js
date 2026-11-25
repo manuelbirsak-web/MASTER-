@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { parseThreadPage, detectChallenge, THREAD_BASE } from "./parser.js";
+import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
 
 function readArgs(argv) {
   const out = {};
@@ -42,8 +42,7 @@ async function atomicJson(file, value) {
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function pageUrl(page) {
-  const root = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
-  return page === 1 ? root : new URL(`page${page}`, root).href;
+  return threadPageUrl(page, baseUrl);
 }
 async function fetchPage(url) {
   let lastError;
