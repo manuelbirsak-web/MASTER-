@@ -11,8 +11,8 @@ class SearchApiTests(unittest.TestCase):
             validate_bind_host("0.0.0.0")
 
     def test_search_payload(self):
-        self.assertEqual(parse_payload(b'{"query":"private search"}'), ("private search", False))
-        self.assertEqual(parse_payload(b'{"query":"web","include_external":true}'), ("web", True))
+        self.assertEqual(parse_payload(b'{"query":"private search"}'), ("private search", False, "general"))
+        self.assertEqual(parse_payload(b'{"query":"web","include_external":true}'), ("web", True, "general"))
 
     def test_query_length_is_bounded(self):
         with self.assertRaises(ValueError):
@@ -25,6 +25,16 @@ class SearchApiTests(unittest.TestCase):
     def test_json_body_must_be_an_object(self):
         with self.assertRaises(ValueError):
             parse_payload(b'["web"]')
+
+    def test_image_category_is_accepted(self):
+        self.assertEqual(
+            parse_payload(b'{"query":"mountain","category":"images"}'),
+            ("mountain", False, "images")
+        )
+
+    def test_unknown_category_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_payload(b'{"query":"mountain","category":"private"}')
 
 
 def json_bytes(query):
