@@ -30,6 +30,11 @@ def validate_endpoint(value: str, allow_remote: bool = False) -> str:
         raise ValueError("endpoint must be an absolute http(s) URL")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("endpoint cannot contain credentials, query or fragment")
+    try:
+        if parsed.port not in (None, 80, 443, 8080, 9200, 8983):
+            raise ValueError("endpoint port is not allowlisted")
+    except ValueError as exc:
+        raise ValueError("endpoint port is invalid") from exc
     host = parsed.hostname.lower()
     if host not in {"127.0.0.1", "localhost", "::1"}:
         if not allow_remote:
@@ -68,7 +73,10 @@ def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> d
         headers["Content-Type"] = "application/x-www-form-urlencoded" if is_form else "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+        raw = response.read(10 * 1024 * 1024 + 1)
+        if len(raw) > 10 * 1024 * 1024:
+            raise ValueError("provider response exceeds 10 MiB")
+        return json.loads(raw.decode("utf-8"))
 
 
 def search_searxng(base_url: str, query: str, limit: int, timeout: float) -> list[dict]:
@@ -116,6 +124,8 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
 
 
 def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
+    if limit <= 0:
+        return []
     merged = []
     seen = set()
     for group in groups:
