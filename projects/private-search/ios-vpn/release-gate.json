@@ -1,7 +1,7 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.9.1",
-  "build_status": "IN_PROGRESS",
+  "revision": "v4.10.0",
+  "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
     "build_first": true,
@@ -75,7 +75,9 @@
         "For VPN software-specific questions, contact the VPN vendor."
       ],
       "assessment": "personal-device suitability unconfirmed/high risk; not proof of technical impossibility; exact DDM Always-On IKEv2 + credential asset support unanswered"
-    }
+    },
+    "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
+    "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -102,5 +104,18 @@
   "guardian_status": "NOT_RUN",
   "blockers": [
     "Resolve SimpleMDM personal-device suitability warning and verify exact unsupervised iOS 27 DDM Always-On IKEv2 + credential-asset workflow on spare device"
-  ]
+  ],
+  "execution_decision": {
+    "selected_method": "Continue current SimpleMDM free 30-day trial + Apple-native IKEv2 + iOS 27 DDM Always-On; no vendor-response wait",
+    "rationale": "SimpleMDM documents custom DDM declarations and credential asset declarations by payload UUID; no alternative reviewed had equally direct evidence for this exact workflow",
+    "alternatives_reviewed": {
+      "mosyle_business_free": "free up to 30 devices and broad Apple MDM documented; arbitrary custom DDM credential asset workflow not established",
+      "mymdm": "advertises self-hosted Apple DDM; exact Always-On IKEv2 credential asset workflow and maturity not established",
+      "nanomdm_kmfddm": "free open-source but KMFDDM explicitly experimental and requires self-hosted engineering"
+    },
+    "simplemdm_personal_device_warning": "HIGH_RISK_SUITABILITY_WARNING; not proven technical impossibility; spare test device only",
+    "vendor_replies_are_build_prerequisite": false,
+    "no_wait_plan": "no-wait-execution-plan.md",
+    "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
+  }
 }
