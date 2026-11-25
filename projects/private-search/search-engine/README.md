@@ -105,9 +105,10 @@ cd projects/private-search/search-engine
    ```
    Replace the example URL with a seed on a reviewed, approved registry domain. Do not mark a source approved without reviewing its terms and acquisition permissions. PDFs are parsed through the loopback-only Apache Tika service when `--tika-url` is supplied; otherwise they are marked as fetched but unparsed. After crawling, approved records can be ingested into the first-party content index:
    ```bash
-   python scripts/ingest_crawl_results.py --input crawl-results.jsonl --registry source-registry-template.csv
+   python scripts/media_probe.py --input crawl-results.jsonl --registry source-registry-template.csv --contact "mailto:you@example.org" --output media-probe-results.jsonl
+   python scripts/ingest_crawl_results.py --input crawl-results.jsonl --registry source-registry-template.csv --media-results media-probe-results.jsonl
    ```
-   Ingestion rechecks the source registry and only accepts successful HTTPS records from exact approved hosts. Image URLs remain unverified candidates until a separate media fetch/verification step.
+   Ingestion rechecks the source registry and only accepts successful HTTPS records from exact approved hosts. The media probe fetches only exact approved HTTPS hosts, obeys robots.txt and host delay, caps image bytes, checks MIME signatures and extracts dimensions for PNG, JPEG, GIF and WebP. The largest verified candidate is labelled only as the largest candidate on that page; original-asset status remains unasserted.
 6. Run unit tests:
    ```bash
    python -m unittest discover -s scripts -p 'test_*.py' -v
