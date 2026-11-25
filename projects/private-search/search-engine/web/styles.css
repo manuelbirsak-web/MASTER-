@@ -74,6 +74,7 @@ h2 { margin: 0; font-size: 26px; letter-spacing: -.035em; }
 .result h3 a:hover { color: var(--accent); }
 .result-url { display: block; overflow-wrap: anywhere; color: #8bbcae; font-size: 11px; text-decoration: none; }
 .result p { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+.media-details { color: var(--accent) !important; font-size: 10px !important; letter-spacing: .03em; }
 .empty { padding: 30px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 .footer { display: flex; justify-content: space-between; gap: 12px; padding: 22px 0 30px; border-top: 1px solid rgba(145,160,179,.16); color: #627184; font-size: 9px; letter-spacing: .1em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
