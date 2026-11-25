@@ -111,10 +111,12 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
         original_url = source.get("url")
         if not isinstance(original_url, str) or not original_url.startswith(("http://", "https://")):
             continue
+        canonical_url = source.get("canonical_url") or original_url
         results.append({
             "title": str(source.get("title") or "")[:500],
             "url": original_url,
-            "canonical_key": canonical_key(original_url),
+            "canonical_url": canonical_url,
+            "canonical_key": canonical_key(canonical_url),
             "snippet": str(source.get("body") or "")[:2000],
             "source": "first_party_index",
             "provider": str(source.get("source_id") or "private-search-index"),
