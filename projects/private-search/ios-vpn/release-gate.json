@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4",
+  "revision": "v4.1",
   "status": "BLOCKED",
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
@@ -9,9 +9,15 @@
   "management": "Apple DDM Always-On",
   "critical_tests_required": 18,
   "critical_tests_passed": 0,
+  "evidence_update": {
+    "apple_ios27_always_on_device_enrollment": "documented",
+    "simplemdm_custom_ddm_asset_declarations": "documented_2026-10-29",
+    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed",
+    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed"
+  },
   "blockers": [
-    "hide.me confirms EAP-MSCHAPv2, LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
-    "SimpleMDM confirms Always-On IKEv2 DDM, credential asset and secure DataURL delivery",
+    "hide.me confirms IKEv2 EAP method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
+    "SimpleMDM confirms nested Always-On IKEv2 support, secure credential DataURL delivery, asset dependency ordering, DDM error visibility and least-privilege destructive-action controls",
     "Spare-device pilot, recovery test and all critical runtime tests pass",
     "Independent CRITIC and GUARDIAN pass"
   ],
@@ -19,6 +25,6 @@
     "Install VPN client app",
     "Store real credentials in source control",
     "Guess LocalIdentifier or server endpoint",
-    "Production release before all critical tests pass"
+    "Deploy to primary iPhone before all critical tests pass"
   ]
 }
