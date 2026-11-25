@@ -101,3 +101,16 @@ The historical mailbox entries above remain evidence of what was received at tho
 - Technical confirmations received in this run: **NONE**. No changes to the existing technical disposition.
 - No VPN configuration changed; no device enrolled; no runtime test performed; no release granted.
 - Release remains **NO-GO**; critical tests remain **0/18**; CRITIC and GUARDIAN remain unrun.
+
+
+## Mailbox audit — 2026-11-25 21:57:22 Europe/Amsterdam
+
+- Compared current Outlook results with the previously recorded hide.me reference **LNGV40-EYGM9W** and SimpleMDM ticket **760357**, including the existing owner-provided SimpleMDM screenshot evidence from Vi Zzyzx.
+- Reviewed the 50 most recently received Outlook messages. The newest overall message was received **2026-11-25 20:33:52 UTC / 21:33:52 Europe/Amsterdam**; these recent messages included GitHub workflow notifications and unrelated mail, not new vendor responses.
+- Ran targeted searches for: SimpleMDM, 760357, LNGV40-EYGM9W, native iOS IKEv2, Always-On VPN, credential assets, PDQ.com, Vi Zzyzx, Your ticket has been updated, organizationally owned devices, Device Management specifications, plus sender/date filters for support@hide.zendesk.com, hide.me, and support@simplemdm.com.
+- hide.me: the only provider-originated result remains the previously recorded automated acknowledgement from **hide.me Support <support@hide.zendesk.com>**, received **2026-11-25 17:11:05 UTC / 18:11:05 Europe/Amsterdam**, reference **LNGV40-EYGM9W**. It confirms only receipt and that support is reviewing the request. No technical answer or new statement was found.
+- SimpleMDM: no new Outlook message found for ticket **760357**, sender/name **Vi Zzyzx**, PDQ.com ticket-update subject, or the searched technical terms. The earlier screenshot from Vi Zzyzx remains existing evidence only and was not counted as a new mailbox response.
+- Outbound copies of the hide.me request were excluded from provider-response status.
+- New provider replies: **0**. New technical confirmations: **0**. Open questions remain unchanged: native IKEv2 authentication/EAP method and identifiers; endpoint; DDM Always-On compatibility; credential asset handling; DNS/IPv6 behavior; network transitions and fail-closed behavior; SimpleMDM support for personal unsupervised Device Enrollment and the exact Always-On IKEv2 + credential asset workflow.
+- No VPN configuration changed; no device enrolled; no runtime test performed; no release granted.
+- Release remains **NO-GO**; critical tests remain **0/18**; CRITIC and GUARDIAN remain unrun.
