@@ -15,13 +15,39 @@ function App() {
   const [notice, setNotice] = useState("");
 
   React.useEffect(() => {
-    fetch("./data/catalog.json")
-      .then(r => r.ok ? r.json() : Promise.reject(new Error("catalog not deployed")))
-      .then(data => {
-        setCatalog(data);
+    let cancelled = false;
+    async function loadCatalog() {
+      const manifestUrl = new URL("./data/catalog.json", window.location.href);
+      const response = await fetch(manifestUrl);
+      if (!response.ok) throw new Error("catalog manifest not deployed");
+      const manifest = await response.json();
+
+      // Chunked manifest keeps individual static assets small on Cloudflare Pages.
+      if (Array.isArray(manifest.pageFiles)) {
+        const pageResponses = await Promise.all(manifest.pageFiles.map(async file => {
+          const pageUrl = new URL(file, manifestUrl);
+          const pageResponse = await fetch(pageUrl);
+          if (!pageResponse.ok) throw new Error(`catalog page unavailable: ${file}`);
+          return pageResponse.json();
+        }));
+        const items = pageResponses.flatMap(page => Array.isArray(page.items) ? page.items : []);
+        if (!cancelled) {
+          setCatalog({ ...manifest, items });
+          setNotice("");
+        }
+        return;
+      }
+
+      // Backward compatibility for a legacy single-file catalog.
+      if (!cancelled) {
+        setCatalog(manifest);
         setNotice("");
-      })
-      .catch(() => setNotice("Catalogus nog niet beschikbaar. Voer de crawler uit om brondata toe te voegen."));
+      }
+    }
+    loadCatalog().catch(() => {
+      if (!cancelled) setNotice("Catalogus nog niet beschikbaar. De bronindex wordt opgebouwd.");
+    });
+    return () => { cancelled = true; };
   }, []);
 
   const items = catalog.items || [];
