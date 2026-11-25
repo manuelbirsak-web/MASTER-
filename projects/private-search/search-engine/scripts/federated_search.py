@@ -7,9 +7,11 @@ and provider failures are returned as partial-result metadata.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -29,8 +31,15 @@ def validate_endpoint(value: str, allow_remote: bool = False) -> str:
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("endpoint cannot contain credentials, query or fragment")
     host = parsed.hostname.lower()
-    if not allow_remote and host not in {"127.0.0.1", "localhost", "::1"}:
-        raise ValueError("remote endpoints are disabled by default")
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        if not allow_remote:
+            raise ValueError("remote endpoints are disabled by default")
+        try:
+            addresses = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        except socket.gaierror as exc:
+            raise ValueError("remote endpoint host cannot be resolved") from exc
+        if not addresses or any(not ipaddress.ip_address(item[4][0].split("%", 1)[0]).is_global for item in addresses):
+            raise ValueError("remote endpoint must resolve exclusively to public IP addresses")
     return value.rstrip("/")
 
 
@@ -39,7 +48,10 @@ def canonical_key(url: str) -> str:
     if parsed.scheme not in ALLOWED_SCHEMES or not parsed.hostname:
         return url.strip()
     host = parsed.hostname.lower().rstrip(".")
-    port = parsed.port
+    try:
+        port = parsed.port
+    except ValueError:
+        return url.strip()
     netloc = host if port in (None, 80 if parsed.scheme == "http" else 443) else f"{host}:{port}"
     pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
     query = urllib.parse.urlencode([(k, v) for k, v in pairs if k.lower() not in TRACKING_PARAMS])
@@ -48,10 +60,12 @@ def canonical_key(url: str) -> str:
 
 
 def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> dict:
-    body = None if payload is None else urllib.parse.urlencode(payload).encode("utf-8") if method == "POST" and payload.get("_form") else json.dumps(payload).encode("utf-8")
+    is_form = bool(payload and payload.get("_form"))
+    form_payload = {key: value for key, value in (payload or {}).items() if key != "_form"}
+    body = None if payload is None else urllib.parse.urlencode(form_payload).encode("utf-8") if method == "POST" and is_form else json.dumps(payload).encode("utf-8")
     headers = {"Accept": "application/json"}
     if body is not None:
-        headers["Content-Type"] = "application/x-www-form-urlencoded" if payload and payload.get("_form") else "application/json"
+        headers["Content-Type"] = "application/x-www-form-urlencoded" if is_form else "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
