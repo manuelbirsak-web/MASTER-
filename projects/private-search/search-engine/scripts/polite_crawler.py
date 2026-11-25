@@ -2,7 +2,7 @@
 """Policy-gated, sequential HTTP crawler for explicitly approved public sources.
 
 This is a controlled prototype, not a general-purpose open-web crawler.
-Only domains explicitly passed with --allow-domain are eligible. Robots rules
+Only reviewed, approved domains in the source registry are eligible. Robots rules
 are enforced, redirects are revalidated, and response sizes/types are bounded.
 For production, enforce network egress restrictions outside this process too.
 """
