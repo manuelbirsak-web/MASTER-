@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Policy-gated, sequential HTTP crawler for explicitly approved public sources.
+
+This is a controlled prototype, not a general-purpose open-web crawler.
+Only domains explicitly passed with --allow-domain are eligible. Robots rules
+are enforced, redirects are revalidated, and response sizes/types are bounded.
+For production, enforce network egress restrictions outside this process too.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import ipaddress
+import json
+import re
+import socket
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.robotparser
+import urllib.request
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+
+
+USER_AGENT = "PrivateSearchResearchBot/0.1 (+contact: operator-config-required)"
+DEFAULT_MAX_BYTES = 2 * 1024 * 1024
+DEFAULT_DELAY = 2.0
+ALLOWED_TYPES = {"text/html", "text/plain", "application/pdf"}
+
+
+class CrawlError(Exception):
+    pass
+
+
+def is_public_host(host: str) -> bool:
+    """Reject IP literals and DNS names resolving to any non-global address."""
+    try:
+        ip = ipaddress.ip_address(host.strip("[]"))
+        return ip.is_global
+    except ValueError:
+        pass
+    try:
+        records = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        return False
+    if not records:
+        return False
+    for record in records:
+        try:
+            address = ipaddress.ip_address(record[4][0].split("%", 1)[0])
+        except ValueError:
+            return False
+        if not address.is_global:
+            return False
+    return True
+
+
+def validate_url(url: str, allowed_domains: set[str]) -> str:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https"):
+        raise CrawlError("unsupported URL scheme")
+    if not parsed.hostname or parsed.username or parsed.password:
+        raise CrawlError("URL host missing or userinfo present")
+    host = parsed.hostname.lower().rstrip(".")
+    if not any(host == d or host.endswith("." + d) for d in allowed_domains):
+        raise CrawlError("host is not on the explicit allowlist")
+    if not is_public_host(host):
+        raise CrawlError("host does not resolve exclusively to public IP addresses")
+    if parsed.port not in (None, 80, 443):
+        raise CrawlError("non-standard ports are not allowed")
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, allowed_domains: set[str]):
+        super().__init__()
+        self.allowed_domains = allowed_domains
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        validate_url(newurl, self.allowed_domains)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class TextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in {"script", "style", "noscript", "svg"}:
+            self.skip_depth += 1
+
+    def handle_endtag(self, tag):
+        if tag.lower() in {"script", "style", "noscript", "svg"} and self.skip_depth:
+            self.skip_depth -= 1
+        elif tag.lower() in {"p", "div", "br", "li", "h1", "h2", "h3"}:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.skip_depth:
+            self.parts.append(data)
+
+    def text(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
+
+
+class PoliteCrawler:
+    def __init__(self, domains: set[str], delay: float, max_bytes: int, timeout: float):
+        self.domains = domains
+        self.delay = delay
+        self.max_bytes = max_bytes
+        self.timeout = timeout
+        self.last_request: dict[str, float] = {}
+        self.robots: dict[str, urllib.robotparser.RobotFileParser] = {}
+        self.opener = urllib.request.build_opener(SafeRedirectHandler(domains))
+
+    def _host_delay(self, host: str):
+        now = time.monotonic()
+        wait = self.delay - (now - self.last_request.get(host, 0.0))
+        if wait > 0:
+            time.sleep(wait)
+        self.last_request[host] = time.monotonic()
+
+    def _fetch(self, url: str) -> tuple[bytes, str, str, int]:
+        url = validate_url(url, self.domains)
+        host = urllib.parse.urlsplit(url).hostname or ""
+        self._host_delay(host)
+        request = urllib.request.Request(url, headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,text/plain,application/pdf;q=0.8",
+            "Accept-Encoding": "identity",
+        })
+        try:
+            with self.opener.open(request, timeout=self.timeout) as response:
+                final_url = validate_url(response.geturl(), self.domains)
+                status = response.status
+                content_type = response.headers.get_content_type().lower()
+                if content_type not in ALLOWED_TYPES:
+                    raise CrawlError("content type is not allowlisted")
+                declared = response.headers.get("Content-Length")
+                if declared and int(declared) > self.max_bytes:
+                    raise CrawlError("declared response exceeds size limit")
+                body = response.read(self.max_bytes + 1)
+                if len(body) > self.max_bytes:
+                    raise CrawlError("response exceeds size limit")
+                return body, content_type, final_url, status
+        except urllib.error.HTTPError as exc:
+            raise CrawlError(f"HTTP status {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            raise CrawlError(f"network error: {type(exc.reason).__name__}") from exc
+
+    def _robots_for(self, url: str) -> urllib.robotparser.RobotFileParser:
+        parsed = urllib.parse.urlsplit(url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        if origin not in self.robots:
+            robots_url = origin + "/robots.txt"
+            parser = urllib.robotparser.RobotFileParser()
+            parser.set_url(robots_url)
+            try:
+                body, content_type, final_url, _ = self._fetch(robots_url)
+                if content_type not in {"text/plain", "text/html"}:
+                    raise CrawlError("robots response has invalid type")
+                parser.parse(body.decode("utf-8", errors="replace").splitlines())
+            except CrawlError:
+                # Fail closed: if robots cannot be retrieved, do not crawl this origin.
+                parser.parse(["User-agent: *", "Disallow: /"])
+            self.robots[origin] = parser
+        return self.robots[origin]
+
+    def crawl_one(self, url: str) -> dict:
+        url = validate_url(url, self.domains)
+        robots = self._robots_for(url)
+        if not robots.can_fetch(USER_AGENT, url):
+            return {"url": url, "status": "SKIPPED_ROBOTS"}
+        body, content_type, final_url, status = self._fetch(url)
+        text = ""
+        if content_type == "text/html":
+            parser = TextExtractor()
+            parser.feed(body.decode("utf-8", errors="replace"))
+            text = parser.text()
+        elif content_type == "text/plain":
+            text = body.decode("utf-8", errors="replace")
+        return {
+            "url": url,
+            "canonical_url": final_url,
+            "status": status,
+            "content_type": content_type,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "byte_size": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "text": text[:200000],
+            "provenance": "explicit_seed_url",
+            "crawler": "PrivateSearchResearchBot/0.1"
+        }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--url", action="append", required=True, help="Explicit seed URL; repeat for multiple URLs.")
+    parser.add_argument("--allow-domain", action="append", required=True, help="Exact allowed domain; repeat as needed.")
+    parser.add_argument("--output", default="crawl-results.jsonl")
+    parser.add_argument("--delay", type=float, default=DEFAULT_DELAY)
+    parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    parser.add_argument("--timeout", type=float, default=10.0)
+    args = parser.parse_args()
+    if args.delay < 1.0 or args.max_bytes < 1024 or args.timeout <= 0:
+        parser.error("--delay must be >=1s, --max-bytes >=1024 and --timeout >0")
+    domains = {d.lower().rstrip(".") for d in args.allow_domain}
+    crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout)
+    results = []
+    for url in args.url:
+        try:
+            results.append(crawler.crawl_one(url))
+        except CrawlError as exc:
+            results.append({"url": url, "status": "ERROR", "error": str(exc)})
+    Path(args.output).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in results), encoding="utf-8")
+    print(json.dumps({"requested": len(args.url), "fetched": sum(x.get("status") == 200 for x in results),
+                      "skipped": sum(x.get("status") == "SKIPPED_ROBOTS" for x in results),
+                      "errors": sum(x.get("status") == "ERROR" for x in results)}))
+    return 0 if not any(x.get("status") == "ERROR" for x in results) else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
