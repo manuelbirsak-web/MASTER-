@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.6",
+  "revision": "v4.6.1",
   "status": "BLOCKED",
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
@@ -14,9 +14,9 @@
     "apple_ios27_ikev2_device_enrollment": "documented; no supervision required",
     "simplemdm_custom_ddm_asset_declarations": "documented_2026-10-29",
     "simplemdm_ddm_status_logging": "documented",
-    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed; ticket 760357 submitted; no relevant reply found in 2026-11-25 mailbox check",
-    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed; automated receipt received 2026-11-25 18:11 Europe/Amsterdam; support reference LNGV40-EYGM9W; technical response pending",
-    "support_forms": "SimpleMDM ticket 760357 submitted; hide.me email receipt acknowledged under reference LNGV40-EYGM9W; hide.me technical answer pending"
+    "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed; ticket 760357 submitted; no reply found at 2026-11-25 19:21 mailbox check",
+    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed; receipt-only acknowledgement under reference LNGV40-EYGM9W received 2026-11-25 18:11 Europe/Amsterdam; no new reply at 19:21 check",
+    "support_forms": "SimpleMDM ticket 760357 submitted; hide.me email receipt acknowledged under reference LNGV40-EYGM9W; no new vendor replies at 19:21 mailbox check"
   },
   "blockers": [
     "hide.me must confirm native IKEv2 authentication method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
@@ -29,5 +29,6 @@
     "Store real credentials in source control",
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
-  ]
+  ],
+  "last_mailbox_check": "2026-11-25T19:21:51+01:00"
 }
