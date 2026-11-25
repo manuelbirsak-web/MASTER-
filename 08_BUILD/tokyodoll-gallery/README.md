@@ -16,6 +16,26 @@ npm test
 npm run build
 ```
 
+## Private Cloudflare Pages deployment
+
+The Pages Function in `functions/_middleware.js` protects every route, including static assets.
+
+Set these **encrypted production environment variables** in Cloudflare Pages before enabling any deployment:
+
+- `GALLERY_USERNAME`: a unique login name.
+- `GALLERY_PASSWORD`: a long, unique password (at least 24 random characters).
+
+If either variable is missing, the middleware returns HTTP 503 and does not serve the gallery. Anonymous or incorrect logins receive HTTP 401. Authenticated responses are marked private/no-store and noindex.
+
+Use these Pages build settings:
+
+- Root directory: `08_BUILD/tokyodoll-gallery`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Production branch: `feature/tokyodoll-gallery-index` only after the credentials are configured.
+
+Do not enable preview deployments until equivalent encrypted variables and access controls are configured for the preview environment. Do not merge this pull request or enable a production deployment until an unauthenticated test returns HTTP 401 (or 503 when secrets are intentionally absent) and a valid login returns the gallery.
+
 ## Crawler
 
 ```bash
