@@ -95,3 +95,13 @@ Status: PROPOSED / BENCHMARK REQUIRED
 - https://solr.apache.org/downloads (Solr 10.1.0, released 27 Oct 2026)
 
 **Status:** Compose configuration committed; containers and integration tests not run.
+
+## ADR-008 — First-party federated query orchestrator
+
+**Decision:** Implement a small provider-independent orchestration layer that queries the local SearXNG metasearch endpoint and the selected first-party index independently, labels result provenance, deduplicates canonical URLs and returns partial results when one provider fails.
+
+**Privacy:** The CLI does not persist query history. Endpoints are loopback-only by default. Remote endpoints require an explicit flag and must resolve exclusively to public addresses.
+
+**Scope:** This is an integration prototype, not a public API or complete search UI. Ranking is provider-priority based at this stage; calibrated cross-source ranking is a later benchmark task.
+
+**Status:** Code and unit tests committed; runtime integration not executed.
