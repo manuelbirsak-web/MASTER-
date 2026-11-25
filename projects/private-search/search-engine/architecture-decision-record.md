@@ -105,3 +105,19 @@ Status: PROPOSED / BENCHMARK REQUIRED
 **Scope:** This is an integration prototype, not a public API or complete search UI. Ranking is provider-priority based at this stage; calibrated cross-source ranking is a later benchmark task.
 
 **Status:** Code and unit tests committed; runtime integration not executed.
+
+## ADR-009 — Local document parsing with Apache Tika
+
+**Decision:** Use the official Apache Tika 4.2.0 minimal Docker image as an isolated local parsing service. The crawler sends bounded document bytes to the local `/tika` endpoint; it never asks Tika to fetch a remote URL.
+
+**Rationale:** Tika supports broad document extraction and provides a language-independent REST interface. Version 4.2.0 is the current stable release on the 25 Nov 2026 project download page. The minimal image avoids OCR/GDAL/ffmpeg dependencies until those capabilities are justified.
+
+**Security:** Loopback-only port binding, 1 GiB memory cap, 1 CPU limit, read-only root filesystem and bounded temporary storage. The client restricts endpoint to loopback, input to 20 MiB and extracted output to 2 MiB. Tika parses untrusted files and must not be publicly exposed.
+
+**License:** Apache License 2.0; retain required notices and verify image provenance/digest before production.
+
+**Evidence:**
+- https://tika.apache.org/download.html
+- https://tika.apache.org/docs/4.2.x/using-tika/docker.html
+
+**Status:** Compose service and client committed; no container or parser integration test has been executed.
