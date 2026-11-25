@@ -51,9 +51,11 @@ class CrawlerPolicyTests(unittest.TestCase):
 
     def test_html_extractor_omits_script_and_style(self):
         parser = TextExtractor()
-        parser.feed("<h1>Title</h1><script>secret()</script><p>Hello</p><style>x{}</style>")
+        parser.feed("<title>Page title</title><link rel='canonical' href='/canonical'><h1>Title</h1><script>secret()</script><p>Hello</p><style>x{}</style>")
         self.assertIn("Title", parser.text())
         self.assertIn("Hello", parser.text())
+        self.assertEqual(parser.title(), "Page title")
+        self.assertEqual(parser.canonical_href, "/canonical")
         self.assertNotIn("secret", parser.text())
         self.assertNotIn("x{}", parser.text())
 
