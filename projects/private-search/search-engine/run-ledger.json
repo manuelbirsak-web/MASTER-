@@ -87,6 +87,18 @@
       "name": "Independent validation, CRITIC, GUARDIAN",
       "status": "NOT_RUN",
       "evidence": []
+    },
+    {
+      "id": "WS-08",
+      "name": "Local browser search UI and API",
+      "status": "IMPLEMENTED_NOT_EXECUTED",
+      "evidence": [
+        "projects/private-search/search-engine/web/index.html",
+        "projects/private-search/search-engine/web/styles.css",
+        "projects/private-search/search-engine/web/app.js",
+        "projects/private-search/search-engine/scripts/search_api.py",
+        "projects/private-search/search-engine/scripts/test_search_api.py"
+      ]
     }
   ],
   "completed_actions": [
@@ -121,18 +133,21 @@
     "Added a Tika client with loopback endpoint validation, 20 MiB input cap and 2 MiB output cap.",
     "Integrated optional PDF text extraction into the crawler.",
     "Required a configurable operator contact in the crawler User-Agent and complete source-registry review/opt-out fields.",
-    "Added Tika client regression tests and included crawler, federator and parser modules in CI syntax/unit test configuration."
+    "Added Tika client regression tests and included crawler, federator and parser modules in CI syntax/unit test configuration.",
+    "Added a responsive local browser UI with local-index-first search and an explicit external-provider toggle.",
+    "Added a loopback-only HTTP API with request-size validation, same-origin checks, restrictive Content Security Policy, no request logging and no query-history storage.",
+    "Added browser/API request validation tests and included the API module in the GitHub Actions syntax/unit-test workflow."
   ],
   "pending_actions": [
-    "Run all committed Python syntax and unit tests in an actual Python runtime; CI status is not available.",
-    "Start SearXNG, OpenSearch, Solr and Tika services on a Docker host and verify service readiness.",
-    "Run corpus ingestion, index comparison and federated search with live local services.",
-    "Test PDF parsing with benign synthetic PDF fixtures and parser resource limits.",
-    "Provision network-level egress restrictions to close DNS-rebinding and resolution-time SSRF gaps before any production crawler operation.",
-    "Expand the synthetic benchmark corpus and query judgments.",
-    "Compare Apache Nutch 1.23 with the targeted crawler.",
-    "Implement media metadata/original-asset resolution and more source adapters.",
-    "Execute full validation, independent CRITIC and GUARDIAN before release."
+    "Execute all committed Python syntax and unit tests in a real Python 3.12 environment; GitHub Actions status remains unavailable.",
+    "Start all local Docker services and run live SearXNG, OpenSearch, Solr and Tika integration tests.",
+    "Run the browser UI and verify mobile/desktop flows, provider opt-in disclosure and partial-failure rendering.",
+    "Test the Tika parser against benign PDFs and verify resource limits.",
+    "Provision network-level egress controls to close DNS-rebinding and resolution-time SSRF gaps before production crawling.",
+    "Expand the synthetic benchmark corpus and graded relevance query set.",
+    "Compare Nutch 1.23 with the targeted crawler.",
+    "Implement media metadata/original-asset resolution and additional reviewed source adapters.",
+    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before any release."
   ],
   "blockers": [],
   "decisions_required_from_owner": [],
@@ -149,8 +164,8 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — crawler, federation, Tika client, tests, CI and Compose configuration fetched and statically inspected.",
-    "json_files": "PASS — latest requirements, query corpus, document corpus and run-ledger parsed successfully from GitHub.",
+    "repository_files": "PASS — current API, browser assets, crawler, federation, Tika and benchmark files fetched for static inspection.",
+    "json_files": "PASS — latest requirements, benchmark fixtures and run-ledger parsed successfully before latest requirement/ledger updates; re-parse latest revision pending.",
     "source_review": "PARTIAL — code inspection only; tests not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
@@ -159,6 +174,7 @@
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
-    "guardian": "NOT_RUN"
+    "guardian": "NOT_RUN",
+    "browser_ui": "NOT_STARTED"
   }
 }
