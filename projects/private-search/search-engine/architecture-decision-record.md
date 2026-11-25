@@ -1,0 +1,68 @@
+# Architecture Decision Record — PRIVATE SEARCH Search Engine
+
+Date: 2026-11-25  
+Status: PROPOSED / BENCHMARK REQUIRED
+
+## ADR-001 — Federated search foundation
+
+**Decision:** Use SearXNG as the initial metasearch foundation for the prototype, not as the complete product.
+
+**Rationale:** SearXNG is explicitly a metasearch engine; it aggregates external engines and does not itself provide the first-party crawl/index required by this project. It supports categories and configurable engine adapters.
+
+**Implication:** Keep the SearXNG boundary replaceable behind an internal query-orchestration interface. Preserve provider identity and per-provider errors.
+
+**Evidence:**  
+- https://docs.searxng.org/user/about.html  
+- https://docs.searxng.org/dev/engines/engine_overview.html  
+- https://docs.searxng.org/user/configured_engines.html
+
+## ADR-002 — First-party crawler
+
+**Decision:** Evaluate Apache Nutch 1.x as the first crawler candidate; do not adopt Nutch 2.x.
+
+**Rationale:** Apache's project documentation describes Nutch as extensible, scalable and plugin-based, with parsing and indexing integrations. Apache's wiki identifies 1.x as active and 2.x as inactive.
+
+**Open validation:** Operational complexity, crawl frontier behavior, plugin compatibility, scheduling, politeness/rate controls, Java/Hadoop footprint and fit for targeted source discovery must be benchmarked against alternatives.
+
+**Evidence:**  
+- https://nutch.apache.org/  
+- https://cwiki.apache.org/confluence/spaces/nutch/overview
+
+## ADR-003 — First-party index
+
+**Decision:** Do not lock OpenSearch or Solr yet. Benchmark both against the same records, mappings, queries, filters and resource limits.
+
+**Rationale:** The project needs text search, structured metadata, filters, deduplication support and potentially vector/semantic retrieval later. A dual-index production architecture is not justified before measurement.
+
+**Open validation:** Ingestion throughput, query latency, operational memory/disk, schema evolution, backup/restore, security model, licensing and upgrade complexity.
+
+**Candidates:**  
+- OpenSearch: https://docs.opensearch.org/latest/  
+- Apache Solr: https://solr.apache.org/guide/
+
+## ADR-004 — External discovery providers
+
+**Decision:** Treat Brave Search API, Mojeek, Marginalia and Common Crawl as candidate sources only. No API key or production dependency is approved.
+
+**Rationale:** Brave documents independent web, news, image and video search APIs. Common Crawl is a dataset source, not a realtime search engine. Terms, cost, retention/storage rights, redistribution restrictions, rate limits and query privacy must be checked before activation.
+
+**Evidence:**  
+- https://api-dashboard.search.brave.com/documentation  
+- https://search.marginalia.nu/  
+- https://commoncrawl.org/
+
+## ADR-005 — Privacy and crawl safety
+
+**Decision:** Privacy, source-policy enforcement and SSRF protections are architectural controls, not optional post-launch hardening.
+
+**Rationale:** A crawler accepts untrusted URLs and content. It must defend against internal-network access, malicious files, crawl traps, excessive resource consumption and source-policy violations.
+
+**Implementation gate:** Source registry, allow/deny policy, robots/terms review, host rate limits, network egress restrictions, MIME/size limits, parser sandboxing, secret redaction and takedown workflow.
+
+## Decision status
+
+- SearXNG prototype foundation: APPROVED FOR REVERSIBLE PROTOTYPE.
+- Nutch 1.x: CANDIDATE; benchmark pending.
+- OpenSearch / Solr: UNDECIDED; benchmark pending.
+- External API activation: NOT APPROVED.
+- Production deployment/crawling: NOT APPROVED.
