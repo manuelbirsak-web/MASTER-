@@ -56,7 +56,7 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `source-registry-template.csv` — source-policy register before crawling.
 - `deploy/local-dev/` — loopback-only SearXNG prototype configuration (not started).
 - `deploy/benchmark/` — pinned local OpenSearch 3.10.1 and Solr 10.1.0 comparison stack (not started).
-- `scripts/` — standard-library benchmark runner and corpus loader for OpenSearch/Solr.
+- `scripts/` — standard-library benchmark runner, corpus loader and policy-gated targeted crawler.
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
 
@@ -85,7 +85,12 @@ cd projects/private-search/search-engine
    ```bash
    python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983
    ```
-4. Run unit tests:
+4. Run the targeted crawler only after a source has been reviewed and marked `approved` in `source-registry-template.csv`. The registry must include a `terms_url` and `reviewed_at` value. The crawler is explicit-seed only, checks robots.txt, enforces per-host delay, and rejects non-public IP resolutions and cross-domain redirects:
+   ```bash
+   python scripts/polite_crawler.py --registry source-registry-template.csv --url https://approved.example.org/ --output crawl-results.jsonl
+   ```
+   Replace the example URL with a seed on a reviewed, approved registry domain. Do not mark a source approved without reviewing its terms and acquisition permissions. PDFs are fetched with provenance but not yet text-parsed.
+5. Run unit tests:
    ```bash
    python -m unittest discover -s scripts -p 'test_*.py' -v
    ```
