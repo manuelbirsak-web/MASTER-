@@ -41,6 +41,9 @@ jobs:
       - name: Run parser and catalog regression tests
         run: npm test
 
+      - name: Diagnose current forum markup without storing page contents
+        run: node crawler/diagnose.js
+
       - name: Resume low-rate metadata crawl (pages 1–39)
         shell: bash
         run: |
@@ -54,7 +57,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          git add -A data/
+          git add -f data/catalog.json data/checkpoint.json data/crawl-log.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No crawl-state changes to persist."
             exit 0
