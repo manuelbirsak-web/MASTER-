@@ -81,3 +81,17 @@ Status: PROPOSED / BENCHMARK REQUIRED
 - https://github.com/searxng/searxng/blob/master/LICENSE
 
 **Status:** Configuration committed; container not started; browser/API smoke test not executed.
+
+## ADR-007 — Pinned index-engine smoke-test versions
+
+**Decision:** Use OpenSearch 3.10.1 and Apache Solr 10.1.0 for the first comparable local smoke benchmark.
+
+**Rationale:** These are the latest stable releases confirmed on their official project sites on 25 Nov 2026. Pinning versions avoids mutable `latest` tags for the index comparison.
+
+**Safety:** The benchmark Compose stack disables OpenSearch security only for loopback-bound local testing. It must never be exposed to a LAN or public network.
+
+**Evidence:**
+- https://opensearch.org/downloads/ (OpenSearch 3.10.1, released 24 Nov 2026)
+- https://solr.apache.org/downloads (Solr 10.1.0, released 27 Oct 2026)
+
+**Status:** Compose configuration committed; containers and integration tests not run.
