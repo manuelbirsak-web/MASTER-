@@ -53,6 +53,9 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `specification.md` — requirement baseline and acceptance criteria.
 - `architecture-decision-record.md` — component choices and decision gates.
 - `benchmark-plan.md` — reproducible comparison and test corpus.
+- `source-registry-template.csv` — source-policy register before crawling.
+- `deploy/local-dev/` — loopback-only SearXNG prototype configuration (not started).
+- `scripts/` — standard-library benchmark runner and corpus loader for OpenSearch/Solr.
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
 
