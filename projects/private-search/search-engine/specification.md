@@ -88,10 +88,13 @@ A release candidate must demonstrate:
 - External and first-party results are distinguishable.
 - Duplicate records are clustered or suppressed without deleting source provenance.
 - Provider timeout/failure does not prevent other providers or the local index from returning results.
+- Federated results retain provider/index provenance and deduplicate canonical URLs without silently discarding provenance.
 - Search query strings and secrets are absent from default operational logs.
-- Crawler obeys configured host rate limits and source-policy decisions.
+- Crawler requires an explicitly reviewed/approved source-registry entry and obeys robots.txt, configured host rate limits and source-policy decisions.
+- Redirects are revalidated against the source allowlist and rate-limited per destination host.
+- PDF fetches are clearly marked as unparsed until a sandboxed document parser is integrated.
 - Media previews are never labelled original/full-resolution unless the underlying asset was fetched or verified.
-- SSRF protections prevent requests to loopback, link-local, private and cloud metadata addresses unless explicitly allowlisted for a controlled test.
+- Application-level SSRF checks reject loopback, link-local, private and cloud metadata addresses; network-level egress controls must additionally prevent DNS-rebinding and resolution-time bypasses.
 - Parser and crawler limits prevent unbounded response bodies, decompression bombs and runaway crawl traps.
 - Mobile and desktop search flows pass browser tests.
 - A reproducible benchmark report records relevance, coverage, latency, failure rate, duplicate rate and resource use.
