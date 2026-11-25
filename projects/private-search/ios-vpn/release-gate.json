@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.7.0",
+  "revision": "v4.8.0",
   "build_status": "IN_PROGRESS",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -9,19 +9,26 @@
     "vendor_replies_are_build_prerequisite": false,
     "uncertainty_is_build_blocker": false,
     "block_only_on_proven_technical_unresolvability": true,
-    "required_loop": [
-      "BUILD",
-      "DEPLOY_TO_SPARE_TEST_DEVICE",
-      "TEST",
-      "GAP_ANALYSIS",
-      "FIX",
-      "RETEST",
-      "REGRESSION"
-    ],
+    "required_loop": ["BUILD", "DEPLOY_TO_SPARE_TEST_DEVICE", "TEST", "GAP_ANALYSIS", "FIX", "RETEST", "REGRESSION"],
     "preserve_existing_data_and_checkpoints": true
   },
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
+  "pilot_device": {
+    "model": "iPhone 15 Pro",
+    "observed_ios": "26.5.2",
+    "required_os": "iOS 27 or later",
+    "owner_authorization": "CONFIRMED",
+    "intended_use": "temporary spare-device pilot",
+    "enrollment_status": "NOT_STARTED",
+    "preconditions": ["Create and verify a current backup", "Update to iOS 27 or later", "Verify recovery and account access before enrollment"],
+    "source": "User-provided iOS device-information screenshot"
+  },
+  "primary_device": {
+    "model": "iPhone 17 Pro",
+    "observed_ios": "27.2.1",
+    "role": "production target; do not enroll before pilot gates pass"
+  },
   "minimum_os": "iOS 27 or later for Apple DDM IKEv2",
   "provider": "hide.me",
   "vpn": "Apple native IKEv2/IPsec; no VPN app",
@@ -39,6 +46,7 @@
   },
   "technical_blockers": [],
   "release_blockers": [
+    "Pilot device still on iOS 26.5.2; backup and update to iOS 27+ not verified",
     "Spare-device pilot and all 18 critical runtime tests have not yet passed",
     "Recovery and unenrollment have not yet been proven",
     "Independent CRITIC and GUARDIAN have not yet passed"
