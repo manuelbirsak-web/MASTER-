@@ -10,7 +10,7 @@ class CrawlerPolicyTests(unittest.TestCase):
     @patch("polite_crawler.is_public_host", return_value=True)
     def test_allowlisted_domain(self, _):
         self.assertEqual(
-            validate_url("https://docs.example.org/path?q=1#frag", {"example.org"}),
+            validate_url("https://example.org/path?q=1#frag", {"example.org"}),
             "https://docs.example.org/path?q=1"
         )
 
@@ -18,6 +18,11 @@ class CrawlerPolicyTests(unittest.TestCase):
     def test_rejects_domain_suffix_spoof(self, _):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org.attacker.test/", {"example.org"})
+
+    @patch("polite_crawler.is_public_host", return_value=True)
+    def test_rejects_unregistered_subdomain(self, _):
+        with self.assertRaises(CrawlError):
+            validate_url("https://www.example.org/", {"example.org"})
 
     def test_rejects_non_http_scheme(self):
         with self.assertRaises(CrawlError):
