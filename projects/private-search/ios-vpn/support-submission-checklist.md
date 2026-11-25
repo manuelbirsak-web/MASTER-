@@ -68,3 +68,24 @@ The historical mailbox entries above remain evidence of what was received at tho
 - Continue safe implementation using official documentation and explicit test variables. Do not guess production credentials, server endpoints or authentication values.
 - A technical BLOCK requires reproducible evidence that a mandatory capability is impossible and no viable supported workaround exists.
 - Release remains NO-GO until all 18 critical tests, recovery, CRITIC and GUARDIAN pass. This is a release gate, not a reason to stop the build.
+
+
+## SimpleMDM response — 2026-11-25 (owner-provided screenshot)
+
+- Status: SUBSTANTIVE SUPPORT RESPONSE RECEIVED — NOT A TECHNICAL COMPATIBILITY CONFIRMATION.
+- Sender: **Vi Zzyzx (SimpleMDM Support)**.
+- Ticket: **760357** (subject prefix: [PDQ.com Solutions] Re: 760357).
+- Timestamp shown: **Nov 25, 2026, 10:15 AM MST** (18:15 Europe/Amsterdam, assuming MST UTC−7).
+- Exact statements visible in the screenshot:
+  - “SimpleMDM and other Apple device management platforms are intended for use with organizationally owned devices, not personal devices.”
+  - SimpleMDM recommends reviewing Apple's Device Management specifications for feature-specific details and says many features will not function on unsupervised devices.
+  - For VPN-software-specific questions, contact the VPN vendor to determine what it supports.
+- Evidence source: screenshot supplied by project owner in ChatGPT on 2026-11-25. The full original Outlook message has not yet been retrieved directly from the mailbox; screenshot is the currently inspected evidence.
+- Technical interpretation:
+  - SimpleMDM is explicitly warning that personal-device management is outside its intended use case. This is a significant product-support / suitability warning for the selected personal Device Enrollment design.
+  - The reply does **not** explicitly state that personal Device Enrollment is technically impossible, nor does it identify which exact DDM Always-On / IKEv2 features fail on unsupervised iOS 27 devices.
+  - The reply does **not** answer whether SimpleMDM can publish the required custom DDM declarations, create and deliver the credential asset, enforce dependency ordering, or expose relevant errors/status.
+  - It does **not** confirm or deny the exact DDM Always-On IKEv2 configuration.
+  - VPN protocol compatibility is referred to hide.me; no IKEv2 settings are supplied.
+- Disposition: mark SimpleMDM personal-device suitability as **UNCONFIRMED / HIGH RISK**. Do not reinterpret this as a proven hard technical impossibility. Continue evidence-led implementation on a spare test device only, consistent with BUILD FIRST policy. No primary-device enrollment.
+- Follow-up required: ask SimpleMDM to clarify whether personal Device Enrollment on an unsupervised iOS 27 device is supported or merely discouraged; whether this exact DDM declaration/credential asset workflow is supported; and which limitations apply to Always-On VPN specifically.
