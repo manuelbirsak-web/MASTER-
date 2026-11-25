@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from federated_search import canonical_key, merge_results, validate_endpoint
+from federated_search import canonical_key, merge_results, validate_endpoint, search_searxng
 
 
 class FederatedSearchTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class FederatedSearchTests(unittest.TestCase):
     def test_endpoint_rejects_embedded_credentials(self):
         with self.assertRaises(ValueError):
             validate_endpoint("http://user:pass@127.0.0.1:8080")
+
+    @patch("federated_search._http_json", return_value={"results": [{
+        "title": "Image result", "url": "https://example.org/page",
+        "img_src": "https://cdn.example.org/image.jpg", "engine": "test"
+    }]})
+    def test_external_image_result_separates_asset_and_source_page(self, _):
+        results = search_searxng("http://127.0.0.1:8080", "image", 10, 1, "images")
+        self.assertEqual(results[0]["url"], "https://cdn.example.org/image.jpg")
+        self.assertEqual(results[0]["source_page"], "https://example.org/page")
+        self.assertEqual(results[0]["media"]["original_asset_status"], "NOT_ASSERTED")
 
     def test_merge_keeps_distinct_paths(self):
         items = [
