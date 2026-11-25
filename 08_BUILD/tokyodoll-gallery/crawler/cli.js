@@ -26,8 +26,13 @@ const dryRun = args["dry-run"] === "true";
 const force = args.force === "true";
 const baseUrl = args.url || THREAD_BASE;
 const baseDir = path.resolve(args.output || "data");
+const publicDataDir = path.resolve("public/data");
+const publicPagesDir = path.join(publicDataDir, "pages");
 await fs.mkdir(baseDir, { recursive: true });
-const catalogPath = path.join(baseDir, "catalog.json");
+await fs.mkdir(publicPagesDir, { recursive: true });
+
+const catalogPath = path.join(baseDir, "catalog.json"); // local canonical state; public output is chunked
+const manifestPath = path.join(publicDataDir, "catalog.json");
 const checkpointPath = path.join(baseDir, "checkpoint.json");
 const logPath = path.join(baseDir, "crawl-log.json");
 
@@ -41,9 +46,8 @@ async function atomicJson(file, value) {
   await fs.rename(temp, file);
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-function pageUrl(page) {
-  return threadPageUrl(page, baseUrl);
-}
+function pageUrl(page) { return threadPageUrl(page, baseUrl); }
+
 async function fetchPage(url) {
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -67,7 +71,58 @@ async function fetchPage(url) {
   throw lastError || new Error("Fetch failed after retries");
 }
 
-let catalog = await readJson(catalogPath, { schemaVersion: 1, sourceThread: baseUrl, items: [] });
+async function loadPublishedCatalog() {
+  const manifest = await readJson(manifestPath, null);
+  if (!manifest || !Array.isArray(manifest.pageFiles)) return null;
+  const pageItems = [];
+  for (const relativeFile of manifest.pageFiles) {
+    const file = path.resolve(publicDataDir, relativeFile);
+    if (!file.startsWith(publicPagesDir + path.sep)) throw new Error("Invalid page file path in catalog manifest.");
+    const pageData = await readJson(file, null);
+    if (!pageData || !Array.isArray(pageData.items)) throw new Error(`Missing or invalid catalog page chunk: ${relativeFile}`);
+    pageItems.push(...pageData.items);
+  }
+  return { schemaVersion: 1, sourceThread: manifest.sourceThread, items: pageItems, updatedAt: manifest.generatedAt };
+}
+
+async function publishCatalogChunks(catalog) {
+  const grouped = new Map();
+  for (const item of catalog.items) {
+    const page = Number(item.sourcePage);
+    if (!Number.isInteger(page) || page < 1 || page > 39) continue;
+    if (!grouped.has(page)) grouped.set(page, []);
+    grouped.get(page).push(item);
+  }
+
+  const pageFiles = [];
+  for (const [page, items] of [...grouped.entries()].sort((a, b) => a[0] - b[0])) {
+    const filename = `page-${String(page).padStart(2, "0")}.json`;
+    await atomicJson(path.join(publicPagesDir, filename), { schemaVersion: 1, sourcePage: page, items });
+    pageFiles.push(`pages/${filename}`);
+  }
+
+  const directCount = catalog.items.filter(item => item.originalKind === "direct-image").length;
+  const viewerCount = catalog.items.filter(item => item.originalKind === "image-viewer").length;
+  const models = new Set(catalog.items.map(item => item.model).filter(Boolean));
+  const sets = new Set(catalog.items.map(item => item.set).filter(Boolean));
+  const manifest = {
+    schemaVersion: 1,
+    sourceThread: catalog.sourceThread,
+    generatedAt: new Date().toISOString(),
+    itemCount: catalog.items.length,
+    directImageCount: directCount,
+    viewerLinkCount: viewerCount,
+    modelCount: models.size,
+    setCount: sets.size,
+    pageFiles
+  };
+  await atomicJson(manifestPath, manifest);
+  return manifest;
+}
+
+let catalog = await readJson(catalogPath, null);
+if (!catalog) catalog = await loadPublishedCatalog();
+if (!catalog) catalog = { schemaVersion: 1, sourceThread: baseUrl, items: [] };
 let checkpoint = await readJson(checkpointPath, { schemaVersion: 1, sourceThread: baseUrl, completedPages: [], stopped: false });
 let log = await readJson(logPath, []);
 if (catalog.sourceThread !== baseUrl || checkpoint.sourceThread !== baseUrl) {
@@ -139,17 +194,30 @@ for (let page = start; page <= end; page++) {
   checkpoint.completedPages = [...new Set([...checkpoint.completedPages, page])].sort((a,b) => a-b);
   checkpoint.currentPage = page;
   checkpoint.stopped = false;
+  checkpoint.stopReason = null;
   checkpoint.lastUpdated = new Date().toISOString();
   log.push({ page, url, status: "PASS", itemCount: parsed.items.length, title: parsed.title, at: new Date().toISOString() });
   if (!dryRun) {
     catalog.updatedAt = new Date().toISOString();
     await atomicJson(catalogPath, catalog);
+    await publishCatalogChunks(catalog);
     await atomicJson(checkpointPath, checkpoint);
     await atomicJson(logPath, log);
   }
   processed++;
   if (page < end) await sleep(delayMs);
 }
-console.log(JSON.stringify({ start, end, processed, completedPages: checkpoint.completedPages,
-  itemCount: catalog.items.length, stopped: checkpoint.stopped,
-  stopReason: checkpoint.stopReason || null, dryRun }, null, 2));
+
+if (!dryRun) {
+  // Rebuild public chunks from the canonical state even when every requested page was already checkpointed.
+  await publishCatalogChunks(catalog);
+  await atomicJson(checkpointPath, checkpoint);
+  await atomicJson(logPath, log);
+}
+console.log(JSON.stringify({
+  start, end, processed, completedPages: checkpoint.completedPages,
+  itemCount: catalog.items.length,
+  directImageCount: catalog.items.filter(item => item.originalKind === "direct-image").length,
+  viewerLinkCount: catalog.items.filter(item => item.originalKind === "image-viewer").length,
+  stopped: checkpoint.stopped, stopReason: checkpoint.stopReason || null, dryRun
+}, null, 2));
