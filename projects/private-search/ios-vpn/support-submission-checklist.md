@@ -1,35 +1,47 @@
-# Support submission checklist — PRIVATE SEARCH v4.5
+# Support submission checklist — PRIVATE SEARCH v4.6
 
-## Submission log — 2026-11-25
+## Mailbox check — 2026-11-25 18:33 Europe/Amsterdam
+
+Outlook searches were run for hide.me, the exact request subject, native IKEv2, Always-On VPN, DDM, credential assets, SimpleMDM, and ticket 760357, including sender-filter searches for hide.me support and likely SimpleMDM/PDQ support addresses. The only new provider-originated response found was the hide.me automated acknowledgement below. The outbound hide.me message copies were excluded from response status.
 
 ### SimpleMDM
-- Status: SUBMITTED
+- Status: SUBMITTED — NO REPLY FOUND IN THIS MAILBOX CHECK
 - Team: Technical
 - Ticket number: **760357**
 - Subject: Technical confirmation required: iOS 27 Always-On IKEv2 DDM with credential assets
-- Confirmation: page displayed "Nice. Ticket submitted!"
-- Scope: Always-On DDM + embedded IKEv2 support, credential asset delivery/security, dependency ordering, error/status evidence, destructive-action controls, pilot/recovery, and official support status.
-- Secrets: no VPN password, API key, tenant secret, or device identifier included.
+- Submission evidence: page displayed "Nice. Ticket submitted!"
+- Mailbox search: no relevant reply found by ticket number, SimpleMDM, IKEv2, DDM, Always-On VPN, credential terms, or searched sender filters.
+- Technical confirmations: NONE RECEIVED in this check.
 
 ### hide.me — web ticket
 - Status: NOT SUBMITTED — CAPTCHA BLOCKED
 - URL: https://hide.me/en/help/
 - Submission attempt returned: "Security verification failed. Please try again."
-- No ticket/reference ID was generated. Do not bypass Google reCAPTCHA.
+- No web-form ticket ID. Do not bypass Google reCAPTCHA.
 
 ### hide.me — email
-- Status: SENT
-- Recipient: support@hide.me (address listed in hide.me's own help material)
+- Status: SENT; AUTOMATED RECEIPT CONFIRMED
+- Recipient: support@hide.me
 - Subject: Technical clarification required — native Apple iOS IKEv2 and DDM Always-On VPN
-- Channel: Outlook send action; tool confirmed successful send.
-- Message content: full technical questionnaire covering native IKEv2 auth, username, LocalIdentifier, RemoteIdentifier, Netherlands endpoint, official native support, DDM Always-On compatibility, crypto proposals, IPv6, DNS, MOBIKE, session limits, and unsupported/untested elements.
+- Sender of acknowledgement: hide.me Support <support@hide.zendesk.com>
+- Acknowledgement received: **2026-11-25 17:11:05 UTC (18:11:05 Europe/Amsterdam)**
+- Support reference/ticket ID in acknowledgement footer: **LNGV40-EYGM9W**
+- Exact acknowledgement: "Your request has been received and is being reviewed by our support staff. To add additional comments, reply to this email."
+- Interpretation: confirms receipt and that the request is under review only. It contains NO technical answer or compatibility confirmation.
+- Technical questionnaire covers native IKEv2 authentication, username, LocalIdentifier, RemoteIdentifier, Netherlands endpoint, official native support, DDM Always-On compatibility, crypto proposals, IPv6, DNS, MOBIKE, session limits, and unsupported/untested elements.
 - No VPN password, API key, tenant secret, or device identifier included.
-- Message ID of previously saved draft: AAkALgAAAAAAHYQDEapmEc2byACqAC-EWg0APhHT8ueUqEm_alfdDZLAbwAJh4gD5AAA (draft preceded the send; sent message confirmation did not return a message ID).
 
 ## Authorization
-The project owner explicitly approved sending the hide.me support request by email. The email has been sent. Awaiting provider acknowledgement and technical response.
+The project owner explicitly approved sending the hide.me support request by email. The email was sent and its automated receipt was found in Outlook.
+
+## Technical disposition
+- hide.me: receipt confirmed; all technical questions remain unanswered.
+- SimpleMDM: ticket submission confirmed; no reply found in this mailbox check; all technical questions remain unanswered.
+- No VPN configuration changed.
+- No device enrollment or runtime tests performed.
+- Release remains BLOCKED.
 
 ## Evidence and follow-up
-Record provider acknowledgement, ticket/reference ID if issued, complete technical response and date, follow-up questions, and disposition.
+Record every provider response with sender, timestamp, ticket/reference ID, exact technical claims, evidence links, unanswered questions, follow-up and disposition. Distinguish automated receipt from substantive engineering confirmation.
 
 Release remains BLOCKED until both vendor confirmations are received and validated, the spare-device pilot and all critical tests pass, and independent CRITIC and GUARDIAN pass.
