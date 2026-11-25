@@ -1,6 +1,6 @@
 # Acceptance tests — PRIVATE SEARCH iPhone / hide.me / SimpleMDM
 
-Owner has accepted personal Device Enrollment and broader MDM permissions, including potential remote erase.
+Owner has accepted personal Device Enrollment and broader MDM permissions, including potential remote erase. Apple IKEv2 DDM requires iOS 27 or later; Device Enrollment is supported without supervision. User Enrollment is not supported.
 
 Record per test: timestamp, iOS build, MDM config version, hide.me endpoint, network, method, result, evidence reference and tester. Use a spare iPhone with matching iOS build.
 
