@@ -1,0 +1,33 @@
+# Benchmark-only local stack. Security is disabled only for loopback testing.
+# Never expose these ports to a LAN or the public internet.
+services:
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  solr:
+    image: solr:10.1.0
+    command: ["solr-precreate", "private-search-benchmark"]
+    environment:
+      SOLR_JAVA_MEM: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:8983:8983"
+    volumes:
+      - solr-data:/var/solr
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  opensearch-data:
+  solr-data:
