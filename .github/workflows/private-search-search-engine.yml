@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile benchmark scripts
-        run: python -m py_compile projects/private-search/search-engine/scripts/benchmark_search.py projects/private-search/search-engine/scripts/load_corpus.py projects/private-search/search-engine/scripts/polite_crawler.py projects/private-search/search-engine/scripts/federated_search.py projects/private-search/search-engine/scripts/tika_client.py projects/private-search/search-engine/scripts/search_api.py projects/private-search/search-engine/scripts/ingest_crawl_results.py projects/private-search/search-engine/scripts/media_probe.py
+        run: python -m py_compile projects/private-search/search-engine/scripts/benchmark_search.py projects/private-search/search-engine/scripts/load_corpus.py projects/private-search/search-engine/scripts/polite_crawler.py projects/private-search/search-engine/scripts/federated_search.py projects/private-search/search-engine/scripts/tika_client.py projects/private-search/search-engine/scripts/search_api.py projects/private-search/search-engine/scripts/ingest_crawl_results.py projects/private-search/search-engine/scripts/media_probe.py projects/private-search/search-engine/scripts/media_probe.py
       - name: Validate JSON fixtures
         run: |
           python -m json.tool projects/private-search/search-engine/requirements.json > /dev/null
