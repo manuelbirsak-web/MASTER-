@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Federate a local SearXNG instance and first-party OpenSearch index.
+
+Queries are sent only to configured endpoints. No query history is persisted,
+and provider failures are returned as partial-result metadata.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+
+TRACKING_PARAMS = {"fbclid", "gclid", "dclid", "mc_cid", "mc_eid"}
+ALLOWED_SCHEMES = {"http", "https"}
+
+
+def validate_endpoint(value: str, allow_remote: bool = False) -> str:
+    parsed = urllib.parse.urlsplit(value)
+    if parsed.scheme not in ALLOWED_SCHEMES or not parsed.hostname:
+        raise ValueError("endpoint must be an absolute http(s) URL")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("endpoint cannot contain credentials, query or fragment")
+    host = parsed.hostname.lower()
+    if not allow_remote and host not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("remote endpoints are disabled by default")
+    return value.rstrip("/")
+
+
+def canonical_key(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme not in ALLOWED_SCHEMES or not parsed.hostname:
+        return url.strip()
+    host = parsed.hostname.lower().rstrip(".")
+    port = parsed.port
+    netloc = host if port in (None, 80 if parsed.scheme == "http" else 443) else f"{host}:{port}"
+    pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    query = urllib.parse.urlencode([(k, v) for k, v in pairs if k.lower() not in TRACKING_PARAMS])
+    path = parsed.path or "/"
+    return urllib.parse.urlunsplit((parsed.scheme.lower(), netloc, path, query, ""))
+
+
+def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> dict:
+    body = None if payload is None else urllib.parse.urlencode(payload).encode("utf-8") if method == "POST" and payload.get("_form") else json.dumps(payload).encode("utf-8")
+    headers = {"Accept": "application/json"}
+    if body is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded" if payload and payload.get("_form") else "application/json"
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def search_searxng(base_url: str, query: str, limit: int, timeout: float) -> list[dict]:
+    form = {"q": query, "format": "json", "categories": "general", "_form": "1"}
+    data = _http_json(base_url + "/search", "POST", form, timeout)
+    results = []
+    for item in data.get("results", [])[:limit]:
+        url = item.get("url")
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            continue
+        results.append({
+            "title": str(item.get("title") or "")[:500],
+            "url": url,
+            "canonical_key": canonical_key(url),
+            "snippet": str(item.get("content") or "")[:2000],
+            "source": "external_provider",
+            "provider": str(item.get("engine") or "searxng"),
+            "content_type": str(item.get("category") or "general"),
+            "published_at": item.get("publishedDate")
+        })
+    return results
+
+
+def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout: float) -> list[dict]:
+    url = base_url + "/" + urllib.parse.quote(index) + "/_search"
+    payload = {"size": limit, "query": {"multi_match": {"query": query, "fields": ["title^3", "body"]}}}
+    data = _http_json(url, "POST", payload, timeout)
+    results = []
+    for hit in data.get("hits", {}).get("hits", [])[:limit]:
+        source = hit.get("_source", {})
+        original_url = source.get("url")
+        if not isinstance(original_url, str) or not original_url.startswith(("http://", "https://")):
+            continue
+        results.append({
+            "title": str(source.get("title") or "")[:500],
+            "url": original_url,
+            "canonical_key": canonical_key(original_url),
+            "snippet": str(source.get("body") or "")[:2000],
+            "source": "first_party_index",
+            "provider": str(source.get("source_id") or "private-search-index"),
+            "content_type": str(source.get("content_type") or "web"),
+            "published_at": source.get("fetched_at")
+        })
+    return results
+
+
+def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
+    merged = []
+    seen = set()
+    for group in groups:
+        for item in group:
+            key = item.get("canonical_key") or canonical_key(item.get("url", ""))
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            item["canonical_key"] = key
+            merged.append(item)
+            if len(merged) >= limit:
+                return merged
+    return merged
+
+
+def federated_search(query: str, searxng_url: str, opensearch_url: str, index: str,
+                     limit: int = 20, timeout: float = 5.0, allow_remote: bool = False) -> dict:
+    query = re.sub(r"\s+", " ", query).strip()
+    if not query or len(query) > 500:
+        raise ValueError("query must contain 1–500 characters")
+    searxng_url = validate_endpoint(searxng_url, allow_remote)
+    opensearch_url = validate_endpoint(opensearch_url, allow_remote)
+    provider_groups = []
+    provider_status = []
+    for name, fn in (
+        ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout)),
+        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout))
+    ):
+        started = time.perf_counter()
+        try:
+            results = fn()
+            provider_groups.append(results)
+            provider_status.append({"provider": name, "status": "ok", "result_count": len(results),
+                                    "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+        except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
+            provider_status.append({"provider": name, "status": "unavailable",
+                                    "error_type": type(exc).__name__,
+                                    "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
+    results = merge_results(provider_groups, limit)
+    return {"results": results, "provider_status": provider_status,
+            "partial": any(p["status"] != "ok" for p in provider_status),
+            "query_retention": "disabled", "result_count": len(results)}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query")
+    parser.add_argument("--searxng", default=os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"))
+    parser.add_argument("--opensearch", default=os.getenv("OPENSEARCH_URL", "http://127.0.0.1:9200"))
+    parser.add_argument("--index", default="private-search-benchmark")
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--timeout", type=float, default=5.0)
+    parser.add_argument("--allow-remote-endpoints", action="store_true")
+    args = parser.parse_args()
+    if not 1 <= args.limit <= 100 or args.timeout <= 0:
+        parser.error("--limit must be 1–100 and --timeout must be positive")
+    try:
+        response = federated_search(args.query, args.searxng, args.opensearch, args.index,
+                                    args.limit, args.timeout, args.allow_remote_endpoints)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(response, ensure_ascii=False, indent=2))
+    return 0 if response["result_count"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
