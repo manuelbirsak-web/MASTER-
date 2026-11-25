@@ -101,9 +101,6 @@ function App() {
   const [activeGroup, setActiveGroup] = useState(null);
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
-  const [expandedKey, setExpandedKey] = useState(null);
-  const [expandedPhotos, setExpandedPhotos] = useState([]);
-  const [expandedNotice, setExpandedNotice] = useState("");
   const [photoLimit, setPhotoLimit] = useState(PHOTO_PAGE_SIZE);
 
   useEffect(() => {
@@ -126,29 +123,22 @@ function App() {
   const openOriginal = url => {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
   };
-  const toggleGroup = async group => {
-    if (expandedKey === group.key) {
-      setExpandedKey(null);
-      setExpandedPhotos([]);
-      setExpandedNotice("");
-      return;
-    }
-    setExpandedKey(group.key);
-    setExpandedPhotos([]);
-    setPhotoLimit(PHOTO_PAGE_SIZE);
-    setExpandedNotice("Foto's laden…");
-    try {
-      const photos = await loadGroupPhotos(group);
-      setExpandedPhotos(photos);
-      setExpandedNotice(photos.length ? "" : "Geen foto's gevonden voor deze set.");
-    } catch (error) {
-      setExpandedNotice("Foto's konden niet worden geladen: " + error.message);
-    }
+  const openGroup = async group => {
+    setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE); setDetailNotice("Foto's laden…");
+    try { const photos = await loadGroupPhotos(group); setGroupPhotos(photos); setDetailNotice(photos.length ? "" : "Geen foto's gevonden voor deze set."); }
+    catch (error) { setDetailNotice("Foto's konden niet worden geladen: " + error.message); }
   };
-
+  const closeGroup = () => { setActiveGroup(null); setGroupPhotos([]); setDetailNotice(""); };
+  useEffect(() => {
+    if (!activeGroup) return;
+    const onKeyDown = event => { if (event.key === "Escape") closeGroup(); };
+    const previousOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
+  }, [activeGroup]);
   const groups = catalog.groups;
   const groupPageCount = Math.max(1, Math.ceil(catalog.totalGroups / GROUP_PAGE_SIZE));
-  const visiblePhotos = expandedPhotos.slice(0, photoLimit);
+  const visiblePhotos = groupPhotos.slice(0, photoLimit);
 
   return <main className="shell">
     <header className="topbar">
@@ -187,31 +177,19 @@ function App() {
     <div className="result-bar"><span>{catalog.totalGroups.toLocaleString("nl-NL")} sets</span><span>{catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
     {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
       <section className="set-grid" aria-label="Sets">
-        {groups.map(group => <article className={"set-card" + (expandedKey === group.key ? " expanded" : "")} key={group.key}>
-          <button className="set-lead" onClick={() => toggleGroup(group)} aria-expanded={expandedKey === group.key}>
+        {groups.map(group => <article className="set-card" key={group.key}>
+          <button className="set-lead" onClick={() => openGroup(group)}>
             <span className="set-preview">
               <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} />
               <span className="photo-count">{group.count} foto's</span>
             </span>
-            <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{expandedKey === group.key ? "Set sluiten −" : "Bekijk alle foto's +"}</small></span>
+            <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>Bekijk set ↗</small></span>
           </button>
-          {expandedKey === group.key && <div className="set-photos">
-            {expandedNotice && <div className="notice" role="status">{expandedNotice}</div>}
-            <div className="photo-grid">
-              {visiblePhotos.map((item,index) => <article className="photo-tile" key={item.id}>
-                <button className="photo-preview" onClick={() => openOriginal(item.originalUrl)} aria-label={"Open originele foto " + (index + 1)}>
-                  <img src={item.thumbnailUrl} loading="lazy" alt={item.label || group.model + " set " + group.set + " foto " + (index + 1)} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} />
-                </button>
-                <button className="text-action" onClick={() => openOriginal(item.originalUrl)}>{item.originalKind === "image-viewer" ? "Open viewer ↗" : "Open origineel ↗"}</button>
-              </article>)}
-            </div>
-            {expandedPhotos.length > photoLimit && <button className="load-more" onClick={() => setPhotoLimit(n => n + PHOTO_PAGE_SIZE)}>Toon volgende {Math.min(PHOTO_PAGE_SIZE, expandedPhotos.length - photoLimit)} foto's</button>}
-            <div className="set-source"><a href={group.firstItem.sourcePost || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronpost openen ↗</a></div>
-          </div>}
+
         </article>)}
       </section>}
     {catalog.totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
-      <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); setExpandedKey(null); window.scrollTo(0,0); }}>Eerste</button>
+      <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); closeGroup(); window.scrollTo(0,0); }}>Eerste</button>
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); setExpandedKey(null); window.scrollTo(0,0); }}>Vorige</button>
       <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, catalog.totalGroups).toLocaleString("nl-NL")} van {catalog.totalGroups.toLocaleString("nl-NL")}</span>
       <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); setExpandedKey(null); window.scrollTo(0,0); }}>Volgende</button>
@@ -219,9 +197,9 @@ function App() {
     </nav>}
     {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
       <div className="set-dialog">
-        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {groupPhotos.length || activeGroup.photoCount} foto's</span></div><button className="close-set" onClick={() => { setActiveGroup(null); setGroupPhotos([]); }}>Sluiten ✕</button></div>
+        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.count} foto's</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
-        <div className="set-photo-grid">{groupPhotos.map((item,index) => <article className="set-photo" key={item.id}>
+        <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
           <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a>
           <div><span>Foto {index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>
         </article>)}</div>
