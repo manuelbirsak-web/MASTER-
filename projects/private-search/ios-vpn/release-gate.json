@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.8.1",
+  "revision": "v4.9.0",
   "build_status": "IN_PROGRESS",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -57,7 +57,13 @@
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
     "simplemdm_ticket_760357": "submitted; substantive reply not present in latest recorded mailbox check",
-    "hide_me_reference_LNGV40-EYGM9W": "automated receipt only; technical response not present in latest recorded mailbox check"
+    "hide_me_reference_LNGV40-EYGM9W": "automated receipt only; technical response not present in latest recorded mailbox check",
+    "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
+    "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
+    "apple_credential_asset_schema": "verified_https_DataURL_and_username_password_JSON_schema",
+    "simplemdm_custom_declaration_api": "verified_asset_declaration_create_update_download_assign_and_payload_uuid_reference",
+    "simplemdm_asset_delivery_runtime": "not_yet_tested_on_device; hosting_and_fetch_behavior_remain_open",
+    "hide_me_eap_mschapv2_native_ikev2": "not_confirmed; provider documentation silent; explicit test hypothesis"
   },
   "technical_blockers": [],
   "release_blockers": [
