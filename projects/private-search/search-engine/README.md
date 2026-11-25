@@ -1,6 +1,6 @@
 # PRIVATE SEARCH — Search Engine
 
-Status: DISCOVERY / SPECIFICATION BASELINE · 25 Nov 2026  
+Status: BUILD IN PROGRESS · 25 Nov 2026  
 Workstream branch: `private-search/search-engine-v1`
 
 This is a separate workstream from the existing iPhone VPN / hide.me / SimpleMDM implementation. The existing `projects/private-search/ios-vpn/` files and checkpoints are preserved unchanged.
@@ -19,7 +19,7 @@ The goal is not to reimplement every mature component. Reuse proven open-source 
 ## Initial architecture hypothesis
 
 - **SearXNG** — metasearch/router and initial user-facing search backend.
-- **Apache Nutch 1.x** — candidate crawler; confirm current compatibility, operational fit and plugin ecosystem before adoption.
+- **Apache Nutch 1.23** — candidate crawler; compare its JDK 17 / optional Hadoop footprint with the targeted fetcher before adoption.
 - **OpenSearch or Apache Solr** — candidate first-party index. Select one only after a reproducible benchmark; do not operate both by default.
 - **Apache Tika / dedicated parsers** — candidate document and metadata extraction.
 - **Custom source registry, discovery, media resolver and ranking layer** — first-party capabilities.
@@ -82,7 +82,7 @@ cd projects/private-search/search-engine
    ```bash
    cd deploy/benchmark && docker compose up -d
    ```
-   Keep ports bound to loopback; do not expose the security-disabled development instances to a LAN or the internet. In a separate terminal, start SearXNG from `deploy/local-dev/` after copying and editing its `.env.example` as described in that directory's README.
+   Keep ports bound to loopback; do not expose the security-disabled development instances to a LAN or the internet. On Linux hosts, OpenSearch may require `vm.max_map_count=262144` before startup. In a separate terminal, start SearXNG from `deploy/local-dev/` after copying and editing its `.env.example` as described in that directory's README.
 2. Load the synthetic corpus:
    ```bash
    python scripts/load_corpus.py --backend opensearch --base-url http://127.0.0.1:9200
