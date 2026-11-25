@@ -1,7 +1,9 @@
 import unittest
 from unittest.mock import patch
+from pathlib import Path
+import tempfile
 
-from polite_crawler import CrawlError, TextExtractor, validate_url
+from polite_crawler import CrawlError, TextExtractor, load_approved_domains, validate_url
 
 
 class CrawlerPolicyTests(unittest.TestCase):
@@ -24,6 +26,23 @@ class CrawlerPolicyTests(unittest.TestCase):
     def test_rejects_userinfo(self):
         with self.assertRaises(CrawlError):
             validate_url("https://user:pass@example.org/", {"example.org"})
+
+    @patch("polite_crawler.is_public_host", return_value=True)
+    def test_rejects_invalid_port(self, _):
+        with self.assertRaises(CrawlError):
+            validate_url("https://example.org:invalid/", {"example.org"})
+
+    def test_registry_only_allows_reviewed_approved_sources(self):
+        csv_data = (
+            "source_id,domain,terms_url,permission_status,reviewed_at\\n"
+            "ok,example.org,https://example.org/terms,approved,2026-11-25\\n"
+            "pending,pending.test,https://pending.test/terms,pending,\\n"
+            "unreviewed,unreviewed.test,https://unreviewed.test/terms,approved,\\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            registry = Path(folder) / "registry.csv"
+            registry.write_text(csv_data, encoding="utf-8")
+            self.assertEqual(load_approved_domains(str(registry)), {"example.org"})
 
     @patch("polite_crawler.is_public_host", return_value=False)
     def test_rejects_non_public_host(self, _):
