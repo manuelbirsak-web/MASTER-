@@ -35,8 +35,11 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Run parser and catalog regression tests
-        run: node --test
+        run: npm test
 
       - name: Resume low-rate metadata crawl (pages 1–39)
         shell: bash
