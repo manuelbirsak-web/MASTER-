@@ -25,6 +25,8 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+from tika_client import parse_bytes, validate_tika_url
+
 
 USER_AGENT = "PrivateSearchResearchBot/0.1 (+contact: operator-config-required)"
 DEFAULT_MAX_BYTES = 2 * 1024 * 1024
@@ -148,11 +150,12 @@ def load_approved_domains(registry_path: str) -> set[str]:
 
 
 class PoliteCrawler:
-    def __init__(self, domains: set[str], delay: float, max_bytes: int, timeout: float):
+    def __init__(self, domains: set[str], delay: float, max_bytes: int, timeout: float, tika_url: str | None = None):
         self.domains = domains
         self.delay = delay
         self.max_bytes = max_bytes
         self.timeout = timeout
+        self.tika_url = validate_tika_url(tika_url) if tika_url else None
         self.last_request: dict[str, float] = {}
         self.robots: dict[str, urllib.robotparser.RobotFileParser] = {}
         self.opener = urllib.request.build_opener(SafeRedirectHandler(domains, self._host_delay))
@@ -233,7 +236,14 @@ class PoliteCrawler:
         elif content_type == "text/plain":
             text = body.decode("utf-8", errors="replace")
         elif content_type == "application/pdf":
-            extraction_status = "FETCHED_NOT_PARSED"
+            if self.tika_url:
+                try:
+                    text = parse_bytes(body, content_type, self.tika_url, self.timeout)
+                    extraction_status = "EXTRACTED_TIKA"
+                except (OSError, ValueError, urllib.error.URLError, TimeoutError) as exc:
+                    extraction_status = f"TIKA_ERROR_{type(exc).__name__}"
+            else:
+                extraction_status = "FETCHED_NOT_PARSED"
         return {
             "url": url,
             "final_url": final_url,
@@ -259,6 +269,7 @@ def main() -> int:
     parser.add_argument("--delay", type=float, default=DEFAULT_DELAY)
     parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     parser.add_argument("--timeout", type=float, default=10.0)
+    parser.add_argument("--tika-url", default=None, help="Optional loopback-only Apache Tika endpoint for PDF extraction.")
     args = parser.parse_args()
     if args.delay < 1.0 or args.max_bytes < 1024 or args.timeout <= 0:
         parser.error("--delay must be >=1s, --max-bytes >=1024 and --timeout >0")
@@ -268,7 +279,7 @@ def main() -> int:
         parser.error(f"cannot read source registry: {type(exc).__name__}")
     if not domains:
         parser.error("registry has no reviewed, approved domains with terms_url")
-    crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout)
+    crawler = PoliteCrawler(domains, args.delay, args.max_bytes, args.timeout, args.tika_url)
     results = []
     for url in args.url:
         try:
