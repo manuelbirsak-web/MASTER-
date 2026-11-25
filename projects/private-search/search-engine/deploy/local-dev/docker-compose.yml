@@ -1,0 +1,33 @@
+# Local development only. Do not expose this stack to a LAN or the internet.
+# Based on the official SearXNG container template:
+# https://github.com/searxng/searxng/blob/master/container/docker-compose.yml
+name: private-search-local
+
+services:
+  core:
+    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "${SEARXNG_HOST:-127.0.0.1}:${SEARXNG_PORT:-8080}:8080"
+    env_file:
+      - ./.env
+    volumes:
+      - ./core-config/:/etc/searxng/
+      - searxng-cache:/var/cache/searxng/
+    depends_on:
+      - valkey
+    security_opt:
+      - no-new-privileges:true
+
+  valkey:
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    command: valkey-server --save 300 1 --save 60 1000 --loglevel warning
+    volumes:
+      - valkey-data:/data/
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  searxng-cache:
+  valkey-data:
