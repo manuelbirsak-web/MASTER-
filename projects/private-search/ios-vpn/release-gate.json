@@ -1,23 +1,26 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.1",
+  "revision": "v4.2",
   "status": "BLOCKED",
   "owner_accepts_personal_device_enrollment_and_remote_erase_risk": true,
   "enrollment": "SimpleMDM Enroll by Link Device Enrollment; not User Enrollment; unsupervised; owner-removable",
+  "minimum_os": "iOS 27 or later for Apple DDM IKEv2",
   "provider": "hide.me",
   "vpn": "Apple native IKEv2/IPsec; no VPN app",
   "management": "Apple DDM Always-On",
   "critical_tests_required": 18,
   "critical_tests_passed": 0,
   "evidence_update": {
-    "apple_ios27_always_on_device_enrollment": "documented",
+    "apple_ios27_ikev2_device_enrollment": "documented; no supervision required",
     "simplemdm_custom_ddm_asset_declarations": "documented_2026-10-29",
+    "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "unconfirmed",
-    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed"
+    "hide_me_exact_ikev2_authentication_and_network_behavior": "unconfirmed",
+    "support_forms": "inspected_not_submitted"
   },
   "blockers": [
-    "hide.me confirms IKEv2 EAP method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
-    "SimpleMDM confirms nested Always-On IKEv2 support, secure credential DataURL delivery, asset dependency ordering, DDM error visibility and least-privilege destructive-action controls",
+    "hide.me confirms native IKEv2 authentication method, exact LocalIdentifier, username format, endpoint FQDN, DNS, IPv6, MOBIKE and crypto proposals",
+    "SimpleMDM confirms nested Always-On IKEv2 support, secure credential DataURL delivery, asset dependency ordering, DDM status/error visibility and least-privilege destructive-action controls",
     "Spare-device pilot, recovery test and all critical runtime tests pass",
     "Independent CRITIC and GUARDIAN pass"
   ],
