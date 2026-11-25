@@ -2,7 +2,9 @@
 
 Status: TEST PLAN / NO CRAWL EXECUTED
 
-## Candidate A: Apache Nutch 1.x
+## Candidate A: Apache Nutch 1.23
+
+Current candidate release (8 Sep 2026); requires JDK 17, and Hadoop 3.5.0 only when running on a Hadoop cluster.
 
 Evaluate for:
 - persistent crawl frontier and URL scheduling;
