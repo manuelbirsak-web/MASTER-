@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import ipaddress
 import json
+import urllib.error
 import urllib.parse
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -57,19 +58,28 @@ def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
         return None
     if record.get("content_type") not in {"text/html", "text/plain", "application/pdf"}:
         return None
+    canonical_candidate = record.get("canonical_url") or record.get("final_url") or original_url
+    parsed_canonical = urllib.parse.urlsplit(canonical_candidate)
+    canonical_url = canonical_candidate if parsed_canonical.scheme == "https" and parsed_canonical.hostname else original_url
+    media_candidates = []
+    for item in record.get("media_candidates", []):
+        media_url = item.get("url", "") if isinstance(item, dict) else ""
+        parsed_media = urllib.parse.urlsplit(media_url)
+        if parsed_media.scheme == "https" and parsed_media.hostname and not parsed_media.username and not parsed_media.password:
+            media_candidates.append(item)
     digest = record.get("sha256") or hashlib.sha256(original_url.encode()).hexdigest()
     return {
         "id": hashlib.sha256((original_url + digest).encode()).hexdigest(),
         "title": str(record.get("title") or "")[:500],
         "body": str(record.get("text") or "")[:200000],
         "url": original_url,
-        "canonical_url": record.get("canonical_url") or record.get("final_url") or original_url,
+        "canonical_url": canonical_url,
         "source_id": source_ids[host],
         "content_type": record["content_type"],
         "fetched_at": record.get("fetched_at"),
         "content_hash": digest,
         "provenance": record.get("provenance", "crawler"),
-        "media_candidates": record.get("media_candidates", [])
+        "media_candidates": media_candidates
     }
 
 
@@ -156,6 +166,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import urllib.error
-    import sys
     sys.exit(main())
