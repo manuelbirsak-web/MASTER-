@@ -1,51 +1,40 @@
-# Technical findings — 25 Nov 2026 (verification update v4.2)
+# Technical findings — 25 Nov 2026 (execution update v4.7)
 
-## Apple
-- Apple iOS IKEv2 DDM is supported on iOS/iPadOS 27+, requires no supervision, and supports Device Enrollment and Automated Device Enrollment. This aligns with the selected unsupervised Device Enrollment route.
-- DDM declaration: `com.apple.configuration.network.vpn.always-on`.
-- Apple Always-On supports Device Enrollment; User Enrollment is not supported.
-- Embedded IKEv2 supports Cellular and Wi-Fi interfaces and `UIToggleEnabled=false`.
-- IKEv2 requires HostName, LocalIdentifier, RemoteIdentifier and Authentication.
-- EAP-only uses `Authentication.Method=None` and `ExtendedAuth.Enabled=true`; Apple documents EAP-MSCHAPv2 behavior and requires a username/password credential asset reference.
-- iOS 27 IKEv2 supports NetworkRouting / IncludeAllNetworks. Apple documents unavoidable network-control and captive portal exceptions; full tunnel is not literally every packet.
+## Confirmed platform and implementation facts
+- Apple iOS/iPadOS 27+ supports IKEv2 VPN through DDM Always-On; supervision is not required for Device Enrollment or Automated Device Enrollment.
+- The Always-On declaration uses `com.apple.configuration.network.vpn.always-on`; the Apple example includes IKEv2 tunnel configuration, `UIToggleEnabled=false`, and required HostName, LocalIdentifier and RemoteIdentifier fields.
+- Apple documents EAP-only authentication as `Authentication.Method=None` with ExtendedAuth enabled. A credentials asset reference is required when EAP is enabled. Do not treat this as proof that hide.me accepts the selected EAP method.
+- Apple's DDM asset model uses a DataURL hosted by the MDM service; the device fetches it over TLS with its device identity certificate and validates the management service trust. This is the technical basis to test secure credential delivery.
+- SimpleMDM release notes dated 29 Oct 2026 confirm custom DDM asset types, including credential assets, referenced by payload UUID. SimpleMDM documents custom declarations and DDM status reports.
+- These platform primitives support continued implementation and test preparation. They do not prove end-to-end compatibility for this exact nested Always-On IKEv2 configuration.
 
-## SimpleMDM
-- Release notes dated 29 Oct 2026 explicitly announce custom DDM asset types, including credentials, referenced from custom configuration declarations by payload UUID.
-- API docs confirm asset declaration types beginning `com.apple.asset.`, create/update/download, and device assignment/unassignment.
-- DDM status reports are logged when received; status reports may be partial and event-triggered.
-- This establishes DDM and credential-asset primitives, not end-to-end support for this exact nested Always-On IKEv2 declaration.
-- Secure credential DataURL hosting/retrieval, asset dependency ordering, exact nested IKEv2 pass-through and support coverage remain unconfirmed.
-- A malformed custom declaration may cause device issues; use only a spare iPhone with a documented recovery path.
+## hide.me documented values and unknowns
+- Official native iOS IKEv2 guide (last modified 24 Mar 2026): use the alternative server address from the member area, Remote ID `hide.me`, and hide.me account/password.
+- The guide does not publish LocalIdentifier, exact EAP method, DNS, IPv6, MOBIKE or crypto proposal values, and does not certify DDM Always-On.
+- Separate SSTP Connect EAP-MSCHAPv2 settings must not be assumed to apply to native IKEv2.
+- Build/test approach: treat the member-area server FQDN and LocalIdentifier as controlled test variables. Record candidate source and result; never silently promote an unverified guess into a production value.
 
-## hide.me
-- Official native iOS guide (last modified 24 Mar 2026): use alternative server address from member area, Remote ID `hide.me`, and hide.me account/password.
-- The guide does not specify LocalIdentifier, IKEv2 EAP method, DNS, IPv6, MOBIKE, crypto proposals or DDM Always-On compatibility.
-- A separate SSTP Connect guide's EAP-MSCHAPv2 / username details apply to SSTP Connect, not native IKEv2. Do not transfer those values.
-- No authoritative/current provider confirmation has been received.
+## SimpleMDM implementation unknowns
+- Exact acceptance of the nested Apple Always-On IKEv2 declaration.
+- Credential asset declaration shape and secure asset delivery through SimpleMDM.
+- Asset dependency ordering and status/error visibility for this configuration.
+- These are test hypotheses, not build blockers. Validate on a spare iPhone and iterate.
 
-## Support route inspection
-- SimpleMDM public request form: Technical team; SimpleMDM product; required full name, email, subject, description. No login was requested during inspection.
-- hide.me public support form: Technical category; required email and problem description. No login was requested during inspection.
-- Forms were inspected only. Neither ticket was submitted; no ticket IDs or replies exist.
-
-## Status
-- Apple iOS 27 Device Enrollment / IKEv2 platform capability: documented.
-- SimpleMDM custom DDM and credential asset primitives: documented.
-- SimpleMDM end-to-end Always-On IKEv2 + secure credential delivery: unconfirmed.
-- hide.me native iOS IKEv2 basic setup: documented.
-- hide.me exact IKEv2 authentication and network behavior: unconfirmed.
-- No live provider auth, MDM deployment or iPhone runtime test has run.
+## Current project evidence
+- SimpleMDM ticket 760357 was submitted; latest recorded mailbox check found no substantive reply.
+- hide.me email request was sent; automated receipt reference LNGV40-EYGM9W confirms receipt only.
+- No VPN configuration has been deployed to a device and no runtime test has been performed yet.
+- Existing template is a test template with explicit variable placeholders, not a deployable production payload.
+- Technical BLOCK status: none proven.
+- Release status: NO-GO until all 18 critical tests, recovery, CRITIC and GUARDIAN pass.
 
 ## Sources
-- https://support.apple.com/en-mide/guide/deployment/depdeca2fabe/web
+- https://support.apple.com/en-euro/guide/deployment/depdeca2fabe/1/web/1.0
 - https://developer.apple.com/documentation/devicemanagement/networkvpnalwayson
 - https://developer.apple.com/documentation/devicemanagement/networkvpnikev2
 - https://developer.apple.com/documentation/devicemanagement/networkvpnikev2authenticationobject
-- https://developer.apple.com/documentation/devicemanagement/networkvpnikev2authentication_extendedauthobject
-- https://developer.apple.com/documentation/devicemanagement/vpn/ikev2-data.dictionary
+- https://developer.apple.com/documentation/devicemanagement/integrating-declarative-management
 - https://simplemdm.pdq.com/hc/en-us/articles/12599370486043-Release-Notes
 - https://simplemdm.pdq.com/hc/en-us/articles/19355848135707-Declarative-Device-Management-DDM
 - https://api.simplemdm.com/v1
 - https://hide.me/en/help/setup-ios-ikev2/
-- https://hide.me/en/help/
-- https://simplemdm.pdq.com/hc/en-us/requests/new
