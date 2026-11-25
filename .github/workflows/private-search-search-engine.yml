@@ -1,0 +1,35 @@
+name: PRIVATE SEARCH Search Engine Checks
+
+on:
+  push:
+    branches:
+      - private-search/search-engine-v1
+    paths:
+      - "projects/private-search/search-engine/**"
+      - ".github/workflows/private-search-search-engine.yml"
+  pull_request:
+    paths:
+      - "projects/private-search/search-engine/**"
+      - ".github/workflows/private-search-search-engine.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile benchmark scripts
+        run: python -m py_compile projects/private-search/search-engine/scripts/benchmark_search.py
+      - name: Validate JSON fixtures
+        run: |
+          python -m json.tool projects/private-search/search-engine/requirements.json > /dev/null
+          python -m json.tool projects/private-search/search-engine/benchmark/queries.json > /dev/null
+          python -m json.tool projects/private-search/search-engine/benchmark/corpus.json > /dev/null
+      - name: Run benchmark metric unit tests
+        working-directory: projects/private-search/search-engine/scripts
+        run: python -m unittest -v test_benchmark_search.py
