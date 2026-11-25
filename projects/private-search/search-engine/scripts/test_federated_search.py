@@ -34,6 +34,17 @@ class FederatedSearchTests(unittest.TestCase):
         ]
         self.assertEqual(len(merge_results([items], 10)), 2)
 
+    @patch("federated_search.search_opensearch", return_value=[])
+    @patch("federated_search.search_searxng")
+    def test_external_provider_is_not_called_by_default(self, searx, opensearch):
+        from federated_search import federated_search
+        result = federated_search(
+            "private index", "http://127.0.0.1:8080",
+            "http://127.0.0.1:9200", "test"
+        )
+        searx.assert_not_called()
+        self.assertFalse(result["external_queries_enabled"])
+
     @patch("federated_search.search_opensearch", side_effect=TimeoutError())
     @patch("federated_search.search_searxng", return_value=[
         {"url": "https://example.org/a", "source": "external_provider"}
@@ -42,7 +53,7 @@ class FederatedSearchTests(unittest.TestCase):
         from federated_search import federated_search
         result = federated_search(
             "  privacy   search ", "http://127.0.0.1:8080",
-            "http://127.0.0.1:9200", "test", allow_remote=False
+            "http://127.0.0.1:9200", "test", allow_remote=False, include_external=True
         )
         self.assertTrue(result["partial"])
         self.assertEqual(result["result_count"], 1)
