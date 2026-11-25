@@ -55,11 +55,11 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
     const { model, set } = parseModelSet(label);
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
-    const postIdFromElement = (post.attr("id") || "").match(/post_(\\d+)/)?.[1];
+    const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
     let postIdFromLink = "";
     try {
       const parsedPostLink = new URL(postLink, pageUrl);
-      postIdFromLink = parsedPostLink.searchParams.get("p") || parsedPostLink.hash.match(/post(\\d+)/)?.[1] || "";
+      postIdFromLink = parsedPostLink.searchParams.get("p") || parsedPostLink.hash.match(/post(\d+)/)?.[1] || "";
     } catch { /* sourcePost already falls back to the page URL */ }
     const postId = postIdFromElement || postIdFromLink || "";
 
