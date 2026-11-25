@@ -1,0 +1,39 @@
+import unittest
+from unittest.mock import patch
+
+from federated_search import canonical_key, merge_results, validate_endpoint
+
+
+class FederatedSearchTests(unittest.TestCase):
+    def test_canonical_key_removes_fragment_and_tracking_params(self):
+        self.assertEqual(
+            canonical_key("https://Example.org/a?x=1&fbclid=abc#section"),
+            "https://example.org/a?x=1"
+        )
+
+    def test_merge_deduplicates_without_losing_first_source(self):
+        external = [{"url": "https://example.org/a?gclid=123", "source": "external_provider"}]
+        local = [{"url": "https://example.org/a", "source": "first_party_index"}]
+        merged = merge_results([external, local], 10)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["source"], "external_provider")
+
+    def test_endpoint_defaults_to_loopback_only(self):
+        self.assertEqual(validate_endpoint("http://127.0.0.1:8080"), "http://127.0.0.1:8080")
+        with self.assertRaises(ValueError):
+            validate_endpoint("https://example.org")
+
+    def test_endpoint_rejects_embedded_credentials(self):
+        with self.assertRaises(ValueError):
+            validate_endpoint("http://user:pass@127.0.0.1:8080")
+
+    def test_merge_keeps_distinct_paths(self):
+        items = [
+            {"url": "https://example.org/a"},
+            {"url": "https://example.org/b"}
+        ]
+        self.assertEqual(len(merge_results([items], 10)), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
