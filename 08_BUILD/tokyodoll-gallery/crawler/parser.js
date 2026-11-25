@@ -3,6 +3,14 @@ import crypto from "node:crypto";
 
 export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 
+export function threadPageUrl(page, baseUrl = THREAD_BASE) {
+  if (!Number.isInteger(page) || page < 1) throw new Error("Page number must be a positive integer");
+  const url = new URL(baseUrl);
+  if (page === 1) url.searchParams.delete("page");
+  else url.searchParams.set("page", String(page));
+  return url.href;
+}
+
 function normaliseUrl(value, base) {
   if (!value) return null;
   try {
