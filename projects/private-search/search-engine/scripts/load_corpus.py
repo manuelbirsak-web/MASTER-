@@ -68,7 +68,19 @@ def load_opensearch(base_url: str, index: str, docs: list[dict]) -> int:
 
 def load_solr(base_url: str, core: str, docs: list[dict]) -> int:
     url = base_url + "/solr/" + urllib.parse.quote(core) + "/update?commit=true"
-    status, body = request(url, "POST", json.dumps(docs, ensure_ascii=False).encode("utf-8"))
+    # Solr's _default configset exposes *_t as analyzed text_general fields
+    # and *_s as stored strings. This keeps the smoke test self-contained.
+    solr_docs = []
+    for doc in docs:
+        solr_docs.append({
+            "id": doc["id"],
+            "title_t": doc["title"],
+            "body_t": doc["body"],
+            "url_s": doc["url"],
+            "source_id_s": doc.get("source_id", ""),
+            "content_type_s": doc.get("content_type", "")
+        })
+    status, body = request(url, "POST", json.dumps(solr_docs, ensure_ascii=False).encode("utf-8"))
     if status not in (200, 201):
         raise RuntimeError(f"Solr load failed: HTTP {status}")
     response = json.loads(body)
