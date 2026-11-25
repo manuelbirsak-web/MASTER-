@@ -34,6 +34,8 @@ def parse_payload(raw: bytes) -> tuple[str, bool]:
     if not raw or len(raw) > MAX_BODY:
         raise ValueError("request body must be between 1 byte and 4 KiB")
     payload = json.loads(raw.decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("JSON request body must be an object")
     query = payload.get("query")
     include_external = payload.get("include_external", False)
     if not isinstance(query, str) or not query.strip() or len(query.strip()) > 500:
