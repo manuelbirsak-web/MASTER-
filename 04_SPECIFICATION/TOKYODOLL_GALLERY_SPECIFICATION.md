@@ -65,3 +65,18 @@ Firecrawl inspection, 2026-11-24, source URL page=38:
 
 ## Release gates
 All requirements require requirement-mapped evidence. Validation, independent CRITIC and GUARDIAN are mandatory under MASTER. If runtime registry lacks released specialist/skill/tool descriptors, or independent review/Guardian execution is unavailable, release status is BLOCKED and must be reported as such.
+
+
+## Review queue extension — 2026-11-26
+- Items lacking a reliable model/set classification, with extraction status `needs-review`, or carrying conflicting model/set metadata are excluded from the main set gallery.
+- These records remain in the canonical catalog and are exposed in a separate paginated review queue.
+- The review queue shows provenance and the reason for review; it does not render thumbnails or direct image destinations.
+- No review item is promoted automatically. Approval must be a deliberate, recorded decision in a later workflow.
+- Existing catalog chunks and crawl checkpoints are preserved.
+
+## Additional source admission gate
+- Additional ViperGirls threads and alternative forums are not crawled merely because they are publicly reachable or describe themselves as adult-only.
+- Each candidate source requires source-specific permission to index/link/embed, verified adult-content provenance for the relevant material, and a documented terms/robots review.
+- Unverified candidates remain excluded from the live gallery and may be represented only as source metadata in a review queue.
+- No authentication, access control, paywall, CAPTCHA, rate-limit or anti-bot restriction may be bypassed.
+- Do not download, mirror, rehost, or embed third-party images where the source terms do not authorize that use.
