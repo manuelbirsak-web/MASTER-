@@ -47,6 +47,10 @@ class SearchApiTests(unittest.TestCase):
             ("mountain", False, "images")
         )
 
+    def test_all_supported_search_categories_are_accepted(self):
+        for category in ("general", "images", "videos", "news", "files", "forums"):
+            with self.subTest(category=category):
+                self.assertEqual(parse_payload(json_bytes_with_category(category))[2], category)
     def test_unknown_category_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_payload(b'{"query":"mountain","category":"private"}')
