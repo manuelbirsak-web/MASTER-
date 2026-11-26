@@ -20,7 +20,7 @@
     {
       "id": "WS-02",
       "name": "Official component/source research",
-      "status": "PASS",
+      "status": "OFFICIAL_SOURCE_SCREEN_PARTIAL_LEGAL_REVIEW_PENDING",
       "evidence": [
         "https://docs.searxng.org/user/about.html",
         "https://docs.searxng.org/dev/engines/engine_overview.html",
@@ -41,7 +41,7 @@
     {
       "id": "WS-04",
       "name": "Reproducible benchmark harness and corpus",
-      "status": "IMPLEMENTED_STATIC_REPOSITORY_REVIEW_ONLY_RUNTIME_NOT_TESTED",
+      "status": "SYNTHETIC_SCALE_BENCHMARK_RUNTIME_TESTED_REAL_CORPUS_PENDING",
       "evidence": [
         "projects/private-search/search-engine/benchmark/queries.json",
         "projects/private-search/search-engine/benchmark/corpus.json",
@@ -64,7 +64,7 @@
     {
       "id": "WS-05",
       "name": "SearXNG prototype and integration tests",
-      "status": "CONFIGURED_NOT_STARTED",
+      "status": "LIVE_CI_INTEGRATION_TESTED_NOT_DEPLOYED",
       "evidence": [
         "projects/private-search/search-engine/deploy/local-dev/docker-compose.yml",
         "projects/private-search/search-engine/deploy/local-dev/core-config/settings.yml",
@@ -74,7 +74,7 @@
     {
       "id": "WS-06",
       "name": "Crawler/index candidate benchmark",
-      "status": "CRAWLER_AND_TIKA_PROTOTYPES_COMMITTED_NOT_EXECUTED",
+      "status": "SYNTHETIC_BACKEND_AND_CRAWLER_PIPELINE_TESTED_REAL_SOURCE_CRAWL_PENDING",
       "evidence": [
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "projects/private-search/search-engine/deploy/benchmark/README.md",
@@ -93,7 +93,7 @@
     {
       "id": "WS-08",
       "name": "Local browser search UI and API",
-      "status": "IMPLEMENTED_STATIC_REVIEW_ONLY_RUNTIME_NOT_TESTED",
+      "status": "BROWSER_ACCEPTANCE_TESTED_DESKTOP_MOBILE",
       "evidence": [
         "projects/private-search/search-engine/web/index.html",
         "projects/private-search/search-engine/web/styles.css",
@@ -110,7 +110,7 @@
     {
       "id": "WS-09",
       "name": "Media discovery and provenance",
-      "status": "IMPLEMENTED_STATIC_REVIEW_ONLY_RUNTIME_NOT_TESTED",
+      "status": "SYNTHETIC_MEDIA_PIPELINE_TESTED_REAL_SOURCE_MEDIA_PENDING",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
@@ -333,7 +333,14 @@
     "Approve retention periods, operational schedule, backup/snapshot purge and takedown SLA.",
     "Complete representative real-source relevance/coverage benchmark and sustained concurrent-load/resource test before selecting OpenSearch or Solr.",
     "Select/authorize deployment target and access model; no production or paid/public deployment authorized.",
-    "Execute independent MASTER CRITIC and GUARDIAN through the actual executable governance runtime; both remain NOT_RUN."
+    "Execute independent MASTER CRITIC and GUARDIAN through the actual executable governance runtime; both remain NOT_RUN.",
+    "Configure and verify the host egress guard on the actual deployment host, including reboot persistence.",
+    "Obtain explicit source approval and a monitored crawler operator contact; do not crawl the pending NASA candidate.",
+    "Run a real approved-source crawl, media verification, ingestion and first-party search end-to-end.",
+    "Complete independent legal/owner review of SearXNG AGPL-3.0, all enabled provider terms, media rights, immutable image digests and SBOM.",
+    "Define production authentication, host access control, backup/snapshot purge, retention schedule and takedown SLA.",
+    "Run representative real-source relevance/coverage and sustained concurrent-load tests before backend selection.",
+    "Execute MASTER CRITIC and MASTER GUARDIAN in the actual governance runtime; both remain NOT_RUN."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
