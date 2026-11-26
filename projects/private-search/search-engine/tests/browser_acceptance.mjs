@@ -27,7 +27,7 @@ try {
       await page.locator("#query").fill("privacy search"); await page.locator("#search-button").click(); await page.locator(".result").first().waitFor();
       if (apiCalls !== 1) throw new Error(profile.name + ": search API was not called exactly once");
       if (previewRequests !== 0) throw new Error(profile.name + ": remote image loaded without explicit consent");
-      await page.getByRole("button", { name: /Load image preview/ }).click(); await page.locator("img.media-preview").waitFor();
+      await page.getByRole("button", { name: /Load image preview/ }).click(); await page.locator("img.media-preview").waitFor(); await page.waitForResponse("https://assets.example.test/verified.jpg"); await page.locator("img.media-preview").evaluate(image => image.decode());
       if (previewRequests !== 1) throw new Error(profile.name + ": explicit image preview did not load exactly once");
       if (await page.locator("img.media-preview").getAttribute("referrerpolicy") !== "no-referrer") throw new Error(profile.name + ": preview missing no-referrer policy");
       await context.close(); console.log("PASS browser acceptance: " + profile.name);
