@@ -21,7 +21,7 @@ try {
       const page = await context.newPage();
       let apiCalls = 0; let previewRequests = 0;
       await page.route("**/api/search", async route => { apiCalls++; await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) }); });
-      await page.route("https://assets.example.test/**", async route => { previewRequests++; if (route.request().headers().referer) throw new Error("image preview leaked a Referer header"); await route.fulfill({ status: 200, contentType: "image/jpeg", body: Buffer.from([0xff,0xd8,0xff,0xd9]) }); });
+      await page.route("https://assets.example.test/**", async route => { previewRequests++; if (route.request().headers().referer) throw new Error("image preview leaked a Referer header"); await route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' }); });
       await page.goto(base);
       if (await page.locator("#privacy-state").textContent() !== "LOCAL INDEX ONLY") throw new Error(profile.name + ": local-only privacy state missing");
       await page.locator("#query").fill("privacy search"); await page.locator("#search-button").click(); await page.locator(".result").first().waitFor();
