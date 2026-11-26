@@ -52,7 +52,19 @@ def validate_endpoint(value: str) -> str:
     return value.rstrip("/")
 
 
-def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
+def approved_source_types(registry_path: str) -> dict[str, str]:
+    source_types = {}
+    with Path(registry_path).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("permission_status", "").strip().lower() != "approved":
+                continue
+            domain = row.get("domain", "").strip().lower().rstrip(".")
+            source_type = row.get("source_type", "").strip().lower()
+            if domain and source_type:
+                source_types[domain] = source_type
+    return source_types
+
+def build_document(record: dict, source_ids: dict[str, str], source_types: dict[str, str] | None = None) -> dict | None:
     if record.get("status") != 200 or not record.get("url"):
         return None
     original_url = record["url"]
@@ -93,6 +105,7 @@ def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
         "url": original_url,
         "canonical_url": canonical_url,
         "source_id": source_ids[host],
+        "source_type": (source_types or {}).get(host, "web"),
         "content_type": record["content_type"],
         "fetched_at": record.get("fetched_at"),
         "content_hash": digest,
@@ -152,6 +165,7 @@ def ingest(base_url: str, index: str, docs: list[dict]) -> int:
             "url": {"type": "keyword"},
             "canonical_url": {"type": "keyword"},
             "source_id": {"type": "keyword"},
+            "source_type": {"type": "keyword"},
             "content_type": {"type": "keyword"},
             "fetched_at": {"type": "date"},
             "content_hash": {"type": "keyword"},
@@ -212,13 +226,14 @@ def main() -> int:
     try:
         base_url = validate_endpoint(args.base_url)
         source_ids = approved_source_ids(args.registry)
+        source_types = approved_source_types(args.registry)
         if not source_ids:
             raise ValueError("no reviewed, approved source registry entries")
         records = [json.loads(line) for line in Path(args.input).read_text(encoding="utf-8").splitlines() if line.strip()]
         suppressions = load_suppressions(args.suppression_file)
         docs = []
         for record in records:
-            doc = build_document(record, source_ids)
+            doc = build_document(record, source_ids, source_types)
             if doc and not is_suppressed(doc, doc["source_id"], suppressions):
                 docs.append(doc)
         if args.media_results:
