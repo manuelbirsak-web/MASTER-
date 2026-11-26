@@ -92,6 +92,18 @@ test("source identity mismatch is blocked", () => {
   assert.equal(result.catalog.items.length, 0);
 });
 
+
+test("source provenance must remain on the registered HTTPS host", () => {
+  const result = mergeCatalogs({
+    baseCatalog: { schemaVersion: 1, items: [] },
+    stagedCatalogs: [{ sourceId: "verified-source-one", catalog: { items: [item({ sourcePost: "https://attacker.example/post" })] } }],
+    registry: approvedRegistry,
+    materialReviews: [evidence]
+  });
+  assert.equal(result.report.blocked[0].reason, "source-post-provenance-host-mismatch");
+  assert.equal(result.catalog.items.length, 0);
+});
+
 test("unapproved sources cannot enter a merge", () => {
   assert.throws(() => mergeCatalogs({
     baseCatalog: { schemaVersion: 1, items: [] },
