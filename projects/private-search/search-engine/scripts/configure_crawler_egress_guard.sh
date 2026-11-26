@@ -2,8 +2,8 @@
 set -euo pipefail
 
 CRAWLER_USER="${PRIVATE_SEARCH_CRAWLER_USER:-private-search-crawler}"
-V4_CHAIN="PRIVATE_SEARCH_CRAWLER_EGRESS"
-V6_CHAIN="PRIVATE_SEARCH_CRAWLER_EGRESS"
+V4_CHAIN="PS_CRAWLER_EGRESS"
+V6_CHAIN="PS_CRAWLER_EGRESS"
 
 if [[ "${EUID}" -ne 0 ]]; then echo "Run as root; no firewall changes were made." >&2; exit 2; fi
 command -v iptables >/dev/null || { echo "iptables is required; failing closed." >&2; exit 2; }
