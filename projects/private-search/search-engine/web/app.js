@@ -2,6 +2,10 @@ const form = document.querySelector("#search-form");
 const queryInput = document.querySelector("#query");
 const externalToggle = document.querySelector("#external-search");
 const categorySelect = document.querySelector("#category");
+const providerFilter = document.querySelector("#provider-filter");
+const timeFilter = document.querySelector("#time-filter");
+const languageFilter = document.querySelector("#language-filter");
+const domainFilter = document.querySelector("#domain-filter");
 const button = document.querySelector("#search-button");
 const statusPanel = document.querySelector("#status-panel");
 const statusText = document.querySelector("#status-text");
@@ -166,7 +170,17 @@ form.addEventListener("submit", async (event) => {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       cache: "no-store",
-      body: JSON.stringify({query, include_external: externalToggle.checked, category: categorySelect.value})
+      body: JSON.stringify({
+        query,
+        include_external: externalToggle.checked,
+        category: categorySelect.value,
+        filters: {
+          provider: providerFilter.value,
+          time_range: timeFilter.value,
+          language: languageFilter.value.trim(),
+          domain: domainFilter.value.trim()
+        }
+      })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Search request failed");
