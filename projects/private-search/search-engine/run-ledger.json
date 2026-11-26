@@ -349,15 +349,22 @@
     "Define production authentication, host access control, backup/snapshot purge, retention schedule and takedown SLA.",
     "Run representative real-source relevance/coverage and sustained concurrent-load tests before backend selection.",
     "Execute MASTER CRITIC and MASTER GUARDIAN in the actual governance runtime; both remain NOT_RUN.",
-    "Execute MASTER ORCHESTRATOR, independent CRITIC and GUARDIAN in the actual governance runtime; ChatGPT connected tools do not expose that runtime."
+    "Execute MASTER ORCHESTRATOR, independent CRITIC and GUARDIAN in the actual governance runtime; ChatGPT connected tools do not expose that runtime.",
+    "Install the tested egress guard on the selected production host, configure system boot persistence and rerun the dedicated-user IPv4/IPv6/Tika/public-HTTPS smoke test there."
   ],
   "blockers": [
-    "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
-    "No Python/Docker runtime execution has been performed in this session; compile, unit, integration and service readiness remain unverified.",
-    "Network-level egress filtering is not provisioned; crawler production execution remains blocked by the DNS-rebinding/SSRF control requirement.",
-    "MASTER ORCHESTRATOR/CRITIC/GUARDIAN execution runtime is not exposed through connected tools; mandatory governance gates remain NOT_RUN."
+    "No source has explicit owner approval yet. NASA Earth FAQ is only a pending candidate; no real crawl or media fetch has been performed.",
+    "The disposable GitHub Actions host passed dual-stack egress tests, but the intended production host is not selected, the firewall has not been installed there, and reboot persistence is not configured.",
+    "No production deployment target, authentication/access model, backup repository or operational schedule has been selected or authorized.",
+    "Independent MASTER ORCHESTRATOR/CRITIC/GUARDIAN runtime is not exposed through connected tools; all mandatory governance execution gates remain NOT_RUN.",
+    "Legal/owner review of SearXNG AGPL-3.0, provider data-use terms, media rights, image digests and SBOM remains pending.",
+    "Representative real-source relevance/coverage and sustained concurrent-load/resource benchmarks remain unavailable; backend selection is deferred."
   ],
-  "decisions_required_from_owner": [],
+  "decisions_required_from_owner": [
+    "Approve or reject the exact source scope and acquisition method for the NASA Earth FAQ candidate, and provide a monitored crawler operator contact plus valid opt-out contact before any crawl.",
+    "Select and authorize the deployment host/environment and access/authentication model; no production or public endpoint will be activated without this.",
+    "Confirm whether any external search provider/API plan or paid hosting is authorized after legal/privacy review."
+  ],
   "restrictions": [
     "No paid API activation",
     "No cloud/server provisioning",
