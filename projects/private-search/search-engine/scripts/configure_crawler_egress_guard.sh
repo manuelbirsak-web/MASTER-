@@ -20,7 +20,7 @@ ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT 2>/dev/null 
 iptables -N "${V4_CHAIN}" 2>/dev/null || true
 iptables -F "${V4_CHAIN}"
 for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
-  resolver="${resolver%%\\%*}"
+  resolver="${resolver%%\%*}"
   if [[ "${resolver}" == *:* ]]; then
     ip6tables -A "${V6_CHAIN}" -d "${resolver}/128" -p udp --dport 53 -j ACCEPT
     ip6tables -A "${V6_CHAIN}" -d "${resolver}/128" -p tcp --dport 53 -j ACCEPT
