@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.1",
+  "revision": "0.4.2",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -116,14 +116,15 @@
       "id": "SE-011",
       "requirement": "Provide reproducible benchmark evidence for relevance, coverage, latency, reliability and resource use.",
       "priority": "high",
-      "status": "SYNTHETIC_BENCHMARK_WITH_RESOURCE_SNAPSHOT",
+      "status": "SYNTHETIC_SCALE_BENCHMARK_AND_RESOURCE_SNAPSHOT_TESTED",
       "evidence": [
         "OpenSearch and Solr each indexed 8 synthetic documents and passed all 6 smoke queries in CI run #208; not a production relevance/scale benchmark.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Both OpenSearch and Solr smoke benchmarks pass on the 8-document/6-query synthetic corpus; this is not a representative relevance, coverage, resource or scale benchmark.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Both backends pass 6/6 synthetic queries over 8 documents; P50 measured per run and Docker CPU/memory/disk snapshot is included in CI artifact. No representative corpus, p95/p99, sustained throughput or scale test.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Workflow #348 ran 1,000 documents and 10 relevance queries on each backend. OpenSearch: P@10 1.0, R@10 0.0996, nDCG@10 1.0, p50/p95/p99 22.19/81.86/81.86 ms, 33.46 q/s. Solr: same relevance, 12.25/39.71/39.71 ms, 66.37 q/s. Docker CPU/memory/disk snapshot retained. Synthetic only; backend selection deferred."
       ]
     },
     {
@@ -142,13 +143,14 @@
       "id": "SE-013",
       "requirement": "Maintain a source registry, takedown/suppression workflow and retention policy.",
       "priority": "critical",
-      "status": "PARTIAL_SUPPRESSION_AND_RETENTION_WORKFLOWS_TESTED",
+      "status": "LIVE_SYNTHETIC_SUPPRESSION_AND_RETENTION_TESTED",
       "evidence": [
         "Auditable suppression registry, ingestion exclusion, preview-only index count and explicit delete-by-query workflow implemented and unit-tested. No real takedown executed; retention TTL and backup purge remain unconfigured.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Auditable URL/domain/source-ID suppression, ingestion exclusion, preview count and explicit delete-by-query implemented and tested. No real deletion or backup purge executed; TTL and SLA pending.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
-        "Added per-source retention preview and explicit delete-by-query workflow; approved rows only, malformed/invalid retention policy fails closed. Unit tests passed in workflow #313; backup/snapshot erasure and scheduling remain external."
+        "Added per-source retention preview and explicit delete-by-query workflow; approved rows only, malformed/invalid retention policy fails closed. Unit tests passed in workflow #313; backup/snapshot erasure and scheduling remain external.",
+        "Workflow #348 created disposable OpenSearch records, verified suppression and retention preview counts, applied explicit delete-by-query, and verified zero matching records afterwards. Production backup/snapshot purge and scheduled operation remain pending."
       ]
     },
     {
@@ -212,7 +214,7 @@
       "id": "SE-019",
       "requirement": "Crawler SSRF protections must be reinforced by network-level egress controls that prevent private, loopback, link-local and metadata-service access, including DNS-rebinding scenarios.",
       "priority": "critical",
-      "status": "DNS_PINNING_AND_HOST_GUARD_CODED_NOT_PROVISIONED",
+      "status": "DUAL_STACK_EGRESS_GUARD_RUNTIME_TESTED_CI_NOT_PRODUCTION",
       "evidence": [
         "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested.",
         "DNS-pinned HTTPS transport prevents DNS rebinding at connection time; separately provisioned network-level egress filtering is still mandatory and not provisioned.",
@@ -220,7 +222,8 @@
         "DNS-pinned HTTPS transport is regression-tested. Dedicated-user IPv4/IPv6 host egress firewall scripts are added and shell-syntax checked; they have not been applied or verified on a production host.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "DNS-pinned transport tests pass; dedicated-user IPv4/IPv6 egress guard shell syntax passes CI. It has not been installed or verified on the intended host.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Workflow #348 installed the IPv4/IPv6 egress guard on a disposable Ubuntu CI host; crawler UID was blocked from a loopback listener, public HTTPS succeeded, IPv4 metadata and IPv6 ULA deny rules were present. Target production host is not provisioned."
       ]
     },
     {
