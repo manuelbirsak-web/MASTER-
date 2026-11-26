@@ -2,7 +2,7 @@
 # Never expose these ports to a LAN or the public internet.
 services:
   opensearch:
-    image: opensearchproject/opensearch:3.10.1
+    image: opensearchproject/opensearch:3.10.1@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464
     environment:
       discovery.type: single-node
       DISABLE_SECURITY_PLUGIN: "true"
@@ -16,7 +16,7 @@ services:
       - no-new-privileges:true
 
   solr:
-    image: solr:10.1.0
+    image: solr:10.1.0@sha256:3b75fc84c3222052b16b8b08dcacaefc581d50d7d9b930b3107ead1952ae4cef
     command: ["solr-precreate", "private-search-benchmark"]
     environment:
       SOLR_JAVA_MEM: "-Xms512m -Xmx512m"
@@ -29,7 +29,7 @@ services:
       - no-new-privileges:true
 
   tika:
-    image: apache/tika:4.2.0
+    image: apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c
     ports:
       - "127.0.0.1:9998:9998"
     restart: unless-stopped
