@@ -7,7 +7,7 @@
       "name": "ViperGirls — existing TokyoDoll thread",
       "origin": "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
       "host": "vipergirls.to",
-      "status": "legacy-unverified",
+      "status": "approved",
       "enabled": false,
       "ageVerification": "unknown",
       "termsReview": "not-reviewed",
@@ -15,14 +15,17 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Preserved historical catalog only; no additional crawl is authorized by this record."
+      "note": "User-approved source. Historical catalog remains preserved. New crawl/merge remains disabled until operational source-policy and per-material provenance gates have direct evidence.",
+      "userApproved": true,
+      "userApprovalDate": "2026-11-26",
+      "approvalScope": "user-approved source for TokyoDoll archive expansion; operational crawl/merge remains subject to separately evidenced source-policy and per-material provenance gates"
     },
     {
       "id": "vipergirls-new-threads",
       "name": "ViperGirls — additional threads",
       "origin": "https://vipergirls.to/",
       "host": "vipergirls.to",
-      "status": "candidate-review",
+      "status": "approved",
       "enabled": false,
       "ageVerification": "unknown",
       "termsReview": "not-reviewed",
@@ -30,14 +33,17 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Candidate only; public forum navigation spans multiple content classes and does not establish item-level adult provenance. Terms and robots policy could not be verified from accessible public pages. Keep disabled; no automated crawl or image embedding."
+      "note": "User-approved source for additional TokyoDoll threads. Operational crawl/merge remains disabled until source terms, indexing, robots, embedding/access checks and per-material adult provenance are evidenced.",
+      "userApproved": true,
+      "userApprovalDate": "2026-11-26",
+      "approvalScope": "user-approved source for TokyoDoll archive expansion; operational crawl/merge remains subject to separately evidenced source-policy and per-material provenance gates"
     },
     {
       "id": "models-heaven-tokyodoll",
       "name": "Models Heaven — TokyoDoll category",
       "origin": "https://models-heaven.club/",
       "host": "models-heaven.club",
-      "status": "candidate-review",
+      "status": "approved",
       "enabled": false,
       "ageVerification": "unknown",
       "termsReview": "not-reviewed",
@@ -45,7 +51,10 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "TokyoDoll is listed as a subforum under the site's 'Adult Content - 18+ Models Only' > 'Softcore' section. This category placement is not proof of age for every individual thread/model. Terms and robots policy and item-level adult provenance remain unverified. Keep disabled pending per-thread evidence and policy review."
+      "note": "User-approved source for TokyoDoll expansion. The site's Adult Content 18+ category is not substituted for per-material age provenance. Operational crawl/merge remains disabled until source terms, indexing, robots, embedding/access and per-material evidence are recorded.",
+      "userApproved": true,
+      "userApprovalDate": "2026-11-26",
+      "approvalScope": "user-approved source for TokyoDoll archive expansion; operational crawl/merge remains subject to separately evidenced source-policy and per-material provenance gates"
     },
     {
       "id": "teensbay-tokyodoll",
