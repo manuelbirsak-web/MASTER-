@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.5",
+  "revision": "0.4.6",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -126,7 +126,8 @@
         "Both backends pass 6/6 synthetic queries over 8 documents; P50 measured per run and Docker CPU/memory/disk snapshot is included in CI artifact. No representative corpus, p95/p99, sustained throughput or scale test.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
         "Workflow #348 ran 1,000 documents and 10 relevance queries on each backend. OpenSearch: P@10 1.0, R@10 0.0996, nDCG@10 1.0, p50/p95/p99 22.19/81.86/81.86 ms, 33.46 q/s. Solr: same relevance, 12.25/39.71/39.71 ms, 66.37 q/s. Docker CPU/memory/disk snapshot retained. Synthetic only; backend selection deferred.",
-        "Workflow #374 revalidation: 1,000 documents/10 queries. OpenSearch P@10/R@10/nDCG@10 1.0/0.0996/1.0, p50/p95/p99 14.73/45.26/45.26 ms, 51.27 q/s. Solr same relevance, 8.18/30.58/30.58 ms, 88.35 q/s. Synthetic only; production backend selection deferred."
+        "Workflow #374 revalidation: 1,000 documents/10 queries. OpenSearch P@10/R@10/nDCG@10 1.0/0.0996/1.0, p50/p95/p99 14.73/45.26/45.26 ms, 51.27 q/s. Solr same relevance, 8.18/30.58/30.58 ms, 88.35 q/s. Synthetic only; production backend selection deferred.",
+        "Workflow #410 repeated the 1,000-document/10-query benchmark: OpenSearch p50/p95/p99 24.09/69.45/69.45 ms, 36.01 q/s; Solr 12.39/50.71/50.71 ms, 60.42 q/s; both P@10/R@10/nDCG@10 1.0/0.0996/1.0. Synthetic; latency varies across CI runs."
       ]
     },
     {
@@ -155,7 +156,8 @@
         "Workflow #348 created disposable OpenSearch records, verified suppression and retention preview counts, applied explicit delete-by-query, and verified zero matching records afterwards. Production backup/snapshot purge and scheduled operation remain pending.",
         "Workflow #374 passed live synthetic source suppression and per-source retention deletion with post-delete zero-match checks. Backup/snapshot purge and scheduled operations remain open.",
         "Added OpenSearch snapshot cleanup utility with read-only default preview and explicit --apply. It selects only SUCCESS snapshots older than retention, matching a required name prefix, containing exactly the named index and excluding snapshots with global cluster state. Tests prove preview never sends DELETE and apply deletes only the eligible snapshot; workflow #398 static job passed 97 tests. No snapshot repository is configured, so production backup purge/scheduling remain pending.",
-        "Workflow #402 (run ID 45821063823) passed the latest snapshot cleanup suite: preview-only GET/no DELETE, explicit apply deletes only expired matching snapshot, exact single-index scope, successful-only, global-state excluded and malformed metadata skipped. Full CI static and Docker jobs passed; 97 Python tests total."
+        "Workflow #402 (run ID 45821063823) passed the latest snapshot cleanup suite: preview-only GET/no DELETE, explicit apply deletes only expired matching snapshot, exact single-index scope, successful-only, global-state excluded and malformed metadata skipped. Full CI static and Docker jobs passed; 97 Python tests total.",
+        "Workflow #410 passed 97 tests including preview-only snapshot GET/no DELETE, explicit apply, exact index scope, global-state exclusion and malformed metadata skip. Live synthetic index takedown and source retention deletion also passed."
       ]
     },
     {
@@ -285,7 +287,8 @@
         "Playwright desktop and iPhone 13 viewport acceptance passed in workflow #269. Tests verify local-only initial state and deliberate external image preview behavior.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Playwright desktop/mobile UI tests pass; local-only state, filter payloads, external opt-in and click-to-load media privacy verified.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Workflow #410 passed desktop and iPhone 13 browser acceptance with malicious HTML/script injection, javascript: URLs, credential-bearing source URLs and HTTP-only media candidates; unsafe content was not rendered as active links or previews."
       ]
     },
     {
@@ -349,7 +352,8 @@
         "Playwright tests confirm remote image preview is not fetched until click and request includes no Referer; desktop and iPhone 13 viewport checks passed.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Playwright confirms no automatic image request, explicit click-to-load, HTTPS preview and no Referer.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Workflow #410 passed desktop/mobile checks: no automatic remote image request, explicit click-to-load only, HTTPS-only preview and no Referer; HTTP-only candidate did not expose a preview button."
       ]
     },
     {
