@@ -180,7 +180,8 @@
     "Found a deterministic assertion defect in test_polite_crawler.py: the allowlisted URL test expected docs.example.org although validate_url preserves the exact approved example.org host; corrected the expected value.",
     "Updated the project README and acceptance specification to describe explicit-click-only remote image previews and no-referrer behavior.",
     "Static security review found that ingestion accepted credential-bearing source URLs and non-standard ports; ingestion now rejects both, with regression tests added for userinfo and invalid/non-standard ports.",
-    "Static API security review found prefix-based Host validation and optional Origin validation on POST; replaced with exact loopback hostname, bound-port and same-origin HTTP checks, and made Origin mandatory for search POST."
+    "Static API security review found prefix-based Host validation and optional Origin validation on POST; replaced with exact loopback hostname, bound-port and same-origin HTTP checks, and made Origin mandatory for search POST.",
+    "Hardened API payload parsing against non-string category values that could raise TypeError and malformed UTF-8 that previously escaped the client-error handler; added regression tests."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -199,7 +200,8 @@
     "Run the full Python 3.12 unit-test suite and py_compile through the GitHub Actions push workflow; the connected interface currently exposes no workflow-run listing for push events.",
     "After CI evidence is available, add browser-level tests for no network request before consent, HTTPS-only preview loading and no Referer header.",
     "Execute the newly added ingestion URL-hardening regression tests together with the full Python 3.12 suite; source edits are not runtime validation.",
-    "Execute search API Host/Origin spoofing regression tests in Python 3.12 and run browser-level same-origin acceptance tests."
+    "Execute search API Host/Origin spoofing regression tests in Python 3.12 and run browser-level same-origin acceptance tests.",
+    "Execute API parser and Host/Origin regression tests in Python 3.12; all current checks remain static until runtime evidence is captured."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
