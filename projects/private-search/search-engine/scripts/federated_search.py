@@ -313,10 +313,11 @@ def federated_search(query: str, searxng_url: str, opensearch_url: str, index: s
     if filters["provider"] == "external_provider" and not include_external:
         raise ValueError("external provider filter requires explicit external-search opt-in")
     opensearch_url = validate_endpoint(opensearch_url, allow_remote)
+    external_enabled = include_external and filters["provider"] in {"all", "external_provider"}
     providers = []
     if filters["provider"] in {"all", "first_party_index"}:
         providers.append(("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout, category, filters)))
-    if include_external and filters["provider"] in {"all", "external_provider"}:
+    if external_enabled:
         searxng_url = validate_endpoint(searxng_url, allow_remote)
         providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout, category, filters)))
     provider_groups = []
@@ -336,7 +337,7 @@ def federated_search(query: str, searxng_url: str, opensearch_url: str, index: s
     return {"results": results, "provider_status": provider_status,
             "partial": any(p["status"] != "ok" for p in provider_status),
             "query_retention": "disabled",
-            "external_queries_enabled": include_external,
+            "external_queries_enabled": external_enabled,
             "result_count": len(results)}
 
 
