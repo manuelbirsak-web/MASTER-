@@ -21,6 +21,8 @@ iptables -N "${V4_CHAIN}" 2>/dev/null || true
 iptables -F "${V4_CHAIN}"
 # Permit only the local Tika parser port required for bounded PDF extraction.
 iptables -A "${V4_CHAIN}" -d 127.0.0.1/32 -p tcp --dport 9998 -j ACCEPT
+ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
+ip6tables -F "${V6_CHAIN}"
 for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
   resolver="${resolver%%\%*}"
   if [[ "${resolver}" == *:* ]]; then
@@ -35,9 +37,6 @@ for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.1
   iptables -A "${V4_CHAIN}" -d "${range}" -j REJECT
 done
 iptables -A "${V4_CHAIN}" -j RETURN
-ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
-ip6tables -F "${V6_CHAIN}"
-
 for range in ::/128 ::1/128 ::ffff:0:0/96 64:ff9b:1::/48 100::/64 2001::/23 2001:db8::/32 fc00::/7 fe80::/10 ff00::/8; do
   ip6tables -A "${V6_CHAIN}" -d "${range}" -j REJECT
 done
