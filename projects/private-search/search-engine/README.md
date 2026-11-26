@@ -138,6 +138,15 @@ python scripts/apply_retention.py --registry source-registry.csv --index private
 python scripts/apply_retention.py --registry source-registry.csv --index private-search-content --apply
 ```
 
+For OpenSearch snapshots, `scripts/apply_snapshot_retention.py` provides a separate preview-first cleanup. It only considers successful snapshots older than the configured retention period, matching a required name prefix and containing exactly the named index. No snapshot is deleted without `--apply`:
+
+```bash
+python scripts/apply_snapshot_retention.py --repository private-search-snapshots --prefix private-search-daily- --index private-search-content --retention-days 30
+python scripts/apply_snapshot_retention.py --repository private-search-snapshots --prefix private-search-daily- --index private-search-content --retention-days 30 --apply
+```
+
+The repository and snapshot naming convention must be configured and backed up before use; this utility has no live snapshot repository to operate on in the current CI environment. Keep snapshot retention and source-record retention as separate policies.
+
 Retention deletion is not backup/snapshot erasure; production backup expiry and the schedule for running this job must be configured separately.
 
 ## Search categories
