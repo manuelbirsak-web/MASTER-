@@ -25,7 +25,7 @@ export function validateSourceRegistry(registry) {
 // Explicit permission is not assumed where the source terms do not prohibit
 // public indexing/linking; all source-specific checks must be recorded.
 function validHttpsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase(); } catch { return false; } }
-function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\\/$/, "") === "/robots.txt"; } catch { return false; } }
+function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
 function validReviewDate(value) { return typeof value === "string" && !Number.isNaN(Date.parse(value)); }
 
 export function sourceApproval(source) {
