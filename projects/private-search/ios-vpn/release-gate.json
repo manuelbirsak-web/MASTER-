@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.14",
+  "revision": "v4.10.15",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -56,7 +56,7 @@
     "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
-    "simplemdm_ticket_760357": "No new Outlook response found in 2026-11-26 11:27 audit; prior Vi Zzyzx screenshot remains existing evidence only.",
+    "simplemdm_ticket_760357": "No new Outlook response found in 2026-11-26 12:26 audit; prior Vi Zzyzx screenshot remains existing owner-provided evidence only.",
     "hide_me_reference_LNGV40-EYGM9W": "Automated receipt/review acknowledgement only; sender-filter rechecked in 2026-11-26 10:28 audit; no technical response.",
     "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
     "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
@@ -78,8 +78,8 @@
     },
     "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
     "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required",
-    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; full body re-fetched in 2026-11-26 11:27 audit; no technical response.",
-    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T11:27:51+01:00"
+    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; sender-filter and full-body rechecked in 2026-11-26 12:26 audit; no technical response.",
+    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T12:26:13+01:00"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -100,7 +100,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T11:27:51+01:00",
+  "last_mailbox_check": "2026-11-26T12:26:13+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -121,6 +121,82 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
+    "checked_at": "2026-11-26T12:26:13+01:00",
+    "prior_audit": "2026-11-26T11:27:51+01:00",
+    "recent_mailbox_messages_reviewed": 124,
+    "recent_pages": [
+      {
+        "page": 1,
+        "messages": 61,
+        "has_more": true
+      },
+      {
+        "page": 2,
+        "messages": 63,
+        "has_more": true
+      }
+    ],
+    "newest_received_utc": "2026-11-26T11:17:58Z",
+    "oldest_in_reviewed_pages_utc": "2026-11-26T08:37:46Z",
+    "new_messages_since_prior_audit": 70,
+    "assessment": "The reviewed recent messages in the interval since the prior audit were unrelated GitHub workflow/deployment notifications and other non-vendor mail. No new hide.me or SimpleMDM technical reply was identified; older mailbox results remain available.",
+    "targeted_searches": [
+      "LNGV40-EYGM9W",
+      "from:support@hide.zendesk.com",
+      "hide.me",
+      "native Apple iOS IKEv2",
+      "DDM Always-On VPN",
+      "EAP-MSCHAPv2",
+      "LocalIdentifier",
+      "RemoteIdentifier",
+      "MOBIKE",
+      "credential assets",
+      "760357",
+      "SimpleMDM",
+      "Vi Zzyzx",
+      "PDQ",
+      "PDQ.com",
+      "from:support@simplemdm.com",
+      "from:support@pdq.com",
+      "iOS 27 Always-On IKEv2 DDM with credential assets",
+      "Your ticket has been updated",
+      "Enroll by Link",
+      "Device Enrollment",
+      "personal devices",
+      "unsupervised devices"
+    ],
+    "hide_me": {
+      "status": "NO_NEW_REPLY",
+      "last_known_reference": "LNGV40-EYGM9W",
+      "last_known_received": "2026-11-25T17:11:05Z",
+      "sender": "hide.me Support <support@hide.zendesk.com>",
+      "full_body_re_fetched": true,
+      "exact_statement": "Your request has been received and is being reviewed by our support staff.",
+      "confirmed": "Receipt and support review only",
+      "technical_confirmation": false,
+      "sender_filter_results": 1,
+      "outbound_request_copies_excluded": [
+        "2026-11-25T17:08:31Z",
+        "2026-11-25T17:10:50Z"
+      ]
+    },
+    "simplemdm": {
+      "status": "NO_NEW_OUTLOOK_REPLY",
+      "ticket": "760357",
+      "exact_ticket_search_results": 0,
+      "sender_filter_results": {
+        "support@simplemdm.com": 0,
+        "support@pdq.com": 0
+      },
+      "project_term_searches": "No new results for SimpleMDM, Vi Zzyzx, PDQ/PDQ.com, exact request subject, ticket-update wording, Enroll by Link, credential asset, Device Enrollment, personal/unsupervised devices or related Always-On/IKEv2 terms.",
+      "prior_screenshot_evidence": "Vi Zzyzx support response remains existing owner-provided screenshot evidence only; not newly retrieved from Outlook."
+    },
+    "new_relevant_vendor_replies": 0,
+    "new_technical_confirmations": 0,
+    "release_gate_impact": "NO_CHANGE",
+    "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
+  },
+  "previous_mailbox_audit": {
     "checked_at": "2026-11-26T11:27:51+01:00",
     "prior_audit": "2026-11-26T10:28:28+01:00",
     "date_filter": {
@@ -176,99 +252,6 @@
       },
       "project_term_searches": "No results for SimpleMDM, Vi Zzyzx, PDQ, ticket-update wording, Enroll by Link, credential asset, personal devices, support ticket or related Always-On/IKEv2 terms.",
       "prior_screenshot_evidence": "Vi Zzyzx support response remains existing owner-provided screenshot evidence only; not newly retrieved from Outlook."
-    },
-    "new_relevant_vendor_replies": 0,
-    "new_technical_confirmations": 0,
-    "release_gate_impact": "NO_CHANGE",
-    "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
-  },
-  "previous_mailbox_audit": {
-    "checked_at": "2026-11-26T08:58:03+01:00",
-    "prior_audit": "2026-11-26T07:51:38+01:00",
-    "recent_inbox_messages_reviewed": 50,
-    "inbox_page_has_more": true,
-    "date_filter": {
-      "query": "received>=2026-11-26",
-      "messages_returned": 8,
-      "newest": "2026-11-26T07:10:37Z",
-      "newest_europe_amsterdam": "2026-11-26T08:10:37+01:00",
-      "assessment": "All eight messages returned for 2026-11-26 are unrelated; two messages arrived after the prior audit and neither concerns PRIVATE SEARCH."
-    },
-    "new_messages_since_prior_audit": 2,
-    "new_messages_since_prior_audit_details": [
-      {
-        "subject": "Ik zoek een man die weet wat hij wil",
-        "received": "2026-11-26T07:02:36Z",
-        "assessment": "Unrelated; no project terms or vendor relationship identified in the preview."
-      },
-      {
-        "subject": "Herinnering: Controleer je langdurig niet gebruikte kenteken(s)!",
-        "received": "2026-11-26T07:10:37Z",
-        "assessment": "Unrelated reminder; no project terms or vendor relationship identified in the preview."
-      }
-    ],
-    "targeted_search_count": 27,
-    "targeted_searches": [
-      "LNGV40-EYGM9W",
-      "760357",
-      "SimpleMDM",
-      "hide.me",
-      "native IKEv2",
-      "DDM Always-On",
-      "LocalIdentifier EAP-MSCHAPv2",
-      "credential asset Enroll by Link PDQ Vi Zzyzx",
-      "IKEv2 VPN Always-On",
-      "received>=2026-11-26",
-      "from:support@hide.zendesk.com",
-      "from:support@simplemdm.com",
-      "from:support@pdq.com",
-      "760357",
-      "Vi Zzyzx",
-      "PDQ.com",
-      "Your ticket has been updated",
-      "credential assets",
-      "Always-On VPN",
-      "iOS 27 Always-On IKEv2 DDM with credential assets",
-      "organizationally owned devices",
-      "personal devices",
-      "Device Enrollment",
-      "EAP-MSCHAPv2",
-      "LocalIdentifier",
-      "MOBIKE",
-      "ticket 760357"
-    ],
-    "hide_me": {
-      "status": "NO_NEW_REPLY",
-      "last_known_reference": "LNGV40-EYGM9W",
-      "last_known_received": "2026-11-25T17:11:05Z",
-      "sender": "hide.me Support <support@hide.zendesk.com>",
-      "confirmed": "Receipt and support review only",
-      "exact_statement": "Your request has been received and is being reviewed by our support staff.",
-      "full_body_re_fetched": true,
-      "technical_confirmation": false,
-      "outbound_request_copies_excluded": [
-        "2026-11-25T17:08:31Z",
-        "2026-11-25T17:10:50Z"
-      ]
-    },
-    "simplemdm": {
-      "status": "NO_NEW_OUTLOOK_REPLY",
-      "ticket": "760357",
-      "searches": [
-        "760357",
-        "SimpleMDM",
-        "PDQ.com",
-        "Vi Zzyzx",
-        "SimpleMDM ticket subject",
-        "Your ticket has been updated",
-        "organizationally owned devices",
-        "personal devices",
-        "Device Enrollment",
-        "credential assets",
-        "from:support@simplemdm.com",
-        "from:support@pdq.com"
-      ],
-      "prior_screenshot_evidence": "Vi Zzyzx support response remains existing owner-provided screenshot evidence only; not a newly retrieved Outlook message."
     },
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
