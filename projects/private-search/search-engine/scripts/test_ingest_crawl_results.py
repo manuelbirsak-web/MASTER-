@@ -29,9 +29,9 @@ class CrawlIngestionTests(unittest.TestCase):
 
     def test_registry_rejects_terms_credentials_and_query(self):
         csv_data = (
-            "source_id,domain,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\\n"
-            "bad,example.org,https://user:pass@example.org/terms?x=1,https://example.org/robots.txt,approved,2026-11-26,mailto:ops@example.org\\n"
-            "good,good.org,https://good.org/terms,https://good.org/robots.txt,approved,2026-11-26,mailto:ops@good.org\\n"
+            "source_id,domain,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\n"
+            "bad,example.org,https://user:pass@example.org/terms?x=1,https://example.org/robots.txt,approved,2026-11-26,mailto:ops@example.org\n"
+            "good,good.org,https://good.org/terms,https://good.org/robots.txt,approved,2026-11-26,mailto:ops@good.org\n"
         )
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder) / "registry.csv"
