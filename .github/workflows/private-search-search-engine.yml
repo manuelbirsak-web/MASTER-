@@ -32,6 +32,17 @@ jobs:
           python -m json.tool projects/private-search/search-engine/benchmark/corpus.json > /dev/null
       - name: Validate browser JavaScript syntax
         run: node --check projects/private-search/search-engine/web/app.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright browser test runtime
+        working-directory: projects/private-search/search-engine
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser acceptance
+        working-directory: projects/private-search/search-engine
+        run: node tests/browser_acceptance.mjs
       - name: Run project unit tests
         working-directory: projects/private-search/search-engine/scripts
         run: python -m unittest discover -v -p 'test_*.py'
