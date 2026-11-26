@@ -36,3 +36,13 @@ Scope: `projects/private-search/search-engine`
 - Temporary validation PRs were closed and not merged.
 - No production crawl, source approval, host firewall installation, deployment or MASTER CRITIC/GUARDIAN execution is claimed.
 - Release remains blocked while mandatory external and governance gates remain unresolved.
+
+## Incident 4 — Snapshot-retention test clock fixture
+
+- Symptom: the first CI run for the new snapshot-retention utility failed while importing the test module; 93 tests were discovered and one test module errored before executing.
+- Cause: a class-level `@patch` decorator referenced `self.now`, but `self` does not exist until a test instance is created.
+- Impact: the new snapshot-retention tests did not run; no snapshot API call or deletion occurred.
+- Correction: use a deterministic fixed Unix timestamp in the decorator and retain the per-test millisecond timestamp in the fixture.
+- Regression prevention: preview test asserts exactly one GET and no DELETE; apply test asserts only the expired matching snapshot is deleted; index scope, successful state, global-state exclusion and malformed metadata are covered.
+- Evidence: workflow #398 static-and-unit job passed 97 tests; Docker integration job remains separately pending at time of this update.
+
