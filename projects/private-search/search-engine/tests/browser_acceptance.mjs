@@ -8,7 +8,7 @@ const base = "http://127.0.0.1:8765";
 const fixture = { results: [
   { title: "Local page", url: "https://source.example.test/page", source: "first_party_index", provider: "fixture", snippet: "Synthetic browser acceptance result." },
   { title: "Verified image", url: "https://assets.example.test/verified.jpg", source_page: "https://source.example.test/page", source: "first_party_index", provider: "fixture", snippet: "Verified synthetic image", media: { width: 1920, height: 1080, byte_size: 123456, mime_verified: true, dimensions_verified: true, original_asset_status: "NOT_ASSERTED" } },
-  { title: '<img id="xss-payload" src=x onerror="window.__xss=1">', url: "javascript:alert(1)", source_page: "https://user:pass@evil.example.test/", source: "external_provider", provider: "fixture", snippet: "<script>window.__snippet=1</script>" },
+  { title: '<img id="xss-payload" src=x onerror="window.__xss=1">', url: "javascript:alert(1)", source_page: "https://user:pass@evil.example.test/", source: "external_provider", provider: "fixture", snippet: "<script>window.__snippet=1</script>", media: { width: 1, height: 1, byte_size: 1, mime_verified: true, dimensions_verified: true, original_asset_status: "NOT_ASSERTED" } },
   { title: "Insecure image", url: "http://assets.example.test/insecure.jpg", source_page: "https://source.example.test/insecure", source: "first_party_index", provider: "fixture", snippet: "HTTP-only image candidate", media: { width: 640, height: 480, byte_size: 1000, mime_verified: true, dimensions_verified: true, original_asset_status: "NOT_ASSERTED" } }
 ], provider_status: [{ provider: "opensearch", status: "ok", result_count: 2 }], external_queries_enabled: false, partial: false, query_retention: "disabled" };
 
