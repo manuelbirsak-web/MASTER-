@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.2",
+  "revision": "0.4.3",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -89,7 +89,8 @@
       "status": "PARTIAL_SECURITY_TESTED",
       "evidence": [
         "DNS-pinned transport blocks private and mixed public/private DNS answers and preserves TLS hostname; network egress firewall and malicious-file end-to-end testing remain open.",
-        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
+        "Workflow #374 (run ID 45819102319) passed dual-stack egress guard on disposable Ubuntu: IPv4/IPv6 resolver allow rules including explicit IPv6 /128, blocked arbitrary loopback/private ranges, Tika-only 127.0.0.1:9998 exception and public HTTPS. DNS-pinned transport is separately unit-tested. Intended production host remains unprovisioned."
       ]
     },
     {
@@ -124,7 +125,8 @@
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Both backends pass 6/6 synthetic queries over 8 documents; P50 measured per run and Docker CPU/memory/disk snapshot is included in CI artifact. No representative corpus, p95/p99, sustained throughput or scale test.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
-        "Workflow #348 ran 1,000 documents and 10 relevance queries on each backend. OpenSearch: P@10 1.0, R@10 0.0996, nDCG@10 1.0, p50/p95/p99 22.19/81.86/81.86 ms, 33.46 q/s. Solr: same relevance, 12.25/39.71/39.71 ms, 66.37 q/s. Docker CPU/memory/disk snapshot retained. Synthetic only; backend selection deferred."
+        "Workflow #348 ran 1,000 documents and 10 relevance queries on each backend. OpenSearch: P@10 1.0, R@10 0.0996, nDCG@10 1.0, p50/p95/p99 22.19/81.86/81.86 ms, 33.46 q/s. Solr: same relevance, 12.25/39.71/39.71 ms, 66.37 q/s. Docker CPU/memory/disk snapshot retained. Synthetic only; backend selection deferred.",
+        "Workflow #374 revalidation: 1,000 documents/10 queries. OpenSearch P@10/R@10/nDCG@10 1.0/0.0996/1.0, p50/p95/p99 14.73/45.26/45.26 ms, 51.27 q/s. Solr same relevance, 8.18/30.58/30.58 ms, 88.35 q/s. Synthetic only; production backend selection deferred."
       ]
     },
     {
@@ -150,7 +152,8 @@
         "Auditable URL/domain/source-ID suppression, ingestion exclusion, preview count and explicit delete-by-query implemented and tested. No real deletion or backup purge executed; TTL and SLA pending.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
         "Added per-source retention preview and explicit delete-by-query workflow; approved rows only, malformed/invalid retention policy fails closed. Unit tests passed in workflow #313; backup/snapshot erasure and scheduling remain external.",
-        "Workflow #348 created disposable OpenSearch records, verified suppression and retention preview counts, applied explicit delete-by-query, and verified zero matching records afterwards. Production backup/snapshot purge and scheduled operation remain pending."
+        "Workflow #348 created disposable OpenSearch records, verified suppression and retention preview counts, applied explicit delete-by-query, and verified zero matching records afterwards. Production backup/snapshot purge and scheduled operation remain pending.",
+        "Workflow #374 passed live synthetic source suppression and per-source retention deletion with post-delete zero-match checks. Backup/snapshot purge and scheduled operations remain open."
       ]
     },
     {
@@ -223,7 +226,8 @@
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "DNS-pinned transport tests pass; dedicated-user IPv4/IPv6 egress guard shell syntax passes CI. It has not been installed or verified on the intended host.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
-        "Workflow #348 installed the IPv4/IPv6 egress guard on a disposable Ubuntu CI host; crawler UID was blocked from a loopback listener, public HTTPS succeeded, IPv4 metadata and IPv6 ULA deny rules were present. Target production host is not provisioned."
+        "Workflow #348 installed the IPv4/IPv6 egress guard on a disposable Ubuntu CI host; crawler UID was blocked from a loopback listener, public HTTPS succeeded, IPv4 metadata and IPv6 ULA deny rules were present. Target production host is not provisioned.",
+        "Workflow #374 (run ID 45819102319) passed dual-stack egress guard on disposable Ubuntu: IPv4/IPv6 resolver allow rules including explicit IPv6 /128, blocked arbitrary loopback/private ranges, Tika-only 127.0.0.1:9998 exception and public HTTPS. DNS-pinned transport is separately unit-tested. Intended production host remains unprovisioned."
       ]
     },
     {
@@ -238,7 +242,8 @@
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Live PDF extraction through the bounded Tika client passed in GitHub Actions workflow #227; generated local PDF text was extracted by the running Apache Tika service.",
         "Generated PDF was parsed by running Apache Tika 4.2.0 via bounded local client in workflow #304.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Workflow #374 passed live generated-PDF extraction through the loopback Tika service; parser remains bounded and remote URL fetching is not enabled."
       ]
     },
     {
