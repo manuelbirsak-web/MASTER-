@@ -70,7 +70,7 @@
     "ageVerification must equal verified for the specific material",
     "termsReview must equal reviewed and include termsEvidenceUrl (HTTPS), termsReviewedAt and termsReviewer",
     "indexingPolicy must equal allowed for public metadata and source links",
-    "robotsPolicy must equal allow, include robotsEvidenceUrl and robotsCheckedAt, and the live robots.txt preflight must allow every requested page for TokyoDollGalleryIndex/1.1",
+    "robotsPolicy must equal allow, include robotsEvidenceUrl and robotsCheckedAt no older than seven days, and the live robots.txt preflight must allow every requested page for TokyoDollGalleryIndex/1.1",
     "embedPolicy must equal allowed and include embedEvidenceUrl (HTTPS) and embedReviewedAt",
     "accessMode must equal public-no-bypass",
     "status must equal approved and enabled must equal true",
