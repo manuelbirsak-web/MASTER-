@@ -19,6 +19,8 @@ ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT 2>/dev/null 
 
 iptables -N "${V4_CHAIN}" 2>/dev/null || true
 iptables -F "${V4_CHAIN}"
+# Permit only the local Tika parser port required for bounded PDF extraction.
+iptables -A "${V4_CHAIN}" -d 127.0.0.1/32 -p tcp --dport 9998 -j ACCEPT
 for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
   resolver="${resolver%%\%*}"
   if [[ "${resolver}" == *:* ]]; then
