@@ -30,6 +30,36 @@ def validate_bind_host(host: str) -> str:
     raise ValueError("search UI may bind only to a loopback address")
 
 
+
+
+def validate_host_header(value: str, expected_port: int) -> tuple[str, int]:
+    """Parse a Host header and require an exact loopback host and bound port."""
+    try:
+        parsed = urlsplit("//" + value)
+        hostname = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("invalid Host header") from exc
+    if (not hostname or parsed.username or parsed.password or parsed.path or parsed.query
+            or parsed.fragment or hostname not in {"127.0.0.1", "localhost", "::1"}
+            or port != expected_port):
+        raise ValueError("Host header must match the loopback listener")
+    return hostname, port
+
+
+def validate_origin_header(origin: str, expected_host: str, expected_port: int) -> bool:
+    """Accept only the exact same-origin HTTP origin for this local listener."""
+    try:
+        parsed = urlsplit(origin)
+        if (parsed.scheme != "http" or not parsed.hostname or parsed.username or parsed.password
+                or parsed.path or parsed.query or parsed.fragment):
+            return False
+        port = parsed.port or 80
+        return parsed.hostname.lower() == expected_host.lower() and port == expected_port
+    except ValueError:
+        return False
+
+
 def parse_payload(raw: bytes) -> tuple[str, bool, str]:
     if not raw or len(raw) > MAX_BODY:
         raise ValueError("request body must be between 1 byte and 4 KiB")
@@ -70,17 +100,15 @@ class SearchHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _valid_host_and_origin(self) -> bool:
-        host = self.headers.get("Host", "")
-        if not host.startswith(("127.0.0.1:", "localhost:", "[::1]:")) and host not in {"127.0.0.1", "localhost", "[::1]"}:
+    def _valid_host_and_origin(self, require_origin: bool = False) -> bool:
+        try:
+            host, _ = validate_host_header(self.headers.get("Host", ""), self.server.server_port)
+        except ValueError:
             return False
         origin = self.headers.get("Origin")
-        if origin:
-            try:
-                return urlsplit(origin).netloc == host
-            except ValueError:
-                return False
-        return True
+        if not origin:
+            return not require_origin
+        return validate_origin_header(origin, host, self.server.server_port)
 
     def do_GET(self):
         if not self._valid_host_and_origin():
@@ -96,7 +124,7 @@ class SearchHandler(BaseHTTPRequestHandler):
         self._send(200, body, MIME[path.suffix])
 
     def do_POST(self):
-        if self.path != "/api/search" or not self._valid_host_and_origin():
+        if self.path != "/api/search" or not self._valid_host_and_origin(require_origin=True):
             self._send(403, b'{"error":"request not allowed"}', "application/json")
             return
         if self.headers.get_content_type() != "application/json":
