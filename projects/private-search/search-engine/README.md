@@ -135,6 +135,8 @@ Retention deletion is not backup/snapshot erasure; production backup expiry and 
 ## Search categories
 
 The UI exposes Web, Images, Video, News, Documents and Forums. First-party document search filters PDF records; video/news/forum search filters the reviewed source type stored in the source registry. External categories are mapped to SearXNG categories, but only the engines enabled in the local SearXNG configuration can return results. The initial Wikipedia-only configuration does not imply broad provider coverage.
+The CI also runs a separate 1,000-document synthetic scale corpus with 10 fixed relevance queries against both OpenSearch and Solr. It reports P@10, R@10, nDCG@10 and latency per query, plus Docker CPU/memory and disk snapshots. This is a repeatable synthetic performance/relevance harness, not a substitute for a representative real-source corpus or production load test.
+
 ## Local benchmark smoke test
 
 The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint. Run the following commands from this project directory:
