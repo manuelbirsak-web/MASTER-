@@ -20,7 +20,11 @@ ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT 2>/dev/null 
 iptables -N "${V4_CHAIN}" 2>/dev/null || true
 iptables -F "${V4_CHAIN}"
 for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
-  if [[ "${resolver}" == 127.* ]]; then
+  resolver="${resolver%%\\%*}"
+  if [[ "${resolver}" == *:* ]]; then
+    ip6tables -A "${V6_CHAIN}" -d "${resolver}/128" -p udp --dport 53 -j ACCEPT
+    ip6tables -A "${V6_CHAIN}" -d "${resolver}/128" -p tcp --dport 53 -j ACCEPT
+  elif [[ "${resolver}" == *.* ]]; then
     iptables -A "${V4_CHAIN}" -d "${resolver}/32" -p udp --dport 53 -j ACCEPT
     iptables -A "${V4_CHAIN}" -d "${resolver}/32" -p tcp --dport 53 -j ACCEPT
   fi
@@ -31,12 +35,7 @@ done
 iptables -A "${V4_CHAIN}" -j RETURN
 ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
 ip6tables -F "${V6_CHAIN}"
-for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
-  if [[ "${resolver}" == "::1" ]]; then
-    ip6tables -A "${V6_CHAIN}" -d "::1/128" -p udp --dport 53 -j ACCEPT
-    ip6tables -A "${V6_CHAIN}" -d "::1/128" -p tcp --dport 53 -j ACCEPT
-  fi
-done
+
 for range in ::/128 ::1/128 ::ffff:0:0/96 64:ff9b:1::/48 100::/64 2001::/23 2001:db8::/32 fc00::/7 fe80::/10 ff00::/8; do
   ip6tables -A "${V6_CHAIN}" -d "${range}" -j REJECT
 done
