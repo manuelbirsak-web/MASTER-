@@ -1,7 +1,7 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.3.0",
-  "status": "PARTIAL_IMPLEMENTATION_BROWSER_AND_SYNTHETIC_PIPELINE_VALIDATED",
+  "revision": "0.4.0",
+  "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
     {
@@ -33,17 +33,21 @@
         "Federated-search and ingestion unit tests verify source identity, canonical URLs and provenance; live crawl provenance remains untested.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Reciprocal-rank fusion now deduplicates canonical URLs while retaining all contributing source/provider URLs in provenance_sources; regression test passed in workflow #269.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "RRF canonical duplicate fusion preserves contributing source/provider URLs and is covered by regression tests.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
       "id": "SE-004",
       "requirement": "Provide source categories for images, video, documents, forums and news where lawful reliable adapters exist.",
       "priority": "high",
-      "status": "CATEGORY_ADAPTERS_IMPLEMENTED_PARTIAL_COVERAGE",
+      "status": "PARTIAL_FIRST_PARTY_CATEGORY_INTEGRATION_TESTED",
       "evidence": [
         "UI/API expose Web, Images, Video, News, Documents and Forums. SearXNG category routing and first-party PDF/source_type filters are implemented and unit-tested. Actual provider coverage remains limited by the intentionally Wikipedia-only local SearXNG engine configuration.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Live API tests pass for first-party Images, News, Video, Documents and Forums against the synthetic index. External category routing is unit-tested; actual external engines remain limited to the configured Wikipedia engine.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -63,7 +67,9 @@
       "status": "MOCKED_CRAWL_TO_INDEX_PIPELINE_TESTED",
       "evidence": [
         "Offline integration test exercised approved-source crawler parsing, media MIME/dimension verification, provenance merge and mocked OpenSearch bulk ingestion. No real source crawl or production index write was performed.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Offline integration test covers HTML parsing, canonical URL, MIME/dimension media verification, provenance merge and mocked OpenSearch bulk request. No real approved-source crawl or production write.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -110,12 +116,14 @@
       "id": "SE-011",
       "requirement": "Provide reproducible benchmark evidence for relevance, coverage, latency, reliability and resource use.",
       "priority": "high",
-      "status": "SYNTHETIC_SMOKE_BENCHMARK_ONLY",
+      "status": "SYNTHETIC_BENCHMARK_WITH_RESOURCE_SNAPSHOT",
       "evidence": [
         "OpenSearch and Solr each indexed 8 synthetic documents and passed all 6 smoke queries in CI run #208; not a production relevance/scale benchmark.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Both OpenSearch and Solr smoke benchmarks pass on the 8-document/6-query synthetic corpus; this is not a representative relevance, coverage, resource or scale benchmark.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Both backends pass 6/6 synthetic queries over 8 documents; P50 measured per run and Docker CPU/memory/disk snapshot is included in CI artifact. No representative corpus, p95/p99, sustained throughput or scale test.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -125,7 +133,9 @@
       "status": "BROWSER_ACCEPTANCE_TESTED_DESKTOP_MOBILE",
       "evidence": [
         "Playwright desktop (1440x1000) and iPhone 13 viewport tests passed in workflow #269, including search flow, no automatic remote image fetch, explicit click-to-load and no Referer.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Playwright desktop 1440x1000 and iPhone 13 viewport acceptance passed in workflow #304; verifies search, filters, image click-to-load and no Referer.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -135,7 +145,9 @@
       "status": "PARTIAL_SUPPRESSION_AND_TAKEDOWN_IMPLEMENTED",
       "evidence": [
         "Auditable suppression registry, ingestion exclusion, preview-only index count and explicit delete-by-query workflow implemented and unit-tested. No real takedown executed; retention TTL and backup purge remain unconfigured.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Auditable URL/domain/source-ID suppression, ingestion exclusion, preview count and explicit delete-by-query implemented and tested. No real deletion or backup purge executed; TTL and SLA pending.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -160,22 +172,26 @@
       "id": "SE-016",
       "requirement": "Review and document component licenses and third-party provider data-use terms before distribution or production service.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "LICENSE_INVENTORY_CREATED_LEGAL_REVIEW_PENDING",
       "evidence": [
-        "SearXNG is AGPL-3.0; legal applicability review pending."
+        "SearXNG is AGPL-3.0; legal applicability review pending.",
+        "Third-party component/provider inventory documents current licenses and official sources. No counsel/owner legal approval for AGPL applicability, images, providers or intended distribution model.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
       "id": "SE-017",
       "requirement": "Federate external SearXNG results and first-party index results with explicit provenance, URL deduplication and graceful partial failure.",
       "priority": "critical",
-      "status": "RRF_AND_PROVIDER_PROVENANCE_TESTED_SYNTHETIC_ONLY",
+      "status": "RRF_AND_LIVE_SYNTHETIC_PROVIDER_INTEGRATION_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/federated_search.py",
         "Live local API, first-party OpenSearch and SearXNG opt-in paths exercised in CI run #208.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Reciprocal-rank fusion, duplicate provenance retention, category routing and partial provider behavior are unit-tested; live local SearXNG and OpenSearch paths pass synthetic runtime smoke.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "RRF provenance tests pass; live local API returns first-party index results and successful SearXNG response only after opt-in.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -194,26 +210,30 @@
       "id": "SE-019",
       "requirement": "Crawler SSRF protections must be reinforced by network-level egress controls that prevent private, loopback, link-local and metadata-service access, including DNS-rebinding scenarios.",
       "priority": "critical",
-      "status": "DNS_PINNING_AND_HOST_FIREWALL_GUARD_IMPLEMENTED_NOT_PROVISIONED",
+      "status": "DNS_PINNING_AND_HOST_GUARD_CODED_NOT_PROVISIONED",
       "evidence": [
         "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested.",
         "DNS-pinned HTTPS transport prevents DNS rebinding at connection time; separately provisioned network-level egress filtering is still mandatory and not provisioned.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "DNS-pinned HTTPS transport is regression-tested. Dedicated-user IPv4/IPv6 host egress firewall scripts are added and shell-syntax checked; they have not been applied or verified on a production host.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "DNS-pinned transport tests pass; dedicated-user IPv4/IPv6 egress guard shell syntax passes CI. It has not been installed or verified on the intended host.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
       "id": "SE-020",
       "requirement": "Parse supported public documents through a local, bounded, isolated parser; never allow the parser to fetch arbitrary remote URLs.",
       "priority": "critical",
-      "status": "INTEGRATION_TESTED_SYNTHETIC_PDF",
+      "status": "LIVE_SYNTHETIC_PDF_TIKA_INTEGRATION_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/tika_client.py",
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "Tika container started and /version readiness checked; no PDF parsing integration test has been run.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
-        "Live PDF extraction through the bounded Tika client passed in GitHub Actions workflow #227; generated local PDF text was extracted by the running Apache Tika service."
+        "Live PDF extraction through the bounded Tika client passed in GitHub Actions workflow #227; generated local PDF text was extracted by the running Apache Tika service.",
+        "Generated PDF was parsed by running Apache Tika 4.2.0 via bounded local client in workflow #304.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -251,7 +271,9 @@
         "Loopback HTTP API was exercised against live OpenSearch; actual desktop/mobile browser acceptance remains untested.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Playwright desktop and iPhone 13 viewport acceptance passed in workflow #269. Tests verify local-only initial state and deliberate external image preview behavior.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Playwright desktop/mobile UI tests pass; local-only state, filter payloads, external opt-in and click-to-load media privacy verified.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -264,35 +286,41 @@
         "Ingestion provenance and registry checks are covered by unit tests; no real crawl-to-index runtime chain was run.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Offline test covers crawler HTML parsing, canonical URL, media candidate verification, provenance merge and OpenSearch bulk request construction; real source-to-live-index chain remains unexecuted.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Offline test covers crawler→media probe→provenance merge→OpenSearch bulk request construction; live source crawl remains pending.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
       "id": "SE-025",
       "requirement": "Image URLs discovered in HTML must remain explicitly unverified preview/candidate records until an approved, bounded media fetch confirms MIME type, dimensions and original-asset status.",
       "priority": "critical",
-      "status": "MOCKED_PIPELINE_INTEGRATION_TESTED",
+      "status": "MOCKED_MEDIA_PIPELINE_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
         "Media candidate extraction, MIME verification metadata and original-asset non-assertion are covered by unit tests; no real source crawl.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Synthetic image candidate passes MIME signature/dimension verification and is merged into the index document while original_asset_status remains NOT_ASSERTED.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Synthetic PNG MIME signature and dimensions verified and merged; original asset remains explicitly NOT_ASSERTED.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
       "id": "SE-026",
       "requirement": "Provide a first-party image search category using only MIME-verified indexed image assets; external image previews must be clearly marked unverified and source pages kept separate.",
       "priority": "high",
-      "status": "INTEGRATION_TESTED_SYNTHETIC_ONLY",
+      "status": "LIVE_SYNTHETIC_FIRST_PARTY_IMAGES_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/media_probe.py",
         "projects/private-search/search-engine/scripts/federated_search.py",
         "projects/private-search/search-engine/web/app.js",
         "First-party image query path has not yet been exercised against a live indexed media corpus.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
-        "Live first-party Images API search returned a MIME-verified synthetic indexed asset in GitHub Actions workflow #227; real crawl/media-probe/index chain remains untested."
+        "Live first-party Images API search returned a MIME-verified synthetic indexed asset in GitHub Actions workflow #227; real crawl/media-probe/index chain remains untested.",
+        "Live first-party Images API returned MIME-verified synthetic indexed asset in workflow #304.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     },
     {
@@ -307,7 +335,21 @@
         "Click-to-load and HTTPS/no-referrer controls are present in source; browser-level network-consent acceptance remains open.",
         "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
         "Playwright tests confirm remote image preview is not fetched until click and request includes no Referer; desktop and iPhone 13 viewport checks passed.",
-        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97."
+        "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
+        "Playwright confirms no automatic image request, explicit click-to-load, HTTPS preview and no Referer.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+      ]
+    },
+    {
+      "id": "SE-028",
+      "requirement": "Provide user-selectable filters for provider, content type/category, date range, language and domain; external-only filtering must not bypass explicit external-search opt-in.",
+      "priority": "high",
+      "status": "LIVE_SYNTHETIC_FILTER_INTEGRATION_TESTED",
+      "evidence": [
+        "Browser UI and API expose provider, date, language and domain filters; category selector covers Web, Images, Video, News, Documents and Forums.",
+        "Live synthetic runtime filter check passed provider=first_party_index, time_range=week, language=nl, domain=fixture.invalid and verified expected indexed record.",
+        "External-only provider filter requires explicit external opt-in and is disabled in UI until the opt-in checkbox is selected.",
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
       ]
     }
   ]
