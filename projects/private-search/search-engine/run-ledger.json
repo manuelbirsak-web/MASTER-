@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "47e2e0e4bb520233a2eaca7dd2703b109afd20da",
+  "last_verified_commit": "8ec9c160111785bfeeecc0bcaa185fb64107dde7",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -255,7 +255,10 @@
     "Workflow #410 repeated live Tika PDF, synthetic first-party categories/filters, external provider opt-in, suppression and source retention deletion, and 1,000-document/10-query benchmarks on OpenSearch and Solr.",
     "Prepared governance-review-packet.md with explicit independent MASTER CRITIC and GUARDIAN checklists, evidence pointers and PASS/FAIL/NOT_RUN result requirements. Packet is preparation only; neither governance gate was executed.",
     "All five Compose images are now pinned by version tag and immutable RepoDigest: OpenSearch 3.10.1, Solr 10.1.0, Tika 4.2.0, SearXNG 2026.11.23-a7163d091 and Valkey 9.2.0-alpine3.24.",
-    "Workflow #440 (run ID 45823947424) passed Compose validation, pulled and ran all five immutable tag+digest references, passed readiness and the complete Docker integration suite, and captured exact RepoDigests in artifact 15119271405."
+    "Workflow #440 (run ID 45823947424) passed Compose validation, pulled and ran all five immutable tag+digest references, passed readiness and the complete Docker integration suite, and captured exact RepoDigests in artifact 15119271405.",
+    "Workflow #447 (run ID 45824677696) passed full static and Docker integration after adding SBOM generation. Syft 1.57.2 Linux AMD64 archive was SHA-256 verified before execution.",
+    "Generated five CycloneDX 1.7 SBOMs from exact tag+digest-pinned runtime images. Component counts: OpenSearch 9,078; Solr 4,685; Tika 6,084; SearXNG 137; Valkey 716. SHA-256 checksums and artifact reference recorded in sbom/README.md.",
+    "SBOM and benchmark artifact 15118839400 uploaded; workflow artifact retention is now configured for 90 days for subsequent runs."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -385,7 +388,7 @@
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
     "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
     "repository_unit_tests": "PASS — workflow #410, 97 tests passed.",
-    "github_actions": "PASS — workflow #440 (run ID 45823947424), static-and-unit and docker-smoke succeeded with all five digest-pinned images.",
+    "github_actions": "PASS — workflow #447 (run ID 45824677696), static-and-unit and docker-smoke succeeded including SBOM generation.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
     "runtime_integration": "PASS — workflow #410 synthetic live Tika, Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and scale benchmark.",
     "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
@@ -395,7 +398,7 @@
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
     "benchmark_resources": "PASS — workflow #410 artifact 15116899532 includes 1,000-document/10-query metrics and Docker resource snapshot.",
     "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge.",
-    "image_provenance": "PASS — all five runtime images tag+digest pinned; actual RepoDigests captured in artifact 15119271405. SBOM/signature/vulnerability scans remain pending."
+    "image_provenance": "PASS — all five images tag+digest pinned; exact RepoDigests captured. Workflow #447 generated five CycloneDX 1.7 SBOMs with checksum-verified Syft 1.57.2; independent license/vulnerability review pending."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. A scoped independent review packet is prepared. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
