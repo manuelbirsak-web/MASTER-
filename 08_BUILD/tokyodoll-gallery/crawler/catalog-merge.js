@@ -13,9 +13,12 @@ function argsOf(argv) {
   return out;
 }
 
-export function validateMaterialEvidence(evidence) {
+function normaliseSubject(value) { return String(value || "").normalize("NFKC").toLocaleLowerCase("en-US").replace(/\\s+/g, " ").trim(); }
+
+export function validateMaterialEvidence(evidence, expectedSubject = "") {
+  const subject = normaliseSubject(expectedSubject);
   return Boolean(
-    evidence &&
+    evidence && subject && normaliseSubject(evidence.subjectName) === subject && evidence.identityMatch === true && evidence.evidenceScope === "specific-subject" &&
     evidence.status === "verified" &&
     evidence.subjectAge === "18+" &&
     ["official-profile", "verified-document", "reliable-editorial-source"].includes(evidence.evidenceType) &&
@@ -54,7 +57,7 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
     for (const incoming of batch.catalog.items) {
       const key = normalizeImageUrl(incoming.originalUrl);
       const evidence = reviewByUrl.get(key);
-      if (!key || incoming.sourceId !== sourceId || !validateMaterialEvidence(evidence)) {
+      if (!key || incoming.sourceId !== sourceId || !validateMaterialEvidence(evidence, incoming.model)) {
         report.blocked.push({ sourceId, itemId: incoming.id || null, originalUrl: incoming.originalUrl || null, reason: !key ? "invalid-original-url" : incoming.sourceId !== sourceId ? "source-id-mismatch" : "missing-or-insufficient-item-level-adult-provenance" });
         continue;
       }
