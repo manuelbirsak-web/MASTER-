@@ -58,6 +58,12 @@ def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
     host = (parsed.hostname or "").lower().rstrip(".")
     if parsed.scheme != "https" or host not in source_ids:
         return None
+    # Never retain credential-bearing source URLs in the index or provenance.
+    try:
+        if parsed.username or parsed.password or parsed.port not in (None, 443):
+            return None
+    except ValueError:
+        return None
     if record.get("content_type") not in {"text/html", "text/plain", "application/pdf"}:
         return None
     canonical_candidate = record.get("canonical_url") or record.get("final_url") or original_url
