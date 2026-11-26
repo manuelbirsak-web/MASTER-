@@ -1,16 +1,34 @@
 name: TokyoDoll Metadata Crawl
 
 on:
-  push:
-    branches:
-      - feature/tokyodoll-gallery-index
-    paths:
-      - ".github/workflows/tokyodoll-crawl.yml"
-      - "08_BUILD/tokyodoll-gallery/crawler/**"
-      - "08_BUILD/tokyodoll-gallery/package.json"
+  workflow_dispatch:
+    inputs:
+      enable_crawl:
+        description: "Explicitly authorize a crawl after source approval"
+        required: true
+        type: boolean
+        default: false
+      source_id:
+        description: "Approved source ID from crawler/source-registry.json"
+        required: true
+        type: string
+      url:
+        description: "Public thread URL on the registered source host"
+        required: true
+        type: string
+      start_page:
+        description: "First page"
+        required: true
+        type: number
+        default: 1
+      end_page:
+        description: "Last page"
+        required: true
+        type: number
+        default: 1
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: tokyodoll-metadata-crawl
@@ -18,64 +36,42 @@ concurrency:
 
 jobs:
   crawl:
+    if: inputs.enable_crawl == true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
       run:
         working-directory: 08_BUILD/tokyodoll-gallery
     steps:
-      - name: Checkout existing branch and checkpoints
+      - name: Checkout branch
         uses: actions/checkout@v4
         with:
           ref: feature/tokyodoll-gallery-index
-          fetch-depth: 0
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Run parser and catalog regression tests
+      - name: Run crawler and merge regression tests
         run: npm test
-
-      - name: Diagnose current forum markup without storing page contents
-        run: node crawler/diagnose.js
-
-      - name: Resume low-rate metadata crawl (pages 1–39)
+      - name: Validate approved source and run isolated staging crawl
         shell: bash
+        env:
+          SOURCE_ID: ${{ inputs.source_id }}
+          SOURCE_URL: ${{ inputs.url }}
+          START_PAGE: ${{ inputs.start_page }}
+          END_PAGE: ${{ inputs.end_page }}
         run: |
-          set +e
-          node crawler/cli.js --start 1 --end 39 --delay-ms 2500 --timeout-ms 30000 --retries 2
-          status=$?
-          echo "CRAWL_EXIT=$status" >> "$GITHUB_ENV"
-          exit 0
-
-      - name: Persist catalog, checkpoint and crawl log
+          set -euo pipefail
+          [[ "$SOURCE_ID" =~ ^[a-z0-9][a-z0-9-]{1,63}$ ]] || { echo "Invalid source ID"; exit 1; }
+          [[ "$START_PAGE" =~ ^[0-9]+$ && "$END_PAGE" =~ ^[0-9]+$ ]] || { echo "Invalid page range"; exit 1; }
+          node crawler/cli.js --url "$SOURCE_URL" --source-id "$SOURCE_ID" --start "$START_PAGE" --end "$END_PAGE" --delay-ms 2500 --timeout-ms 30000 --retries 2 --output "./staging/$SOURCE_ID/data" --public-output "./staging/$SOURCE_ID/public/data"
+      - name: Upload isolated staging result
         if: always()
-        shell: bash
-        run: |
-          # Persist resumable state and the chunked static catalog consumed by the UI.
-          # Without public/data the deployed gallery silently falls back to an empty catalog.
-          git add -f data/catalog.json data/checkpoint.json data/crawl-log.json public/data/catalog.json public/data/pages/*.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "No crawl-state changes to persist."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Persist TokyoDoll metadata crawl progress"
-          git push origin HEAD:feature/tokyodoll-gallery-index
-
-      - name: Enforce complete crawl result
-        if: always()
-        shell: bash
-        run: |
-          status="${CRAWL_EXIT:-99}"
-          if [ "$status" -ne 0 ]; then
-            echo "Crawler stopped with exit code $status. Checkpoint and log were preserved."
-            exit "$status"
-          fi
-          echo "All requested pages completed by the crawler."
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-staging-${{ inputs.source_id }}-${{ github.run_id }}
+          path: 08_BUILD/tokyodoll-gallery/staging/${{ inputs.source_id }}/
+          if-no-files-found: ignore
+          retention-days: 14
