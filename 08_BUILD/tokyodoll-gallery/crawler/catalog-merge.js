@@ -14,6 +14,8 @@ function argsOf(argv) {
 }
 
 function normaliseSubject(value) { return String(value || "").normalize("NFKC").toLocaleLowerCase("en-US").replace(/\s+/g, " ").trim(); }
+function isHttpsUrl(value) { try { return new URL(value).protocol === "https:"; } catch { return false; } }
+function isSourceUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === host.toLowerCase(); } catch { return false; } }
 
 export function validateMaterialEvidence(evidence, expectedSubject = "") {
   const subject = normaliseSubject(expectedSubject);
@@ -50,14 +52,25 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
   const report = { accepted: 0, duplicates: 0, blocked: [], conflicts: [] };
   for (const batch of stagedCatalogs) {
     const sourceId = batch.sourceId;
-    getApprovedSource(registry, sourceId);
+    const source = getApprovedSource(registry, sourceId);
     if (!batch.catalog || !Array.isArray(batch.catalog.items)) throw new Error("Staging catalog is invalid for " + sourceId);
 
     for (const incoming of batch.catalog.items) {
       const key = normalizeImageUrl(incoming.originalUrl);
       const evidence = reviewByUrl.get(key);
-      if (!key || incoming.sourceId !== sourceId || !validateMaterialEvidence(evidence, incoming.model)) {
-        report.blocked.push({ sourceId, itemId: incoming.id || null, originalUrl: incoming.originalUrl || null, reason: !key ? "invalid-original-url" : incoming.sourceId !== sourceId ? "source-id-mismatch" : "missing-or-insufficient-item-level-adult-provenance" });
+      const validImageDestination = key && isHttpsUrl(key) &&
+        ["direct-image", "image-viewer"].includes(incoming.originalKind) &&
+        isHttpsUrl(incoming.thumbnailUrl);
+      const validSourceProvenance = isSourceUrl(incoming.sourcePost, source.host) &&
+        isSourceUrl(incoming.sourcePageUrl, source.host);
+      const evidenceValid = validateMaterialEvidence(evidence, incoming.model);
+      if (!validImageDestination || !validSourceProvenance || incoming.sourceId !== sourceId || !evidenceValid) {
+        const reason = !key ? "invalid-original-url" :
+          !validImageDestination ? "image-or-thumbnail-destination-not-https-or-unsupported" :
+          !validSourceProvenance ? "source-post-provenance-host-mismatch" :
+          incoming.sourceId !== sourceId ? "source-id-mismatch" :
+          "missing-or-insufficient-item-level-adult-provenance";
+        report.blocked.push({ sourceId, itemId: incoming.id || null, originalUrl: incoming.originalUrl || null, reason });
         continue;
       }
 
