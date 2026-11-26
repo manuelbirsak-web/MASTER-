@@ -31,7 +31,27 @@
       "body": "Store preview and original image URLs separately and verify dimensions, MIME type, byte size and checksum.",
       "url": "https://fixture.invalid/image-resolution",
       "source_id": "fixture-media",
-      "content_type": "image/metadata"
+      "content_type": "image/metadata",
+      "media_candidates": [
+        {
+          "url": "https://fixture.invalid/assets/verified-image.jpg",
+          "source": "img_srcset",
+          "declared_width": 1920,
+          "declared_height": 1080,
+          "alt": "original image resolution metadata",
+          "verification_status": "FETCHED_AND_MIME_VERIFIED",
+          "classification": "verified_asset",
+          "verified_content_type": "image/jpeg",
+          "mime_verified": true,
+          "dimensions_verified": true,
+          "width": 1920,
+          "height": 1080,
+          "byte_size": 123456,
+          "asset_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "largest_verified_candidate_on_page": true,
+          "original_asset_status": "NOT_ASSERTED"
+        }
+      ]
     },
     {
       "id": "doc05",
