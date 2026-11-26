@@ -35,6 +35,7 @@ try {
       if (submittedPayload.filters.provider !== "first_party_index" || submittedPayload.filters.time_range !== "week" || submittedPayload.filters.language !== "nl" || submittedPayload.filters.domain !== "example.org") throw new Error(profile.name + ": search filters were not submitted correctly");
       if (apiCalls !== 1) throw new Error(profile.name + ": search API was not called exactly once");
       if (await page.locator("#xss-payload").count() !== 0 || await page.locator('a[href^="javascript:"]').count() !== 0) throw new Error(profile.name + ": untrusted HTML or javascript URL was rendered as active content");
+      if (await page.evaluate(() => window.__xss || window.__snippet)) throw new Error(profile.name + ": untrusted markup executed script");
       if (await page.locator(".result").nth(2).getByRole("button", { name: /Load image preview/ }).count() !== 0) throw new Error(profile.name + ": non-HTTPS image preview was offered");
       if (await page.locator('a[href^="https://user:pass@evil.example.test"]').count() !== 0) throw new Error(profile.name + ": credential-bearing source link was rendered");
       if (previewRequests !== 0) throw new Error(profile.name + ": remote image loaded without explicit consent");
