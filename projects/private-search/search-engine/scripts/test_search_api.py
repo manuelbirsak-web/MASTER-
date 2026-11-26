@@ -58,7 +58,7 @@ class SearchApiTests(unittest.TestCase):
 
     def test_invalid_utf8_is_rejected(self):
         with self.assertRaises(UnicodeDecodeError):
-            parse_payload(b'{"query":"\\xff"}')
+            parse_payload(b'{"query":"\xff"}')
 
 
 def json_bytes_with_category(category):
