@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.16",
+  "revision": "v4.10.17",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -56,7 +56,7 @@
     "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
-    "simplemdm_ticket_760357": "No new Outlook response found in 2026-11-26 13:11 audit. Ticket, exact submitted subject, project terms, and alternate sender filters returned no new message; prior Vi Zzyzx screenshot remains owner-provided screenshot evidence only.",
+    "simplemdm_ticket_760357": "No new Outlook response found in 2026-11-26 14:22 CET audit. Seventy interval messages reviewed across two pages; ticket, exact subject, sender filters and project-term searches yielded no new SimpleMDM reply. Prior Vi Zzyzx screenshot remains owner-provided screenshot evidence only.",
     "hide_me_reference_LNGV40-EYGM9W": "Automated receipt/review acknowledgement only; sender-filter rechecked in 2026-11-26 10:28 audit; no technical response.",
     "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
     "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
@@ -78,8 +78,8 @@
     },
     "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
     "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required",
-    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; sender-filter rechecked in 2026-11-26 13:11 audit; no technical response.",
-    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T13:11:25+01:00"
+    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; sender-filter search again returned the existing 2026-11-25 17:11:05Z acknowledgement; no technical response.",
+    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T14:22:30+01:00"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -100,7 +100,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T13:11:25+01:00",
+  "last_mailbox_check": "2026-11-26T14:22:30+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -121,78 +121,79 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
-    "checked_at": "2026-11-26T13:11:25+01:00",
-    "prior_audit": "2026-11-26T12:26:13+01:00",
-    "recent_inbox_page": {
-      "messages": 50,
-      "has_more": true,
-      "newest_received_utc": "2026-11-26T11:17:58Z",
-      "newest_received_local": "2026-11-26T12:17:58+01:00",
-      "assessment": "The newest message on the recent Inbox page predates the prior audit and was an unrelated GitHub workflow notification."
-    },
-    "interval_filter": {
-      "filter": "receivedDateTime ge 2026-11-26T11:26:13Z",
-      "messages_returned": 0,
-      "assessment": "No Inbox messages arrived after the previous audit."
-    },
+    "checked_at": "2026-11-26T14:22:30+01:00",
+    "prior_audit": "2026-11-26T13:11:25+01:00",
+    "interval_filter": "receivedDateTime ge 2026-11-26T12:11:25Z",
+    "interval_messages_reviewed": 70,
+    "interval_pagination": [
+      {
+        "page": 1,
+        "messages": 63,
+        "has_more": true
+      },
+      {
+        "page": 2,
+        "messages": 7,
+        "has_more": false
+      }
+    ],
+    "newest_interval_message_utc": "2026-11-26T13:22:18Z",
+    "interval_assessment": "All 70 messages were unrelated GitHub workflow/deployment notifications, GitHub Actions usage notices, or other non-vendor mail. No hide.me or SimpleMDM technical response appeared.",
     "targeted_searches": [
       "from:support@hide.zendesk.com",
-      "LNGV40-EYGM9W",
-      "hide.me",
-      "subject:Technical clarification required",
-      "native Apple iOS IKEv2",
-      "IKEv2",
-      "DDM Always-On VPN",
-      "EAP-MSCHAPv2",
-      "LocalIdentifier",
-      "RemoteIdentifier",
-      "MOBIKE",
-      "credential assets",
-      "760357",
-      "SimpleMDM",
-      "Technical confirmation required: iOS 27 Always-On IKEv2 DDM with credential assets",
-      "Vi Zzyzx",
-      "PDQ",
-      "PDQ.com",
       "from:support@simplemdm.com",
       "from:support@pdq.com",
+      "760357",
+      "LNGV40-EYGM9W",
+      "SimpleMDM",
+      "Vi Zzyzx",
+      "subject:Technical confirmation required",
       "Your ticket has been updated",
+      "hide.me IKEv2 DDM",
+      "Always-On IKEv2",
+      "iOS 27 Always-On IKEv2 DDM with credential assets",
+      "credential assets",
       "Enroll by Link",
       "personal devices",
-      "unsupervised devices",
-      "Always-On credential asset"
+      "unsupervised devices"
     ],
     "hide_me": {
       "status": "NO_NEW_REPLY",
       "last_known_reference": "LNGV40-EYGM9W",
       "last_known_received": "2026-11-25T17:11:05Z",
       "sender": "hide.me Support <support@hide.zendesk.com>",
-      "sender_filter_results": 1,
+      "sender_filter_result_count": 1,
       "exact_statement": "Your request has been received and is being reviewed by our support staff.",
       "confirmed": "Receipt and support review only",
       "technical_confirmation": false,
+      "technical_items_still_unanswered": [
+        "Native IKEv2/IPsec support and authentication method (including EAP-MSCHAPv2)",
+        "Username format and LocalIdentifier/RemoteIdentifier",
+        "Netherlands server endpoint and supported crypto proposals",
+        "DDM Always-On and credential-asset compatibility",
+        "DNS/IPv6 behavior, MOBIKE/roaming, session limits and fail-closed behavior"
+      ],
       "outbound_request_copies_excluded": [
         "2026-11-25T17:08:31Z",
         "2026-11-25T17:10:50Z"
-      ],
-      "note": "The literal reference search returned no hit; the sender-filter search independently returned the acknowledgement."
+      ]
     },
     "simplemdm": {
       "status": "NO_NEW_OUTLOOK_REPLY",
       "ticket": "760357",
-      "exact_ticket_search_results": 0,
+      "ticket_search_results": 0,
       "exact_subject_search_results": 0,
       "sender_filter_results": {
         "support@simplemdm.com": 0,
         "support@pdq.com": 0
       },
-      "project_term_searches": "No new results for SimpleMDM, PDQ/PDQ.com, Vi Zzyzx, ticket-update wording, Enroll by Link, credential asset, personal/unsupervised devices, or related Always-On/IKEv2 terms.",
-      "prior_screenshot_evidence": "Vi Zzyzx response remains existing owner-provided screenshot evidence only; not newly retrieved from Outlook."
+      "project_term_searches": "No new results for SimpleMDM, Vi Zzyzx, ticket-update wording, Enroll by Link, credential assets, personal/unsupervised devices, or exact Always-On IKEv2 DDM request terms.",
+      "prior_screenshot_evidence": "The earlier Vi Zzyzx response remains owner-provided screenshot evidence only; it was not newly retrieved from Outlook."
     },
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
     "release_gate_impact": "NO_CHANGE",
-    "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
+    "action": "Mailbox findings only; no VPN configuration changed, no device enrolled, no runtime test performed and no release granted."
   },
   "previous_mailbox_audit": {
     "checked_at": "2026-11-26T11:27:51+01:00",
@@ -331,5 +332,80 @@
     "new_technical_confirmations": 0,
     "release_gate_impact": "NO_CHANGE",
     "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
+  },
+  "mailbox_audit_2026_11_26_1422": {
+    "checked_at": "2026-11-26T14:22:30+01:00",
+    "prior_audit": "2026-11-26T13:11:25+01:00",
+    "interval_filter": "receivedDateTime ge 2026-11-26T12:11:25Z",
+    "interval_messages_reviewed": 70,
+    "interval_pagination": [
+      {
+        "page": 1,
+        "messages": 63,
+        "has_more": true
+      },
+      {
+        "page": 2,
+        "messages": 7,
+        "has_more": false
+      }
+    ],
+    "newest_interval_message_utc": "2026-11-26T13:22:18Z",
+    "interval_assessment": "All 70 messages were unrelated GitHub workflow/deployment notifications, GitHub Actions usage notices, or other non-vendor mail. No hide.me or SimpleMDM technical response appeared.",
+    "targeted_searches": [
+      "from:support@hide.zendesk.com",
+      "from:support@simplemdm.com",
+      "from:support@pdq.com",
+      "760357",
+      "LNGV40-EYGM9W",
+      "SimpleMDM",
+      "Vi Zzyzx",
+      "subject:Technical confirmation required",
+      "Your ticket has been updated",
+      "hide.me IKEv2 DDM",
+      "Always-On IKEv2",
+      "iOS 27 Always-On IKEv2 DDM with credential assets",
+      "credential assets",
+      "Enroll by Link",
+      "personal devices",
+      "unsupervised devices"
+    ],
+    "hide_me": {
+      "status": "NO_NEW_REPLY",
+      "last_known_reference": "LNGV40-EYGM9W",
+      "last_known_received": "2026-11-25T17:11:05Z",
+      "sender": "hide.me Support <support@hide.zendesk.com>",
+      "sender_filter_result_count": 1,
+      "exact_statement": "Your request has been received and is being reviewed by our support staff.",
+      "confirmed": "Receipt and support review only",
+      "technical_confirmation": false,
+      "technical_items_still_unanswered": [
+        "Native IKEv2/IPsec support and authentication method (including EAP-MSCHAPv2)",
+        "Username format and LocalIdentifier/RemoteIdentifier",
+        "Netherlands server endpoint and supported crypto proposals",
+        "DDM Always-On and credential-asset compatibility",
+        "DNS/IPv6 behavior, MOBIKE/roaming, session limits and fail-closed behavior"
+      ],
+      "outbound_request_copies_excluded": [
+        "2026-11-25T17:08:31Z",
+        "2026-11-25T17:10:50Z"
+      ]
+    },
+    "simplemdm": {
+      "status": "NO_NEW_OUTLOOK_REPLY",
+      "ticket": "760357",
+      "ticket_search_results": 0,
+      "exact_subject_search_results": 0,
+      "sender_filter_results": {
+        "support@simplemdm.com": 0,
+        "support@pdq.com": 0
+      },
+      "project_term_searches": "No new results for SimpleMDM, Vi Zzyzx, ticket-update wording, Enroll by Link, credential assets, personal/unsupervised devices, or exact Always-On IKEv2 DDM request terms.",
+      "prior_screenshot_evidence": "The earlier Vi Zzyzx response remains owner-provided screenshot evidence only; it was not newly retrieved from Outlook."
+    },
+    "new_relevant_vendor_replies": 0,
+    "new_technical_confirmations": 0,
+    "release_gate_impact": "NO_CHANGE",
+    "action": "Mailbox findings only; no VPN configuration changed, no device enrolled, no runtime test performed and no release granted."
   }
 }
