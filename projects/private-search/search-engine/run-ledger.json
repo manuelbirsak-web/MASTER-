@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "25ebb74d4b7b25c0795decce3e04d6a85ba782d3",
+  "last_verified_commit": "93d8b4577f81f3d1a73dce0722b37e86306a1d30",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -248,7 +248,11 @@
     "Added durable workflow #374 benchmark and acceptance report at benchmark-report-2026-11-26.md.",
     "Added preview-first OpenSearch snapshot cleanup utility. It only selects SUCCESS snapshots older than retention, with a required safe prefix, exactly one specified index and include_global_state=false; malformed metadata is skipped. Default mode is GET-only preview; deletion requires explicit --apply.",
     "Snapshot retention tests prove preview performs no DELETE, apply deletes only the expired matching snapshot, index scope is exact, global-state snapshots are excluded and malformed metadata does not cause deletion.",
-    "Workflow #402 (run ID 45821063823) passed both static-and-unit and full Docker integration jobs; 97 Python unit tests passed, including the snapshot cleanup safety suite."
+    "Workflow #402 (run ID 45821063823) passed both static-and-unit and full Docker integration jobs; 97 Python unit tests passed, including the snapshot cleanup safety suite.",
+    "Workflow #410 (run ID 45821876599) passed both static-and-unit and full Docker integration jobs after adding browser security regressions and final snapshot-retention safeguards.",
+    "Browser acceptance on desktop and iPhone 13 passed with malicious HTML/script, javascript: URL, credential-bearing source URL and HTTP-only media fixtures; no active unsafe links, script execution or insecure preview were permitted.",
+    "Snapshot retention suite passed in the 97-test run: preview-only mode performed GET without DELETE; explicit apply selected only expired SUCCESS snapshots with exact index scope and no global cluster state; malformed metadata was skipped.",
+    "Workflow #410 repeated live Tika PDF, synthetic first-party categories/filters, external provider opt-in, suppression and source retention deletion, and 1,000-document/10-query benchmarks on OpenSearch and Solr."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -369,16 +373,16 @@
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
     "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
-    "repository_unit_tests": "PASS — workflow #402, 97 tests passed.",
-    "github_actions": "PASS — workflow #402 (run ID 45821063823), static-and-unit and docker-smoke succeeded.",
+    "repository_unit_tests": "PASS — workflow #410, 97 tests passed.",
+    "github_actions": "PASS — workflow #410 (run ID 45821876599), static-and-unit and docker-smoke succeeded.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
-    "runtime_integration": "PASS — workflow #374 live Tika PDF, synthetic Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and OpenSearch/Solr benchmarks.",
+    "runtime_integration": "PASS — workflow #410 synthetic live Tika, Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and scale benchmark.",
     "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "PASS — workflow #374 Playwright desktop 1440x1000 and iPhone 13.",
+    "browser_ui": "PASS — workflow #410 desktop and iPhone 13; unsafe HTML/script, javascript: URLs, credential-bearing links and HTTP-only media rejection; consent/no-referrer verified.",
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
-    "benchmark_resources": "PASS — workflow #374 artifact 15117156165 includes 1,000-document/10-query results and Docker resource snapshot.",
+    "benchmark_resources": "PASS — workflow #410 artifact 15116899532 includes 1,000-document/10-query metrics and Docker resource snapshot.",
     "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
