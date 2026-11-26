@@ -33,6 +33,24 @@ The browser scans one catalog chunk at a time and retains only the 60 results fo
 
 Do not merge or enable production until anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
 
+## Multi-source staging
+
+Additional sources must never write into the production `public/data` directory. Each approved source receives isolated private state and published staging chunks:
+
+```bash
+npm run crawl -- \
+  --url "https://approved.example/thread/" \
+  --source-id "approved-source-id" \
+  --start 1 --end 10 \
+  --output "./staging/approved-source-id/data" \
+  --public-output "./staging/approved-source-id/public/data" \
+  --dry-run
+```
+
+The source must already be registered and pass every fail-closed registry gate. The crawler rejects additional-source runs unless both output paths are inside `staging/<source-id>/`; it refuses production output paths. Every newly parsed item records its `sourceId`. Staging output is not automatically merged into the production manifest. Cross-source URL deduplication and item-level adult-provenance review must be completed before a controlled catalog merge.
+
+Page chunks use five-digit page numbers and support page numbers through 10,000. The existing production manifest and its 81,826 records are not changed by staging runs.
+
 ## Crawler
 
 ```bash
