@@ -34,7 +34,9 @@ jobs:
           python -m json.tool projects/private-search/search-engine/benchmark/queries-scale.json > /dev/null
           python -m json.tool projects/private-search/search-engine/suppression-registry.json > /dev/null
       - name: Validate crawler egress shell scripts
-        run: bash -n projects/private-search/search-engine/scripts/configure_crawler_egress_guard.sh projects/private-search/search-engine/scripts/run_crawler_sandbox.sh
+        run: bash -n projects/private-search/search-engine/scripts/configure_crawler_egress_guard.sh projects/private-search/search-engine/scripts/run_crawler_sandbox.sh projects/private-search/search-engine/scripts/egress_guard_smoke.sh
+      - name: Verify host egress guard at runtime on disposable CI runner
+        run: sudo bash projects/private-search/search-engine/scripts/egress_guard_smoke.sh
       - name: Validate browser JavaScript syntax
         run: node --check projects/private-search/search-engine/web/app.js
       - uses: actions/setup-node@v4
