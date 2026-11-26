@@ -24,6 +24,30 @@ TRACKING_PARAMS = {"fbclid", "gclid", "dclid", "mc_cid", "mc_eid"}
 ALLOWED_SCHEMES = {"http", "https"}
 
 
+def safe_http_url(value: Any, *, https_only: bool = False) -> bool:
+    """Accept absolute HTTP(S) URLs without userinfo or malformed ports."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        return False
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if parsed.scheme not in ({"https"} if https_only else ALLOWED_SCHEMES):
+            return False
+        if not parsed.hostname or parsed.username is not None or parsed.password is not None:
+            return False
+        if any(ord(char) < 32 for char in value):
+            return False
+        _ = parsed.port
+        return True
+    except ValueError:
+        return False
+
+
+def _require_object(value: Any, label: str) -> dict:
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} response must be a JSON object")
+    return value
+
+
 def validate_endpoint(value: str, allow_remote: bool = False) -> str:
     parsed = urllib.parse.urlsplit(value)
     if parsed.scheme not in ALLOWED_SCHEMES or not parsed.hostname:
@@ -77,19 +101,24 @@ def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> d
         raw = response.read(10 * 1024 * 1024 + 1)
         if len(raw) > 10 * 1024 * 1024:
             raise ValueError("provider response exceeds 10 MiB")
-        return json.loads(raw.decode("utf-8"))
+        return _require_object(json.loads(raw.decode("utf-8")), "provider")
 
 
 def search_searxng(base_url: str, query: str, limit: int, timeout: float, category: str = "general") -> list[dict]:
     form = {"q": query, "format": "json", "categories": category, "_form": "1"}
     data = _http_json(base_url + "/search", "POST", form, timeout)
+    raw_results = data.get("results", [])
+    if not isinstance(raw_results, list):
+        raise ValueError("SearXNG results must be a JSON array")
     results = []
-    for item in data.get("results", [])[:limit]:
+    for item in raw_results[:limit]:
+        if not isinstance(item, dict):
+            continue
         page_url = item.get("url")
         result_url = item.get("img_src") if category == "images" else page_url
-        if not isinstance(result_url, str) or not result_url.startswith(("http://", "https://")):
+        if not safe_http_url(result_url, https_only=(category == "images")):
             continue
-        if category == "images" and (not isinstance(page_url, str) or not page_url.startswith(("http://", "https://"))):
+        if category == "images" and not safe_http_url(page_url):
             page_url = None
         result = {
             "title": str(item.get("title") or "")[:500],
@@ -133,18 +162,31 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
     else:
         payload = {"size": limit, "query": {"multi_match": {"query": query, "fields": ["title^3", "body"]}}}
     data = _http_json(url, "POST", payload, timeout)
+    hits_obj = data.get("hits")
+    if not isinstance(hits_obj, dict) or not isinstance(hits_obj.get("hits", []), list):
+        raise ValueError("OpenSearch hits response has an invalid shape")
     results = []
-    for hit in data.get("hits", {}).get("hits", [])[:limit]:
+    for hit in hits_obj.get("hits", [])[:limit]:
+        if not isinstance(hit, dict):
+            continue
         source = hit.get("_source", {})
+        if not isinstance(source, dict):
+            continue
         original_url = source.get("url")
-        if not isinstance(original_url, str) or not original_url.startswith(("http://", "https://")):
+        if not safe_http_url(original_url):
             continue
         canonical_url = source.get("canonical_url") or original_url
+        if not safe_http_url(canonical_url):
+            canonical_url = original_url
         if category == "images":
             inner_hits = hit.get("inner_hits", {}).get("media_candidates", {}).get("hits", {}).get("hits", [])
+            if not isinstance(inner_hits, list):
+                continue
             for media_hit in inner_hits:
+                if not isinstance(media_hit, dict):
+                    continue
                 media = media_hit.get("_source", {})
-                if not media.get("mime_verified") or not media.get("url"):
+                if not isinstance(media, dict) or not media.get("mime_verified") or not safe_http_url(media.get("url"), https_only=True):
                     continue
                 results.append({
                     "title": str(source.get("title") or "")[:500],
@@ -223,7 +265,7 @@ def federated_search(query: str, searxng_url: str, opensearch_url: str, index: s
             provider_groups.append(results)
             provider_status.append({"provider": name, "status": "ok", "result_count": len(results),
                                     "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
-        except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError, UnicodeDecodeError) as exc:
             provider_status.append({"provider": name, "status": "unavailable",
                                     "error_type": type(exc).__name__,
                                     "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
