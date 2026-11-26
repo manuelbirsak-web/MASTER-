@@ -12,7 +12,7 @@ from ingest_crawl_results import request, validate_endpoint
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,254}$")
 
 
-def select_expired_snapshots(payload: dict, prefix: str, retention_days: int, now_ms: int) -> list[str]:
+def select_expired_snapshots(payload: dict, prefix: str, retention_days: int, now_ms: int, index_name: str) -> list[str]:
     if not isinstance(payload, dict) or not isinstance(payload.get("snapshots"), list):
         raise ValueError("snapshot response has invalid structure")
     if not prefix or len(prefix) > 128 or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in prefix):
@@ -29,6 +29,9 @@ def select_expired_snapshots(payload: dict, prefix: str, retention_days: int, no
             continue
         if item.get("state") != "SUCCESS":
             continue
+        indices = item.get("indices")
+        if not isinstance(indices, list) or set(indices) != {index_name}:
+            continue
         started = item.get("start_time_in_millis")
         if not isinstance(started, int) or started < 0:
             continue
@@ -42,6 +45,7 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://127.0.0.1:9200")
     parser.add_argument("--repository", required=True)
     parser.add_argument("--prefix", required=True, help="Only snapshots with this exact name prefix are eligible.")
+    parser.add_argument("--index", required=True, help="Snapshot must contain exactly this one index.")
     parser.add_argument("--retention-days", required=True, type=int)
     parser.add_argument("--apply", action="store_true", help="Delete eligible snapshots; without this flag only preview.")
     args = parser.parse_args()
@@ -54,7 +58,7 @@ def main() -> int:
     status, body = request(base + "/_snapshot/" + repo + "/_all", "GET")
     if status != 200:
         raise RuntimeError("could not list snapshots")
-    eligible = select_expired_snapshots(json.loads(body), args.prefix, args.retention_days, int(time.time() * 1000))
+    eligible = select_expired_snapshots(json.loads(body), args.prefix, args.retention_days, int(time.time() * 1000), args.index)
     if not args.apply:
         print(json.dumps({"status": "PREVIEW_ONLY", "repository": args.repository, "eligible_snapshots": eligible, "count": len(eligible)}))
         return 0
