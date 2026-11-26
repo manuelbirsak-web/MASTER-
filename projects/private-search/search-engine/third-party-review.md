@@ -10,6 +10,7 @@ Status: INVENTORY PARTIAL · LEGAL/OWNER APPROVAL REQUIRED BEFORE DISTRIBUTION O
 | Apache Tika | Local bounded PDF/document parser | Apache-2.0 | License identified; image digest/provenance and parser threat review required |
 | Valkey | SearXNG cache dependency; image tag `9.2.0-alpine3.24` | BSD-3-Clause | Docker Hub RepoDigest captured by CI: `sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882`; image is pinned to tag plus digest |
 | Playwright | CI-only browser acceptance tooling | Apache-2.0 | Development/test dependency; not part of runtime service |
+| Syft 1.57.2 | CI-only CycloneDX SBOM generation for digest-pinned images | Apache-2.0 | Official Linux AMD64 release archive checksum-verified before execution; no runtime dependency |
 | Python standard library | Crawler, API, ingestion, orchestration | PSF License | License identified; no third-party Python runtime package currently required |
 
 ## Container image pin evidence — reviewed 2026-11-26
@@ -21,7 +22,7 @@ Status: INVENTORY PARTIAL · LEGAL/OWNER APPROVAL REQUIRED BEFORE DISTRIBUTION O
 - Tika Compose reference: `apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c`.
 - Digests were observed from `docker image inspect` on the successful disposable GitHub Actions x86_64 runner in workflow #428 (artifact `15118612428`). They are pinned in Compose. Verify the same multi-architecture references on the eventual deployment architecture before production.
 - SearXNG GHCR package additionally publishes platform digests: linux/amd64 `sha256:c9ea2372a7f1fb3fc01fda5bacfde4adc871621ad96d9cdec903b4cbe542fcf8`; linux/arm/v7 `sha256:120bb910506c624c329b2acf404404de3de3bdfcac617dccb5dd42307e724b26`; linux/arm64 `sha256:5f8fda7807e876332146d923263dc07b90ef83c216db641a5fdf24c45eb6800b`.
-- SBOM generation, signature verification and vulnerability scanning remain release gates.
+- Workflow now generates CycloneDX JSON SBOMs for all five digest-pinned images using checksum-verified Syft 1.57.2. The first run is pending; SBOM review, signature verification and vulnerability scanning remain release gates.
 
 Primary image/version sources:
 - SearXNG GHCR package: https://github.com/searxng/searxng/pkgs/container/searxng
