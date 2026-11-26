@@ -144,3 +144,22 @@ No additional source content was crawled. The 81,826-link production manifest an
 - The GitHub connector cannot read account billing/spending settings or repository Actions policy settings, and cannot retrieve the check-run annotation payload. These are the remaining external diagnostics required to identify the exact runner-start rejection reason.
 
 **Current release status:** Preview deployment succeeds and anonymous denial is verified on the latest preview hostname. GitHub-hosted CI remains blocked before runner execution; authorized-session E2E, environment-variable verification, independent CRITIC and MASTER-GUARDIAN remain outstanding. Production remains NO-GO.
+
+
+## Latest deployed Preview and owner smoke test — 2026-11-26
+
+- Preview deployment for current PR head `1d904815491bb95fba9de3c0092ce2ebc7fa773b`: **Cloudflare Deploy successful**. Preview: https://80e77153.tokyodoll-gallery.pages.dev. Deployment ID: `80e77153-7b4a-48b0-8618-8db757e8f5e4`.
+- Live unauthenticated fetch of the Preview redirected to the Cloudflare Access sign-in page. Live unauthenticated fetch of the canonical `tokyodoll-gallery.pages.dev` hostname also redirected to Cloudflare Access.
+- Owner completed Access authentication and confirmed the gallery works, including catalog, models, sets, search and pagination. Evidence type: owner-confirmed functional smoke test; no independent browser/mobile recording was captured.
+- This is a successful Preview deployment and positive functional acceptance signal, not production release approval.
+
+## Current release gate status — 2026-11-26
+
+- MASTER Validation run `45871152723`: failure before runner execution. Job reports `runner_id: 0`, no steps and no downloadable job log.
+- MASTER Copilot Gate run `45871152724`: same pre-runner failure signature.
+- The connected GitHub API does not expose the repository Actions policy or billing/spending settings endpoints, so the exact runner-start cause cannot be diagnosed or changed through this connection. No speculative workflow changes or gate bypasses were made.
+- Independent CRITIC review: NOT EXECUTED.
+- MASTER GUARDIAN release review: NOT EXECUTED.
+- Independent authenticated mobile E2E: NOT EXECUTED; owner smoke test is recorded separately above.
+
+**Overall status: Preview deployed and owner smoke test passed; production remains NO-GO until current-head MASTER checks, CRITIC and GUARDIAN pass.**
