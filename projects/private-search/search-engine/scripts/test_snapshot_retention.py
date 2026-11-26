@@ -9,9 +9,9 @@ class SnapshotRetentionTests(unittest.TestCase):
     def setUp(self):
         self.now = 2_000_000_000_000
         self.payload = {"snapshots": [
-            {"snapshot": "ps-daily-old", "state": "SUCCESS", "indices": ["private-search-content"], "start_time_in_millis": self.now - 40 * 86400 * 1000},
+            {"snapshot": "ps-daily-old", "state": "SUCCESS", "indices": ["private-search-content"], "include_global_state": False, "start_time_in_millis": self.now - 40 * 86400 * 1000},
             {"snapshot": "ps-daily-new", "state": "SUCCESS", "indices": ["private-search-content"], "start_time_in_millis": self.now - 2 * 86400 * 1000},
-            {"snapshot": "other-old", "state": "SUCCESS", "indices": ["other-index"], "start_time_in_millis": self.now - 40 * 86400 * 1000},
+            {"snapshot": "other-old", "state": "SUCCESS", "indices": ["other-index"], "include_global_state": False, "start_time_in_millis": self.now - 40 * 86400 * 1000},
             {"snapshot": "ps-running", "state": "IN_PROGRESS", "start_time_in_millis": self.now - 40 * 86400 * 1000},
             {"snapshot": "ps-no-date", "state": "SUCCESS"},
             None
