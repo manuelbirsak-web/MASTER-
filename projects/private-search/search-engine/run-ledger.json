@@ -181,7 +181,9 @@
     "Updated the project README and acceptance specification to describe explicit-click-only remote image previews and no-referrer behavior.",
     "Static security review found that ingestion accepted credential-bearing source URLs and non-standard ports; ingestion now rejects both, with regression tests added for userinfo and invalid/non-standard ports.",
     "Static API security review found prefix-based Host validation and optional Origin validation on POST; replaced with exact loopback hostname, bound-port and same-origin HTTP checks, and made Origin mandatory for search POST.",
-    "Hardened API payload parsing against non-string category values that could raise TypeError and malformed UTF-8 that previously escaped the client-error handler; added regression tests."
+    "Hardened API payload parsing against non-string category values that could raise TypeError and malformed UTF-8 that previously escaped the client-error handler; added regression tests.",
+    "Hardened federated search result URL validation against userinfo, invalid ports and unsafe schemes; external image previews now require HTTPS.",
+    "Added defensive shape validation for SearXNG/OpenSearch provider payloads and malformed nested hit records, with regression tests."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -201,7 +203,8 @@
     "After CI evidence is available, add browser-level tests for no network request before consent, HTTPS-only preview loading and no Referer header.",
     "Execute the newly added ingestion URL-hardening regression tests together with the full Python 3.12 suite; source edits are not runtime validation.",
     "Execute search API Host/Origin spoofing regression tests in Python 3.12 and run browser-level same-origin acceptance tests.",
-    "Execute API parser and Host/Origin regression tests in Python 3.12; all current checks remain static until runtime evidence is captured."
+    "Execute API parser and Host/Origin regression tests in Python 3.12; all current checks remain static until runtime evidence is captured.",
+    "Execute the new federated-search URL/provider-shape regression tests in Python 3.12; no runtime test result is claimed."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -223,9 +226,9 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — current API source and new Host/Origin regression tests fetched and statically reviewed; no runtime test execution.",
+    "repository_files": "PASS — current federated-search source and regression tests fetched and statically inspected; no runtime test execution.",
     "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
-    "source_review": "PARTIAL — Host prefix spoofing and missing POST Origin checks corrected by static review; regression tests added but not executed.",
+    "source_review": "PARTIAL — federated provider URL and response-shape hardening statically re-fetched and verified; regression tests added but not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
     "github_actions": "NOT_VERIFIED — no push-run evidence is accessible through the connected GitHub workflow interface.",
