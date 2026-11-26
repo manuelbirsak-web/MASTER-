@@ -43,6 +43,8 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - Production release requires evidence for every mandatory requirement plus independent CRITIC and GUARDIAN.
 
 ## Current execution status
+Release blocker register: `release-blockers.md`. The build remains `NOT_RELEASED` while any mandatory source, host, legal or MASTER governance gate is open.
+
 
 - Dedicated branch created from the existing PRIVATE SEARCH workstream branch.
 - No changes made to the existing iOS VPN files.
