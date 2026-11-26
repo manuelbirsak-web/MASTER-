@@ -42,6 +42,8 @@ def load_opensearch(base_url: str, index: str, docs: list[dict]) -> int:
             "url": {"type": "keyword"},
             "canonical_url": {"type": "keyword"},
             "source_id": {"type": "keyword"},
+            "source_type": {"type": "keyword"},
+            "language": {"type": "keyword"},
             "content_type": {"type": "keyword"},
             "fetched_at": {"type": "date"},
             "content_hash": {"type": "keyword"},
