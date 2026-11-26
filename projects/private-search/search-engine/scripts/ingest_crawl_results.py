@@ -12,6 +12,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from suppression import is_suppressed, load_suppressions
+
 
 MAX_BULK_BYTES = 10 * 1024 * 1024
 
@@ -205,6 +207,7 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://127.0.0.1:9200")
     parser.add_argument("--index", default="private-search-content")
     parser.add_argument("--media-results", default=None, help="Optional JSONL output from media_probe.py.")
+    parser.add_argument("--suppression-file", default=None, help="Optional suppression registry; matching URLs/domains/source IDs are excluded.")
     args = parser.parse_args()
     try:
         base_url = validate_endpoint(args.base_url)
@@ -212,7 +215,12 @@ def main() -> int:
         if not source_ids:
             raise ValueError("no reviewed, approved source registry entries")
         records = [json.loads(line) for line in Path(args.input).read_text(encoding="utf-8").splitlines() if line.strip()]
-        docs = [doc for record in records if (doc := build_document(record, source_ids))]
+        suppressions = load_suppressions(args.suppression_file)
+        docs = []
+        for record in records:
+            doc = build_document(record, source_ids)
+            if doc and not is_suppressed(doc, doc["source_id"], suppressions):
+                docs.append(doc)
         if args.media_results:
             media_records = [json.loads(line) for line in Path(args.media_results).read_text(encoding="utf-8").splitlines() if line.strip()]
             docs = merge_media_results(docs, media_records)
