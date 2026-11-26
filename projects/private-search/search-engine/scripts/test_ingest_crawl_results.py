@@ -15,9 +15,9 @@ class CrawlIngestionTests(unittest.TestCase):
         self.assertEqual(doc["source_type"], "news")
 
     def test_source_type_registry_uses_only_approved_rows(self):
-        csv_data = ("source_id,domain,source_type,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\\n"
-                    "news,news.example,news,https://news.example/terms,https://news.example/robots.txt,approved,2026-11-26,mailto:ops@example.org\\n"
-                    "blocked,blocked.example,forum,https://blocked.example/terms,https://blocked.example/robots.txt,pending,2026-11-26,mailto:ops@example.org\\n")
+        csv_data = ("source_id,domain,source_type,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\n"
+                    "news,news.example,news,https://news.example/terms,https://news.example/robots.txt,approved,2026-11-26,mailto:ops@example.org\n"
+                    "blocked,blocked.example,forum,https://blocked.example/terms,https://blocked.example/robots.txt,pending,2026-11-26,mailto:ops@example.org\n")
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder) / "registry.csv"
             registry.write_text(csv_data, encoding="utf-8")
