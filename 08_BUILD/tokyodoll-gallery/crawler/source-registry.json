@@ -10,27 +10,68 @@
       "status": "legacy-unverified",
       "enabled": false,
       "ageVerification": "unknown",
-      "indexPermission": "unknown",
-      "note": "Existing preserved catalog only. Do not crawl additional threads until forum terms and indexing permission are verified."
+      "termsReview": "not-reviewed",
+      "indexingPolicy": "unknown",
+      "robotsPolicy": "unknown",
+      "embedPolicy": "unknown",
+      "accessMode": "unknown",
+      "note": "Preserved historical catalog only; no additional crawl is authorized by this record."
     },
     {
       "id": "vipergirls-new-threads",
       "name": "ViperGirls — additional threads",
       "origin": "https://vipergirls.to/",
       "host": "vipergirls.to",
-      "status": "blocked-pending-review",
+      "status": "candidate-review",
       "enabled": false,
       "ageVerification": "unknown",
-      "indexPermission": "unknown",
-      "note": "No additional threads may be fetched until source permission and adult-age evidence are verified."
+      "termsReview": "not-reviewed",
+      "indexingPolicy": "unknown",
+      "robotsPolicy": "unknown",
+      "embedPolicy": "unknown",
+      "accessMode": "unknown",
+      "note": "Candidate source. Public thread discovery may be performed manually; crawler admission awaits source checks."
+    },
+    {
+      "id": "models-heaven-tokyodoll",
+      "name": "Models Heaven — TokyoDoll category",
+      "origin": "https://models-heaven.club/",
+      "host": "models-heaven.club",
+      "status": "candidate-review",
+      "enabled": false,
+      "ageVerification": "unknown",
+      "termsReview": "not-reviewed",
+      "indexingPolicy": "unknown",
+      "robotsPolicy": "unknown",
+      "embedPolicy": "unknown",
+      "accessMode": "unknown",
+      "note": "Search result identifies a TokyoDoll category, but its mixed categories and individual thread content require source-specific review. No crawl enabled."
+    },
+    {
+      "id": "teensbay-tokyodoll",
+      "name": "TeensBay — TokyoDoll category",
+      "origin": "https://teensbay.org/",
+      "host": "teensbay.org",
+      "status": "excluded",
+      "enabled": false,
+      "ageVerification": "unknown",
+      "termsReview": "not-reviewed",
+      "indexingPolicy": "unknown",
+      "robotsPolicy": "unknown",
+      "embedPolicy": "unknown",
+      "accessMode": "unknown",
+      "note": "Excluded: site navigation includes mixed youth/teen-labelled categories. Do not crawl or embed material from this source."
     }
   ],
-  "excludedHosts": [],
+  "excludedHosts": ["teensbay.org"],
   "approvalRequirements": [
-    "ageVerification must equal verified",
-    "indexPermission must equal explicit-permission",
-    "status must equal approved",
-    "enabled must equal true",
+    "ageVerification must equal verified for the specific material",
+    "termsReview must equal reviewed",
+    "indexingPolicy must equal allowed for public metadata and source links",
+    "robotsPolicy must equal allow",
+    "embedPolicy must equal allowed for image hotlink/embed",
+    "accessMode must equal public-no-bypass",
+    "status must equal approved and enabled must equal true",
     "HTTPS origin must match the registered host"
   ]
 }
