@@ -44,5 +44,5 @@ Scope: `projects/private-search/search-engine`
 - Impact: the new snapshot-retention tests did not run; no snapshot API call or deletion occurred.
 - Correction: use a deterministic fixed Unix timestamp in the decorator and retain the per-test millisecond timestamp in the fixture.
 - Regression prevention: preview test asserts exactly one GET and no DELETE; apply test asserts only the expired matching snapshot is deleted; index scope, successful state, global-state exclusion and malformed metadata are covered.
-- Evidence: workflow #398 static-and-unit job passed 97 tests; Docker integration job remains separately pending at time of this update.
+- Evidence: workflow #402 static-and-unit job passed 97 tests, including the preview-only, explicit-apply, exact-index, global-state exclusion and malformed-metadata cases. The complete Docker integration job also passed.
 
