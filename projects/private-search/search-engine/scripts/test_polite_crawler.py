@@ -41,6 +41,11 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org:invalid/", {"example.org"})
 
+    def test_rejects_whitespace_and_backslashes_in_urls(self):
+        for value in ("https://example.org/a b", "https://example.org\\\\@attacker.test/", "https://example.org/\\\\path"):
+            with self.subTest(value=value):
+                with self.assertRaises(CrawlError):
+                    validate_url(value, {"example.org"})
     def test_registry_only_allows_reviewed_approved_sources(self):
         csv_data = (
             "source_id,domain,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\n"
