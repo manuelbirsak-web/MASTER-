@@ -174,16 +174,36 @@ cd projects/private-search/search-engine
    ```bash
    python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983
    ```
-4. Run the targeted crawler only after a source has been reviewed and marked `approved` in `source-registry-template.csv`. The registry must include `terms_url`, `robots_url`, `reviewed_at` and `opt_out_contact`; the CLI also requires an operator contact in the crawler User-Agent. The crawler is explicit-seed only, checks robots.txt, enforces per-host delay, and rejects non-public IP resolutions and cross-domain redirects:
+4. Start the local browser UI/API on loopback:
    ```bash
-   python scripts/polite_crawler.py --registry source-registry-template.csv --url https://approved.example.org/ --contact "mailto:you@example.org" --tika-url http://127.0.0.1:9998 --output crawl-results.jsonl
+   python scripts/search_api.py --host 127.0.0.1 --port 8765
    ```
-   Replace the example URL with a seed on a reviewed, approved registry domain. Do not mark a source approved without reviewing its terms and acquisition permissions. PDFs are parsed through the loopback-only Apache Tika service when `--tika-url` is supplied; otherwise they are marked as fetched but unparsed. After crawling, approved records can be ingested into the first-party content index:
+   Open `http://127.0.0.1:8765` on the same host. The API does not log query contents and defaults to the first-party index.
+5. Run a real crawl only after an operator contact is configured and an exact source scope is reviewed and marked `approved` in a separate source registry. The NASA candidate in `source-registry-template.csv` is still `pending` and must not be crawled.
+   First install the host egress guard:
    ```bash
-   python scripts/media_probe.py --input crawl-results.jsonl --registry source-registry-template.csv --contact "mailto:you@example.org" --output media-probe-results.jsonl
-   python scripts/ingest_crawl_results.py --input crawl-results.jsonl --registry source-registry-template.csv --media-results media-probe-results.jsonl
+   sudo bash scripts/configure_crawler_egress_guard.sh
    ```
-   Ingestion rechecks the source registry and only accepts successful HTTPS records from exact approved hosts. The media probe fetches only exact approved HTTPS hosts, obeys robots.txt and host delay, caps image bytes, checks MIME signatures and extracts dimensions for PNG, JPEG, GIF and WebP. The largest verified candidate is labelled only as the largest candidate on that page; original-asset status remains unasserted.
+   Then run the crawler and media probe only through the dedicated unprivileged account and wrappers. Replace every placeholder with a real, monitored contact and a genuinely approved source:
+   ```bash
+   sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
+     --registry /path/to/approved-source-registry.csv \\
+     --url https://approved.example.org/ \\
+     --contact https://your-domain.example/contact \\
+     --tika-url http://127.0.0.1:9998 \\
+     --output /tmp/private-search-crawl.jsonl
+   sudo -u private-search-crawler -- bash scripts/run_media_probe_sandbox.sh \\
+     --input /tmp/private-search-crawl.jsonl \\
+     --registry /path/to/approved-source-registry.csv \\
+     --contact https://your-domain.example/contact \\
+     --output /tmp/private-search-media.jsonl
+   python scripts/ingest_crawl_results.py \\
+     --input /tmp/private-search-crawl.jsonl \\
+     --registry /path/to/approved-source-registry.csv \\
+     --media-results /tmp/private-search-media.jsonl \\
+     --suppression-file suppression-registry.json
+   ```
+   The egress guard permits only configured DNS resolvers, the local Tika parser port and public destinations; the crawler still enforces HTTPS, robots, exact approved hosts, redirect checks, per-host delay and response-size limits. Ingestion runs separately from the crawler UID so it can reach the loopback-only index. Delete the temporary crawl/media files after successful ingestion and required audit retention.
 6. Run unit tests:
    ```bash
    python -m unittest discover -s scripts -p 'test_*.py' -v
