@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CRAWLER_USER="${PRIVATE_SEARCH_CRAWLER_USER:-private-search-crawler}"
+V4_CHAIN="PRIVATE_SEARCH_CRAWLER_EGRESS"
+V6_CHAIN="PRIVATE_SEARCH_CRAWLER_EGRESS"
+
+if [[ "${EUID}" -ne 0 ]]; then echo "Run as root; no firewall changes were made." >&2; exit 2; fi
+command -v iptables >/dev/null || { echo "iptables is required; failing closed." >&2; exit 2; }
+command -v ip6tables >/dev/null || { echo "ip6tables is required; failing closed." >&2; exit 2; }
+id "${CRAWLER_USER}" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "${CRAWLER_USER}"
+CRAWLER_UID="$(id -u "${CRAWLER_USER}")"
+
+iptables -N "${V4_CHAIN}" 2>/dev/null || true
+iptables -F "${V4_CHAIN}"
+for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
+  if [[ "${resolver}" == 127.* ]]; then
+    iptables -A "${V4_CHAIN}" -d "${resolver}/32" -p udp --dport 53 -j ACCEPT
+    iptables -A "${V4_CHAIN}" -d "${resolver}/32" -p tcp --dport 53 -j ACCEPT
+  fi
+done
+for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.0.0.0/24 192.0.2.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4; do
+  iptables -A "${V4_CHAIN}" -d "${range}" -j REJECT
+done
+iptables -A "${V4_CHAIN}" -j RETURN
+iptables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}" 2>/dev/null || iptables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}"
+
+ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
+ip6tables -F "${V6_CHAIN}"
+for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
+  if [[ "${resolver}" == "::1" ]]; then
+    ip6tables -A "${V6_CHAIN}" -d "::1/128" -p udp --dport 53 -j ACCEPT
+    ip6tables -A "${V6_CHAIN}" -d "::1/128" -p tcp --dport 53 -j ACCEPT
+  fi
+done
+for range in ::/128 ::1/128 ::ffff:0:0/96 64:ff9b:1::/48 100::/64 2001::/23 2001:db8::/32 fc00::/7 fe80::/10 ff00::/8; do
+  ip6tables -A "${V6_CHAIN}" -d "${range}" -j REJECT
+done
+ip6tables -A "${V6_CHAIN}" -j RETURN
+ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}" 2>/dev/null || ip6tables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}"
+
+install -d -o "${CRAWLER_USER}" -g "${CRAWLER_USER}" -m 0750 /var/lib/private-search-crawler
+echo "PASS: egress deny-rules installed for UID ${CRAWLER_UID}. Run crawler only through run_crawler_sandbox.sh."
+echo "NOTE: rules are runtime firewall state; configure persistence and verify after every host reboot before crawling."
