@@ -232,22 +232,32 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
 
 
 def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
+    """Deduplicate with reciprocal-rank fusion while retaining every provider's provenance."""
     if limit <= 0:
         return []
-    merged = []
-    seen = set()
+    fused: dict[str, dict] = {}
     for group in groups:
-        for item in group:
-            key = item.get("canonical_key") or canonical_key(item.get("url", ""))
-            if not key or key in seen:
+        for rank, item in enumerate(group, start=1):
+            key = item.get("canonical_key") or canonical_key(item.get("canonical_url") or item.get("url", ""))
+            if not key:
                 continue
-            seen.add(key)
-            item["canonical_key"] = key
-            merged.append(item)
-            if len(merged) >= limit:
-                return merged
-    return merged
-
+            source_record = {
+                "source": item.get("source", "unknown"),
+                "provider": item.get("provider", "unknown"),
+                "url": item.get("url"),
+                "canonical_url": item.get("canonical_url"),
+            }
+            if key not in fused:
+                fused[key] = dict(item)
+                fused[key]["canonical_key"] = key
+                fused[key]["provenance_sources"] = []
+                fused[key]["fusion_score"] = 0.0
+            entry = fused[key]
+            if source_record not in entry["provenance_sources"]:
+                entry["provenance_sources"].append(source_record)
+            entry["fusion_score"] += 1.0 / (60 + rank)
+    ordered = sorted(fused.values(), key=lambda item: (-item["fusion_score"], item["canonical_key"]))
+    return ordered[:limit]
 
 def federated_search(query: str, searxng_url: str, opensearch_url: str, index: str,
                      limit: int = 20, timeout: float = 5.0, allow_remote: bool = False,
