@@ -43,3 +43,15 @@ Solr led this synthetic run on latency and estimated throughput. Do not select a
 - Legal/owner review of licenses, provider data-use terms and media rights remains open.
 - MASTER CRITIC and MASTER GUARDIAN have not been executed in their actual governance runtime.
 - No release is authorized; status remains `NOT_RELEASED`.
+
+## Final browser-security and snapshot-retention regression — workflow #410
+
+Workflow: [#410](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45821876599) · head `93d8b4577f81f3d1a73dce0722b37e86306a1d30`.
+
+- Static/unit job: PASS, 97 tests; Playwright desktop and iPhone 13 acceptance both passed with malicious HTML/script, `javascript:` URL, credential-bearing source URL and HTTP-only image preview fixtures. No script execution, active unsafe link or insecure preview was allowed.
+- Docker integration job: PASS, including live Tika PDF extraction, category/filter API, explicit external-provider opt-in, synthetic suppression and retention deletion, and both 1,000-document benchmarks.
+- OpenSearch scale: P50/P95/P99 24.09/69.45/69.45 ms; 36.01 estimated q/s; P@10/R@10/nDCG@10 1.0000/0.0996/1.0000.
+- Solr scale: P50/P95/P99 12.39/50.71/50.71 ms; 60.42 estimated q/s; same relevance scores.
+- Artifact ID `15116899532`, SHA-256 `5440ccf951e48b399d9b74fc6b81cdc0d5b20e69b977e4e75fc02106d1b930a4`, expires 2026-12-10.
+
+Benchmark latency varies between disposable CI runs; do not treat these short synthetic measurements as a production ranking or backend decision.
