@@ -30,6 +30,8 @@ jobs:
           python -m json.tool projects/private-search/search-engine/requirements.json > /dev/null
           python -m json.tool projects/private-search/search-engine/benchmark/queries.json > /dev/null
           python -m json.tool projects/private-search/search-engine/benchmark/corpus.json > /dev/null
+          python -m json.tool projects/private-search/search-engine/benchmark/corpus-scale.json > /dev/null
+          python -m json.tool projects/private-search/search-engine/benchmark/queries-scale.json > /dev/null
           python -m json.tool projects/private-search/search-engine/suppression-registry.json > /dev/null
       - name: Validate crawler egress shell scripts
         run: bash -n projects/private-search/search-engine/scripts/configure_crawler_egress_guard.sh projects/private-search/search-engine/scripts/run_crawler_sandbox.sh
@@ -94,10 +96,6 @@ jobs:
           python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --output /tmp/private-search-opensearch.json
           python scripts/load_corpus.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark
           python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --output /tmp/private-search-solr.json
-      - name: Capture Docker resource and disk usage
-        run: |
-          docker stats --no-stream --format '{{json .}}' > /tmp/private-search-docker-stats.json
-          docker system df --format '{{json .}}' > /tmp/private-search-docker-disk.json
       - name: Exercise live loopback search API and external opt-in
         working-directory: projects/private-search/search-engine
         env:
@@ -112,6 +110,17 @@ jobs:
             sleep 1
           done
           python scripts/runtime_smoke.py
+      - name: Index 1000-document scale corpus and run relevance benchmark
+        working-directory: projects/private-search/search-engine
+        run: |
+          python scripts/load_corpus.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --corpus benchmark/corpus-scale.json
+          python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --queries benchmark/queries-scale.json --rows 100 --output /tmp/private-search-opensearch-scale.json
+          python scripts/load_corpus.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --corpus benchmark/corpus-scale.json
+          python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --queries benchmark/queries-scale.json --rows 100 --output /tmp/private-search-solr-scale.json
+      - name: Capture Docker resource and disk usage
+        run: |
+          docker stats --no-stream --format '{{json .}}' > /tmp/private-search-docker-stats.json
+          docker system df --format '{{json .}}' > /tmp/private-search-docker-disk.json
       - name: Upload benchmark smoke reports
         if: success()
         uses: actions/upload-artifact@v4
@@ -120,6 +129,8 @@ jobs:
           path: |
             /tmp/private-search-opensearch.json
             /tmp/private-search-solr.json
+            /tmp/private-search-opensearch-scale.json
+            /tmp/private-search-solr-scale.json
             /tmp/private-search-docker-stats.json
             /tmp/private-search-docker-disk.json
           retention-days: 14
