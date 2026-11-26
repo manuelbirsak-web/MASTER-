@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "054fc86bb131219c3e151385f1b0d9e4defa6753",
+  "last_verified_commit": "b4f5bff7508cac0ced0973876f60886e4507985a",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -189,7 +189,9 @@
     "Hardened browser result rendering: untrusted result/source URLs are validated as absolute HTTP(S), credential-bearing, malformed, whitespace/control and backslash URLs are not rendered as links; remote image previews remain HTTPS-only and explicit-click-only.",
     "Hardened crawler URL validation against whitespace, control characters and backslashes; malformed/negative Content-Length now fails closed; canonical URLs are accepted only after full HTTPS allowlist and public-host validation.",
     "Added crawler regression coverage for whitespace and backslash URL rejection; tests have not yet been executed.",
-    "Corrected a malformed newline-escaping defect introduced during the browser URL-hardening edit; re-fetched the final app.js and confirmed it contains normal source line breaks and no literal backslash-n sequences."
+    "Corrected a malformed newline-escaping defect introduced during the browser URL-hardening edit; re-fetched the final app.js and confirmed it contains normal source line breaks and no literal backslash-n sequences.",
+    "Executed GitHub Actions workflow run #182 on Python 3.12.16 using the PRIVATE SEARCH branch as PR base; all 59 repository unit tests passed, Python py_compile passed for all configured scripts, and all three JSON fixture validations passed.",
+    "Corrected the invalid-UTF-8 regression fixture: the previous test encoded a literal backslash escape inside JSON rather than an actual invalid UTF-8 byte; the corrected test now exercises the intended decoder failure and passes in CI."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -211,10 +213,13 @@
     "Execute search API Host/Origin spoofing regression tests in Python 3.12 and run browser-level same-origin acceptance tests.",
     "Execute API parser and Host/Origin regression tests in Python 3.12; all current checks remain static until runtime evidence is captured.",
     "Execute the new federated-search URL/provider-shape regression tests in Python 3.12; no runtime test result is claimed.",
-    "Execute the latest federated-search and media-probe regression tests in Python 3.12; changes are statically verified only.",
     "Execute browser URL-rendering tests or add a browser test harness; current UI hardening is statically reviewed only.",
-    "Execute crawler URL-character and Content-Length regression tests in Python 3.12; no runtime test result is claimed.",
-    "Re-fetch final app.js and verify all result and source-page anchors use safeHttpUrl; inspect the complete JavaScript source for accidental escaped line separators before runtime testing."
+    "Re-fetch final app.js and verify all result and source-page anchors use safeHttpUrl; inspect the complete JavaScript source for accidental escaped line separators before runtime testing.",
+    "Add and execute regression tests for malformed and negative Content-Length response headers in the crawler.",
+    "Execute Docker Compose configuration validation and start the local benchmark stack; verify OpenSearch, Solr and Tika readiness and API integration.",
+    "Complete the local SearXNG/OpenSearch first-party and external opt-in end-to-end search acceptance tests.",
+    "Implement and validate a network-level DNS-pinned outbound transport or enforceable egress isolation before enabling crawler network access.",
+    "Perform browser-level desktop/mobile acceptance tests for the corrected URL validation and explicit image-preview interaction."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -233,15 +238,15 @@
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
-  "ci_status": "NOT_VERIFIED",
-  "runtime_status": "NOT_STARTED",
+  "ci_status": "PASS",
+  "runtime_status": "PARTIAL — CI compile/unit tests passed; Docker services and full application runtime not yet started.",
   "validation_evidence": {
-    "repository_files": "PASS — final browser UI, crawler and crawler regression source re-fetched; crawler guards confirmed and browser URL-rendering changes corrected after detecting and repairing a source-serialization defect. Static review only.",
-    "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
-    "source_review": "PARTIAL — browser result/source URL validation and crawler URL, Content-Length and canonical URL hardening statically reviewed; no runtime execution. A source-serialization defect was detected and repaired.",
-    "python_compile": "NOT_TESTED",
-    "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no push-run evidence is accessible through the connected GitHub workflow interface.",
+    "repository_files": "PASS — current target branch source and tests statically re-fetched; Python 3.12 CI exercised the branch base at b4f5bff7508cac0ced0973876f60886e4507985a.",
+    "json_files": "PASS — requirements.json, benchmark/queries.json and benchmark/corpus.json parsed successfully in GitHub Actions run #182.",
+    "source_review": "PARTIAL — browser URL and crawler URL/response/canonical hardening statically reviewed; runtime service and browser behavior still unverified.",
+    "python_compile": "PASS — GitHub Actions run #182, CPython 3.12.16, all configured Python scripts compiled.",
+    "repository_unit_tests": "PASS — GitHub Actions run #182, 59 tests passed in 0.020 seconds.",
+    "github_actions": "PASS — workflow run #182 (ID 45798007034), job static-and-unit succeeded; commit merge included target branch base b4f5bff7508cac0ced0973876f60886e4507985a.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
