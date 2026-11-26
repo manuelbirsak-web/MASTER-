@@ -72,6 +72,27 @@ python scripts/search_api.py
 
 Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web and Images categories and searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified and load only after an explicit click; preview requests send no referrer. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
 
+## Source governance, suppression and takedown
+
+`source-registry-template.csv` is the allowlist input; an entry is not approved unless a human reviewer explicitly records `permission_status=approved` and the required policy metadata. The application does not auto-approve sources.
+
+`suppression-registry.json` records exact URL, domain or source-ID exclusions with a reason and ticket/reference. Add a decision with:
+
+```bash
+python scripts/manage_suppressions.py --registry suppression-registry.json --kind urls --value https://example.org/page --reason "verified takedown" --ticket CASE-123
+```
+
+Pass `--suppression-file suppression-registry.json` to ingestion to prevent suppressed records being reintroduced. Preview existing index matches:
+
+```bash
+python scripts/apply_suppressions.py --registry suppression-registry.json
+```
+
+Deletion is deliberately opt-in and requires an explicit `--apply` after reviewing the preview. See `data-retention-and-takedown.md` for the current retention boundary and operational procedure. Production retention TTLs, backup purging and legal response SLAs remain owner/legal decisions.
+
+## Search categories
+
+The UI exposes Web, Images, Video, News, Documents and Forums. First-party document search filters PDF records; video/news/forum search filters the reviewed source type stored in the source registry. External categories are mapped to SearXNG categories, but only the engines enabled in the local SearXNG configuration can return results. The initial Wikipedia-only configuration does not imply broad provider coverage.
 ## Local benchmark smoke test
 
 The benchmark scripts use only Python's standard library. They do not start services or expose a public endpoint. Run the following commands from this project directory:
