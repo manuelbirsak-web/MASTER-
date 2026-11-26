@@ -111,6 +111,10 @@ python scripts/apply_suppressions.py --registry suppression-registry.json
 
 Deletion is deliberately opt-in and requires an explicit `--apply` after reviewing the preview. See `data-retention-and-takedown.md` for the current retention boundary and operational procedure. Production retention TTLs, backup purging and legal response SLAs remain owner/legal decisions.
 
+## Search filters
+
+The browser exposes provider, time range, language and domain filters. First-party filtering uses indexed `fetched_at`, declared HTML `language` and URL/canonical URL fields; the external adapter maps time range and language to SearXNG and applies a `site:` query for domain restriction. The external-only provider filter remains disabled until the separate external-search opt-in is enabled. Language is source-declared HTML metadata, not inferred language detection; records without that metadata do not match a language filter.
+
 ## Ranking and duplicate provenance
 
 Federated results use reciprocal-rank fusion (RRF) with a fixed rank constant of 60. This avoids treating raw scores from unrelated providers as directly comparable. Canonical duplicates are represented once, while every contributing provider/source URL is retained in `provenance_sources` and shown in the UI. The current ranking is explainable rank fusion only; source reliability, calibrated freshness and language/domain relevance still require a judged benchmark corpus before release.
