@@ -13,7 +13,7 @@ function argsOf(argv) {
   return out;
 }
 
-function normaliseSubject(value) { return String(value || "").normalize("NFKC").toLocaleLowerCase("en-US").replace(/\\s+/g, " ").trim(); }
+function normaliseSubject(value) { return String(value || "").normalize("NFKC").toLocaleLowerCase("en-US").replace(/\s+/g, " ").trim(); }
 
 export function validateMaterialEvidence(evidence, expectedSubject = "") {
   const subject = normaliseSubject(expectedSubject);
