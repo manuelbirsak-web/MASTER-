@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.22",
+  "revision": "v4.10.23",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -56,7 +56,7 @@
     "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
-    "simplemdm_ticket_760357": "No new Outlook reply in the 2026-11-26 19:23 Europe/Amsterdam audit. Ten messages received after the prior audit cutoff were reviewed; six were GitHub workflow notifications and four were unrelated promotional/LinkedIn messages. Searches for ticket 760357, SimpleMDM, Vi Zzyzx, PDQ.com Solutions, the exact submitted subject, ticket-update wording, technical terms and support sender filters found no new reply. The existing Vi Zzyzx screenshot remains owner-provided evidence only; it is not proof of technical impossibility and does not confirm the exact DDM Always-On IKEv2 credential-asset workflow.",
+    "simplemdm_ticket_760357": "No new Outlook reply in the 2026-11-26 20:25 Europe/Amsterdam audit. Three messages received after the previous audit cutoff were reviewed; all were unrelated promotional mail from VakantieVeilingen, Woolsocks and ICON. Amsterdam. Searches for ticket 760357, SimpleMDM, PDQ, Vi Zzyzx, the submitted subject and project terms found no new supplier response. The earlier Vi Zzyzx screenshot remains owner-provided evidence only and does not confirm the exact DDM Always-On IKEv2 credential-asset workflow.",
     "hide_me_reference_LNGV40-EYGM9W": "Automated receipt/review acknowledgement only; sender-filter rechecked in 2026-11-26 10:28 audit; no technical response.",
     "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
     "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
@@ -79,7 +79,7 @@
     "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
     "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required",
     "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; full body re-fetched in the 2026-11-26 16:35 CET audit; no technical response.",
-    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T19:23:52+01:00"
+    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T20:25:03+01:00"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -100,7 +100,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T19:23:52+01:00",
+  "last_mailbox_check": "2026-11-26T20:25:03+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -121,19 +121,35 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
-    "checked_at": "2026-11-26T19:23:52+01:00",
-    "prior_audit": "2026-11-26T17:55:31+01:00",
-    "interval_cutoff_utc_exclusive": "2026-11-26T16:55:31Z",
-    "retrieval_method": "Outlook list_messages top=50 ordered by receivedDateTime descending; compared all returned timestamps with the prior audit cutoff; targeted mailbox-wide searches for provider sender addresses, ticket/reference IDs, exact submitted subjects, existing-thread wording and technical project terms; existing hide.me acknowledgement body re-fetched.",
+    "checked_at": "2026-11-26T20:25:03+01:00",
+    "prior_audit": "2026-11-26T19:23:52+01:00",
+    "interval_cutoff_utc_exclusive": "2026-11-26T18:23:52Z",
+    "retrieval_method": "Outlook recent-message listing (50 messages, receivedDateTime descending), interval comparison by received timestamp, mailbox keyword searches for exact submitted subjects/project terms and sender-filter searches; existing hide.me acknowledgement fetched in full.",
     "recent_listing": {
       "messages_returned": 50,
       "has_more_older_messages": true,
-      "latest_message_utc": "2026-11-26T18:01:32Z",
-      "new_messages_after_prior_audit_cutoff": 10,
-      "interval_complete_on_first_page": true,
-      "reason": "The next older message in the descending listing is 2026-11-26T16:26:29Z, before the 2026-11-26T16:55:31Z cutoff."
+      "latest_message_utc": "2026-11-26T19:01:24Z",
+      "oldest_message_on_page_utc": "2026-11-26T13:55:32Z",
+      "new_messages_after_prior_audit_cutoff": 3,
+      "interval_complete_on_first_page": true
     },
-    "interval_assessment": "All 10 messages received after the previous audit cutoff were unrelated: six GitHub workflow notifications and four promotional/LinkedIn messages. No hide.me or SimpleMDM response appeared.",
+    "interval_messages": [
+      {
+        "received_utc": "2026-11-26T18:30:13Z",
+        "sender": "VakantieVeilingen <info@mail.vakantieveilingen.nl>",
+        "subject": "Vanavond gaan de veilingen Ozosnel!"
+      },
+      {
+        "received_utc": "2026-11-26T18:57:58Z",
+        "sender": "Woolsocks <no-reply@woolsocks.eu>",
+        "subject": "Black Friday: tot 90% korting en extra cashback"
+      },
+      {
+        "received_utc": "2026-11-26T19:01:24Z",
+        "sender": "ICON. AMSTERDAM <info@iconamsterdam.com>",
+        "subject": "€11,50 van mij voor deze Black Friday"
+      }
+    ],
     "targeted_searches": [
       "from:support@hide.zendesk.com",
       "from:support@hide.me",
@@ -143,14 +159,12 @@
       "760357",
       "hide.me",
       "SimpleMDM",
-      "PDQ",
+      "PDQ.com Solutions",
       "Vi Zzyzx",
       "Technical clarification required — native Apple iOS IKEv2 and DDM Always-On VPN",
       "Technical confirmation required: iOS 27 Always-On IKEv2 DDM with credential assets",
-      "Your ticket has been updated",
       "native Apple iOS IKEv2",
       "IKEv2",
-      "DDM",
       "DDM Always-On",
       "Always-On VPN",
       "EAP-MSCHAPv2",
@@ -161,7 +175,8 @@
       "Enroll by Link",
       "Device Enrollment",
       "personal devices",
-      "unsupervised devices"
+      "unsupervised devices",
+      "Your ticket has been updated"
     ],
     "hide_me": {
       "status": "NO_NEW_REPLY",
@@ -173,14 +188,6 @@
       "exact_statement": "Your request has been received and is being reviewed by our support staff.",
       "confirmed": "Receipt and support review only",
       "technical_confirmation": false,
-      "technical_items_still_unanswered": [
-        "Native IKEv2/IPsec support and authentication method, including EAP-MSCHAPv2",
-        "Username format and LocalIdentifier/RemoteIdentifier",
-        "Netherlands server endpoint and supported crypto proposals",
-        "Official native iOS support without the hide.me app",
-        "DDM Always-On compatibility and credential-asset support",
-        "DNS/IPv6 behavior, MOBIKE/network transitions, session limits and fail-closed behavior"
-      ],
       "outbound_request_copies_excluded": [
         "2026-11-25T17:08:31Z",
         "2026-11-25T17:10:50Z"
@@ -196,13 +203,12 @@
       "keyword_search_results": {
         "760357": 0,
         "SimpleMDM": 0,
+        "PDQ.com Solutions": 0,
         "Vi Zzyzx": 0,
         "exact submitted subject": 0,
-        "Your ticket has been updated": 0,
-        "PDQ.com Solutions": 0
+        "Your ticket has been updated": 0
       },
-      "project_term_searches": "No new vendor response for DDM Always-On, IKEv2, EAP-MSCHAPv2, LocalIdentifier, RemoteIdentifier, MOBIKE, credential assets, Enroll by Link, Device Enrollment or personal/unsupervised-device terms. IKEv2/DDM/credential-asset hits were the two original outbound hide.me request copies; an older unrelated Enexis email also matched the generic phrase 'credential assets'.",
-      "prior_screenshot_evidence": "The existing owner-provided screenshot of Vi Zzyzx's SimpleMDM response remains the only recorded support response; it warns that the platform is intended for organizationally owned devices and that many features may not work on unsupervised devices. It does not establish technical impossibility or confirm the exact DDM Always-On IKEv2 credential-asset workflow. The screenshot was not a new Outlook message."
+      "prior_screenshot_evidence": "The existing Vi Zzyzx response remains owner-provided screenshot evidence only; it was not newly retrieved from Outlook."
     },
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
