@@ -10,6 +10,21 @@ class SearchApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_bind_host("0.0.0.0")
 
+    def test_host_header_requires_exact_loopback_host_and_bound_port(self):
+        from search_api import validate_host_header
+        self.assertEqual(validate_host_header("127.0.0.1:8765", 8765), ("127.0.0.1", 8765))
+        self.assertEqual(validate_host_header("[::1]:8765", 8765), ("::1", 8765))
+        for value in ("localhost.evil:8765", "127.0.0.1.evil:8765", "localhost:9999", "user@localhost:8765", "localhost:bad"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_host_header(value, 8765)
+
+    def test_origin_requires_same_http_loopback_origin(self):
+        from search_api import validate_origin_header
+        self.assertTrue(validate_origin_header("http://localhost:8765", "localhost", 8765))
+        for value in ("https://localhost:8765", "http://localhost.evil:8765", "http://localhost:9999", "null"):
+            with self.subTest(value=value):
+                self.assertFalse(validate_origin_header(value, "localhost", 8765))
+
     def test_search_payload(self):
         self.assertEqual(parse_payload(b'{"query":"private search"}'), ("private search", False, "general"))
         self.assertEqual(parse_payload(b'{"query":"web","include_external":true}'), ("web", True, "general"))
