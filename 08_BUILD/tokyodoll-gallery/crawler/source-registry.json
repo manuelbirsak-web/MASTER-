@@ -30,7 +30,7 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Candidate source. Public thread discovery may be performed manually; crawler admission awaits source checks."
+      "note": "Candidate only; public forum navigation spans multiple content classes and does not establish item-level adult provenance. Terms and robots policy could not be verified from accessible public pages. Keep disabled; no automated crawl or image embedding."
     },
     {
       "id": "models-heaven-tokyodoll",
@@ -45,7 +45,7 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Search result identifies a TokyoDoll category, but its mixed categories and individual thread content require source-specific review. No crawl enabled."
+      "note": "TokyoDoll is listed as a subforum under the site's 'Adult Content - 18+ Models Only' > 'Softcore' section. This category placement is not proof of age for every individual thread/model. Terms and robots policy and item-level adult provenance remain unverified. Keep disabled pending per-thread evidence and policy review."
     },
     {
       "id": "teensbay-tokyodoll",
@@ -60,10 +60,12 @@
       "robotsPolicy": "unknown",
       "embedPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Excluded: site navigation includes mixed youth/teen-labelled categories. Do not crawl or embed material from this source."
+      "note": "Excluded: public navigation includes mixed youth/teen-labelled categories alongside TokyoDoll. No reliable item-level age segregation established. Do not crawl, index, preview or embed material from this source."
     }
   ],
-  "excludedHosts": ["teensbay.org"],
+  "excludedHosts": [
+    "teensbay.org"
+  ],
   "approvalRequirements": [
     "ageVerification must equal verified for the specific material",
     "termsReview must equal reviewed",
