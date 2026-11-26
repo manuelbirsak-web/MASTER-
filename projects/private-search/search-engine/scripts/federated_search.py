@@ -125,9 +125,13 @@ def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> d
         return _require_object(json.loads(raw.decode("utf-8")), "provider")
 
 
-def search_searxng(base_url: str, query: str, limit: int, timeout: float, category: str = "general") -> list[dict]:
+def search_searxng(base_url: str, query: str, limit: int, timeout: float, category: str = "general", filters: dict | None = None) -> list[dict]:
+    filters = validate_search_filters(filters)
     provider_category = "social media" if category == "forums" else category
-    form = {"q": query, "format": "json", "categories": provider_category, "_form": "1"}
+    provider_query = ("site:" + filters["domain"] + " " + query) if filters["domain"] else query
+    form = {"q": provider_query, "format": "json", "categories": provider_category, "_form": "1"}
+    if filters["time_range"] != "any": form["time_range"] = filters["time_range"]
+    if filters["language"]: form["language"] = filters["language"]
     data = _http_json(base_url + "/search", "POST", form, timeout)
     raw_results = data.get("results", [])
     if not isinstance(raw_results, list):
@@ -161,7 +165,8 @@ def search_searxng(base_url: str, query: str, limit: int, timeout: float, catego
 
 
 def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout: float,
-                      category: str = "general") -> list[dict]:
+                      category: str = "general", filters: dict | None = None) -> list[dict]:
+    filters = validate_search_filters(filters)
     url = base_url + "/" + urllib.parse.quote(index) + "/_search"
     if category == "images":
         payload = {
@@ -188,6 +193,24 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
         elif category in {"videos", "news", "forums"}:
             source_type = "forum" if category == "forums" else category[:-1] if category == "videos" else "news"
             payload["query"]["bool"]["filter"] = [{"term": {"source_type": source_type}}]
+    query_bool = payload["query"].get("bool")
+    if query_bool is None:
+        payload["query"] = {"bool": {"must": [payload["query"]]}}
+        query_bool = payload["query"]["bool"]
+    query_bool.setdefault("filter", [])
+    if filters["time_range"] != "any":
+        ranges = {"day": "now-1d", "week": "now-7d", "month": "now-30d", "year": "now-365d"}
+        query_bool["filter"].append({"range": {"fetched_at": {"gte": ranges[filters["time_range"]]}}})
+    if filters["language"]:
+        query_bool["filter"].append({"term": {"language": filters["language"]}})
+    if filters["domain"]:
+        domain = filters["domain"]
+        query_bool["filter"].append({"bool": {"should": [
+            {"wildcard": {"url": {"value": "https://" + domain + "/*"}}},
+            {"wildcard": {"url": {"value": "https://*." + domain + "/*"}}},
+            {"wildcard": {"canonical_url": {"value": "https://" + domain + "/*"}}},
+            {"wildcard": {"canonical_url": {"value": "https://*." + domain + "/*"}}}
+        ], "minimum_should_match": 1}})
     data = _http_json(url, "POST", payload, timeout)
     hits_obj = data.get("hits")
     if not isinstance(hits_obj, dict) or not isinstance(hits_obj.get("hits", []), list):
@@ -280,19 +303,22 @@ def merge_results(groups: list[list[dict]], limit: int) -> list[dict]:
 
 def federated_search(query: str, searxng_url: str, opensearch_url: str, index: str,
                      limit: int = 20, timeout: float = 5.0, allow_remote: bool = False,
-                     include_external: bool = False, category: str = "general") -> dict:
+                     include_external: bool = False, category: str = "general", filters: dict | None = None) -> dict:
     query = re.sub(r"\s+", " ", query).strip()
     if not query or len(query) > 500:
         raise ValueError("query must contain 1–500 characters")
     if category not in {"general", "images", "videos", "news", "files", "forums"}:
         raise ValueError("unsupported search category")
+    filters = validate_search_filters(filters)
+    if filters["provider"] == "external_provider" and not include_external:
+        raise ValueError("external provider filter requires explicit external-search opt-in")
     opensearch_url = validate_endpoint(opensearch_url, allow_remote)
-    providers = [
-        ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout, category))
-    ]
-    if include_external:
+    providers = []
+    if filters["provider"] in {"all", "first_party_index"}:
+        providers.append(("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout, category, filters)))
+    if include_external and filters["provider"] in {"all", "external_provider"}:
         searxng_url = validate_endpoint(searxng_url, allow_remote)
-        providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout, category)))
+        providers.insert(0, ("searxng", lambda: search_searxng(searxng_url, query, limit, timeout, category, filters)))
     provider_groups = []
     provider_status = []
     for name, fn in providers:
