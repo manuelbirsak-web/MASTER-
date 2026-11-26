@@ -105,6 +105,18 @@ test("source provenance must remain on the registered HTTPS host", () => {
   assert.equal(result.catalog.items.length, 0);
 });
 
+
+test("non-HTTPS or unsupported media destinations are blocked", () => {
+  const result = mergeCatalogs({
+    baseCatalog: { schemaVersion: 1, items: [] },
+    stagedCatalogs: [{ sourceId: "verified-source-one", catalog: { items: [item({ thumbnailUrl: "http://images.example/thumb.jpg" })] } }],
+    registry: approvedRegistry,
+    materialReviews: [evidence]
+  });
+  assert.equal(result.report.blocked[0].reason, "image-or-thumbnail-destination-not-https-or-unsupported");
+  assert.equal(result.catalog.items.length, 0);
+});
+
 test("unapproved sources cannot enter a merge", () => {
   assert.throws(() => mergeCatalogs({
     baseCatalog: { schemaVersion: 1, items: [] },
