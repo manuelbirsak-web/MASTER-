@@ -5,7 +5,7 @@ name: private-search-local
 
 services:
   core:
-    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-2026.11.23-a7163d091}
+    image: docker.io/searxng/searxng:2026.11.23-a7163d091@sha256:a7fc607aa6723f5a8982105bcc5ffba4d1b9fc7c6922a31a88d6e4cba49ef12a
     restart: unless-stopped
     ports:
       - "${SEARXNG_HOST:-127.0.0.1}:${SEARXNG_PORT:-8080}:8080"
@@ -20,7 +20,7 @@ services:
       - no-new-privileges:true
 
   valkey:
-    image: docker.io/valkey/valkey:9.2.0-alpine3.24
+    image: docker.io/valkey/valkey:9.2.0-alpine3.24@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
     restart: unless-stopped
     command: valkey-server --save 300 1 --save 60 1000 --loglevel warning
     volumes:
