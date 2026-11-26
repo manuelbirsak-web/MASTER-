@@ -33,6 +33,26 @@ def main() -> int:
         raise RuntimeError("no first-party index results were returned")
     if data.get("query_retention") != "disabled":
         raise RuntimeError("query retention is not reported as disabled")
+    image_payload = json.dumps({
+        "query": "original image resolution",
+        "include_external": False,
+        "category": "images"
+    }).encode("utf-8")
+    image_request = urllib.request.Request(
+        "http://127.0.0.1:8765/api/search",
+        data=image_payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Origin": "http://127.0.0.1:8765"
+        }
+    )
+    with urllib.request.urlopen(image_request, timeout=10) as response:
+        image_data = json.loads(response.read().decode("utf-8"))
+    image_results = image_data.get("results", [])
+    if not any(item.get("source") == "first_party_index" and item.get("media", {}).get("mime_verified") is True for item in image_results):
+        raise RuntimeError("first-party Images search did not return a MIME-verified indexed asset")
+    print("PASS: first-party Images search returned a MIME-verified synthetic indexed asset.")
     external_payload = json.dumps({
         "query": "privacy search",
         "include_external": True,
