@@ -122,6 +122,39 @@ class FederatedSearchTests(unittest.TestCase):
         search_opensearch("http://127.0.0.1:9200", "idx", "clip", 10, 1, "videos")
         payload = http_json.call_args.args[2]
         self.assertEqual(payload["query"]["bool"]["filter"][0]["term"]["source_type"], "video")
+    @patch("federated_search._http_json", return_value={"results": []})
+    def test_searxng_receives_time_language_and_domain_filters(self, http_json):
+        from federated_search import search_searxng
+        search_searxng("http://127.0.0.1:8080", "privacy", 10, 1, "general",
+                       {"time_range": "week", "language": "nl", "domain": "example.org"})
+        form = http_json.call_args.args[2]
+        self.assertEqual(form["time_range"], "week")
+        self.assertEqual(form["language"], "nl")
+        self.assertEqual(form["q"], "site:example.org privacy")
+
+    @patch("federated_search._http_json", return_value={"hits": {"hits": []}})
+    def test_opensearch_receives_date_language_and_domain_filters(self, http_json):
+        from federated_search import search_opensearch
+        search_opensearch("http://127.0.0.1:9200", "idx", "privacy", 10, 1, "general",
+                          {"time_range": "month", "language": "nl", "domain": "example.org"})
+        payload = http_json.call_args.args[2]
+        filters = payload["query"]["bool"]["filter"]
+        self.assertIn({"range": {"fetched_at": {"gte": "now-30d"}}}, filters)
+        self.assertIn({"term": {"language": "nl"}}, filters)
+        self.assertTrue(any("wildcard" in clause.get("bool", {}).get("should", [{}])[0] for clause in filters))
+
+    def test_external_only_filter_requires_explicit_opt_in(self):
+        from federated_search import federated_search
+        with self.assertRaises(ValueError):
+            federated_search("privacy", "http://127.0.0.1:8080", "http://127.0.0.1:9200",
+                             "idx", filters={"provider": "external_provider"})
+
+    def test_invalid_domain_filter_is_rejected(self):
+        from federated_search import validate_search_filters
+        for domain in ("https://example.org", "example.org/path", "bad domain"):
+            with self.subTest(domain=domain), self.assertRaises(ValueError):
+                validate_search_filters({"domain": domain})
+
     @patch("federated_search._http_json", return_value={"hits": []})
     def test_opensearch_rejects_malformed_hits_container(self, _):
         with self.assertRaises(ValueError):
