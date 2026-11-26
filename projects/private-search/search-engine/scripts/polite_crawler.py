@@ -341,7 +341,11 @@ class PoliteCrawler:
         self.tika_url = validate_tika_url(tika_url) if tika_url else None
         self.last_request: dict[str, float] = {}
         self.robots: dict[str, urllib.robotparser.RobotFileParser] = {}
-        self.opener = urllib.request.build_opener(\n            urllib.request.ProxyHandler({}),\n            PinnedHTTPSHandler(context=ssl.create_default_context()),\n            SafeRedirectHandler(domains, self._host_delay),\n        )
+        self.opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            PinnedHTTPSHandler(context=ssl.create_default_context()),
+            SafeRedirectHandler(domains, self._host_delay),
+        )
 
     def _host_delay(self, host: str):
         now = time.monotonic()
