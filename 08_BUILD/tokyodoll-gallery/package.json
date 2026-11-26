@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test",
-    "crawl": "node crawler/cli.js"
+    "crawl": "node crawler/cli.js",
+    "prebuild": "npm test"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
