@@ -76,7 +76,7 @@ Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log re
 
 ## Host-level crawler egress guard
 
-A host firewall guard is supplied for a dedicated unprivileged `private-search-crawler` user. It blocks loopback, private, link-local, carrier-grade NAT, documentation, benchmarking and reserved destination ranges for both IPv4 and IPv6 while allowing DNS only to the exact resolver addresses configured in `/etc/resolv.conf` (UDP/TCP port 53). It does not change firewall rules until explicitly run as root.
+A host firewall guard is supplied for a dedicated unprivileged `private-search-crawler` user. It blocks loopback, private, link-local, carrier-grade NAT, documentation, benchmarking and reserved destination ranges for both IPv4 and IPv6, with two narrow exceptions: DNS to exact resolver addresses in `/etc/resolv.conf` (UDP/TCP port 53) and the local Tika parser at `127.0.0.1:9998` (TCP only). It does not change firewall rules until explicitly run as root.
 
 On a dedicated Linux host with `iptables` and `ip6tables`, inspect the script and then apply it:
 
@@ -94,7 +94,7 @@ sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
   --output /var/lib/private-search-crawler/crawl-results.jsonl
 ```
 
-CI executes `scripts/egress_guard_smoke.sh` on a disposable Ubuntu runner: it installs the rules, proves the dedicated crawler UID cannot connect to a loopback listener, verifies public HTTPS still works, and checks IPv4 metadata/IPv6 ULA deny rules. This is runtime evidence for the script, not proof that the intended production host is configured.
+CI executes `scripts/egress_guard_smoke.sh` on a disposable Ubuntu runner: it installs the rules, proves the dedicated crawler UID cannot connect to an arbitrary loopback listener, can reach only the Tika loopback port, verifies public HTTPS still works, and checks IPv4 metadata/IPv6 ULA deny rules. This is runtime evidence for the script, not proof that the intended production host is configured.
 
 The guard is host runtime state and is not automatically persistent across reboot. Configure and verify persistence with the host's firewall-management system before any crawl. The guard is not yet applied to a production host in this repository workflow; until host-side verification is captured, the network-egress release gate remains open. Never run the crawler as root or bypass this wrapper.
 Third-party license/provider review inventory: `third-party-review.md` (inventory only; legal approval remains pending).
