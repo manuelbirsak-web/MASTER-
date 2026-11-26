@@ -33,5 +33,14 @@ class MediaProbeTests(unittest.TestCase):
         self.assertEqual(largest["source_page_hash"], "page-hash")
 
 
+    def test_malformed_records_and_candidate_containers_are_skipped(self):
+        records = [
+            None,
+            {"url": "https://example.org/page", "media_candidates": "not-a-list"},
+            {"url": "https://example.org/page", "media_candidates": [None, {"url": 42}, {"url": ""}]}
+        ]
+        self.assertEqual(probe_candidates(records, FakeCrawler()), [])
+
+
 if __name__ == "__main__":
     unittest.main()
