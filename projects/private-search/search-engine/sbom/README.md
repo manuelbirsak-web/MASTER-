@@ -7,7 +7,8 @@ Artifact: `private-search-benchmark-smoke`, ID `15118839400`, SHA-256 `aab67964a
 
 ## Generator
 
-- Syft `1.57.2` (Anchore), Apache-2.0.
+- Syft `1.57.2` (Anchore), Apache-2.0; official archive checksum verified.
+- Grype `0.122.0` (Anchore), Apache-2.0; official archive checksum verified. The CI workflow also downloads and records the vulnerability database status before scanning each SBOM.
 - Official Linux AMD64 release archive SHA-256: `ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b`; CI verifies this checksum before executing the binary.
 - Format: CycloneDX JSON, specification 1.7.
 - SBOMs are generated from the locally pulled images addressed by exact tag plus immutable digest.
@@ -26,7 +27,7 @@ Artifact: `private-search-benchmark-smoke`, ID `15118839400`, SHA-256 `aab67964a
 
 - The five CycloneDX files were validated as JSON and each contains package components.
 - Component count is an inventory metric, not a vulnerability count or a quality score.
-- Syft does not perform vulnerability assessment. A separate vulnerability scanner and policy review are still required.
+- Syft does not perform vulnerability assessment. Grype 0.122.0 is being added as the separate vulnerability scanner; its database timestamp and severity results must be reviewed before release.
 - Review licenses, package provenance, known vulnerabilities, unsupported packages and transitive dependencies; record exceptions and remediation.
 - Verify the same digests and regenerate the SBOM on the actual deployment architecture before release.
 - SBOM artifact retention must be at least the approved evidence-retention period; the current workflow is being changed from 14 to 90 days.
