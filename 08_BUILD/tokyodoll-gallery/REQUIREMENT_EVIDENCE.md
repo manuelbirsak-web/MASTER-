@@ -65,3 +65,11 @@ Overall status: **BLOCKED — no merge, release, deployment, or successful live-
 - No production merge, deployment or release.
 
 Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and automated repository checks have advanced, but source admission, independent review and authenticated mobile/access-control evidence are outstanding.
+
+## Final automated verification — commit `fdd63b54a667c2c04cb81a8a2e069fff1eeb1791`
+
+- TokyoDoll Gallery Checks: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824469084) — 25 Node tests, Vite production build and crawler syntax checks.
+- MASTER Validation: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824478210).
+- MASTER Copilot Gate: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824478226).
+- Item-level evidence is matched to the exact catalog model name and must explicitly record identity match and specific-subject scope. The accepted evidence record is retained in each source provenance entry, including when an incoming image deduplicates against an existing catalog item.
+- Current production manifest still reports 81,826 items, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
