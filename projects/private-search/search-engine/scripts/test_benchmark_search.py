@@ -1,6 +1,6 @@
 import unittest
 
-from benchmark_search import ndcg_at_k, precision_at_k, recall_at_k
+from benchmark_search import ndcg_at_k, percentile, precision_at_k, recall_at_k
 
 
 class BenchmarkMetricTests(unittest.TestCase):
@@ -23,6 +23,14 @@ class BenchmarkMetricTests(unittest.TestCase):
         self.assertAlmostEqual(precision_at_k(["a", "a", "x"], {"a"}, 3), 1 / 3)
         self.assertEqual(recall_at_k(["a", "a"], {"a", "b"}, 10), 0.5)
 
+    def test_nearest_rank_percentile(self):
+        self.assertEqual(percentile([1, 2, 3, 4, 5], 50), 3)
+        self.assertEqual(percentile([1, 2, 3, 4, 5], 95), 5)
+        self.assertIsNone(percentile([], 95))
+
+    def test_invalid_percentile_is_rejected(self):
+        with self.assertRaises(ValueError):
+            percentile([1, 2], 0)
     def test_non_positive_k_is_rejected(self):
         with self.assertRaises(ValueError):
             precision_at_k(["a"], {"a"}, 0)
