@@ -65,3 +65,22 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .set-card.expanded{border-color:#70586a}
 @media(max-width:760px){.set-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.set-preview{height:clamp(150px,46vw,230px)}.set-title{padding:10px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-preview{height:clamp(130px,42vw,210px)}}
 @media(max-width:380px){.set-grid{grid-template-columns:1fr}.set-preview{height:250px}}
+
+/* Excluded records are reviewable as metadata only; never render their image URLs here. */
+.review-queue{margin:18px 0;border:1px solid #51404b;border-radius:12px;background:#19171c;overflow:hidden}
+.review-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 17px}
+.review-heading>div{display:grid;gap:5px}.review-heading strong{font-size:14px}.review-heading span,.review-status{font-size:11px;color:#aaa2ac}
+.review-heading button,.review-pagination button{border:1px solid #70586a;border-radius:8px;background:#29212a;color:#ead7e1;padding:9px 13px;cursor:pointer}
+.review-heading button{white-space:nowrap}
+.review-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0 14px 14px}
+.review-item{min-width:0;border:1px solid #39343d;border-radius:9px;background:#141419;padding:12px}
+.review-item-top{display:flex;justify-content:space-between;gap:10px}.review-item-top strong{font-size:12px;overflow-wrap:anywhere}.review-item-top span{font-size:10px;color:#888}
+.review-item p{font-size:11px;line-height:1.5;color:#d2b6c6;margin:8px 0}
+.review-item dl{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.review-item dl div{min-width:0}.review-item dt{font-size:9px;color:#85818b;text-transform:uppercase;letter-spacing:.08em}.review-item dd{font-size:10px;color:#d4d0d6;margin:3px 0 0;overflow-wrap:anywhere}
+.review-item>a{display:inline-block;color:#d9b9ca;font-size:11px;text-decoration:none;margin:6px 0}
+.review-item>small{display:block;color:#88838d;font-size:9px;margin-top:7px}
+.review-status{padding:0 16px 14px}
+.review-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px 14px;color:#aaa;font-size:11px}
+.review-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){.review-heading{align-items:flex-start}.review-list{grid-template-columns:1fr}.review-item dl{grid-template-columns:1fr 1fr}}
