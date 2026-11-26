@@ -22,6 +22,9 @@ const approvedRegistry = {
 };
 const evidence = {
   originalUrl: "https://images.example/photo-1.jpg",
+  subjectName: "Model A",
+  identityMatch: true,
+  evidenceScope: "specific-subject",
   status: "verified",
   subjectAge: "18+",
   evidenceType: "official-profile",
@@ -40,10 +43,11 @@ const item = (overrides = {}) => ({
 });
 
 test("item-level adult provenance requires explicit, dated evidence", () => {
-  assert.equal(validateMaterialEvidence(evidence), true);
-  assert.equal(validateMaterialEvidence({ ...evidence, subjectAge: "unknown" }), false);
-  assert.equal(validateMaterialEvidence({ ...evidence, evidenceUrl: "http://example.com" }), false);
-  assert.equal(validateMaterialEvidence({ ...evidence, rationale: "18+" }), false);
+  assert.equal(validateMaterialEvidence(evidence, "Model A"), true);
+  assert.equal(validateMaterialEvidence(evidence, "Different Model"), false);
+  assert.equal(validateMaterialEvidence({ ...evidence, subjectAge: "unknown" }, "Model A"), false);
+  assert.equal(validateMaterialEvidence({ ...evidence, evidenceUrl: "http://example.com" }, "Model A"), false);
+  assert.equal(validateMaterialEvidence({ ...evidence, rationale: "18+" }, "Model A"), false);
 });
 
 test("new material without item-level provenance is blocked; legacy data remains intact", () => {
