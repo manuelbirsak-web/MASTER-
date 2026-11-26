@@ -39,3 +39,29 @@ Additional repository gates:
 - GUARDIAN: NOT EXECUTED; no Guardian runtime execution is available in this session.
 
 Overall status: **BLOCKED — no merge, release, deployment, or successful live-crawl claim.**
+
+## Multi-source staging implementation — 2026-11-26
+
+| Requirement | Evidence | Status |
+|---|---|---|
+| Additional-source output isolation | `crawler/cli.js`; additional sources require source approval, source ID and isolated staging output paths | IMPLEMENTED |
+| Cross-source exact URL deduplication | `crawler/catalog-merge.js`; normalized original URL key | IMPLEMENTED; regression-tested |
+| Per-material adult provenance | `validateMaterialEvidence`; HTTPS evidence URL, explicit 18+ status, evidence type, review date, reviewer and rationale | IMPLEMENTED; fail-closed tests |
+| Metadata conflict handling | Merge retains existing model/set and appends conflict provenance/report | IMPLEMENTED; regression-tested |
+| Production catalog protection | Merge output must remain below staging root; crawler additional-source paths cannot target production | IMPLEMENTED |
+| Manual-only crawl execution | `.github/workflows/tokyodoll-crawl.yml` now requires manual dispatch and explicit opt-in; source registry approval remains mandatory | IMPLEMENTED |
+| Gallery unit tests and Vite build | [Gallery Checks #69](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824031763), commit `0614459f85195a6980676e37b9e58b64768f95f7` | PASS |
+| MASTER Validation | [Run #407](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824120711), current branch head `68441a9d6166d6d8beadec97bad686dd035f453e` | PASS |
+| MASTER Copilot Gate | [Run #308](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824120715), current branch head `68441a9d6166d6d8beadec97bad686dd035f453e` | PASS |
+
+## Still not executed
+
+- No new source has passed source admission; no additional threads were crawled or added to the catalog.
+- The prior push-triggered crawl workflow ran against the legacy thread once. The crawler step returned success, but the persistence step failed and the branch head did not change. The workflow has since been changed to manual-only with explicit opt-in and staging-only output.
+- Independent CRITIC review: NOT EXECUTED.
+- MASTER-GUARDIAN release review: NOT EXECUTED.
+- Authenticated iPhone E2E: NOT EXECUTED.
+- Cloudflare Access anonymous-denial and authorized-session end-to-end checks: NOT EXECUTED.
+- No production merge, deployment or release.
+
+Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and automated repository checks have advanced, but source admission, independent review and authenticated mobile/access-control evidence are outstanding.
