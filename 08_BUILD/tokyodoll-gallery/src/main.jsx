@@ -24,8 +24,9 @@ function itemMatches(item, query) {
   if (!needle) return true;
   return [item.model, item.set, item.label, item.id, item.postId, item.sourcePost].join(" ").toLocaleLowerCase("nl-NL").includes(needle);
 }
-function groupKey(model, setName) {
-  return JSON.stringify([model, setName]);
+function groupKey(model, setName, item) {
+  const collection = item.catalogKind === "official-source-link" ? (item.sourceId || "official") : "archive";
+  return JSON.stringify([model, setName, collection]);
 }
 
 // Build a compact set index. Image records are not retained in memory: each set
@@ -54,10 +55,10 @@ async function loadSetIndex({ model, setName, query, page, signal }) {
       sets.add(item.set);
       if (setName !== "all" && item.set !== setName) continue;
 
-      const key = groupKey(item.model, item.set);
+      const key = groupKey(item.model, item.set, item);
       let group = groups.get(key);
       if (!group) {
-        group = { key, model: item.model, set: item.set, count: 0, firstItem: item, pageFiles: [], queryMatch: false };
+        group = { key, model: item.model, set: item.set, count: 0, firstItem: item, sourceOnly: item.catalogKind === "official-source-link", pageFiles: [], queryMatch: false };
         groups.set(key, group);
       }
       group.count++;
@@ -125,7 +126,7 @@ function App() {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
   };
   const openGroup = async group => {
-    setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE); setDetailNotice("Foto's laden…");
+    setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE); setDetailNotice(group.sourceOnly ? "Officiële bronvermelding. Media blijven op de website van de uitgever." : "Foto's laden…");
     try { const photos = await loadGroupPhotos(group); setGroupPhotos(photos); setDetailNotice(photos.length ? "" : "Geen foto's gevonden voor deze set."); }
     catch (error) { setDetailNotice("Foto's konden niet worden geladen: " + error.message); }
   };
@@ -183,7 +184,7 @@ function App() {
           <button className="set-lead" onClick={() => openGroup(group)}>
             <span className="set-preview">
               {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">Officiële setvermelding</span>}
-              <span className="photo-count">{group.count} foto's</span>
+              <span className="photo-count">{group.sourceOnly ? "Officiële bron" : group.count + " foto's"}</span>
             </span>
             <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>Bekijk set ↗</small></span>
           </button>
@@ -199,7 +200,7 @@ function App() {
     </nav>}
     {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
       <div className="set-dialog">
-        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.count} foto's</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
+        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
         <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
           {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>{item.contentType} · {item.publishedAt}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open officiële setpagina ↗</a></div>}
