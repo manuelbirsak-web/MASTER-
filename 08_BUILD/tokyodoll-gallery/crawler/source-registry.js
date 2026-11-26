@@ -24,6 +24,9 @@ export function validateSourceRegistry(registry) {
 // Public-link indexing and external embedding are evaluated separately.
 // Explicit permission is not assumed where the source terms do not prohibit
 // public indexing/linking; all source-specific checks must be recorded.
+function validHttpsUrl(value) { try { return new URL(value).protocol === "https:"; } catch { return false; } }
+function validReviewDate(value) { return typeof value === "string" && !Number.isNaN(Date.parse(value)); }
+
 export function sourceApproval(source) {
   if (!source) return { approved: false, reasons: ["Source is not registered."] };
   const reasons = [];
@@ -31,9 +34,12 @@ export function sourceApproval(source) {
   if (source.status !== "approved") reasons.push("Source status is not approved.");
   if (source.ageVerification !== "verified") reasons.push("Adult provenance is not verified for this source/material.");
   if (source.termsReview !== "reviewed") reasons.push("Source terms have not been reviewed.");
+  else if (!validHttpsUrl(source.termsEvidenceUrl) || !validReviewDate(source.termsReviewedAt) || typeof source.termsReviewer !== "string" || source.termsReviewer.trim().length < 2) reasons.push("Source terms review lacks a dated, attributed HTTPS evidence record.");
   if (source.indexingPolicy !== "allowed") reasons.push("Public metadata/link indexing is not confirmed as allowed.");
   if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
+  else if (!validHttpsUrl(source.robotsEvidenceUrl) || !validReviewDate(source.robotsCheckedAt)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
   if (source.embedPolicy !== "allowed") reasons.push("External embedding/hotlinking is not confirmed as allowed.");
+  else if (!validHttpsUrl(source.embedEvidenceUrl) || !validReviewDate(source.embedReviewedAt)) reasons.push("Embedding policy lacks a dated HTTPS evidence record.");
   if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
   return { approved: reasons.length === 0, reasons };
 }
