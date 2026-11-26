@@ -219,6 +219,17 @@
         "projects/private-search/search-engine/scripts/federated_search.py",
         "projects/private-search/search-engine/web/app.js"
       ]
+    },
+    {
+      "id": "SE-027",
+      "requirement": "Remote image previews must not load automatically; loading requires an explicit user action, uses HTTPS only and sends no referrer.",
+      "priority": "critical",
+      "status": "IMPLEMENTED_STATIC_REVIEW_NOT_RUNTIME_TESTED",
+      "evidence": [
+        "projects/private-search/search-engine/web/app.js",
+        "projects/private-search/search-engine/web/styles.css",
+        "projects/private-search/search-engine/scripts/search_api.py"
+      ]
     }
   ]
 }
