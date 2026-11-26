@@ -38,6 +38,7 @@ test("source approval requires dated policy evidence on the registered host", ()
   assert.equal(sourceApproval(source).approved, true);
   assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
   assert.equal(sourceApproval({ ...source, termsReviewer: "" }).approved, false);
+  assert.equal(sourceApproval({ ...source, robotsCheckedAt: "2020-01-01T00:00:00Z" }).approved, false);
 });
 
 test("unregistered sources are never approved", () => {
