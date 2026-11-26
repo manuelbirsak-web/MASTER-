@@ -127,7 +127,7 @@ jobs:
           docker stats --no-stream --format '{{json .}}' > /tmp/private-search-docker-stats.json
           docker system df --format '{{json .}}' > /tmp/private-search-docker-disk.json
           : > /tmp/private-search-image-digests.txt
-          for image in opensearchproject/opensearch:3.10.1 solr:10.1.0 apache/tika:4.2.0 ghcr.io/searxng/searxng:2026.11.23-a7163d091 valkey/valkey:9.2.0-alpine3.24; do
+          for image in opensearchproject/opensearch:3.10.1 solr:10.1.0 apache/tika:4.2.0 docker.io/searxng/searxng:2026.11.23-a7163d091 valkey/valkey:9.2.0-alpine3.24; do
             docker image inspect "$image" --format '{{.Id}} {{json .RepoDigests}}' >> /tmp/private-search-image-digests.txt
           done
       - name: Upload benchmark smoke reports
