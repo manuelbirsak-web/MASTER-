@@ -51,6 +51,20 @@ class SearchApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_payload(b'{"query":"mountain","category":"private"}')
 
+    def test_non_string_category_is_rejected_without_type_error(self):
+        for category in ([], {}, 1, None):
+            with self.subTest(category=category), self.assertRaises(ValueError):
+                parse_payload(json_bytes_with_category(category))
+
+    def test_invalid_utf8_is_rejected(self):
+        with self.assertRaises(UnicodeDecodeError):
+            parse_payload(b'{"query":"\\xff"}')
+
+
+def json_bytes_with_category(category):
+    import json
+    return json.dumps({"query": "mountain", "category": category}).encode("utf-8")
+
 
 def json_bytes(query):
     import json
