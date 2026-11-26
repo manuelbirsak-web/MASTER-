@@ -1,6 +1,6 @@
 # TokyoDoll Gallery Index
 
-Standalone metadata/link index for the source forum thread. The application does not download, host, cache, proxy, or republish image files. Each thumbnail opens the original direct-image URL in a new tab.
+Standalone metadata/link index. The application does not download, host, cache, proxy, or republish image files. Thumbnail previews are loaded from their original host; opening a photo navigates to the original image destination.
 
 ## Development
 
@@ -29,32 +29,28 @@ Use these Pages build settings:
 - Build output directory: `dist`
 - Production branch: keep disabled until the release gates below pass.
 
-The browser now scans one catalog chunk at a time and retains only the 60 results for the current page. This avoids loading all 81,826 catalog records into iPhone/iPad memory. Model and set filters, text search and result counts are computed across the complete chunk set.
+The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
 
-Do not merge or enable production until: anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
+Do not merge or enable production until anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
 
 ## Crawler
 
 ```bash
-# One-page dry run; does not write catalog/checkpoint data
 npm run crawl -- --start 38 --end 38 --dry-run
-
-# Full thread; resumes from recorded completed pages
 npm run crawl -- --start 1 --end 39
-
-# Tune request spacing, timeout, retry count and output folder
 npm run crawl -- --start 1 --end 39 --delay-ms 2500 --timeout-ms 30000 --retries 2 --output ./data
 ```
 
-The crawler processes one page at a time, scopes extraction to forum post bodies, and accepts only direct image-file URLs as originals. Viewer/album pages and images outside post bodies are excluded. It records metadata, source post/page links, catalog entries, checkpoints and a crawl log. Writes are atomic.
+The crawler processes one page at a time, scopes extraction to forum post bodies, and accepts only direct image-file URLs as originals. Viewer/album pages and images outside post bodies are excluded. It records metadata, source post/page links, catalog entries, checkpoints and a crawl log. Writes are atomic. It never downloads image bytes.
 
-Defaults: 1.8-second delay between pages, 25-second timeout and up to two retries for transient network/5xx errors. HTTP 401/403/429, CAPTCHA, anti-bot challenges, unexpected page layouts and pages with no extracted post images stop the crawl. It does not attempt to bypass login, access restrictions, rate limits or challenges.
-
-Use `--force` only when intentionally resetting an output directory whose existing catalog/checkpoint belongs to another thread. The crawler never downloads image bytes.
-
+HTTP 401/403/429, CAPTCHA, anti-bot challenges, unexpected page layouts and pages with no extracted post images stop the crawl. It does not bypass login, access restrictions, rate limits or challenges.
 
 ## Review queue
-Records without a reliable model/set classification, records marked `needs-review`, and records with conflicting metadata are excluded from the main gallery and listed under **Ter beoordeling**. The queue is metadata-only: it shows the reason and source provenance, without rendering thumbnails or direct image URLs. Nothing is automatically promoted from this queue.
+
+Unclassified records, records marked `needs-review`, and metadata conflicts are excluded from the main gallery and listed under **Ter beoordeling**. The queue is metadata-only and shows the reason and source provenance. Nothing is automatically promoted.
 
 ## Adding another source
-Additional threads and alternative forums must first pass the source registry's fail-closed approval checks. Public accessibility or an adult-content label alone is not permission to index or embed content. Verify source-specific terms, indexing/linking permission and adult-content provenance before enabling a source. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls.
+
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source may be admitted when it is publicly reachable without bypass, its terms have been reviewed and do not prohibit the intended indexing/linking, robots policy allows the crawl, external embedding is permitted by the host, and adult provenance is verified for the specific material. An explicit permission letter is not treated as a universal prerequisite where the source's published rules already allow the intended public linking/indexing.
+
+Record each check in `crawler/source-registry.json`. A public category or an 18+ site banner alone is not proof that every item is adult. Sources with mixed or unclear age contexts are excluded. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls. Never download, mirror, rehost or proxy image files.
