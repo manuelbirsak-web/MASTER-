@@ -70,5 +70,34 @@ class FederatedSearchTests(unittest.TestCase):
         self.assertEqual(result["query_retention"], "disabled")
 
 
+
+    def test_result_urls_reject_userinfo_invalid_ports_and_unsafe_schemes(self):
+        self.assertFalse(safe_http_url("https://user:pass@example.org/image.jpg"))
+        self.assertFalse(safe_http_url("https://example.org:99999/image.jpg"))
+        self.assertFalse(safe_http_url("javascript:alert(1)"))
+        self.assertFalse(safe_http_url("http://example.org/image.jpg", https_only=True))
+        self.assertTrue(safe_http_url("https://cdn.example.org/image.jpg", https_only=True))
+
+    @patch("federated_search._http_json", return_value={"results": [
+        {"title": "spoof", "url": "https://good.example/page",
+         "img_src": "https://user@evil.example/image.jpg"},
+        {"title": "valid", "url": "https://good.example/page",
+         "img_src": "https://cdn.example/image.jpg"}
+    ]})
+    def test_external_image_rejects_credential_bearing_asset_url(self, _):
+        results = search_searxng("http://127.0.0.1:8080", "image", 10, 1, "images")
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["url"], "https://cdn.example/image.jpg")
+
+    @patch("federated_search._http_json", return_value={"results": {"unexpected": "object"}})
+    def test_searxng_rejects_malformed_results_container(self, _):
+        with self.assertRaises(ValueError):
+            search_searxng("http://127.0.0.1:8080", "x", 10, 1)
+
+    @patch("federated_search._http_json", return_value={"hits": []})
+    def test_opensearch_rejects_malformed_hits_container(self, _):
+        with self.assertRaises(ValueError):
+            search_opensearch("http://127.0.0.1:9200", "test", "x", 10, 1)
+
 if __name__ == "__main__":
     unittest.main()
