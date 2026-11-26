@@ -98,6 +98,22 @@ class FederatedSearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             search_searxng("http://127.0.0.1:8080", "x", 10, 1)
 
+    @patch("federated_search._http_json", return_value={"results": []})
+    def test_forum_category_maps_to_searxng_social_media(self, http_json):
+        search_searxng("http://127.0.0.1:8080", "topic", 10, 1, "forums")
+        self.assertEqual(http_json.call_args.args[2]["categories"], "social media")
+
+    @patch("federated_search._http_json", return_value={"hits": {"hits": []}})
+    def test_document_category_filters_pdf_content_type(self, http_json):
+        search_opensearch("http://127.0.0.1:9200", "idx", "report", 10, 1, "files")
+        payload = http_json.call_args.args[2]
+        self.assertEqual(payload["query"]["bool"]["filter"][0]["term"]["content_type"], "application/pdf")
+
+    @patch("federated_search._http_json", return_value={"hits": {"hits": []}})
+    def test_video_category_filters_reviewed_video_source_type(self, http_json):
+        search_opensearch("http://127.0.0.1:9200", "idx", "clip", 10, 1, "videos")
+        payload = http_json.call_args.args[2]
+        self.assertEqual(payload["query"]["bool"]["filter"][0]["term"]["source_type"], "video")
     @patch("federated_search._http_json", return_value={"hits": []})
     def test_opensearch_rejects_malformed_hits_container(self, _):
         with self.assertRaises(ValueError):
