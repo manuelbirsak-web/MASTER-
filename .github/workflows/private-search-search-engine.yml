@@ -40,7 +40,7 @@ jobs:
         working-directory: projects/private-search/search-engine
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Run desktop and mobile browser acceptance
         working-directory: projects/private-search/search-engine
         run: node tests/browser_acceptance.mjs
