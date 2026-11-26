@@ -188,7 +188,8 @@
     "Hardened media-probe input handling against malformed JSONL records, invalid candidate containers and non-string candidate URLs; added regression test.",
     "Hardened browser result rendering: untrusted result/source URLs are validated as absolute HTTP(S), credential-bearing, malformed, whitespace/control and backslash URLs are not rendered as links; remote image previews remain HTTPS-only and explicit-click-only.",
     "Hardened crawler URL validation against whitespace, control characters and backslashes; malformed/negative Content-Length now fails closed; canonical URLs are accepted only after full HTTPS allowlist and public-host validation.",
-    "Added crawler regression coverage for whitespace and backslash URL rejection; tests have not yet been executed."
+    "Added crawler regression coverage for whitespace and backslash URL rejection; tests have not yet been executed.",
+    "Corrected a malformed newline-escaping defect introduced during the browser URL-hardening edit; re-fetched the final app.js and confirmed it contains normal source line breaks and no literal backslash-n sequences."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -212,7 +213,8 @@
     "Execute the new federated-search URL/provider-shape regression tests in Python 3.12; no runtime test result is claimed.",
     "Execute the latest federated-search and media-probe regression tests in Python 3.12; changes are statically verified only.",
     "Execute browser URL-rendering tests or add a browser test harness; current UI hardening is statically reviewed only.",
-    "Execute crawler URL-character and Content-Length regression tests in Python 3.12; no runtime test result is claimed."
+    "Execute crawler URL-character and Content-Length regression tests in Python 3.12; no runtime test result is claimed.",
+    "Re-fetch final app.js and verify all result and source-page anchors use safeHttpUrl; inspect the complete JavaScript source for accidental escaped line separators before runtime testing."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -234,9 +236,9 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest browser UI, crawler and crawler regression source re-fetched from target branch; key URL and response guards statically confirmed. Runtime tests not executed.",
+    "repository_files": "PASS — final browser UI, crawler and crawler regression source re-fetched; crawler guards confirmed and browser URL-rendering changes corrected after detecting and repairing a source-serialization defect. Static review only.",
     "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
-    "source_review": "PARTIAL — browser result/source URL validation and crawler URL, Content-Length and canonical URL hardening statically reviewed; no runtime execution.",
+    "source_review": "PARTIAL — browser result/source URL validation and crawler URL, Content-Length and canonical URL hardening statically reviewed; no runtime execution. A source-serialization defect was detected and repaired.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
     "github_actions": "NOT_VERIFIED — no push-run evidence is accessible through the connected GitHub workflow interface.",
