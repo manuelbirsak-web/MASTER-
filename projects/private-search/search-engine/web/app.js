@@ -14,6 +14,13 @@ const resultsCount = document.querySelector("#results-count");
 const resultsList = document.querySelector("#results-list");
 const providerStatus = document.querySelector("#provider-status");
 const privacyState = document.querySelector("#privacy-state");
+const externalProviderOption = providerFilter.querySelector('option[value="external_provider"]');
+function syncExternalProviderFilter() {
+  externalProviderOption.disabled = !externalToggle.checked;
+  if (externalProviderOption.disabled && providerFilter.value === "external_provider") providerFilter.value = "all";
+}
+externalToggle.addEventListener("change", syncExternalProviderFilter);
+syncExternalProviderFilter();
 
 function setStatus(message, error = false) {
   statusText.textContent = message;
