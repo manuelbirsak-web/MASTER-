@@ -66,11 +66,13 @@ Overall status: **BLOCKED — no merge, release, deployment, or successful live-
 
 Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and automated repository checks have advanced, but source admission, independent review and authenticated mobile/access-control evidence are outstanding.
 
-## Final automated verification — commit `114b143ce64da8cf062bd84f15930bf01abe8990`
+## Final automated verification — commit `c3082881243973589008d2a9fdf646b07e96b968`
 
-- TokyoDoll Gallery Checks: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824829176) — 27 Node tests (27 passed, 0 failed), Vite production build and crawler syntax checks.
-- MASTER Validation: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824816605).
-- MASTER Copilot Gate: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45824816569).
-- Item-level evidence is matched to the exact catalog model name and must explicitly record identity match and specific-subject scope. Evidence is retained in every source provenance entry, including when an incoming image deduplicates against an existing catalog item.
-- New staged items are also required to use HTTPS media destinations and source-post/page URLs on the registered source host.
-- Current production manifest still reports 81,826 items, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
+- TokyoDoll Gallery Checks: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45825747305) — 37/37 tests, Vite production build and crawler syntax checks.
+- MASTER Validation: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45825759263).
+- MASTER Copilot Gate: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45825759193).
+- Item-level adult evidence is bound to the exact catalog model name, requires an explicit identity match and specific-subject scope, and is retained in each source provenance record.
+- New media and thumbnails require HTTPS; source post/page URLs must match the registered source host.
+- Source admission requires dated, attributed HTTPS evidence for terms, robots and embedding. Robots evidence expires after seven days, and every crawl performs a live robots.txt preflight for every requested page. The historical source has no bypass.
+- The Pages middleware validates the signed Cloudflare Access JWT against the configured issuer, signing keys, application audience and token lifetime. Missing configuration or invalid/missing identity fails closed.
+- Current production manifest remains 81,826 links, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
