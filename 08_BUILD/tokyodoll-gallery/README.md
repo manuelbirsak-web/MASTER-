@@ -63,10 +63,16 @@ Page chunks use five-digit page numbers and support page numbers through 10,000.
 ## Crawler
 
 ```bash
-npm run crawl -- --start 38 --end 38 --dry-run
-npm run crawl -- --start 1 --end 39
-npm run crawl -- --start 1 --end 39 --delay-ms 2500 --timeout-ms 30000 --retries 2 --output ./data
+npm run crawl -- \
+  --url "https://approved.example/thread/" \
+  --source-id "approved-source-id" \
+  --start 1 --end 10 \
+  --output "./staging/approved-source-id/data" \
+  --public-output "./staging/approved-source-id/public/data" \
+  --dry-run
 ```
+
+Every crawl, including the historical ViperGirls thread, requires a registered source with every fail-closed approval gate satisfied. There is no legacy bypass. Before requesting thread pages, the crawler fetches the registered host's HTTPS `robots.txt` and checks every requested page for the exact `TokyoDollGalleryIndex/1.1` user agent. A missing, inaccessible or disallowing robots policy blocks the run. Terms, indexing and embedding reviews must have dated, attributed HTTPS evidence in the source registry. All output remains isolated under `staging/<source-id>/`; the production catalog is never a crawler output.
 
 The crawler processes one page at a time, scopes extraction to forum post bodies, and accepts only direct image-file URLs as originals. Viewer/album pages and images outside post bodies are excluded. It records metadata, source post/page links, catalog entries, checkpoints and a crawl log. Writes are atomic. It never downloads image bytes.
 
