@@ -258,7 +258,12 @@
     "Workflow #440 (run ID 45823947424) passed Compose validation, pulled and ran all five immutable tag+digest references, passed readiness and the complete Docker integration suite, and captured exact RepoDigests in artifact 15119271405.",
     "Workflow #447 (run ID 45824677696) passed full static and Docker integration after adding SBOM generation. Syft 1.57.2 Linux AMD64 archive was SHA-256 verified before execution.",
     "Generated five CycloneDX 1.7 SBOMs from exact tag+digest-pinned runtime images. Component counts: OpenSearch 9,078; Solr 4,685; Tika 6,084; SearXNG 137; Valkey 716. SHA-256 checksums and artifact reference recorded in sbom/README.md.",
-    "SBOM and benchmark artifact 15118839400 uploaded; workflow artifact retention is now configured for 90 days for subsequent runs."
+    "SBOM and benchmark artifact 15118839400 uploaded; workflow artifact retention is now configured for 90 days for subsequent runs.",
+    "Recorded owner-approved source scopes for ViperGirls and Models Heaven separately from source permission; both remain permission_status=pending until terms, robots, operator contact and exact acquisition scope are evidenced.",
+    "Inspected Grype 0.122.0 reports from workflow #456 artifact 15120377492; found three Critical matches: two in SearXNG and one in Valkey 9.2.0.",
+    "Updated local-development Valkey image to 9.2.1-alpine3.24 with a published multi-platform digest; CI SBOM/Grype verification is pending.",
+    "Changed PRIVATE SEARCH CI to fail on any Critical Grype match and retain benchmark/SBOM/vulnerability artifacts even when the security gate fails.",
+    "Added a dated security review and updated the release blocker register; production release remains blocked."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -355,18 +360,25 @@
     "Run representative real-source relevance/coverage and sustained concurrent-load tests before backend selection.",
     "Execute MASTER CRITIC and MASTER GUARDIAN in the actual governance runtime; both remain NOT_RUN.",
     "Execute MASTER ORCHESTRATOR, independent CRITIC and GUARDIAN in the actual governance runtime; ChatGPT connected tools do not expose that runtime.",
-    "Install the tested egress guard on the selected production host, configure system boot persistence and rerun the dedicated-user IPv4/IPv6/Tika/public-HTTPS smoke test there."
+    "Install the tested egress guard on the selected production host, configure system boot persistence and rerun the dedicated-user IPv4/IPv6/Tika/public-HTTPS smoke test there.",
+    "Run the full PRIVATE SEARCH workflow on the latest branch head after the Valkey and security-gate changes; confirm the exact pulled digest and fresh Grype scan.",
+    "Resolve SearXNG CVE-2022-48174 (BusyBox 1.34.1) and CVE-2026-115557 (Python 3.14.8); do not deploy the current image while Critical findings remain.",
+    "Review and remediate or evidence-disposition all High vulnerability matches.",
+    "Verify ViperGirls and Models Heaven terms URLs, live robots.txt policy, operator/opt-out contact and exact allowed acquisition scope; do not crawl while permission_status remains pending.",
+    "Execute a real approved-source crawl-to-index test only after source policy and production egress controls pass."
   ],
   "blockers": [
-    "No source has explicit owner approval yet. NASA Earth FAQ is only a pending candidate; no real crawl or media fetch has been performed.",
+    "Critical container vulnerabilities remain in the current SearXNG image; the updated CI gate must confirm zero Critical findings before release.",
+    "Valkey 9.2.1 is a remediation candidate; its exact pulled digest and zlib package status require a fresh CI SBOM/Grype scan.",
+    "ViperGirls and Models Heaven are owner-approved source scopes, but source terms, robots, operator contact and exact acquisition scope remain unverified; Models Heaven returned HTTP 403 in public review. No crawl has run.",
     "The disposable GitHub Actions host passed dual-stack egress tests, but the intended production host is not selected, the firewall has not been installed there, and reboot persistence is not configured.",
     "No production deployment target, authentication/access model, backup repository or operational schedule has been selected or authorized.",
-    "Independent MASTER ORCHESTRATOR/CRITIC/GUARDIAN runtime is not exposed through connected tools; all mandatory governance execution gates remain NOT_RUN.",
+    "Independent MASTER ORCHESTRATOR/CRITIC/GUARDIAN runtime is not exposed through connected tools; mandatory governance execution gates remain NOT_RUN.",
     "Legal/owner review of SearXNG AGPL-3.0, provider data-use terms, media rights, image digests and SBOM remains pending.",
     "Representative real-source relevance/coverage and sustained concurrent-load/resource benchmarks remain unavailable; backend selection is deferred."
   ],
   "decisions_required_from_owner": [
-    "Approve or reject the exact source scope and acquisition method for the NASA Earth FAQ candidate, and provide a monitored crawler operator contact plus valid opt-out contact before any crawl.",
+    "Provide a monitored crawler operator/opt-out contact and confirm exact seed URLs/data classes for the already owner-approved ViperGirls and Models Heaven scope; source permission remains unverified until terms and robots checks pass.",
     "Select and authorize the deployment host/environment and access/authentication model; no production or public endpoint will be activated without this.",
     "Confirm whether any external search provider/API plan or paid hosting is authorized after legal/privacy review."
   ],
@@ -380,12 +392,12 @@
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
-  "ci_status": "PASS",
+  "ci_status": "PENDING — workflow must rerun after security remediation commits",
   "runtime_status": "PARTIAL PASS — synthetic disposable-CI runtime validated; real-source crawl, production-host install and independent MASTER gates unresolved.",
   "validation_evidence": {
     "repository_files": "PASS — workflow #348 tested the current implementation at source base 18ab41b2ea09abfb93a8490832b4774a90c2f800; subsequent report/ledger/release-blocker documents are later commits.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
-    "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
+    "source_review": "PARTIAL — ViperGirls and Models Heaven owner-approved scope recorded; source terms/robots/operator-contact evidence remains pending, and Models Heaven returned HTTP 403.",
     "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
     "repository_unit_tests": "PASS — workflow #410, 97 tests passed.",
     "github_actions": "PASS — workflow #447 (run ID 45824677696), static-and-unit and docker-smoke succeeded including SBOM generation.",
@@ -398,7 +410,8 @@
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
     "benchmark_resources": "PASS — workflow #410 artifact 15116899532 includes 1,000-document/10-query metrics and Docker resource snapshot.",
     "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge.",
-    "image_provenance": "PASS — all five images tag+digest pinned; exact RepoDigests captured. Workflow #447 generated five CycloneDX 1.7 SBOMs with checksum-verified Syft 1.57.2; independent license/vulnerability review pending."
+    "image_provenance": "PASS — all five images tag+digest pinned; exact RepoDigests captured. Workflow #447 generated five CycloneDX 1.7 SBOMs with checksum-verified Syft 1.57.2; independent license/vulnerability review pending.",
+    "security_scan": "FAIL — workflow #456 found 3 Critical matches (2 SearXNG, 1 Valkey 9.2.0); Valkey updated to 9.2.1 pending rescan; SearXNG criticals unresolved."
   },
-  "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. A scoped independent review packet is prepared. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
+  "governance_execution": "MASTER ORCHESTRATOR/CRITIC/GUARDIAN runtime is not exposed through connected tools in this session. All mandatory governance execution gates remain NOT_RUN; release blocked."
 }
