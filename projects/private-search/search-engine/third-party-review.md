@@ -4,14 +4,25 @@ Status: INVENTORY PARTIAL · LEGAL/OWNER APPROVAL REQUIRED BEFORE DISTRIBUTION O
 
 | Component | Current use | License / terms basis | Review state |
 |---|---|---|---|
-| SearXNG | Local metasearch service | AGPL-3.0 | License identified; copyleft/network-service applicability review required for intended deployment model |
+| SearXNG | Local metasearch service; image tag `2026.11.23-a7163d091` | AGPL-3.0 | Version tag pinned; manifest digest `sha256:a7fc607aa6723f5a8982105bcc5ffba4d1b9fc7c6922a31a88d6e4cba49ef12a`; architecture-specific digests recorded below. Copyleft/network-service applicability review still required |
 | OpenSearch | Candidate first-party index and CI benchmark | Apache-2.0 | License identified; version/image provenance and security configuration review required |
 | Apache Solr | Candidate index and CI benchmark | Apache-2.0 | License identified; version/image provenance and security configuration review required |
 | Apache Tika | Local bounded PDF/document parser | Apache-2.0 | License identified; image digest/provenance and parser threat review required |
-| Valkey | SearXNG cache dependency | BSD-3-Clause | License identified; container image provenance review required |
+| Valkey | SearXNG cache dependency; image tag `9.2.0-alpine3.24` | BSD-3-Clause | Version tag pinned; exact platform digest and SBOM capture remain pending |
 | Playwright | CI-only browser acceptance tooling | Apache-2.0 | Development/test dependency; not part of runtime service |
 | Python standard library | Crawler, API, ingestion, orchestration | PSF License | License identified; no third-party Python runtime package currently required |
 
+## Container image pin evidence — reviewed 2026-11-26
+
+- SearXNG official GHCR tag: `2026.11.23-a7163d091`; manifest digest: `sha256:a7fc607aa6723f5a8982105bcc5ffba4d1b9fc7c6922a31a88d6e4cba49ef12a`.
+- SearXNG platform digests: linux/amd64 `sha256:c9ea2372a7f1fb3fc01fda5bacfde4adc871621ad96d9cdec903b4cbe542fcf8`; linux/arm/v7 `sha256:120bb910506c624c329b2acf404404de3de3bdfcac617dccb5dd42307e724b26`; linux/arm64 `sha256:5f8fda7807e876332146d923263dc07b90ef83c216db641a5fdf24c45eb6800b`.
+- Valkey official release `9.2.0` was published 2026-11-19; Compose pins `9.2.0-alpine3.24`. Exact digest and SBOM must be captured from the target architecture before release.
+- OpenSearch `3.10.1`, Solr `10.1.0` and Tika `4.2.0` are version-tag pinned in the benchmark stack; immutable digest/SBOM capture remains a release gate.
+
+Primary image/version sources:
+- SearXNG GHCR package: https://github.com/searxng/searxng/pkgs/container/searxng
+- Valkey 9.2 release: https://valkey.io/download/9.2/
+- Valkey Docker tags: https://hub.docker.com/r/valkey/valkey/tags
 ## External search provider data use
 
 The local SearXNG configuration is intentionally restricted to the Wikipedia engine. A query is sent to SearXNG only after explicit user opt-in. The Terms of Use allow reuse of text under applicable CC BY-SA/GFDL terms with attribution, but Wikimedia's API policies also apply and direct cloning via a web crawler is discouraged. Therefore this inventory does not approve a direct Wikipedia web crawl. Use an official dump/API route only after reviewing its applicable policies and recording the exact acquisition method.
