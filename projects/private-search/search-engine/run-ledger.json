@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "f4d5a90fd9f59c63c3828db67d9007924c3433bf",
+  "last_verified_commit": "122fcabffe92110c0ef8633dc9b8bdaad5a4ec97",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -218,7 +218,15 @@
     "Live first-party Images smoke test returned a MIME-verified synthetic indexed asset; requirement SE-026 advanced to synthetic integration-tested.",
     "Live Tika smoke test extracted expected text from a generated PDF; requirement SE-020 advanced to synthetic PDF integration-tested.",
     "Workflow #227 benchmark smoke results: OpenSearch indexed 8 documents and passed 6/6 queries (P50 6.04 ms); Solr indexed 8 documents and passed 6/6 queries (P50 5.78 ms). These are tiny synthetic CI measurements, not production performance evidence.",
-    "Uploaded workflow #227 benchmark reports as artifact private-search-benchmark-smoke (artifact ID 15106744359; 14-day retention)."
+    "Uploaded workflow #227 benchmark reports as artifact private-search-benchmark-smoke (artifact ID 15106744359; 14-day retention).",
+    "Playwright browser acceptance passed at desktop 1440x1000 and iPhone 13 viewport in GitHub Actions workflow #269; verified search flow, no automatic remote image fetch, explicit click-to-load and no Referer.",
+    "All 77 Python unit tests passed in workflow #269, including suppression/takedown, all six categories, source_type provenance, reciprocal-rank fusion and mocked crawl-to-index pipeline.",
+    "Implemented auditable URL/domain/source-ID suppression registry, ingestion exclusion, preview-only index impact count and explicit OpenSearch delete-by-query command; documented retention and takedown boundaries.",
+    "Implemented Web, Images, Video, News, Documents and Forums UI/API categories; SearXNG category routing and first-party PDF/source_type filters are covered by unit tests.",
+    "Implemented reciprocal-rank fusion (RRF) for federated results and preserved all duplicate provider/source provenance; UI now displays merged providers.",
+    "Added dedicated-user IPv4/IPv6 host egress firewall guard scripts and unprivileged crawler wrapper; scripts are added to CI shell syntax validation. Firewall not applied to any production host.",
+    "Added an offline mocked crawl→HTML parse→media MIME/dimension verification→provenance merge→OpenSearch bulk request integration test; this does not represent an actual external source crawl or production index write.",
+    "GitHub Actions workflow #269 passed both static-and-unit and Docker smoke jobs; includes 77 Python tests, Playwright desktop/mobile acceptance, Docker Compose validation, OpenSearch/Solr/Tika/SearXNG runtime smoke, live PDF extraction and search API opt-in."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -271,7 +279,17 @@
     "Provision and verify network-level egress filtering; DNS pinning does not replace this separate mandatory network control.",
     "Complete full relevance/coverage/latency/resource benchmark with expanded corpus and frozen relevance judgments before selecting OpenSearch or Solr as production backend.",
     "Run MASTER independent CRITIC and GUARDIAN gates using an actual executable governance runtime; these remain NOT_RUN.",
-    "Complete privacy/legal/source policy review and production deployment only after explicit authorization."
+    "Complete privacy/legal/source policy review and production deployment only after explicit authorization.",
+    "Run current branch CI again after host egress firewall scripts, category/RRF code and final requirement/ledger updates; workflow #269 validates source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97, before those final commits.",
+    "Apply and verify host egress guard on the actual dedicated Linux runtime host, configure firewall persistence and test that private/loopback/link-local/metadata destinations are blocked while approved public HTTPS destinations work.",
+    "Obtain independent owner/legal review and explicitly approved source registry entries before real crawling. Wikimedia terms permit licensed reuse with attribution but discourage direct cloning via web crawler; do not use direct crawl as a substitute for official dumps/API.",
+    "Run a real approved-source crawl→media probe→ingestion→first-party Web/Images query and preserve fetch/provenance evidence.",
+    "Complete a representative benchmark with larger corpus, relevance judgments, coverage, duplicate rate, p95/p99 latency, throughput and CPU/memory/disk measurements before selecting OpenSearch or Solr.",
+    "Complete language/domain/date/provider/content-type filters and validate source reliability/freshness signals against a judged corpus.",
+    "Complete retention TTL, backup/snapshot purge, data request/takedown SLA and source reinstatement procedure after owner/legal policy decisions.",
+    "Complete component-license and provider data-use legal review for intended deployment/distribution model.",
+    "Run independent MASTER CRITIC and GUARDIAN through an actual executable governance runtime; these remain NOT_RUN.",
+    "Select and authorize a deployment target; no paid service, public endpoint or production deployment is authorized by the current specification."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -291,20 +309,21 @@
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
   "ci_status": "PASS",
-  "runtime_status": "PARTIAL PASS — synthetic local stack works across web/images search, SearXNG opt-in and PDF parsing; real crawl, production egress isolation and browser acceptance remain open.",
+  "runtime_status": "PARTIAL PASS — synthetic local stack and browser acceptance passed; real source crawling, host firewall deployment and production policy gates remain open.",
   "validation_evidence": {
-    "repository_files": "PASS — workflow #227 exercised the PRIVATE SEARCH target base f4d5a90fd9f59c63c3828db67d9007924c3433bf, including synthetic image corpus, live Tika PDF smoke, and full-stack search integration.",
+    "repository_files": "PASS — workflow #269 tested source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97; subsequent egress guard scripts, CI shell check and requirement/ledger updates require a final rerun.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
-    "python_compile": "PASS — workflow #227, Python 3.12.16.",
-    "repository_unit_tests": "PASS — workflow #227, 65 tests passed.",
-    "github_actions": "PASS — workflow #227 (run ID 45801175860), static-and-unit and docker-smoke jobs both succeeded.",
+    "python_compile": "PASS — workflow #269, Python 3.12.16.",
+    "repository_unit_tests": "PASS — workflow #269, 77 tests passed.",
+    "github_actions": "PASS — workflow #269 (run ID 45804102396), static-and-unit and docker-smoke both succeeded.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
-    "runtime_integration": "PASS — synthetic runtime: 8 documents indexed in OpenSearch and Solr, 6/6 benchmark queries passed on each, live PDF text extracted by Tika, first-party Web and MIME-verified Images search returned results, and SearXNG returned successfully only after explicit opt-in. Real crawl/media provenance and browser acceptance remain untested.",
-    "crawler_network_egress": "PARTIAL — DNS-pinned HTTPS transport tests pass; network-level egress filtering is not provisioned.",
+    "runtime_integration": "PASS — synthetic local stack: OpenSearch, Solr, Tika and SearXNG readiness; PDF extraction; dual-index benchmark; live API first-party search and external opt-in. Real approved-source crawl remains unexecuted.",
+    "crawler_network_egress": "PARTIAL — DNS-pinned HTTPS tested and host firewall guard scripts added; not provisioned or verified on actual host.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "PARTIAL — live loopback API and static JavaScript syntax tested; browser DOM/network and mobile/desktop acceptance not run."
+    "browser_ui": "PASS — Playwright desktop and mobile test run #269.",
+    "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
