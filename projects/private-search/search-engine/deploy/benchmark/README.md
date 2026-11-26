@@ -1,9 +1,9 @@
 # Local index benchmark stack
 
-Pinned development images:
-- OpenSearch 3.10.1
-- Apache Solr 10.1.0
-- Apache Tika 4.2.0 (minimal parser image)
+Pinned development images (tag plus immutable digest):
+- OpenSearch 3.10.1 — `sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464`
+- Apache Solr 10.1.0 — `sha256:3b75fc84c3222052b16b8b08dcacaefc581d50d7d9b930b3107ead1952ae4cef`
+- Apache Tika 4.2.0 (minimal parser image) — `sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c`
 
 These are current stable versions verified against the official release pages on 25 Nov 2026. Re-check supported versions and security advisories before each new benchmark cycle.
 
