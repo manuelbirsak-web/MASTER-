@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "939fe6ba9ba6aafe71121acd05234eacf2977971",
+  "last_verified_commit": "18ab41b2ea09abfb93a8490832b4774a90c2f800",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -233,7 +233,13 @@
     "Workflow #304 benchmark smoke: OpenSearch P50 6.87 ms and Solr P50 11.43 ms; each indexed 8 synthetic documents and passed 6/6 queries. Docker CPU/memory/disk snapshot retained in CI artifact 15109311253.",
     "Added per-source retention preview and explicit delete-by-query command using approved registry retention_days; invalid or missing retention policy for an approved source fails closed. Unit tests cover approved-only expiry, empty allowlist and invalid values.",
     "Added a NASA Earth Science FAQ source candidate after reviewing the official FAQ reuse terms and robots.txt. The record remains permission_status=pending because the operator contact and explicit approval are not supplied; a regression test confirms it is not added to the crawler allowlist. No crawl was performed.",
-    "GitHub Actions workflow #313 passed both jobs: 90 Python unit tests, Playwright desktop/mobile, shell syntax, Docker Compose/service readiness, live Tika PDF extraction, synthetic search/category/filter API tests and resource/disk snapshot upload."
+    "GitHub Actions workflow #313 passed both jobs: 90 Python unit tests, Playwright desktop/mobile, shell syntax, Docker Compose/service readiness, live Tika PDF extraction, synthetic search/category/filter API tests and resource/disk snapshot upload.",
+    "Workflow #348 passed end-to-end: 92 Python tests, Playwright desktop/mobile, runtime dual-stack egress guard, Docker Compose, OpenSearch/Solr/Tika/SearXNG, live PDF extraction, all first-party categories and filters, explicit SearXNG opt-in, live suppression/retention deletion and scale benchmark.",
+    "Dual-stack host egress guard passed on disposable CI Ubuntu: crawler UID could not connect to a loopback listener, public HTTPS worked, and IPv4 metadata plus IPv6 ULA deny rules were verified. Fail-closed deny-all bootstrap and readiness marker are implemented.",
+    "Live synthetic OpenSearch lifecycle smoke created suppression/retention fixtures, previewed matches, applied explicit delete-by-query and verified zero matches after deletion.",
+    "Expanded benchmark now reports p50/p95/p99, estimated QPS and average P@10/R@10/nDCG@10. Workflow #348 scale results: OpenSearch P50/P95/P99 22.19/81.86/81.86 ms, 33.46 q/s; Solr 12.25/39.71/39.71 ms, 66.37 q/s; both P@10 1.0, R@10 0.0996, nDCG@10 1.0.",
+    "Captured Docker resource snapshot in artifact 15109857776: OpenSearch 888.9 MiB, Solr 700.6 MiB, Tika 252.2 MiB, SearXNG 85.89 MiB, Valkey 3.664 MiB; measurements are a post-run snapshot, not sustained load.",
+    "Added durable benchmark report benchmark/results/2026-11-26-ci-348.md and release blocker register."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -312,7 +318,16 @@
     "Obtain independent legal/owner review of component licenses and external-provider terms.",
     "Complete backup/snapshot retention deletion and define an operational schedule/SLA.",
     "Run MASTER CRITIC and GUARDIAN in the executable governance runtime; not available/executed in this environment.",
-    "Authorize a deployment target and any public/paid resources; no deployment is authorized."
+    "Authorize a deployment target and any public/paid resources; no deployment is authorized.",
+    "Re-run full CI after latest benchmark report, requirement/ledger and release blocker documentation commits; workflow #348 exercised the source branch before those documentation/evidence updates.",
+    "Obtain an operator contact and explicit approval for a source; NASA Earth FAQ remains a pending candidate and no real crawler request has been made.",
+    "Install the egress guard on the actual target host, configure persistence and verify the readiness marker and deny rules there.",
+    "Execute a real approved-source crawl→media verification→ingestion→first-party search chain.",
+    "Obtain legal/owner review of SearXNG AGPL-3.0, provider data-use terms, media rights and SBOM/image provenance.",
+    "Approve retention periods, operational schedule, backup/snapshot purge and takedown SLA.",
+    "Complete representative real-source relevance/coverage benchmark and sustained concurrent-load/resource test before selecting OpenSearch or Solr.",
+    "Select/authorize deployment target and access model; no production or paid/public deployment authorized.",
+    "Execute independent MASTER CRITIC and GUARDIAN through the actual executable governance runtime; both remain NOT_RUN."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -332,22 +347,22 @@
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
   "ci_status": "PASS",
-  "runtime_status": "PARTIAL PASS — local synthetic stack and browser acceptance passed; scale benchmark in progress, real source crawl and production gates unresolved.",
+  "runtime_status": "PARTIAL PASS — synthetic local runtime and disposable-host egress guard pass; real source crawl, production host deployment, legal and MASTER release gates remain open.",
   "validation_evidence": {
-    "repository_files": "PASS — workflow #313 tested source base 939fe6ba9ba6aafe71121acd05234eacf2977971, including retention script and candidate source regression.",
+    "repository_files": "PASS — workflow #348 tested the current implementation at source base 18ab41b2ea09abfb93a8490832b4774a90c2f800; subsequent report/ledger/release-blocker documents are later commits.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
-    "python_compile": "PASS — workflow #313, Python 3.12.16.",
-    "repository_unit_tests": "PASS — workflow #313, 90 tests passed.",
-    "github_actions": "PASS — workflow #313 (run ID 45806190573), static-and-unit and docker-smoke succeeded.",
+    "python_compile": "PASS — workflow #348, Python 3.12.16.",
+    "repository_unit_tests": "PASS — workflow #348, 92 tests passed.",
+    "github_actions": "PASS — workflow #348 (run ID 45807758836), static-and-unit and docker-smoke succeeded.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
-    "runtime_integration": "PASS — synthetic local runtime categories/filters, first-party web/images, external opt-in and PDF extraction. No real-source crawl.",
-    "crawler_network_egress": "PARTIAL — DNS pinning tested and IPv4/IPv6 egress guard scripts shell-syntax checked; not applied to target host.",
+    "runtime_integration": "PASS — synthetic local runtime including six first-party categories, provider/date/language/domain filters, PDF parsing, suppression/retention deletion, SearXNG opt-in and 1,000-document dual-backend benchmark.",
+    "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — dedicated crawler UID blocked from loopback and metadata/private address ranges while public HTTPS remained available; actual target host remains unprovisioned.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "PASS — workflow #313 Playwright desktop 1440x1000 and iPhone 13; filters, privacy state and image preview consent/no-referrer.",
+    "browser_ui": "PASS — workflow #348 Playwright desktop 1440x1000 and iPhone 13, including filters and image consent/no-referrer.",
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
-    "benchmark_resources": "PASS — workflow #304 captured docker stats and docker system df snapshots in artifact 15109311253; synthetic smoke only.",
+    "benchmark_resources": "PASS — workflow #348 p50/p95/p99, QPS, P@10/R@10/nDCG@10 and Docker CPU/memory/disk artifact 15109857776.",
     "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
