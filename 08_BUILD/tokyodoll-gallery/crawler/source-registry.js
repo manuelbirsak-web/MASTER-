@@ -26,7 +26,7 @@ export function validateSourceRegistry(registry) {
 // public indexing/linking; all source-specific checks must be recorded.
 function validHttpsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase(); } catch { return false; } }
 function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
-function validReviewDate(value) { return typeof value === "string" && !Number.isNaN(Date.parse(value)); }
+function validReviewDate(value, maxAgeDays = 365) { const time = Date.parse(value); return typeof value === "string" && !Number.isNaN(time) && time <= Date.now() + 300000 && Date.now() - time <= maxAgeDays * 86400000; }
 
 export function sourceApproval(source) {
   if (!source) return { approved: false, reasons: ["Source is not registered."] };
@@ -38,7 +38,7 @@ export function sourceApproval(source) {
   else if (!validHttpsUrl(source.termsEvidenceUrl, source.host) || !validReviewDate(source.termsReviewedAt) || typeof source.termsReviewer !== "string" || source.termsReviewer.trim().length < 2) reasons.push("Source terms review lacks a dated, attributed HTTPS evidence record.");
   if (source.indexingPolicy !== "allowed") reasons.push("Public metadata/link indexing is not confirmed as allowed.");
   if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
-  else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
+  else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
   if (source.embedPolicy !== "allowed") reasons.push("External embedding/hotlinking is not confirmed as allowed.");
   else if (!validHttpsUrl(source.embedEvidenceUrl, source.host) || !validReviewDate(source.embedReviewedAt)) reasons.push("Embedding policy lacks a dated HTTPS evidence record.");
   if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
