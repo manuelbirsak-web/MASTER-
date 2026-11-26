@@ -107,7 +107,8 @@ def _http_json(url: str, method: str, payload: dict | None, timeout: float) -> d
 
 
 def search_searxng(base_url: str, query: str, limit: int, timeout: float, category: str = "general") -> list[dict]:
-    form = {"q": query, "format": "json", "categories": category, "_form": "1"}
+    provider_category = "social media" if category == "forums" else category
+    form = {"q": query, "format": "json", "categories": provider_category, "_form": "1"}
     data = _http_json(base_url + "/search", "POST", form, timeout)
     raw_results = data.get("results", [])
     if not isinstance(raw_results, list):
@@ -162,7 +163,12 @@ def search_opensearch(base_url: str, index: str, query: str, limit: int, timeout
             }}
         }
     else:
-        payload = {"size": limit, "query": {"multi_match": {"query": query, "fields": ["title^3", "body"]}}}
+        payload = {"size": limit, "query": {"bool": {"must": [{"multi_match": {"query": query, "fields": ["title^3", "body"]}}]}}}
+        if category == "files":
+            payload["query"]["bool"]["filter"] = [{"term": {"content_type": "application/pdf"}}]
+        elif category in {"videos", "news", "forums"}:
+            source_type = "forum" if category == "forums" else category[:-1] if category == "videos" else "news"
+            payload["query"]["bool"]["filter"] = [{"term": {"source_type": source_type}}]
     data = _http_json(url, "POST", payload, timeout)
     hits_obj = data.get("hits")
     if not isinstance(hits_obj, dict) or not isinstance(hits_obj.get("hits", []), list):
@@ -249,8 +255,8 @@ def federated_search(query: str, searxng_url: str, opensearch_url: str, index: s
     query = re.sub(r"\s+", " ", query).strip()
     if not query or len(query) > 500:
         raise ValueError("query must contain 1–500 characters")
-    if category not in {"general", "images"}:
-        raise ValueError("category must be general or images")
+    if category not in {"general", "images", "videos", "news", "files", "forums"}:
+        raise ValueError("unsupported search category")
     opensearch_url = validate_endpoint(opensearch_url, allow_remote)
     providers = [
         ("opensearch", lambda: search_opensearch(opensearch_url, index, query, limit, timeout, category))
@@ -290,7 +296,7 @@ def main() -> int:
     parser.add_argument("--allow-remote-endpoints", action="store_true")
     parser.add_argument("--include-external", action="store_true",
                         help="Explicitly send the query to external search providers through SearXNG.")
-    parser.add_argument("--category", choices=("general", "images"), default="general")
+    parser.add_argument("--category", choices=("general", "images", "videos", "news", "files", "forums"), default="general")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100 or args.timeout <= 0:
         parser.error("--limit must be 1–100 and --timeout must be positive")
