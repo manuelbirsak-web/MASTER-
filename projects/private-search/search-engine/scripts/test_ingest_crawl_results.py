@@ -49,6 +49,24 @@ class CrawlIngestionTests(unittest.TestCase):
         doc = build_document(record, self.sources)
         self.assertEqual(doc["canonical_url"], "https://example.org/page")
 
+    def test_rejects_source_url_with_userinfo(self):
+        for url in (
+            "https://user@example.org/page",
+            "https://user:secret@example.org/page",
+        ):
+            with self.subTest(url=url):
+                record = {"status": 200, "url": url, "content_type": "text/html"}
+                self.assertIsNone(build_document(record, self.sources))
+
+    def test_rejects_source_url_with_nonstandard_or_invalid_port(self):
+        for url in (
+            "https://example.org:8443/page",
+            "https://example.org:not-a-port/page",
+        ):
+            with self.subTest(url=url):
+                record = {"status": 200, "url": url, "content_type": "text/html"}
+                self.assertIsNone(build_document(record, self.sources))
+
     def test_skips_unapproved_host(self):
         record = {"status": 200, "url": "https://other.org/page", "content_type": "text/html"}
         self.assertIsNone(build_document(record, self.sources))
