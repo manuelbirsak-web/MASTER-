@@ -97,6 +97,8 @@ Third-party license/provider review inventory: `third-party-review.md` (inventor
 
 ## Source governance, suppression and takedown
 
+Reviewed candidate source: `source-review-nasa-earth.md`. It remains `pending`, is excluded from the allowlist, and has not been crawled; do not change it to approved until an operator contact and explicit source approval are recorded.
+
 `source-registry-template.csv` is the allowlist input; an entry is not approved unless a human reviewer explicitly records `permission_status=approved` and the required policy metadata. The application does not auto-approve sources.
 
 `suppression-registry.json` records exact URL, domain or source-ID exclusions with a reason and ticket/reference. Add a decision with:
