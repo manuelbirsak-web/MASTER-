@@ -75,7 +75,13 @@ def parse_payload(raw: bytes) -> tuple[str, bool, str]:
     category = payload.get("category", "general")
     if not isinstance(category, str) or category not in {"general", "images", "videos", "news", "files", "forums"}:
         raise ValueError("unsupported search category")
-    return query.strip(), include_external, category
+    filters = payload.get("filters", {})
+    if not isinstance(filters, dict):
+        raise ValueError("filters must be an object")
+    allowed_filters = {"provider", "time_range", "language", "domain"}
+    if set(filters) - allowed_filters:
+        raise ValueError("unsupported search filter")
+    return query.strip(), include_external, category, filters
 
 
 class SearchHandler(BaseHTTPRequestHandler):
@@ -134,7 +140,7 @@ class SearchHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > MAX_BODY:
                 raise ValueError("request body must be between 1 byte and 4 KiB")
-            query, include_external, category = parse_payload(self.rfile.read(length))
+            query, include_external, category, filters = parse_payload(self.rfile.read(length))
             result = federated_search(
                 query,
                 os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"),
@@ -144,6 +150,7 @@ class SearchHandler(BaseHTTPRequestHandler):
                 timeout=5.0,
                 include_external=include_external,
                 category=category,
+                filters=filters,
             )
             body = json.dumps(result, ensure_ascii=False).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
