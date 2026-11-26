@@ -58,14 +58,14 @@ assertRobotsAllowed(robotsUrl, await robotsResponse.text(), requestedPages, USER
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
 const publicPagesDir = path.join(publicDataDir, "pages");
-await fs.mkdir(baseDir, { recursive: true });
-await fs.mkdir(path.dirname(checkpointPath), { recursive: true });
-await fs.mkdir(publicPagesDir, { recursive: true });
-
 const catalogPath = path.join(baseDir, "catalog.json"); // local canonical state; public output is chunked
 const manifestPath = path.join(publicDataDir, "catalog.json");
 const checkpointPath = path.join(baseDir, "checkpoints", `${sourceId}.json`);
 const logPath = path.join(baseDir, "crawl-log.json");
+
+await fs.mkdir(baseDir, { recursive: true });
+await fs.mkdir(path.dirname(checkpointPath), { recursive: true });
+await fs.mkdir(publicPagesDir, { recursive: true });
 
 async function readJson(file, fallback) {
   try { return JSON.parse(await fs.readFile(file, "utf8")); }
