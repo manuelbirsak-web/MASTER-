@@ -96,6 +96,7 @@ A release candidate must demonstrate:
 - Redirects are revalidated against the source allowlist and rate-limited per destination host.
 - PDF fetches are clearly marked as unparsed until a sandboxed document parser is integrated.
 - Media previews are never labelled original/full-resolution unless the underlying asset was fetched or verified.
+- Remote image previews are never fetched automatically in the browser; an explicit user action is required, only HTTPS preview URLs are accepted, and the request sends no Referer.
 - Application-level SSRF checks reject loopback, link-local, private and cloud metadata addresses; network-level egress controls must additionally prevent DNS-rebinding and resolution-time bypasses.
 - Parser and crawler limits prevent unbounded response bodies, decompression bombs and runaway crawl traps.
 - Mobile and desktop search flows pass browser tests.
