@@ -24,9 +24,25 @@ function addText(parent, tag, value, className) {
   return node;
 }
 
-function safeHttpUrl(value, httpsOnly = false) {\n  if (typeof value !== "string" || !value || /[\\s\\u0000-\\u001f\\u007f\\\\]/.test(value)) return null;\n  try {\n    const parsed = new URL(value);\n    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;\n    if (httpsOnly && parsed.protocol !== "https:") return null;\n    if (parsed.username || parsed.password) return null;\n    // Accessing port forces the browser URL parser to reject malformed ports.\n    void parsed.port;\n    return parsed.href;\n  } catch (_) {\n    return null;\n  }\n}\nfunction renderProviders(providers) {
+function safeHttpUrl(value, httpsOnly = false) {
+  if (typeof value !== "string" || !value || /[\\s\\u0000-\\u001f\\u007f\\\\]/.test(value)) return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (httpsOnly && parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
+    // Accessing port forces the browser URL parser to reject malformed ports.
+    void parsed.port;
+    return parsed.href;
+  } catch (_) {
+    return null;
+  }
+}
+function renderProviders(providers) {
   providerStatus.replaceChildren();
-  if (!Array.isArray(providers)) return;\n  for (const provider of providers) {\n    if (!provider || typeof provider !== "object") continue;
+  if (!Array.isArray(providers)) return;
+  for (const provider of providers) {
+    if (!provider || typeof provider !== "object") continue;
     const failed = provider.status !== "ok";
     addText(providerStatus, "span",
       provider.provider + (failed ? " unavailable" : " · " + provider.result_count + " results"),
@@ -55,22 +71,29 @@ function renderResults(data) {
     addText(meta, "span", item.provider || "unknown source", "result-provider");
     card.append(meta);
 
+    const safeResultUrl = safeHttpUrl(item.url);
     const heading = document.createElement("h3");
-    const link = document.createElement("a");
-    link.href = item.url;
-    link.rel = "noopener noreferrer";
-    link.referrerPolicy = "no-referrer";
-    link.textContent = item.title || item.url;
-    heading.append(link);
+    if (safeResultUrl) {
+      const link = document.createElement("a");
+      link.href = safeResultUrl;
+      link.rel = "noopener noreferrer";
+      link.referrerPolicy = "no-referrer";
+      link.textContent = item.title || safeResultUrl;
+      heading.append(link);
+    } else {
+      heading.textContent = item.title || "Invalid result URL";
+    }
     card.append(heading);
 
-    const url = document.createElement("a");
-    url.className = "result-url";
-    url.href = item.url;
-    url.rel = "noopener noreferrer";
-    url.referrerPolicy = "no-referrer";
-    url.textContent = item.url;
-    card.append(url);
+    if (safeResultUrl) {
+      const url = document.createElement("a");
+      url.className = "result-url";
+      url.href = safeResultUrl;
+      url.rel = "noopener noreferrer";
+      url.referrerPolicy = "no-referrer";
+      url.textContent = safeResultUrl;
+      card.append(url);
+    }
 
     if (item.media) {
       const details = [
@@ -82,16 +105,7 @@ function renderResults(data) {
 
       // Remote media is never fetched automatically: loading a preview discloses
       // the visitor's IP to the image host, so require a deliberate click.
-      const previewUrl = item.url;
-      let safePreviewUrl = null;
-      try {
-        const parsedPreview = new URL(previewUrl);
-        if (parsedPreview.protocol === "https:" && !parsedPreview.username && !parsedPreview.password) {
-          safePreviewUrl = parsedPreview.href;
-        }
-      } catch (_) {
-        safePreviewUrl = null;
-      }
+      const safePreviewUrl = safeHttpUrl(item.url, true);
       if (safePreviewUrl) {
         const previewButton = document.createElement("button");
         previewButton.type = "button";
@@ -116,13 +130,14 @@ function renderResults(data) {
         }, { once: true });
         card.append(previewButton);
       }
-      if (item.source_page) {
+      const safeSourcePage = safeHttpUrl(item.source_page);
+      if (safeSourcePage) {
         const source = document.createElement("a");
         source.className = "result-url";
-        source.href = item.source_page;
+        source.href = safeSourcePage;
         source.rel = "noopener noreferrer";
         source.referrerPolicy = "no-referrer";
-        source.textContent = "Source page: " + item.source_page;
+        source.textContent = "Source page: " + safeSourcePage;
         card.append(source);
       }
     }
