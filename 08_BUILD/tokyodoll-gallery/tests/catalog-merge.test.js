@@ -78,6 +78,7 @@ test("same image URL across sources is deduplicated without overwriting conflict
   assert.equal(result.report.duplicates, 1);
   assert.equal(result.report.conflicts.length, 1);
   assert.equal(result.catalog.items[0].sourceProvenance.length, 2);
+  assert.equal(result.catalog.items[0].sourceProvenance[1].ageProvenance.status, "verified");
 });
 
 test("source identity mismatch is blocked", () => {
