@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import ReviewQueue from "./ReviewQueue.jsx";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -173,6 +174,7 @@ function App() {
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
+    <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} links zonder herkende model-/setnaam worden niet als setkaart getoond.</span></div>}
     <div className="result-bar"><span>{catalog.totalGroups.toLocaleString("nl-NL")} sets</span><span>{catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
     {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
