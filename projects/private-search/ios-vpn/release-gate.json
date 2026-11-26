@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.5",
+  "revision": "v4.10.6",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -99,7 +99,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T01:58:14+01:00",
+  "last_mailbox_check": "2026-11-26T03:05:28+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -120,12 +120,12 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
-    "checked_at": "2026-11-26T01:58:14+01:00",
-    "prior_audit": "2026-11-26T01:39:09+01:00",
+    "checked_at": "2026-11-26T03:05:28+01:00",
+    "prior_audit": "2026-11-26T01:58:14+01:00",
     "latest_message_received": "2026-11-26T00:50:09Z",
     "recent_messages_reviewed": 50,
-    "recent_message_window_start": "2026-11-25T20:28:02Z",
-    "targeted_searches": 24,
+    "newest_message_predates_prior_audit": true,
+    "targeted_searches": 27,
     "date_filter_received_2026_11_26_results": 0,
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
@@ -134,6 +134,7 @@
       "last_known_reference": "LNGV40-EYGM9W",
       "last_known_received": "2026-11-25T17:11:05Z",
       "sender": "hide.me Support <support@hide.zendesk.com>",
+      "full_message_refetched": true,
       "confirmed": "Receipt and support review only",
       "technical_confirmation": false,
       "matching_acknowledgement_is_previously_processed": true,
@@ -145,22 +146,26 @@
     "simplemdm": {
       "status": "NO_NEW_OUTLOOK_REPLY",
       "ticket": "760357",
-      "relevant_search_terms": [
+      "sender_searches": [
+        "support@simplemdm.com",
+        "support@pdq.com"
+      ],
+      "relevant_terms_searched": [
         "SimpleMDM",
         "760357",
         "Vi Zzyzx",
         "PDQ",
-        "ticket-update wording",
-        "iOS 27 Device Enrollment",
+        "ticket subject",
+        "technical confirmation required",
+        "iOS 27",
+        "Device Enrollment",
         "Always-On DDM IKEv2",
         "native IKEv2",
         "EAP-MSCHAPv2",
         "credential asset",
-        "unsupervised devices"
-      ],
-      "sender_searches": [
-        "support@simplemdm.com",
-        "support@pdq.com"
+        "unsupervised devices",
+        "personal devices",
+        "organizationally owned devices"
       ],
       "prior_screenshot_evidence": "Vi Zzyzx personal-device/unsupervised warning remains existing owner-provided screenshot evidence; not a new Outlook response"
     },
