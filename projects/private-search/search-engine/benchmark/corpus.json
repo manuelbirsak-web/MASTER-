@@ -7,7 +7,10 @@
       "body": "A self-hosted metasearch service aggregates multiple search engines while avoiding user profiling.",
       "url": "https://fixture.invalid/privacy-metasearch",
       "source_id": "fixture-web",
-      "content_type": "text/html"
+      "content_type": "text/html",
+      "source_type": "web",
+      "language": "nl",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc02",
@@ -15,7 +18,10 @@
       "body": "Privacy by design, query minimization, no behavioral profiles and federated search.",
       "url": "https://fixture.invalid/private-search",
       "source_id": "fixture-docs",
-      "content_type": "text/html"
+      "content_type": "text/html",
+      "source_type": "news",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc03",
@@ -23,7 +29,10 @@
       "body": "Apache Nutch is an extensible web crawler with parsing and indexing plugins.",
       "url": "https://fixture.invalid/nutch",
       "source_id": "fixture-docs",
-      "content_type": "text/html"
+      "content_type": "text/html",
+      "source_type": "web",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc04",
@@ -51,7 +60,10 @@
           "largest_verified_candidate_on_page": true,
           "original_asset_status": "NOT_ASSERTED"
         }
-      ]
+      ],
+      "source_type": "images",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc05",
@@ -59,7 +71,10 @@
       "body": "Forum crawlers need source policy review, robots checks, per-host rate limits and crawl budgets.",
       "url": "https://fixture.invalid/forum-policy",
       "source_id": "fixture-forum",
-      "content_type": "text/html"
+      "content_type": "text/html",
+      "source_type": "forum",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc06",
@@ -67,7 +82,10 @@
       "body": "Compare OpenSearch and Apache Solr with identical mappings, corpus, queries and resource limits.",
       "url": "https://fixture.invalid/index-benchmark",
       "source_id": "fixture-docs",
-      "content_type": "text/html"
+      "content_type": "application/pdf",
+      "source_type": "document",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc07",
@@ -75,7 +93,10 @@
       "body": "Video search results should preserve canonical source URL, title, duration, creator and thumbnail provenance.",
       "url": "https://fixture.invalid/video-metadata",
       "source_id": "fixture-media",
-      "content_type": "video/metadata"
+      "content_type": "video/metadata",
+      "source_type": "video",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     },
     {
       "id": "doc08",
@@ -83,7 +104,10 @@
       "body": "A recipe for vegetable soup with carrots and potatoes.",
       "url": "https://fixture.invalid/soup",
       "source_id": "fixture-other",
-      "content_type": "text/html"
+      "content_type": "text/html",
+      "source_type": "web",
+      "language": "en",
+      "fetched_at": "2026-11-26T10:00:00Z"
     }
   ]
 }
