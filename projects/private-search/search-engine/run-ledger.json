@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "b4f5bff7508cac0ced0973876f60886e4507985a",
+  "last_verified_commit": "2ba7eeaddbbb45d1d1039b169c40baccb90f5da8",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -191,7 +191,11 @@
     "Added crawler regression coverage for whitespace and backslash URL rejection; tests have not yet been executed.",
     "Corrected a malformed newline-escaping defect introduced during the browser URL-hardening edit; re-fetched the final app.js and confirmed it contains normal source line breaks and no literal backslash-n sequences.",
     "Executed GitHub Actions workflow run #182 on Python 3.12.16 using the PRIVATE SEARCH branch as PR base; all 59 repository unit tests passed, Python py_compile passed for all configured scripts, and all three JSON fixture validations passed.",
-    "Corrected the invalid-UTF-8 regression fixture: the previous test encoded a literal backslash escape inside JSON rather than an actual invalid UTF-8 byte; the corrected test now exercises the intended decoder failure and passes in CI."
+    "Corrected the invalid-UTF-8 regression fixture: the previous test encoded a literal backslash escape inside JSON rather than an actual invalid UTF-8 byte; the corrected test now exercises the intended decoder failure and passes in CI.",
+    "Implemented DNS-pinned HTTPS transport shared by the crawler and media probe: each connection resolves the hostname immediately before connect, rejects any non-global DNS answer (including mixed public/private answers), connects to the resolved socket address without a second DNS lookup, and preserves TLS SNI/certificate hostname verification. Environment proxies are disabled for crawler requests.",
+    "Added regression tests proving that private and mixed public/private DNS answers are blocked before a socket connection is attempted.",
+    "GitHub Actions workflow run #192 succeeded on Python 3.12.16 after the DNS-pinned transport change: all configured scripts compiled, JSON fixtures validated, and all 61 unit tests passed.",
+    "Documented the remaining production requirement for separately provisioned network-level egress filtering; DNS pinning alone is not represented as satisfying the network firewall requirement."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -219,7 +223,13 @@
     "Execute Docker Compose configuration validation and start the local benchmark stack; verify OpenSearch, Solr and Tika readiness and API integration.",
     "Complete the local SearXNG/OpenSearch first-party and external opt-in end-to-end search acceptance tests.",
     "Implement and validate a network-level DNS-pinned outbound transport or enforceable egress isolation before enabling crawler network access.",
-    "Perform browser-level desktop/mobile acceptance tests for the corrected URL validation and explicit image-preview interaction."
+    "Perform browser-level desktop/mobile acceptance tests for the corrected URL validation and explicit image-preview interaction.",
+    "Add a positive transport regression test proving a public DNS answer is connected to by IP while TLS server_hostname remains the original hostname.",
+    "Add malformed and negative Content-Length regression tests for the crawler response parser.",
+    "Validate Docker Compose configurations and start the OpenSearch, Solr, Tika and SearXNG services; capture readiness and integration evidence.",
+    "Run end-to-end API tests against live SearXNG and OpenSearch, including local-only default and explicit external-provider opt-in.",
+    "Provision and verify network-level egress filtering for the crawler before any production crawl.",
+    "Complete browser-level desktop/mobile acceptance testing."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -239,17 +249,17 @@
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
   "ci_status": "PASS",
-  "runtime_status": "PARTIAL — CI compile/unit tests passed; Docker services and full application runtime not yet started.",
+  "runtime_status": "PARTIAL — Python CI passed; Docker services and full application runtime not yet started.",
   "validation_evidence": {
-    "repository_files": "PASS — current target branch source and tests statically re-fetched; Python 3.12 CI exercised the branch base at b4f5bff7508cac0ced0973876f60886e4507985a.",
+    "repository_files": "PASS — DNS-pinned crawler transport, its regression tests and corrected browser URL validation statically re-fetched from the target branch. GitHub Actions #192 exercised the source branch base at 2ba7eeaddbbb45d1d1039b169c40baccb90f5da8.",
     "json_files": "PASS — requirements.json, benchmark/queries.json and benchmark/corpus.json parsed successfully in GitHub Actions run #182.",
-    "source_review": "PARTIAL — browser URL and crawler URL/response/canonical hardening statically reviewed; runtime service and browser behavior still unverified.",
-    "python_compile": "PASS — GitHub Actions run #182, CPython 3.12.16, all configured Python scripts compiled.",
-    "repository_unit_tests": "PASS — GitHub Actions run #182, 59 tests passed in 0.020 seconds.",
-    "github_actions": "PASS — workflow run #182 (ID 45798007034), job static-and-unit succeeded; commit merge included target branch base b4f5bff7508cac0ced0973876f60886e4507985a.",
+    "source_review": "PARTIAL — DNS-pinned transport source and private/mixed-address rejection tests reviewed; production network egress policy and positive TLS/IP binding test remain open.",
+    "python_compile": "PASS — GitHub Actions run #192, CPython 3.12.16, all configured Python scripts compiled.",
+    "repository_unit_tests": "PASS — GitHub Actions run #192, 61 tests passed in 0.040 seconds.",
+    "github_actions": "PASS — workflow run #192 (ID 45798504994), job static-and-unit succeeded; compile, JSON fixture validation and 61 unit tests passed.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
-    "crawler_network_egress": "NOT_PROVISIONED",
+    "crawler_network_egress": "PARTIAL — DNS-pinned HTTPS transport implemented and tested against private/mixed DNS answers; separate network-level egress filtering is not provisioned.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
     "browser_ui": "NOT_STARTED — static source review only; no browser runtime exercised."
