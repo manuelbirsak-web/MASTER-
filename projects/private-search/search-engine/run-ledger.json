@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "7ae45f00d6669e3954821f78c27bbd9136b5eead",
+  "last_verified_commit": "56018acf04accbfb4cc6df140082714934408f89",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -173,7 +173,10 @@
     "Expanded the Content Security Policy to permit HTTPS images only for the explicit preview interaction.",
     "Added critical requirement SE-027 for explicit-consent remote image loading and no-referrer behavior.",
     "Removed a duplicate media_probe.py compile target from the GitHub Actions workflow.",
-    "Rechecked repository source files and parsed the updated 27-requirement JSON register; no executable browser or Python runtime was available."
+    "Rechecked repository source files and parsed the updated 27-requirement JSON register; no executable browser or Python runtime was available.",
+    "Aligned ingestion-time source registry validation with crawler policy by rejecting terms URLs containing credentials, query strings or fragments.",
+    "Restricted canonical URL selection to HTTPS hosts present in the approved source registry and rejected canonical URLs containing userinfo.",
+    "Added regression tests for malformed terms metadata and canonical-host poisoning; corrected CSV fixture newline encoding after static review."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -187,7 +190,8 @@
     "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before release.",
     "Run GitHub Actions and confirm Python compile/unit-test results; the connected GitHub interface returned no workflow runs or commit statuses for the latest commit.",
     "Add automated browser tests proving remote previews do not load before click, reject non-HTTPS URLs and send no Referer.",
-    "Complete runtime end-to-end chain with at least one independently reviewed and approved source."
+    "Complete runtime end-to-end chain with at least one independently reviewed and approved source.",
+    "Execute the new ingestion registry/canonicalization regression tests in Python 3.12 before treating the changes as validated."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -209,12 +213,12 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — current search API, federator, crawler, media probe, ingestion, UI and CI workflow statically fetched and reviewed; image-preview consent gap corrected in repository.",
-    "json_files": "PASS — updated requirements.json (27 requirements) and run-ledger.json parsed from fetched repository contents; benchmark JSON fixtures unchanged from previously parsed baseline.",
-    "source_review": "PARTIAL — static source review only; no repository runtime execution.",
+    "repository_files": "PASS — latest ingestion policy changes, regression-test source, image-preview UI, API CSP and CI workflow fetched and statically reviewed.",
+    "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully; benchmark JSON fixtures unchanged.",
+    "source_review": "PARTIAL — static review; test source reviewed but not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — connected GitHub interface returned no workflow runs or commit statuses for latest commit 7ae45f00d6669e3954821f78c27bbd9136b5eead.",
+    "github_actions": "NOT_VERIFIED — no workflow runs or commit status checks were returned by the connected GitHub interface.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
