@@ -37,6 +37,14 @@ class FederatedSearchTests(unittest.TestCase):
         self.assertEqual(results[0]["source_page"], "https://example.org/page")
         self.assertEqual(results[0]["media"]["original_asset_status"], "NOT_ASSERTED")
 
+    def test_duplicate_merge_preserves_all_provider_provenance(self):
+        external = [{"url": "https://example.org/page?gclid=1", "source": "external_provider", "provider": "searxng"}]
+        local = [{"url": "https://example.org/page", "canonical_url": "https://example.org/page", "source": "first_party_index", "provider": "approved-source"}]
+        merged = merge_results([external, local], 10)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(len(merged[0]["provenance_sources"]), 2)
+        self.assertEqual({item["provider"] for item in merged[0]["provenance_sources"]}, {"searxng", "approved-source"})
+        self.assertGreater(merged[0]["fusion_score"], 0)
     def test_merge_keeps_distinct_paths(self):
         items = [
             {"url": "https://example.org/a"},
