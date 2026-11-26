@@ -56,7 +56,7 @@ npm run crawl -- \
   --dry-run
 ```
 
-The source must already be registered and pass every fail-closed registry gate. The crawler rejects additional-source runs unless both output paths are inside `staging/<source-id>/`; it refuses production output paths. Every newly parsed item records its `sourceId`. Staging output is not automatically merged into the production manifest. Cross-source URL deduplication and item-level adult-provenance review must be completed before a controlled catalog merge.
+Every source, including the historical ViperGirls thread, must be registered and pass every fail-closed registry gate; there is no legacy bypass. An approved registry entry must include `termsEvidenceUrl`, `termsReviewedAt`, `termsReviewer`, `robotsEvidenceUrl`, `robotsCheckedAt` (no older than seven days), `embedEvidenceUrl` and `embedReviewedAt`. The crawler also fetches the live HTTPS `robots.txt` and checks every requested page before it starts. Both output paths must remain inside `staging/<source-id>/`; production output is refused. Every parsed item records its `sourceId`. Staging output is not automatically merged into the production manifest. Cross-source URL deduplication and item-level adult-provenance review must be completed before a controlled catalog merge.
 
 Page chunks use five-digit page numbers and support page numbers through 10,000. The existing production manifest and its 81,826 records are not changed by staging runs.
 
