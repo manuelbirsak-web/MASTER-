@@ -118,7 +118,9 @@ async function readCatalog(file) {
   if (!Array.isArray(data.pageFiles)) throw new Error("Catalog input must be a catalog or chunk manifest: " + file);
   const items = [];
   for (const relative of data.pageFiles) {
-    const resolved = path.resolve(path.dirname(file), relative);
+    const root = path.resolve(path.dirname(file));
+    const resolved = path.resolve(root, relative);
+    if (!resolved.startsWith(root + path.sep)) throw new Error("Catalog manifest contains an unsafe chunk path.");
     const page = await readJson(resolved);
     if (!Array.isArray(page.items)) throw new Error("Invalid catalog chunk: " + resolved);
     items.push(...page.items);
