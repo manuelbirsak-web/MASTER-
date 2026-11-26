@@ -22,7 +22,7 @@ export function validateMaterialEvidence(evidence, expectedSubject = "") {
     evidence.status === "verified" &&
     evidence.subjectAge === "18+" &&
     ["official-profile", "verified-document", "reliable-editorial-source"].includes(evidence.evidenceType) &&
-    typeof evidence.evidenceUrl === "string" && /^https:\/\//i.test(evidence.evidenceUrl) &&
+    typeof evidence.evidenceUrl === "string" && (() => { try { return new URL(evidence.evidenceUrl).protocol === "https:"; } catch { return false; } })() &&
     typeof evidence.reviewedAt === "string" && !Number.isNaN(Date.parse(evidence.reviewedAt)) &&
     typeof evidence.reviewer === "string" && evidence.reviewer.trim().length >= 2 &&
     typeof evidence.rationale === "string" && evidence.rationale.trim().length >= 20
@@ -50,7 +50,6 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
   const report = { accepted: 0, duplicates: 0, blocked: [], conflicts: [] };
   for (const batch of stagedCatalogs) {
     const sourceId = batch.sourceId;
-    const source = registry.sources.find(entry => entry.id === sourceId);
     getApprovedSource(registry, sourceId);
     if (!batch.catalog || !Array.isArray(batch.catalog.items)) throw new Error("Staging catalog is invalid for " + sourceId);
 
@@ -68,6 +67,9 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
         ageProvenance: {
           status: evidence.status,
           subjectAge: evidence.subjectAge,
+          subjectName: evidence.subjectName,
+          identityMatch: evidence.identityMatch,
+          evidenceScope: evidence.evidenceScope,
           evidenceType: evidence.evidenceType,
           evidenceUrl: evidence.evidenceUrl,
           reviewedAt: evidence.reviewedAt,
@@ -151,6 +153,7 @@ async function main() {
   const stagingRoot = path.resolve(args["staging-root"]);
   if (!output.startsWith(stagingRoot + path.sep)) throw new Error("Merge output must remain inside the staging root; production output is prohibited.");
   const sourceIds = args["source-ids"].split(",").map(x => x.trim()).filter(Boolean);
+  if (sourceIds.length === 0 || new Set(sourceIds).size !== sourceIds.length) throw new Error("Provide one or more unique source IDs.");
   const [baseCatalog, registry, materialReviews] = await Promise.all([
     readCatalog(path.resolve(args["base-catalog"])),
     readSourceRegistry(),
@@ -169,7 +172,7 @@ async function main() {
   const temp = output + "." + process.pid + ".tmp";
   await fs.writeFile(temp, JSON.stringify(result.catalog, null, 2) + "\n", "utf8");
   await fs.rename(temp, output);
-  const reportPath = output.replace(/\.json$/i, ".report.json");
+  const reportPath = output.toLowerCase().endsWith(".json") ? output.replace(/\.json$/i, ".report.json") : output + ".report.json";
   await fs.writeFile(reportPath, JSON.stringify(result.report, null, 2) + "\n", "utf8");
   console.log(JSON.stringify({ output, reportPath, ...result.report, totalItems: result.catalog.items.length }, null, 2));
 }
