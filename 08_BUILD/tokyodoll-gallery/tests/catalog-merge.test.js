@@ -36,6 +36,7 @@ const evidence = {
 const item = (overrides = {}) => ({
   id: "staged-1", sourceId: "verified-source-one",
   originalUrl: "https://images.example/photo-1.jpg",
+  thumbnailUrl: "https://images.example/thumb-1.jpg",
   originalKind: "direct-image", model: "Model A", set: "SET-01",
   sourcePost: "https://verified.example/thread/post-1",
   sourcePageUrl: "https://verified.example/thread/",
