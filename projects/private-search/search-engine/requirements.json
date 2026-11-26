@@ -1,29 +1,38 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.1.0",
-  "status": "DISCOVERY_SPECIFICATION_BASELINE",
+  "revision": "0.2.0",
+  "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATION",
   "release_status": "NOT_RELEASED",
   "requirements": [
     {
       "id": "SE-001",
       "requirement": "Provide federated general web search across configured external providers and the first-party index.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "PARTIAL_INTEGRATION_TESTED_SYNTHETIC_ONLY",
+      "evidence": [
+        "Live API integration verified first-party OpenSearch results and successful SearXNG JSON response after explicit opt-in in GitHub Actions run #208.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-002",
       "requirement": "Keep external-provider results distinguishable from first-party indexed results.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "INTEGRATION_TESTED_SYNTHETIC_ONLY",
+      "evidence": [
+        "Live runtime smoke verified first-party result source and successful SearXNG provider path; provider identity remains explicit.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-003",
       "requirement": "Preserve source/provider identity and original/canonical URL provenance.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "PARTIAL_TESTED",
+      "evidence": [
+        "Federated-search and ingestion unit tests verify source identity, canonical URLs and provenance; live crawl provenance remains untested.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-004",
@@ -36,8 +45,11 @@
       "id": "SE-005",
       "requirement": "Separate preview/thumbnail URLs from original media URLs; label original/full-resolution only after verification.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "PARTIAL_TESTED",
+      "evidence": [
+        "Media candidate provenance and original-asset non-assertion are covered by unit tests; browser media workflow is not runtime-tested.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-006",
@@ -50,36 +62,51 @@
       "id": "SE-007",
       "requirement": "Apply source-policy, robots/terms review, per-host rate limits and crawl budgets.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "POLICY_GUARDS_UNIT_TESTED",
+      "evidence": [
+        "Crawler allowlist, robots policy helpers, rate-limit and response-size policy are implemented; real approved-source crawl not executed.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-008",
       "requirement": "Protect crawler and parser against SSRF, malicious files, crawl traps and resource exhaustion.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "PARTIAL_SECURITY_TESTED",
+      "evidence": [
+        "DNS-pinned transport blocks private and mixed public/private DNS answers and preserves TLS hostname; network egress firewall and malicious-file end-to-end testing remain open.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-009",
       "requirement": "Disable user profiling and default query-history retention; redact sensitive data from logs.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "PARTIAL_INTEGRATION_TESTED",
+      "evidence": [
+        "Live API smoke confirms query_retention=disabled; browser/network telemetry and log-retention audit remain open.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-010",
       "requirement": "Degrade gracefully when an external provider is unavailable.",
       "priority": "critical",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "UNIT_TESTED",
+      "evidence": [
+        "Provider failure and partial-result behavior covered by unit tests.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-011",
       "requirement": "Provide reproducible benchmark evidence for relevance, coverage, latency, reliability and resource use.",
       "priority": "high",
-      "status": "NOT_TESTED",
-      "evidence": []
+      "status": "SMOKE_BENCHMARKED_SYNTHETIC_ONLY",
+      "evidence": [
+        "OpenSearch and Solr each indexed 8 synthetic documents and passed all 6 smoke queries in CI run #208; not a production relevance/scale benchmark.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+      ]
     },
     {
       "id": "SE-012",
@@ -126,87 +153,105 @@
       "id": "SE-017",
       "requirement": "Federate external SearXNG results and first-party index results with explicit provenance, URL deduplication and graceful partial failure.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "PARTIAL_INTEGRATION_TESTED_SYNTHETIC_ONLY",
       "evidence": [
-        "projects/private-search/search-engine/scripts/federated_search.py"
+        "projects/private-search/search-engine/scripts/federated_search.py",
+        "Live local API, first-party OpenSearch and SearXNG opt-in paths exercised in CI run #208.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-018",
       "requirement": "Crawler must require a reviewed, approved source registry entry and enforce explicit seed URLs, robots policy, host delay, size limits and MIME allowlist.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "POLICY_GUARDS_UNIT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
-        "projects/private-search/search-engine/source-registry-template.csv"
+        "projects/private-search/search-engine/source-registry-template.csv",
+        "Approved-source registry and crawler policy guards pass unit tests; no real source has been approved or crawled.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-019",
       "requirement": "Crawler SSRF protections must be reinforced by network-level egress controls that prevent private, loopback, link-local and metadata-service access, including DNS-rebinding scenarios.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "PARTIAL_DNS_PINNING_IMPLEMENTED_EGRESS_FIREWALL_PENDING",
       "evidence": [
-        "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested."
+        "Application DNS validation is implemented; network-level egress enforcement is not yet provisioned or tested.",
+        "DNS-pinned HTTPS transport prevents DNS rebinding at connection time; separately provisioned network-level egress filtering is still mandatory and not provisioned.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-020",
       "requirement": "Parse supported public documents through a local, bounded, isolated parser; never allow the parser to fetch arbitrary remote URLs.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "SERVICE_READINESS_ONLY",
       "evidence": [
         "projects/private-search/search-engine/scripts/tika_client.py",
-        "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml"
+        "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
+        "Tika container started and /version readiness checked; no PDF parsing integration test has been run.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-021",
       "requirement": "Crawler must identify itself with a configurable operator contact and require source registry entries to include terms, robots review and opt-out contact metadata.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "POLICY_GUARDS_UNIT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
-        "projects/private-search/search-engine/source-registry-template.csv"
+        "projects/private-search/search-engine/source-registry-template.csv",
+        "Crawler contact and source metadata requirements are implemented; real source review remains pending.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-022",
       "requirement": "External provider query forwarding is disabled by default and requires an explicit user opt-in with clear disclosure that external providers receive the query.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "INTEGRATION_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/federated_search.py",
-        "projects/private-search/search-engine/scripts/test_federated_search.py"
+        "projects/private-search/search-engine/scripts/test_federated_search.py",
+        "Live API smoke verified external forwarding disabled by default and successful SearXNG provider response only after explicit opt-in in CI run #208.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-023",
       "requirement": "Provide a responsive first-party browser UI served locally over loopback, with no third-party scripts, no request logging, no query history and explicit external-search opt-in.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "PARTIAL_INTEGRATION_TESTED",
       "evidence": [
         "projects/private-search/search-engine/web/",
-        "projects/private-search/search-engine/scripts/search_api.py"
+        "projects/private-search/search-engine/scripts/search_api.py",
+        "Loopback HTTP API was exercised against live OpenSearch; actual desktop/mobile browser acceptance remains untested.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-024",
       "requirement": "Crawler output ingestion must revalidate source approval and preserve original URL, canonical URL, source ID, fetch timestamp, content hash and extraction provenance in the first-party index.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "UNIT_TESTED",
       "evidence": [
-        "projects/private-search/search-engine/scripts/ingest_crawl_results.py"
+        "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
+        "Ingestion provenance and registry checks are covered by unit tests; no real crawl-to-index runtime chain was run.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-025",
       "requirement": "Image URLs discovered in HTML must remain explicitly unverified preview/candidate records until an approved, bounded media fetch confirms MIME type, dimensions and original-asset status.",
       "priority": "critical",
-      "status": "NOT_TESTED",
+      "status": "UNIT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
-        "projects/private-search/search-engine/scripts/ingest_crawl_results.py"
+        "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
+        "Media candidate extraction, MIME verification metadata and original-asset non-assertion are covered by unit tests; no real source crawl.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
@@ -217,18 +262,22 @@
       "evidence": [
         "projects/private-search/search-engine/scripts/media_probe.py",
         "projects/private-search/search-engine/scripts/federated_search.py",
-        "projects/private-search/search-engine/web/app.js"
+        "projects/private-search/search-engine/web/app.js",
+        "First-party image query path has not yet been exercised against a live indexed media corpus.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     },
     {
       "id": "SE-027",
       "requirement": "Remote image previews must not load automatically; loading requires an explicit user action, uses HTTPS only and sends no referrer.",
       "priority": "critical",
-      "status": "IMPLEMENTED_STATIC_REVIEW_NOT_RUNTIME_TESTED",
+      "status": "IMPLEMENTED_STATIC_REVIEW_ONLY_RUNTIME_NOT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/web/app.js",
         "projects/private-search/search-engine/web/styles.css",
-        "projects/private-search/search-engine/scripts/search_api.py"
+        "projects/private-search/search-engine/scripts/search_api.py",
+        "Click-to-load and HTTPS/no-referrer controls are present in source; browser-level network-consent acceptance remains open.",
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
       ]
     }
   ]
