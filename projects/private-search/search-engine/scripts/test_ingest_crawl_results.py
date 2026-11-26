@@ -1,6 +1,8 @@
 import unittest
+from pathlib import Path
+import tempfile
 
-from ingest_crawl_results import build_document, merge_media_results
+from ingest_crawl_results import approved_source_ids, build_document, merge_media_results
 
 
 class CrawlIngestionTests(unittest.TestCase):
@@ -24,6 +26,28 @@ class CrawlIngestionTests(unittest.TestCase):
         self.assertEqual(doc["source_id"], "approved-example")
         self.assertEqual(doc["canonical_url"], "https://example.org/canonical")
         self.assertEqual(doc["media_candidates"][0]["verification_status"], "UNVERIFIED")
+
+    def test_registry_rejects_terms_credentials_and_query(self):
+        csv_data = (
+            "source_id,domain,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\\n"
+            "bad,example.org,https://user:pass@example.org/terms?x=1,https://example.org/robots.txt,approved,2026-11-26,mailto:ops@example.org\\n"
+            "good,good.org,https://good.org/terms,https://good.org/robots.txt,approved,2026-11-26,mailto:ops@good.org\\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            registry = Path(folder) / "registry.csv"
+            registry.write_text(csv_data, encoding="utf-8")
+            self.assertEqual(approved_source_ids(str(registry)), {"good.org": "good"})
+
+    def test_canonical_url_must_remain_on_approved_host(self):
+        record = {
+            "status": 200,
+            "url": "https://example.org/page",
+            "canonical_url": "https://attacker.example/canonical",
+            "content_type": "text/html",
+            "text": "body"
+        }
+        doc = build_document(record, self.sources)
+        self.assertEqual(doc["canonical_url"], "https://example.org/page")
 
     def test_skips_unapproved_host(self):
         record = {"status": 200, "url": "https://other.org/page", "content_type": "text/html"}
