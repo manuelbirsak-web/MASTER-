@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "kind": "synthetic_relevance_judgments",
   "queries": [
     {
@@ -105,7 +105,8 @@
         "scale-01-097",
         "scale-01-098",
         "scale-01-099",
-        "scale-01-100"
+        "scale-01-100",
+        "doc01"
       ]
     },
     {
@@ -211,7 +212,8 @@
         "scale-02-097",
         "scale-02-098",
         "scale-02-099",
-        "scale-02-100"
+        "scale-02-100",
+        "doc05"
       ]
     },
     {
@@ -423,7 +425,8 @@
         "scale-04-097",
         "scale-04-098",
         "scale-04-099",
-        "scale-04-100"
+        "scale-04-100",
+        "doc07"
       ]
     },
     {
@@ -635,7 +638,8 @@
         "scale-06-097",
         "scale-06-098",
         "scale-06-099",
-        "scale-06-100"
+        "scale-06-100",
+        "doc06"
       ]
     },
     {
