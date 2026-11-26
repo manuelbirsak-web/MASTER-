@@ -51,3 +51,10 @@ The crawler processes one page at a time, scopes extraction to forum post bodies
 Defaults: 1.8-second delay between pages, 25-second timeout and up to two retries for transient network/5xx errors. HTTP 401/403/429, CAPTCHA, anti-bot challenges, unexpected page layouts and pages with no extracted post images stop the crawl. It does not attempt to bypass login, access restrictions, rate limits or challenges.
 
 Use `--force` only when intentionally resetting an output directory whose existing catalog/checkpoint belongs to another thread. The crawler never downloads image bytes.
+
+
+## Review queue
+Records without a reliable model/set classification, records marked `needs-review`, and records with conflicting metadata are excluded from the main gallery and listed under **Ter beoordeling**. The queue is metadata-only: it shows the reason and source provenance, without rendering thumbnails or direct image URLs. Nothing is automatically promoted from this queue.
+
+## Adding another source
+Additional threads and alternative forums must first pass the source registry's fail-closed approval checks. Public accessibility or an adult-content label alone is not permission to index or embed content. Verify source-specific terms, indexing/linking permission and adult-content provenance before enabling a source. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls.
