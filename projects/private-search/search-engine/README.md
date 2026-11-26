@@ -14,7 +14,7 @@ Build a self-hostable, privacy-first search platform that combines:
 4. specialized discovery for web pages, forums, images, video and documents;
 5. source provenance, canonical URLs, deduplication and quality/ranking controls.
 
-The goal is not to reimplement every mature component. Reuse proven open-source components where they satisfy requirements; build the missing integration, indexing, media-resolution, ranking and user-experience layers.
+The goal is not to reimplement every mature component. Reuse proven open-source components where they satisfy requirements; build the missing integration, indexing, media-resolution, ranking and user-experience layers. The 1,000-document synthetic comparison benchmark is implemented; a production backend has not been selected.
 
 ## Initial architecture hypothesis
 
@@ -56,8 +56,8 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - `architecture-decision-record.md` — component choices and decision gates.
 - `benchmark-plan.md` — reproducible comparison and test corpus.
 - `source-registry-template.csv` — source-policy register before crawling.
-- `deploy/local-dev/` — loopback-only SearXNG prototype configuration (not started).
-- `deploy/benchmark/` — pinned local OpenSearch 3.10.1 and Solr 10.1.0 comparison stack (not started).
+- `deploy/local-dev/` — loopback-only SearXNG configuration (started and readiness-tested in disposable CI; not deployed on the user's host).
+- `deploy/benchmark/` — pinned local OpenSearch 3.10.1, Solr 10.1.0 and Tika 4.2.0 comparison stack (started and integration-tested in disposable CI; not deployed on the user's host).
 - `scripts/` — standard-library benchmark runner, corpus loader, policy-gated targeted crawler federated search orchestrator and bounded Apache Tika client.
 - `requirements.json` — machine-readable requirement register.
 - `run-ledger.json` — durable checkpoint and next actions.
@@ -70,11 +70,11 @@ Start SearXNG and OpenSearch first, then run from the project directory:
 python scripts/search_api.py
 ```
 
-Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web and Images categories and searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified and load only after an explicit click; preview requests send no referrer. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
+Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web, Images, Video, News, Documents and Forums categories, plus provider, date, language and domain filters. It searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified and load only after an explicit click; preview requests send no referrer. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
 
 ## Host-level crawler egress guard
 
-A host firewall guard is supplied for a dedicated unprivileged `private-search-crawler` user. It blocks loopback, private, link-local, carrier-grade NAT, documentation, benchmarking and reserved destination ranges for both IPv4 and IPv6 while allowing DNS only to configured loopback resolvers. It does not change firewall rules until explicitly run as root.
+A host firewall guard is supplied for a dedicated unprivileged `private-search-crawler` user. It blocks loopback, private, link-local, carrier-grade NAT, documentation, benchmarking and reserved destination ranges for both IPv4 and IPv6 while allowing DNS only to the exact resolver addresses configured in `/etc/resolv.conf` (UDP/TCP port 53). It does not change firewall rules until explicitly run as root.
 
 On a dedicated Linux host with `iptables` and `ip6tables`, inspect the script and then apply it:
 
