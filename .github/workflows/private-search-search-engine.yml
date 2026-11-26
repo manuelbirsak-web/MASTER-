@@ -94,6 +94,10 @@ jobs:
           python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --output /tmp/private-search-opensearch.json
           python scripts/load_corpus.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark
           python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --output /tmp/private-search-solr.json
+      - name: Capture Docker resource and disk usage
+        run: |
+          docker stats --no-stream --format '{{json .}}' > /tmp/private-search-docker-stats.json
+          docker system df --format '{{json .}}' > /tmp/private-search-docker-disk.json
       - name: Exercise live loopback search API and external opt-in
         working-directory: projects/private-search/search-engine
         env:
@@ -116,6 +120,8 @@ jobs:
           path: |
             /tmp/private-search-opensearch.json
             /tmp/private-search-solr.json
+            /tmp/private-search-docker-stats.json
+            /tmp/private-search-docker-disk.json
           retention-days: 14
       - name: Stop benchmark services
         if: always()
