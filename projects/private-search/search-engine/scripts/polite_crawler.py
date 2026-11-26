@@ -62,6 +62,8 @@ def is_public_host(host: str) -> bool:
 
 
 def validate_url(url: str, allowed_domains: set[str]) -> str:
+    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or ch == "\\" for ch in url):
+        raise CrawlError("URL contains whitespace, control characters or backslashes")
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https":
         raise CrawlError("only HTTPS source URLs are allowed")
@@ -315,8 +317,15 @@ class PoliteCrawler:
                 if content_type not in ALLOWED_TYPES:
                     raise CrawlError("content type is not allowlisted")
                 declared = response.headers.get("Content-Length")
-                if declared and int(declared) > self.max_bytes:
-                    raise CrawlError("declared response exceeds size limit")
+                if declared is not None:
+                    try:
+                        declared_size = int(declared)
+                    except (TypeError, ValueError) as exc:
+                        raise CrawlError("invalid Content-Length header") from exc
+                    if declared_size < 0:
+                        raise CrawlError("invalid Content-Length header")
+                    if declared_size > self.max_bytes:
+                        raise CrawlError("declared response exceeds size limit")
                 body = response.read(self.max_bytes + 1)
                 if len(body) > self.max_bytes:
                     raise CrawlError("response exceeds size limit")
@@ -395,8 +404,10 @@ class PoliteCrawler:
             if parser.canonical_href:
                 candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
                 parsed_canonical = urllib.parse.urlsplit(candidate)
-                if parsed_canonical.scheme in ("http", "https") and parsed_canonical.hostname:
-                    canonical_url = candidate
+                try:
+                    canonical_url = validate_url(candidate, self.domains)
+                except CrawlError:
+                    canonical_url = None
         elif content_type == "text/plain":
             text = body.decode("utf-8", errors="replace")
         elif content_type == "application/pdf":
