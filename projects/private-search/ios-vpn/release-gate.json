@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.23",
+  "revision": "v4.10.24",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -56,7 +56,14 @@
     "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
-    "simplemdm_ticket_760357": "No new Outlook reply in the 2026-11-26 20:25 Europe/Amsterdam audit. Three messages received after the previous audit cutoff were reviewed; all were unrelated promotional mail from VakantieVeilingen, Woolsocks and ICON. Amsterdam. Searches for ticket 760357, SimpleMDM, PDQ, Vi Zzyzx, the submitted subject and project terms found no new supplier response. The earlier Vi Zzyzx screenshot remains owner-provided evidence only and does not confirm the exact DDM Always-On IKEv2 credential-asset workflow.",
+    "simplemdm_ticket_760357": {
+      "status": "NO_NEW_OUTLOOK_REPLY",
+      "checked_at": "2026-11-26T21:41:13+01:00",
+      "previous_audit": "2026-11-26T20:25:03+01:00",
+      "search_scope": "sender filters, ticket ID, provider names, exact/partial submitted subject wording, and project terms",
+      "findings": "No new relevant SimpleMDM/PDQ support email or ticket update found. Prior Vi Zzyzx screenshot remains owner-provided evidence only.",
+      "technical_confirmation": false
+    },
     "hide_me_reference_LNGV40-EYGM9W": "Automated receipt/review acknowledgement only; sender-filter rechecked in 2026-11-26 10:28 audit; no technical response.",
     "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
     "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
@@ -79,7 +86,7 @@
     "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
     "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required",
     "hide_me_reference_LNGV40_EYGM9W": "Automated receipt/review acknowledgement only; full body re-fetched in the 2026-11-26 16:35 CET audit; no technical response.",
-    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T20:25:03+01:00"
+    "hide_me_reference_LNGV40_EYGM9W_last_checked": "2026-11-26T21:41:13+01:00"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -100,7 +107,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T20:25:03+01:00",
+  "last_mailbox_check": "2026-11-26T21:41:13+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -121,33 +128,24 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
-    "checked_at": "2026-11-26T20:25:03+01:00",
-    "prior_audit": "2026-11-26T19:23:52+01:00",
-    "interval_cutoff_utc_exclusive": "2026-11-26T18:23:52Z",
-    "retrieval_method": "Outlook recent-message listing (50 messages, receivedDateTime descending), interval comparison by received timestamp, mailbox keyword searches for exact submitted subjects/project terms and sender-filter searches; existing hide.me acknowledgement fetched in full.",
+    "checked_at": "2026-11-26T21:41:13+01:00",
+    "prior_audit": "2026-11-26T20:25:03+01:00",
+    "interval_cutoff_utc_exclusive": "2026-11-26T19:25:03Z",
+    "retrieval_method": "Outlook recent-message listing (50, receivedDateTime descending), timestamp comparison, sender-filter searches, reference/ticket searches, exact/partial subject searches and project-term searches; existing hide.me acknowledgement fetched in full.",
     "recent_listing": {
       "messages_returned": 50,
       "has_more_older_messages": true,
-      "latest_message_utc": "2026-11-26T19:01:24Z",
-      "oldest_message_on_page_utc": "2026-11-26T13:55:32Z",
-      "new_messages_after_prior_audit_cutoff": 3,
+      "latest_message_utc": "2026-11-26T19:52:05Z",
+      "oldest_message_on_page_utc": "2026-11-26T14:59:42Z",
+      "new_messages_after_prior_audit_cutoff": 1,
       "interval_complete_on_first_page": true
     },
     "interval_messages": [
       {
-        "received_utc": "2026-11-26T18:30:13Z",
-        "sender": "VakantieVeilingen <info@mail.vakantieveilingen.nl>",
-        "subject": "Vanavond gaan de veilingen Ozosnel!"
-      },
-      {
-        "received_utc": "2026-11-26T18:57:58Z",
-        "sender": "Woolsocks <no-reply@woolsocks.eu>",
-        "subject": "Black Friday: tot 90% korting en extra cashback"
-      },
-      {
-        "received_utc": "2026-11-26T19:01:24Z",
-        "sender": "ICON. AMSTERDAM <info@iconamsterdam.com>",
-        "subject": "€11,50 van mij voor deze Black Friday"
+        "received_utc": "2026-11-26T19:52:05Z",
+        "received_local": "2026-11-26T20:52:05+01:00",
+        "subject": "Dit is je allerlaatste kans! 🖤",
+        "classification": "unrelated Secret Parcs promotional email"
       }
     ],
     "targeted_searches": [
@@ -159,18 +157,14 @@
       "760357",
       "hide.me",
       "SimpleMDM",
+      "Simple MDM",
       "PDQ.com Solutions",
       "Vi Zzyzx",
-      "Technical clarification required — native Apple iOS IKEv2 and DDM Always-On VPN",
-      "Technical confirmation required: iOS 27 Always-On IKEv2 DDM with credential assets",
-      "native Apple iOS IKEv2",
+      "subject:Technical clarification required",
+      "subject:Technical confirmation required",
       "IKEv2",
       "DDM Always-On",
-      "Always-On VPN",
       "EAP-MSCHAPv2",
-      "LocalIdentifier",
-      "RemoteIdentifier",
-      "MOBIKE",
       "credential assets",
       "Enroll by Link",
       "Device Enrollment",
@@ -180,13 +174,12 @@
     ],
     "hide_me": {
       "status": "NO_NEW_REPLY",
-      "last_known_reference": "LNGV40-EYGM9W",
-      "last_known_received": "2026-11-25T17:11:05Z",
+      "reference": "LNGV40-EYGM9W",
       "sender": "hide.me Support <support@hide.zendesk.com>",
-      "sender_filter_result_count": 1,
+      "received_utc": "2026-11-25T17:11:05Z",
       "full_body_refetched": true,
       "exact_statement": "Your request has been received and is being reviewed by our support staff.",
-      "confirmed": "Receipt and support review only",
+      "confirmed": "receipt and support review only",
       "technical_confirmation": false,
       "outbound_request_copies_excluded": [
         "2026-11-25T17:08:31Z",
@@ -200,15 +193,16 @@
         "support@simplemdm.com": 0,
         "support@pdq.com": 0
       },
-      "keyword_search_results": {
+      "keyword_results": {
         "760357": 0,
         "SimpleMDM": 0,
+        "Simple MDM": 0,
         "PDQ.com Solutions": 0,
         "Vi Zzyzx": 0,
-        "exact submitted subject": 0,
-        "Your ticket has been updated": 0
+        "Your ticket has been updated": 0,
+        "subject:Technical confirmation required": 0
       },
-      "prior_screenshot_evidence": "The existing Vi Zzyzx response remains owner-provided screenshot evidence only; it was not newly retrieved from Outlook."
+      "prior_screenshot_evidence": "Existing Vi Zzyzx screenshot remains owner-provided evidence only; not a new Outlook message and not technical confirmation."
     },
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
