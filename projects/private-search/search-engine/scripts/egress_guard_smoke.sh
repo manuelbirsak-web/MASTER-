@@ -3,6 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "${EUID}" -ne 0 ]]; then echo "Run as root." >&2; exit 2; fi
 bash "${ROOT}/scripts/configure_crawler_egress_guard.sh"
+test -f /run/private-search-crawler-egress.ready
 python3 -m http.server 18765 --bind 127.0.0.1 >/tmp/private-search-loopback-fixture.log 2>&1 &
 SERVER_PID=$!
 trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
