@@ -29,8 +29,6 @@ for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.1
   iptables -A "${V4_CHAIN}" -d "${range}" -j REJECT
 done
 iptables -A "${V4_CHAIN}" -j RETURN
-iptables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}" 2>/dev/null || iptables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}"
-
 ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
 ip6tables -F "${V6_CHAIN}"
 for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
