@@ -21,7 +21,7 @@ except OSError:
 else:
     raise SystemExit("FAIL: crawler UID reached a loopback listener")
 with socket.create_connection(("127.0.0.1", 9998), timeout=2) as tika:
-    tika.sendall(b"GET / HTTP/1.0\\r\\n\\r\\n")
+    tika.sendall(b"GET / HTTP/1.0\r\n\r\n")
     if not tika.recv(64):
         raise SystemExit("FAIL: crawler UID could not reach the local Tika port")
 print("PASS: dedicated crawler UID can reach only the Tika loopback port")
