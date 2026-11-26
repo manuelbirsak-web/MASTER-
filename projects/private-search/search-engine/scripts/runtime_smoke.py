@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Exercise the live loopback search API against the synthetic first-party index."""
+from __future__ import annotations
+
+import json
+import urllib.request
+
+
+def main() -> int:
+    payload = json.dumps({
+        "query": "privacy search",
+        "include_external": False,
+        "category": "general"
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        "http://127.0.0.1:8765/api/search",
+        data=payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Origin": "http://127.0.0.1:8765"
+        }
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        if response.status != 200:
+            raise RuntimeError(f"search API returned HTTP {response.status}")
+        data = json.loads(response.read().decode("utf-8"))
+    if data.get("external_queries_enabled") is not False:
+        raise RuntimeError("external provider forwarding was not disabled")
+    if not isinstance(data.get("results"), list):
+        raise RuntimeError("search API results must be an array")
+    if not any(item.get("source") == "first_party_index" for item in data["results"]):
+        raise RuntimeError("no first-party index results were returned")
+    if data.get("query_retention") != "disabled":
+        raise RuntimeError("query retention is not reported as disabled")
+    print("PASS: live loopback API returned first-party results with external forwarding and query retention disabled.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
