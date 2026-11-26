@@ -38,6 +38,12 @@
         <button type="submit" id="search-button"><span>Search</span><span aria-hidden="true">↗</span></button>
       </form>
 
+      <div class="search-filters" aria-label="Search filters">
+        <label>Provider<select id="provider-filter"><option value="all">All providers</option><option value="first_party_index">My index</option><option value="external_provider">External only</option></select></label>
+        <label>Date<select id="time-filter"><option value="any">Any time</option><option value="day">Past 24 hours</option><option value="week">Past week</option><option value="month">Past month</option><option value="year">Past year</option></select></label>
+        <label>Language<input id="language-filter" type="text" maxlength="16" placeholder="e.g. en or nl-NL" autocomplete="off"></label>
+        <label>Domain<input id="domain-filter" type="text" maxlength="253" placeholder="example.org" autocomplete="off"></label>
+      </div>
       <label class="external-toggle" for="external-search">
         <input type="checkbox" id="external-search">
         <span class="toggle-ui" aria-hidden="true"></span>
