@@ -159,6 +159,12 @@ class FederatedSearchTests(unittest.TestCase):
             federated_search("privacy", "http://127.0.0.1:8080", "http://127.0.0.1:9200",
                              "idx", filters={"provider": "external_provider"})
 
+    def test_filter_schema_rejects_unexpected_and_unhashable_values(self):
+        from federated_search import validate_search_filters
+        for filters in ([], {"provider": []}, {"time_range": {}}, {"unexpected": "value"}):
+            with self.subTest(filters=filters), self.assertRaises(ValueError):
+                validate_search_filters(filters)
+
     def test_invalid_domain_filter_is_rejected(self):
         from federated_search import validate_search_filters
         for domain in ("https://example.org", "example.org/path", "bad domain"):
