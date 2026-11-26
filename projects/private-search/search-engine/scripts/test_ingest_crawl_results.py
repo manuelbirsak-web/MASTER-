@@ -2,13 +2,26 @@ import unittest
 from pathlib import Path
 import tempfile
 
-from ingest_crawl_results import approved_source_ids, build_document, merge_media_results
+from ingest_crawl_results import approved_source_ids, approved_source_types, build_document, merge_media_results
 
 
 class CrawlIngestionTests(unittest.TestCase):
     def setUp(self):
         self.sources = {"example.org": "approved-example"}
 
+    def test_preserves_approved_source_type(self):
+        record = {"status": 200, "url": "https://example.org/page", "content_type": "text/html", "text": "news"}
+        doc = build_document(record, self.sources, {"example.org": "news"})
+        self.assertEqual(doc["source_type"], "news")
+
+    def test_source_type_registry_uses_only_approved_rows(self):
+        csv_data = ("source_id,domain,source_type,terms_url,robots_url,permission_status,reviewed_at,opt_out_contact\\n"
+                    "news,news.example,news,https://news.example/terms,https://news.example/robots.txt,approved,2026-11-26,mailto:ops@example.org\\n"
+                    "blocked,blocked.example,forum,https://blocked.example/terms,https://blocked.example/robots.txt,pending,2026-11-26,mailto:ops@example.org\\n")
+        with tempfile.TemporaryDirectory() as folder:
+            registry = Path(folder) / "registry.csv"
+            registry.write_text(csv_data, encoding="utf-8")
+            self.assertEqual(approved_source_types(str(registry)), {"news.example": "news"})
     def test_builds_document_for_approved_https_source(self):
         record = {
             "status": 200,
