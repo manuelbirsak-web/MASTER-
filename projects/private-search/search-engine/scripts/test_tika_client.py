@@ -18,18 +18,22 @@ class TikaClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_bytes(b"x" * (MAX_INPUT_BYTES + 1), "application/pdf", "http://127.0.0.1:9998")
 
-    @patch("tika_client.urllib.request.urlopen")
-    def test_document_is_sent_with_put(self, open_url):
+    @patch("tika_client.urllib.request.build_opener")
+    def test_document_is_sent_with_put_without_environment_proxy(self, build_opener):
         response = MagicMock()
         response.status = 200
         response.read.return_value = b"Extracted PDF text"
         response.__enter__.return_value = response
-        open_url.return_value = response
+        opener = MagicMock()
+        opener.open.return_value = response
+        build_opener.return_value = opener
         result = parse_bytes(b"%PDF-test", "application/pdf", "http://127.0.0.1:9998")
         self.assertEqual(result, "Extracted PDF text")
-        request = open_url.call_args.args[0]
+        request = opener.open.call_args.args[0]
         self.assertEqual(request.method, "PUT")
         self.assertTrue(request.full_url.endswith("/tika"))
+        proxy_handler = build_opener.call_args.args[0]
+        self.assertEqual(proxy_handler.proxies, {})
 
 
 if __name__ == "__main__":
