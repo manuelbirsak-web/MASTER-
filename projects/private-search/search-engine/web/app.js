@@ -24,9 +24,9 @@ function addText(parent, tag, value, className) {
   return node;
 }
 
-function renderProviders(providers) {
+function safeHttpUrl(value, httpsOnly = false) {\n  if (typeof value !== "string" || !value || /[\\s\\u0000-\\u001f\\u007f\\\\]/.test(value)) return null;\n  try {\n    const parsed = new URL(value);\n    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;\n    if (httpsOnly && parsed.protocol !== "https:") return null;\n    if (parsed.username || parsed.password) return null;\n    // Accessing port forces the browser URL parser to reject malformed ports.\n    void parsed.port;\n    return parsed.href;\n  } catch (_) {\n    return null;\n  }\n}\nfunction renderProviders(providers) {
   providerStatus.replaceChildren();
-  for (const provider of providers || []) {
+  if (!Array.isArray(providers)) return;\n  for (const provider of providers) {\n    if (!provider || typeof provider !== "object") continue;
     const failed = provider.status !== "ok";
     addText(providerStatus, "span",
       provider.provider + (failed ? " unavailable" : " · " + provider.result_count + " results"),
@@ -36,7 +36,7 @@ function renderProviders(providers) {
 
 function renderResults(data) {
   resultsList.replaceChildren();
-  const results = data.results || [];
+  const results = Array.isArray(data.results) ? data.results.filter((item) => item && typeof item === "object") : [];
   resultsCount.textContent = results.length + (results.length === 1 ? " result" : " results");
   privacyState.textContent = data.external_queries_enabled ? "EXTERNAL SEARCH ENABLED" : "LOCAL INDEX ONLY";
   renderProviders(data.provider_status);
