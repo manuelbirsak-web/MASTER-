@@ -122,10 +122,14 @@ jobs:
           python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --queries benchmark/queries-scale.json --rows 100 --output /tmp/private-search-opensearch-scale.json
           python scripts/load_corpus.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --corpus benchmark/corpus-scale.json
           python scripts/benchmark_search.py --backend solr --base-url http://127.0.0.1:8983 --core private-search-benchmark --queries benchmark/queries-scale.json --rows 100 --output /tmp/private-search-solr-scale.json
-      - name: Capture Docker resource and disk usage
+      - name: Capture Docker resource, disk and image digest evidence
         run: |
           docker stats --no-stream --format '{{json .}}' > /tmp/private-search-docker-stats.json
           docker system df --format '{{json .}}' > /tmp/private-search-docker-disk.json
+          : > /tmp/private-search-image-digests.txt
+          for image in opensearchproject/opensearch:3.10.1 solr:10.1.0 apache/tika:4.2.0 ghcr.io/searxng/searxng:2026.11.23-a7163d091 valkey/valkey:9.2.0-alpine3.24; do
+            docker image inspect "$image" --format '{{.Id}} {{json .RepoDigests}}' >> /tmp/private-search-image-digests.txt
+          done
       - name: Upload benchmark smoke reports
         if: success()
         uses: actions/upload-artifact@v4
@@ -138,6 +142,7 @@ jobs:
             /tmp/private-search-solr-scale.json
             /tmp/private-search-docker-stats.json
             /tmp/private-search-docker-disk.json
+            /tmp/private-search-image-digests.txt
           retention-days: 14
       - name: Stop benchmark services
         if: always()
