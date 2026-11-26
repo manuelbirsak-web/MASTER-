@@ -166,6 +166,7 @@ class TextExtractor(HTMLParser):
         self.title_parts: list[str] = []
         self.in_title = False
         self.canonical_href: str | None = None
+        self.language: str | None = None
         self.media_candidates: list[dict] = []
         self._media_seen: set[str] = set()
         self.skip_depth = 0
@@ -175,6 +176,8 @@ class TextExtractor(HTMLParser):
         attr_map = dict(attrs)
         if tag == "title":
             self.in_title = True
+        if tag == "html" and attr_map.get("lang"):
+            self.language = attr_map.get("lang", "").strip().lower()[:16]
         if tag == "link" and "canonical" in attr_map.get("rel", "").lower().split():
             self.canonical_href = attr_map.get("href")
         if tag == "meta":
@@ -451,6 +454,7 @@ class PoliteCrawler:
         text = ""
         title = ""
         canonical_url = None
+        language = None
         media_candidates = []
         extraction_status = "EXTRACTED"
         if content_type == "text/html":
@@ -458,6 +462,7 @@ class PoliteCrawler:
             parser.feed(body.decode("utf-8", errors="replace"))
             text = parser.text()
             title = parser.title()[:500]
+            language = parser.language
             media_candidates = normalize_media_candidates(parser.media_candidates, final_url)
             if parser.canonical_href:
                 candidate = urllib.parse.urljoin(final_url, parser.canonical_href)
@@ -481,6 +486,7 @@ class PoliteCrawler:
             "url": url,
             "final_url": final_url,
             "canonical_url": canonical_url,
+            "language": language,
             "title": title,
             "media_candidates": media_candidates,
             "status": status,
