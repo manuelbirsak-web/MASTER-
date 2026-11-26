@@ -128,3 +128,19 @@ No additional source content was crawled. The 81,826-link production manifest an
 - No runner labels, workflow commands or code were changed speculatively; doing so would not repair an account-level billing or Actions policy block and could create a second failure mode.
 
 **Status:** Preview deployment succeeded and anonymous access was denied on the preview and canonical hostnames. CI execution, authorized-session access, CRITIC and GUARDIAN remain release blockers.
+
+
+## CI fallback and latest Preview — 2026-11-26
+
+- Added `prebuild: npm test` to `08_BUILD/tokyodoll-gallery/package.json`. npm automatically executes `prebuild` before `npm run build`; this makes the Gallery regression suite part of the Pages build path when Pages uses the configured npm build script.
+- Cloudflare Pages deployment for commit `3efb10ceabe9483ad65f705f5064755418ab9525` completed successfully. Preview: https://982c6c49.tokyodoll-gallery.pages.dev.
+- Anonymous live fetch of this latest Preview redirected to the Cloudflare Access login page; no gallery content was returned.
+- The Cloudflare deployment check reports success. Its detailed build log is not available through the connected tools, so the individual `npm test` output is not independently visible. The prebuild hook is in place, but record the test result as indirect build-path evidence, not as a separately inspected test transcript.
+- GitHub Actions workflows on commit `3efb10ceabe9483ad65f705f5064755418ab9525` still fail before steps:
+  - Gallery Checks: [run 45832044600](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45832044600)
+  - MASTER Validation: [run 45832055495](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45832055495)
+  - MASTER Copilot Gate: [run 45832055515](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45832055515)
+- GitHub's timing endpoint reports `total_ms: 0` billable runner time for all three jobs and run durations of 3–4 seconds. Job payloads still show `runner_id: 0` and `steps: []`. This confirms no runner executed any workflow steps. It does not distinguish billing/spending restrictions, repository/owner Actions policy, or a GitHub runner provisioning fault.
+- The GitHub connector cannot read account billing/spending settings or repository Actions policy settings, and cannot retrieve the check-run annotation payload. These are the remaining external diagnostics required to identify the exact runner-start rejection reason.
+
+**Current release status:** Preview deployment succeeds and anonymous denial is verified on the latest preview hostname. GitHub-hosted CI remains blocked before runner execution; authorized-session E2E, environment-variable verification, independent CRITIC and MASTER-GUARDIAN remain outstanding. Production remains NO-GO.
