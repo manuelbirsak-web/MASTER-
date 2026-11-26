@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.7",
+  "revision": "0.4.8",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -182,12 +182,13 @@
       "id": "SE-016",
       "requirement": "Review and document component licenses and third-party provider data-use terms before distribution or production service.",
       "priority": "critical",
-      "status": "LICENSE_INVENTORY_AND_IMAGE_DIGEST_PINS_TESTED_LEGAL_SBOM_REVIEW_PENDING",
+      "status": "LICENSE_INVENTORY_IMAGE_DIGESTS_AND_CYCLONEDX_SBOMS_GENERATED_REVIEW_PENDING",
       "evidence": [
         "SearXNG is AGPL-3.0; legal applicability review pending.",
         "Third-party component/provider inventory documents current licenses and official sources. No counsel/owner legal approval for AGPL applicability, images, providers or intended distribution model.",
         "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
-        "All five Docker Compose images are now pinned by version tag and immutable RepoDigest. Successful workflow #440 (run ID 45823947424) pulled and ran the pinned references; artifact 15119271405 records exact RepoDigests for OpenSearch, Solr, Tika, SearXNG and Valkey on the disposable x86_64 CI host. SBOM generation, signature verification, vulnerability scanning and legal review remain pending."
+        "All five Docker Compose images are now pinned by version tag and immutable RepoDigest. Successful workflow #440 (run ID 45823947424) pulled and ran the pinned references; artifact 15119271405 records exact RepoDigests for OpenSearch, Solr, Tika, SearXNG and Valkey on the disposable x86_64 CI host. SBOM generation, signature verification, vulnerability scanning and legal review remain pending.",
+        "Workflow #447 generated CycloneDX 1.7 SBOMs for all five immutable image references using Syft 1.57.2 after verifying the official Linux AMD64 archive SHA-256. SBOMs contain 9,078 OpenSearch, 4,685 Solr, 6,084 Tika, 137 SearXNG and 716 Valkey components; SHA-256 inventory recorded in sbom/README.md. Vulnerability scanning and independent license review remain pending."
       ]
     },
     {
