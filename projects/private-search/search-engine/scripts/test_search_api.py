@@ -26,8 +26,8 @@ class SearchApiTests(unittest.TestCase):
                 self.assertFalse(validate_origin_header(value, "localhost", 8765))
 
     def test_search_payload(self):
-        self.assertEqual(parse_payload(b'{"query":"private search"}'), ("private search", False, "general"))
-        self.assertEqual(parse_payload(b'{"query":"web","include_external":true}'), ("web", True, "general"))
+        self.assertEqual(parse_payload(b'{"query":"private search"}'), ("private search", False, "general", {}))
+        self.assertEqual(parse_payload(b'{"query":"web","include_external":true}'), ("web", True, "general", {}))
 
     def test_query_length_is_bounded(self):
         with self.assertRaises(ValueError):
@@ -41,10 +41,22 @@ class SearchApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_payload(b'["web"]')
 
+    def test_search_filters_are_passed_through_for_strict_validation(self):
+        payload = b'{"query":"privacy","filters":{"provider":"first_party_index","time_range":"week","language":"nl","domain":"example.org"}}'
+        parsed = parse_payload(payload)
+        self.assertEqual(parsed[3]["provider"], "first_party_index")
+        self.assertEqual(parsed[3]["time_range"], "week")
+        self.assertEqual(parsed[3]["language"], "nl")
+        self.assertEqual(parsed[3]["domain"], "example.org")
+
+    def test_filter_payload_must_be_an_object(self):
+        with self.assertRaises(ValueError):
+            parse_payload(b'{"query":"privacy","filters":[]}')
+
     def test_image_category_is_accepted(self):
         self.assertEqual(
             parse_payload(b'{"query":"mountain","category":"images"}'),
-            ("mountain", False, "images")
+            ("mountain", False, "images", {})
         )
 
     def test_all_supported_search_categories_are_accepted(self):
