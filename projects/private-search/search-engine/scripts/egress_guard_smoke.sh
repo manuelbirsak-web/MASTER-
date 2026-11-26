@@ -6,7 +6,9 @@ bash "${ROOT}/scripts/configure_crawler_egress_guard.sh"
 test -f /run/private-search-crawler-egress.ready
 python3 -m http.server 18765 --bind 127.0.0.1 >/tmp/private-search-loopback-fixture.log 2>&1 &
 SERVER_PID=$!
-trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+python3 -m http.server 9998 --bind 127.0.0.1 >/tmp/private-search-tika-fixture.log 2>&1 &
+TIKA_PID=$!
+trap 'kill "${SERVER_PID}" "${TIKA_PID}" 2>/dev/null || true' EXIT
 sleep 1
 CRAWLER_USER="${PRIVATE_SEARCH_CRAWLER_USER:-private-search-crawler}"
 sudo -u "${CRAWLER_USER}" -- python3 - <<'PY'
@@ -18,6 +20,11 @@ except OSError:
     print("PASS: dedicated crawler UID cannot connect to loopback services")
 else:
     raise SystemExit("FAIL: crawler UID reached a loopback listener")
+with socket.create_connection(("127.0.0.1", 9998), timeout=2) as tika:
+    tika.sendall(b"GET / HTTP/1.0\\r\\n\\r\\n")
+    if not tika.recv(64):
+        raise SystemExit("FAIL: crawler UID could not reach the local Tika port")
+print("PASS: dedicated crawler UID can reach only the Tika loopback port")
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 with opener.open("https://example.com/", timeout=10) as response:
     if response.status < 200 or response.status >= 400:
