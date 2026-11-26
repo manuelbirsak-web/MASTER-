@@ -156,6 +156,33 @@ jobs:
                   raise SystemExit('SBOM contains no package components: ' + os.path.basename(path))
               print(os.path.basename(path) + ': ' + str(len(components)) + ' components')
           PY
+      - name: Scan SBOMs with checksum-verified Grype vulnerability scanner
+        run: |
+          curl -fsSLo /tmp/grype_0.122.0_linux_amd64.tar.gz https://github.com/anchore/grype/releases/download/v0.122.0/grype_0.122.0_linux_amd64.tar.gz
+          echo 'e697e6f7224637df87e267e4318cc027feae99a8e1b80280241d32b9ee5d4920  /tmp/grype_0.122.0_linux_amd64.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/grype-bin /tmp/private-search-vulnerability-reports
+          tar -xzf /tmp/grype_0.122.0_linux_amd64.tar.gz -C /tmp/grype-bin grype
+          /tmp/grype-bin/grype version
+          /tmp/grype-bin/grype db update
+          /tmp/grype-bin/grype db status -o json > /tmp/private-search-vulnerability-reports/database-status.json
+          for name in opensearch solr tika searxng valkey; do
+            /tmp/grype-bin/grype sbom:/tmp/private-search-sboms/${name}.cdx.json -o json > "/tmp/private-search-vulnerability-reports/${name}.grype.json"
+          done
+          python - <<'PY'
+          import collections, glob, json, os
+          summary = {"scanner": "Grype 0.122.0", "reports": {}}
+          for path in sorted(glob.glob('/tmp/private-search-vulnerability-reports/*.grype.json')):
+              with open(path, encoding='utf-8') as handle:
+                  report = json.load(handle)
+              matches = report.get('matches')
+              if not isinstance(matches, list):
+                  raise SystemExit('Invalid Grype report: ' + os.path.basename(path))
+              counts = collections.Counter((match.get('vulnerability') or {}).get('severity', 'Unknown') for match in matches)
+              summary['reports'][os.path.basename(path)] = {"match_count": len(matches), "severity_counts": dict(sorted(counts.items()))}
+              print(os.path.basename(path) + ': ' + str(len(matches)) + ' matches ' + str(dict(counts)))
+          with open('/tmp/private-search-vulnerability-reports/summary.json', 'w', encoding='utf-8') as handle:
+              json.dump(summary, handle, indent=2)
+          PY
       - name: Upload benchmark smoke reports
         if: success()
         uses: actions/upload-artifact@v4
@@ -170,6 +197,7 @@ jobs:
             /tmp/private-search-docker-disk.json
             /tmp/private-search-image-digests.txt
             /tmp/private-search-sboms/
+            /tmp/private-search-vulnerability-reports/
           retention-days: 90
       - name: Stop benchmark services
         if: always()
