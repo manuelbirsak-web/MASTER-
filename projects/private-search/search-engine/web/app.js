@@ -25,7 +25,11 @@ function addText(parent, tag, value, className) {
 }
 
 function safeHttpUrl(value, httpsOnly = false) {
-  if (typeof value !== "string" || !value || /[\\s\\u0000-\\u001f\\u007f\\\\]/.test(value)) return null;
+  if (typeof value !== "string" || !value) return null;
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (character === "\\" || code <= 32 || code === 127) return null;
+  }
   try {
     const parsed = new URL(value);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
