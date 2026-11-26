@@ -20,11 +20,13 @@ class CrawlToIndexPipelineTests(unittest.TestCase):
                 b"<body><p>Private search pipeline fixture.</p><img src=\"https://example.org/photo.png\" alt=\"Fixture photo\"></body></html>")
         png = bytes.fromhex("89504e470d0a1a0a") + bytes.fromhex("0000000d") + b"IHDR" + (640).to_bytes(4, "big") + (480).to_bytes(4, "big") + bytes.fromhex("0802000000")
         crawler._fetch = lambda url: (png, "image/png", url, 200) if url.endswith(".png") else (html, "text/html", url, 200)
-        page = crawler.crawl_one("https://example.org/start")
+        with patch("polite_crawler.is_public_host", return_value=True):
+            page = crawler.crawl_one("https://example.org/start")
         self.assertEqual(page["title"], "Approved source")
         self.assertEqual(page["canonical_url"], "https://example.org/article")
         self.assertEqual(len(page["media_candidates"]), 1)
-        media = probe_candidates([page], crawler)
+        with patch("polite_crawler.is_public_host", return_value=True):
+            media = probe_candidates([page], crawler)
         self.assertEqual(len(media), 1)
         self.assertTrue(media[0]["mime_verified"])
         doc = build_document(page, {"example.org": "approved-fixture"}, {"example.org": "web"})
