@@ -43,6 +43,8 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - Production release requires evidence for every mandatory requirement plus independent CRITIC and GUARDIAN.
 
 ## Current execution status
+Security/privacy threat model: `privacy-threat-model.md`. Durable benchmark and acceptance evidence: `benchmark-report-2026-11-26.md`.
+
 Release blocker register: `release-blockers.md`. The build remains `NOT_RELEASED` while any mandatory source, host, legal or MASTER governance gate is open.
 
 
