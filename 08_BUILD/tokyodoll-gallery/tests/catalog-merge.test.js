@@ -70,7 +70,7 @@ test("same image URL across sources is deduplicated without overwriting conflict
     baseCatalog: base,
     stagedCatalogs: [{ sourceId: "verified-source-one", catalog: { items: [item({ model: "Model B", set: "SET-02" })] } }],
     registry: approvedRegistry,
-    materialReviews: [evidence]
+    materialReviews: [{ ...evidence, subjectName: "Model B" }]
   });
   assert.equal(result.catalog.items.length, 1);
   assert.equal(result.catalog.items[0].model, "Model A");
