@@ -79,6 +79,43 @@ function renderResults(data) {
         item.media.mime_verified ? "MIME verified" : "Unverified"
       ].filter(Boolean).join(" · ");
       addText(card, "p", details + " · Original status not asserted", "media-details");
+
+      // Remote media is never fetched automatically: loading a preview discloses
+      // the visitor's IP to the image host, so require a deliberate click.
+      const previewUrl = item.url;
+      let safePreviewUrl = null;
+      try {
+        const parsedPreview = new URL(previewUrl);
+        if (parsedPreview.protocol === "https:" && !parsedPreview.username && !parsedPreview.password) {
+          safePreviewUrl = parsedPreview.href;
+        }
+      } catch (_) {
+        safePreviewUrl = null;
+      }
+      if (safePreviewUrl) {
+        const previewButton = document.createElement("button");
+        previewButton.type = "button";
+        previewButton.className = "media-preview-button";
+        previewButton.textContent = "Load image preview (contacts image host)";
+        previewButton.addEventListener("click", () => {
+          previewButton.disabled = true;
+          const image = document.createElement("img");
+          image.className = "media-preview";
+          image.alt = item.title || "Search result image";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.referrerPolicy = "no-referrer";
+          image.addEventListener("error", () => {
+            image.remove();
+            previewButton.textContent = "Preview unavailable";
+            previewButton.disabled = true;
+          }, { once: true });
+          image.src = safePreviewUrl;
+          card.insertBefore(image, previewButton);
+          previewButton.textContent = "Preview loaded";
+        }, { once: true });
+        card.append(previewButton);
+      }
       if (item.source_page) {
         const source = document.createElement("a");
         source.className = "result-url";
