@@ -72,7 +72,9 @@ function renderResults(data) {
     const meta = document.createElement("div");
     meta.className = "result-top";
     addText(meta, "span", item.source === "first_party_index" ? "YOUR INDEX" : "EXTERNAL", "result-source");
-    addText(meta, "span", item.provider || "unknown source", "result-provider");
+    const provenance = Array.isArray(item.provenance_sources) ? item.provenance_sources : [{provider: item.provider || "unknown source"}];
+    const providers = [...new Set(provenance.map((entry) => entry && typeof entry.provider === "string" ? entry.provider : "unknown source"))];
+    addText(meta, "span", providers.join(" + "), "result-provider");
     card.append(meta);
 
     const safeResultUrl = safeHttpUrl(item.url);
