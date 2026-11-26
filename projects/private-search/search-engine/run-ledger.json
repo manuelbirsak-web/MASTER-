@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "18ab41b2ea09abfb93a8490832b4774a90c2f800",
+  "last_verified_commit": "97cc937e22bc084162b1310edf40b8513caf5125",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -239,7 +239,13 @@
     "Live synthetic OpenSearch lifecycle smoke created suppression/retention fixtures, previewed matches, applied explicit delete-by-query and verified zero matches after deletion.",
     "Expanded benchmark now reports p50/p95/p99, estimated QPS and average P@10/R@10/nDCG@10. Workflow #348 scale results: OpenSearch P50/P95/P99 22.19/81.86/81.86 ms, 33.46 q/s; Solr 12.25/39.71/39.71 ms, 66.37 q/s; both P@10 1.0, R@10 0.0996, nDCG@10 1.0.",
     "Captured Docker resource snapshot in artifact 15109857776: OpenSearch 888.9 MiB, Solr 700.6 MiB, Tika 252.2 MiB, SearXNG 85.89 MiB, Valkey 3.664 MiB; measurements are a post-run snapshot, not sustained load.",
-    "Added durable benchmark report benchmark/results/2026-11-26-ci-348.md and release blocker register."
+    "Added durable benchmark report benchmark/results/2026-11-26-ci-348.md and release blocker register.",
+    "Workflow #374 (run ID 45819102319) passed after IPv6 resolver chain ordering fix, explicit IPv6 resolver fixture, Tika-only loopback exception and media-probe sandbox wrapper: static job, 92 Python tests, Playwright desktop/iPhone, dual-stack egress runtime and full Docker integration all succeeded.",
+    "Workflow #374 confirmed crawler UID cannot connect to arbitrary loopback services, can connect only to Tika 127.0.0.1:9998, can reach public HTTPS, and firewall includes explicit IPv6 resolver /128 plus IPv4 metadata/IPv6 ULA deny rules.",
+    "Workflow #374 passed live generated PDF extraction through Tika, first-party Images and News/Video/Documents/Forums category API tests, external opt-in, live suppression/retention deletion and 1,000-document/10-query dual-backend benchmark.",
+    "Workflow #374 scale metrics: OpenSearch P50/P95/P99 14.73/45.26/45.26 ms, 51.27 q/s; Solr 8.18/30.58/30.58 ms, 88.35 q/s; both P@10 1.0, R@10 0.0996, nDCG@10 1.0. Artifact 15117156165 retained until 2026-12-10.",
+    "Added deterministic IPv6 DNS resolver fixture validation, media-probe sandbox wrapper and operational instructions requiring crawler/media execution under dedicated UID.",
+    "Added durable workflow #374 benchmark and acceptance report at benchmark-report-2026-11-26.md."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -347,22 +353,22 @@
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
   "ci_status": "PASS",
-  "runtime_status": "PARTIAL PASS — synthetic local runtime and disposable-host egress guard pass; real source crawl, production host deployment, legal and MASTER release gates remain open.",
+  "runtime_status": "PARTIAL PASS — synthetic disposable-CI runtime validated; real-source crawl, production-host install and independent MASTER gates unresolved.",
   "validation_evidence": {
     "repository_files": "PASS — workflow #348 tested the current implementation at source base 18ab41b2ea09abfb93a8490832b4774a90c2f800; subsequent report/ledger/release-blocker documents are later commits.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
-    "python_compile": "PASS — workflow #348, Python 3.12.16.",
-    "repository_unit_tests": "PASS — workflow #348, 92 tests passed.",
-    "github_actions": "PASS — workflow #348 (run ID 45807758836), static-and-unit and docker-smoke succeeded.",
+    "python_compile": "PASS — workflow #374, Python 3.12.16.",
+    "repository_unit_tests": "PASS — workflow #374, 92 tests passed.",
+    "github_actions": "PASS — workflow #374 (run ID 45819102319), static-and-unit and docker-smoke succeeded.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
-    "runtime_integration": "PASS — synthetic local runtime including six first-party categories, provider/date/language/domain filters, PDF parsing, suppression/retention deletion, SearXNG opt-in and 1,000-document dual-backend benchmark.",
-    "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — dedicated crawler UID blocked from loopback and metadata/private address ranges while public HTTPS remained available; actual target host remains unprovisioned.",
+    "runtime_integration": "PASS — workflow #374 live Tika PDF, synthetic Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and OpenSearch/Solr benchmarks.",
+    "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "PASS — workflow #348 Playwright desktop 1440x1000 and iPhone 13, including filters and image consent/no-referrer.",
+    "browser_ui": "PASS — workflow #374 Playwright desktop 1440x1000 and iPhone 13.",
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
-    "benchmark_resources": "PASS — workflow #348 p50/p95/p99, QPS, P@10/R@10/nDCG@10 and Docker CPU/memory/disk artifact 15109857776.",
+    "benchmark_resources": "PASS — workflow #374 artifact 15117156165 includes 1,000-document/10-query results and Docker resource snapshot.",
     "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
