@@ -14,9 +14,16 @@ const approvedRegistry = {
     enabled: true,
     ageVerification: "verified",
     termsReview: "reviewed",
+    termsEvidenceUrl: "https://verified.example/terms",
+    termsReviewedAt: "2026-11-26T10:00:00Z",
+    termsReviewer: "reviewer-1",
     indexingPolicy: "allowed",
     robotsPolicy: "allow",
+    robotsEvidenceUrl: "https://verified.example/robots.txt",
+    robotsCheckedAt: "2026-11-26T10:00:00Z",
     embedPolicy: "allowed",
+    embedEvidenceUrl: "https://verified.example/terms#media",
+    embedReviewedAt: "2026-11-26T10:00:00Z",
     accessMode: "public-no-bypass"
   }]
 };
