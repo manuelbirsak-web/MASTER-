@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "5e2f367568c2ffa27b5c84588495e6acdb5720f7",
+  "last_verified_commit": "f4d5a90fd9f59c63c3828db67d9007924c3433bf",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -266,7 +266,6 @@
     "Capture final docker-smoke job result for workflow #213 and update the release evidence ledger.",
     "Run the newly added Node.js syntax check for web/app.js in CI; the full workflow #213 preceded that workflow-file change.",
     "Execute the new live PDF-to-Tika extraction smoke test; it was added after workflow #217 started.",
-    "Run first-party Images search integration against the newly added synthetic MIME-verified image record; that corpus/runtime change was made after workflow #223 began.",
     "Execute a real approved-source crawl → DNS-pinned fetch → MIME media probe → provenance ingestion → Web/Images search chain after a source has been independently reviewed and approved.",
     "Add browser-level desktop/mobile tests for DOM rendering, image click-to-load consent, HTTPS-only preview and no-referrer behavior.",
     "Provision and verify network-level egress filtering; DNS pinning does not replace this separate mandatory network control.",
@@ -294,8 +293,8 @@
   "ci_status": "PASS",
   "runtime_status": "PARTIAL PASS — synthetic local stack works across web/images search, SearXNG opt-in and PDF parsing; real crawl, production egress isolation and browser acceptance remain open.",
   "validation_evidence": {
-    "repository_files": "PASS — workflow #227 exercised the target branch base 5e2f367568c2ffa27b5c84588495e6acdb5720f7 including synthetic image corpus and live Tika smoke.",
-    "json_files": "PASS — requirements.json, benchmark/queries.json and benchmark/corpus.json parsed successfully in GitHub Actions run #182.",
+    "repository_files": "PASS — workflow #227 exercised the PRIVATE SEARCH target base f4d5a90fd9f59c63c3828db67d9007924c3433bf, including synthetic image corpus, live Tika PDF smoke, and full-stack search integration.",
+    "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
     "python_compile": "PASS — workflow #227, Python 3.12.16.",
     "repository_unit_tests": "PASS — workflow #227, 65 tests passed.",
