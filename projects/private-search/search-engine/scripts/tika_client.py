@@ -32,7 +32,8 @@ def parse_bytes(data: bytes, content_type: str, tika_url: str, timeout: float = 
         headers={"Content-Type": content_type, "Accept": "text/plain"},
         method="PUT",
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(request, timeout=timeout) as response:
         if response.status != 200:
             raise ValueError(f"Tika returned HTTP {response.status}")
         result = response.read(MAX_OUTPUT_BYTES + 1)
