@@ -187,12 +187,13 @@
       "id": "SE-020",
       "requirement": "Parse supported public documents through a local, bounded, isolated parser; never allow the parser to fetch arbitrary remote URLs.",
       "priority": "critical",
-      "status": "SERVICE_READINESS_ONLY",
+      "status": "INTEGRATION_TESTED_SYNTHETIC_PDF",
       "evidence": [
         "projects/private-search/search-engine/scripts/tika_client.py",
         "projects/private-search/search-engine/deploy/benchmark/docker-compose.yml",
         "Tika container started and /version readiness checked; no PDF parsing integration test has been run.",
-        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
+        "Live PDF extraction through the bounded Tika client passed in GitHub Actions workflow #227; generated local PDF text was extracted by the running Apache Tika service."
       ]
     },
     {
@@ -258,13 +259,14 @@
       "id": "SE-026",
       "requirement": "Provide a first-party image search category using only MIME-verified indexed image assets; external image previews must be clearly marked unverified and source pages kept separate.",
       "priority": "high",
-      "status": "NOT_TESTED",
+      "status": "INTEGRATION_TESTED_SYNTHETIC_ONLY",
       "evidence": [
         "projects/private-search/search-engine/scripts/media_probe.py",
         "projects/private-search/search-engine/scripts/federated_search.py",
         "projects/private-search/search-engine/web/app.js",
         "First-party image query path has not yet been exercised against a live indexed media corpus.",
-        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
+        "Live first-party Images API search returned a MIME-verified synthetic indexed asset in GitHub Actions workflow #227; real crawl/media-probe/index chain remains untested."
       ]
     },
     {
