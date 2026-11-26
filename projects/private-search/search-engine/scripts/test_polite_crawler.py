@@ -3,7 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 
-from polite_crawler import CrawlError, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url, sniff_image_type, image_dimensions
+from polite_crawler import CrawlError, PublicAddressHTTPSConnection, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url, sniff_image_type, image_dimensions
 
 
 class CrawlerPolicyTests(unittest.TestCase):
@@ -41,6 +41,27 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org:invalid/", {"example.org"})
 
+    @patch("polite_crawler.socket.getaddrinfo")
+    def test_pinned_https_connection_rejects_private_dns_answer_before_connect(self, getaddrinfo):
+        import socket
+        getaddrinfo.return_value = [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 443))
+        ]
+        connection = PublicAddressHTTPSConnection("example.org", timeout=1)
+        with self.assertRaisesRegex(OSError, "non-public address"):
+            connection.connect()
+        getaddrinfo.assert_called_once_with("example.org", 443, type=socket.SOCK_STREAM)
+
+    @patch("polite_crawler.socket.getaddrinfo")
+    def test_pinned_https_connection_rejects_mixed_public_and_private_answers(self, getaddrinfo):
+        import socket
+        getaddrinfo.return_value = [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.8", 443))
+        ]
+        connection = PublicAddressHTTPSConnection("example.org", timeout=1)
+        with self.assertRaisesRegex(OSError, "non-public address"):
+            connection.connect()
     def test_rejects_whitespace_and_backslashes_in_urls(self):
         for value in ("https://example.org/a b", "https://example.org\\\\@attacker.test/", "https://example.org/\\\\path"):
             with self.subTest(value=value):
