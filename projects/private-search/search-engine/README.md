@@ -93,6 +93,8 @@ sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
 ```
 
 The guard is host runtime state and is not automatically persistent across reboot. Configure and verify persistence with the host's firewall-management system before any crawl. The guard is not yet applied to a production host in this repository workflow; until host-side verification is captured, the network-egress release gate remains open. Never run the crawler as root or bypass this wrapper.
+Third-party license/provider review inventory: `third-party-review.md` (inventory only; legal approval remains pending).
+
 ## Source governance, suppression and takedown
 
 `source-registry-template.csv` is the allowlist input; an entry is not approved unless a human reviewer explicitly records `permission_status=approved` and the required policy metadata. The application does not auto-approve sources.
