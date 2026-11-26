@@ -38,7 +38,7 @@ if (!isExistingLegacyThread) {
   }
 }
 const baseDir = path.resolve(args.output || "data");
-const publicDataDir = path.resolve("public/data");
+const publicDataDir = path.resolve(args["public-output"] || "public/data");
 const publicPagesDir = path.join(publicDataDir, "pages");
 await fs.mkdir(baseDir, { recursive: true });
 await fs.mkdir(publicPagesDir, { recursive: true });
@@ -101,14 +101,14 @@ async function publishCatalogChunks(catalog) {
   const grouped = new Map();
   for (const item of catalog.items) {
     const page = Number(item.sourcePage);
-    if (!Number.isInteger(page) || page < 1 || page > 39) continue;
+    if (!Number.isInteger(page) || page < 1 || page > 10000) continue;
     if (!grouped.has(page)) grouped.set(page, []);
     grouped.get(page).push(item);
   }
 
   const pageFiles = [];
   for (const [page, items] of [...grouped.entries()].sort((a, b) => a[0] - b[0])) {
-    const filename = `page-${String(page).padStart(2, "0")}.json`;
+    const filename = `page-${String(page).padStart(5, "0")}.json`;
     await atomicJson(path.join(publicPagesDir, filename), { schemaVersion: 1, sourcePage: page, items });
     pageFiles.push(`pages/${filename}`);
   }
