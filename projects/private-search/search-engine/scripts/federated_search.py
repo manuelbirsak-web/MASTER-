@@ -44,6 +44,25 @@ def safe_http_url(value: Any, *, https_only: bool = False) -> bool:
         return False
 
 
+def validate_search_filters(filters: dict | None) -> dict:
+    filters = filters or {}
+    if not isinstance(filters, dict):
+        raise ValueError("filters must be an object")
+    provider = filters.get("provider", "all")
+    time_range = filters.get("time_range", "any")
+    language = filters.get("language", "")
+    domain = filters.get("domain", "")
+    if provider not in {"all", "first_party_index", "external_provider"}:
+        raise ValueError("invalid provider filter")
+    if time_range not in {"any", "day", "week", "month", "year"}:
+        raise ValueError("invalid time range filter")
+    if not isinstance(language, str) or (language and not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})?", language)):
+        raise ValueError("language must be a valid language tag")
+    domain_pattern = r"(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+    if not isinstance(domain, str) or (domain and not re.fullmatch(domain_pattern, domain)):
+        raise ValueError("domain must be a hostname without scheme or path")
+    return {"provider": provider, "time_range": time_range, "language": language.lower(), "domain": domain.lower().rstrip(".")}
+
 def _require_object(value: Any, label: str) -> dict:
     if not isinstance(value, dict):
         raise ValueError(f"{label} response must be a JSON object")
