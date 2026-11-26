@@ -33,7 +33,27 @@ def main() -> int:
         raise RuntimeError("no first-party index results were returned")
     if data.get("query_retention") != "disabled":
         raise RuntimeError("query retention is not reported as disabled")
-    print("PASS: live loopback API returned first-party results with external forwarding and query retention disabled.")
+    external_payload = json.dumps({
+        "query": "privacy search",
+        "include_external": True,
+        "category": "general"
+    }).encode("utf-8")
+    external_request = urllib.request.Request(
+        "http://127.0.0.1:8765/api/search",
+        data=external_payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Origin": "http://127.0.0.1:8765"
+        }
+    )
+    with urllib.request.urlopen(external_request, timeout=15) as response:
+        external_data = json.loads(response.read().decode("utf-8"))
+    if external_data.get("external_queries_enabled") is not True:
+        raise RuntimeError("explicit external opt-in was not propagated")
+    if not any(item.get("provider") == "searxng" for item in external_data.get("provider_status", [])):
+        raise RuntimeError("SearXNG provider was not invoked after explicit opt-in")
+    print("PASS: live loopback API returned first-party results; external forwarding stayed off by default and SearXNG was invoked only after explicit opt-in.")
     return 0
 
 
