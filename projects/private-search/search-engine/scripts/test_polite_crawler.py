@@ -11,7 +11,7 @@ class CrawlerPolicyTests(unittest.TestCase):
     def test_allowlisted_domain(self, _):
         self.assertEqual(
             validate_url("https://example.org/path?q=1#frag", {"example.org"}),
-            "https://docs.example.org/path?q=1"
+            "https://example.org/path?q=1"
         )
 
     @patch("polite_crawler.is_public_host", return_value=True)
