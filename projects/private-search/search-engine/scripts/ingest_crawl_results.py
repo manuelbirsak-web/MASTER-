@@ -29,6 +29,8 @@ def approved_source_ids(registry_path: str) -> dict[str, str]:
             robots = urllib.parse.urlsplit(row.get("robots_url", "").strip())
             if not domain or terms.scheme != "https" or terms.hostname != domain:
                 continue
+            if terms.username or terms.password or terms.query or terms.fragment:
+                continue
             if robots.scheme != "https" or robots.hostname != domain or robots.path != "/robots.txt":
                 continue
             if robots.username or robots.password or robots.query or robots.fragment:
@@ -60,7 +62,15 @@ def build_document(record: dict, source_ids: dict[str, str]) -> dict | None:
         return None
     canonical_candidate = record.get("canonical_url") or record.get("final_url") or original_url
     parsed_canonical = urllib.parse.urlsplit(canonical_candidate)
-    canonical_url = canonical_candidate if parsed_canonical.scheme == "https" and parsed_canonical.hostname else original_url
+    canonical_host = (parsed_canonical.hostname or "").lower().rstrip(".")
+    canonical_url = (
+        canonical_candidate
+        if parsed_canonical.scheme == "https"
+        and canonical_host in source_ids
+        and not parsed_canonical.username
+        and not parsed_canonical.password
+        else original_url
+    )
     media_candidates = []
     for item in record.get("media_candidates", []):
         media_url = item.get("url", "") if isinstance(item, dict) else ""
