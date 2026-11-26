@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import robotsParser from "robots-parser";
+import { assertRobotsAllowed } from "./robots-policy.js";
 import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
 import { getApprovedSource, readSourceRegistry } from "./source-registry.js";
 
@@ -56,13 +56,8 @@ const robotsResponse = await fetch(robotsUrl, {
   signal: AbortSignal.timeout(timeoutMs)
 });
 if (!robotsResponse.ok) throw new Error("Robots preflight failed closed: HTTP " + robotsResponse.status);
-const robots = robotsParser(robotsUrl, await robotsResponse.text());
-for (let page = start; page <= end; page++) {
-  const target = threadPageUrl(page, baseUrl);
-  if (robots.isAllowed(target, USER_AGENT) !== true) {
-    throw new Error("Robots policy does not explicitly allow requested page: " + target);
-  }
-}
+const requestedPages = Array.from({ length: end - start + 1 }, (_, index) => threadPageUrl(start + index, baseUrl));
+assertRobotsAllowed(robotsUrl, await robotsResponse.text(), requestedPages, USER_AGENT);
 
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
