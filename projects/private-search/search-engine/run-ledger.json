@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "97cc937e22bc084162b1310edf40b8513caf5125",
+  "last_verified_commit": "25ebb74d4b7b25c0795decce3e04d6a85ba782d3",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -245,7 +245,10 @@
     "Workflow #374 passed live generated PDF extraction through Tika, first-party Images and News/Video/Documents/Forums category API tests, external opt-in, live suppression/retention deletion and 1,000-document/10-query dual-backend benchmark.",
     "Workflow #374 scale metrics: OpenSearch P50/P95/P99 14.73/45.26/45.26 ms, 51.27 q/s; Solr 8.18/30.58/30.58 ms, 88.35 q/s; both P@10 1.0, R@10 0.0996, nDCG@10 1.0. Artifact 15117156165 retained until 2026-12-10.",
     "Added deterministic IPv6 DNS resolver fixture validation, media-probe sandbox wrapper and operational instructions requiring crawler/media execution under dedicated UID.",
-    "Added durable workflow #374 benchmark and acceptance report at benchmark-report-2026-11-26.md."
+    "Added durable workflow #374 benchmark and acceptance report at benchmark-report-2026-11-26.md.",
+    "Added preview-first OpenSearch snapshot cleanup utility. It only selects SUCCESS snapshots older than retention, with a required safe prefix, exactly one specified index and include_global_state=false; malformed metadata is skipped. Default mode is GET-only preview; deletion requires explicit --apply.",
+    "Snapshot retention tests prove preview performs no DELETE, apply deletes only the expired matching snapshot, index scope is exact, global-state snapshots are excluded and malformed metadata does not cause deletion.",
+    "Workflow #402 (run ID 45821063823) passed both static-and-unit and full Docker integration jobs; 97 Python unit tests passed, including the snapshot cleanup safety suite."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -365,9 +368,9 @@
     "repository_files": "PASS — workflow #348 tested the current implementation at source base 18ab41b2ea09abfb93a8490832b4774a90c2f800; subsequent report/ledger/release-blocker documents are later commits.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
-    "python_compile": "PASS — workflow #374, Python 3.12.16.",
-    "repository_unit_tests": "PASS — workflow #374, 92 tests passed.",
-    "github_actions": "PASS — workflow #374 (run ID 45819102319), static-and-unit and docker-smoke succeeded.",
+    "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
+    "repository_unit_tests": "PASS — workflow #402, 97 tests passed.",
+    "github_actions": "PASS — workflow #402 (run ID 45821063823), static-and-unit and docker-smoke succeeded.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
     "runtime_integration": "PASS — workflow #374 live Tika PDF, synthetic Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and OpenSearch/Solr benchmarks.",
     "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
