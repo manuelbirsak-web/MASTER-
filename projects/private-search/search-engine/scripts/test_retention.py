@@ -8,8 +8,8 @@ from apply_retention import retention_query
 class RetentionTests(unittest.TestCase):
     def test_only_approved_sources_get_retention_clauses(self):
         csv_data = ("source_id,domain,source_type,terms_url,robots_url,permission_status,retention_days\n"
-                    "source-a,example.org,web,https://example.org/terms,https://example.org/robots.txt,approved,30\\n"
-                    "source-b,pending.org,web,https://pending.org/terms,https://pending.org/robots.txt,pending,7\\n")
+                    "source-a,example.org,web,https://example.org/terms,https://example.org/robots.txt,approved,30\n"
+                    "source-b,pending.org,web,https://pending.org/terms,https://pending.org/robots.txt,pending,7\n")
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "registry.csv"
             path.write_text(csv_data, encoding="utf-8")
