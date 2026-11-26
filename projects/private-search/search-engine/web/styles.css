@@ -117,3 +117,9 @@ h2 { margin: 0; font-size: 26px; letter-spacing: -.035em; }
   border-radius: 8px;
   background: var(--surface);
 }
+
+.search-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.search-filters label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.search-filters select, .search-filters input { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
+.search-filters select:focus, .search-filters input:focus { outline: 2px solid rgba(145,215,196,.55); outline-offset: 1px; }
+@media (max-width: 600px) { .search-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
