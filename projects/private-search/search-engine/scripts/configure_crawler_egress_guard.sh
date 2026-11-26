@@ -11,6 +11,11 @@ command -v ip6tables >/dev/null || { echo "ip6tables is required; failing closed
 getent group "${CRAWLER_USER}" >/dev/null 2>&1 || groupadd --system "${CRAWLER_USER}"
 id "${CRAWLER_USER}" >/dev/null 2>&1 || useradd --system --gid "${CRAWLER_USER}" --no-create-home --shell /usr/sbin/nologin "${CRAWLER_USER}"
 CRAWLER_UID="$(id -u "${CRAWLER_USER}")"
+READY_FILE="/run/private-search-crawler-egress.ready"
+rm -f "${READY_FILE}"
+# Install temporary deny-all rules first. They remain active if any later setup step fails.
+iptables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT 2>/dev/null || iptables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j REJECT
+ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT 2>/dev/null || ip6tables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j REJECT
 
 iptables -N "${V4_CHAIN}" 2>/dev/null || true
 iptables -F "${V4_CHAIN}"
@@ -38,8 +43,16 @@ for range in ::/128 ::1/128 ::ffff:0:0/96 64:ff9b:1::/48 100::/64 2001::/23 2001
   ip6tables -A "${V6_CHAIN}" -d "${range}" -j REJECT
 done
 ip6tables -A "${V6_CHAIN}" -j RETURN
-ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}" 2>/dev/null || ip6tables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}"
+# Put both filtered chains ahead of the temporary deny-all rules.
+while iptables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}" 2>/dev/null; do iptables -D OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}"; done
+while ip6tables -C OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}" 2>/dev/null; do ip6tables -D OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}"; done
+iptables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V4_CHAIN}"
+ip6tables -I OUTPUT 1 -m owner --uid-owner "${CRAWLER_UID}" -j "${V6_CHAIN}"
+iptables -D OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT
+ip6tables -D OUTPUT -m owner --uid-owner "${CRAWLER_UID}" -j REJECT
 
 install -d -o "${CRAWLER_USER}" -g "${CRAWLER_USER}" -m 0750 /var/lib/private-search-crawler
+touch "${READY_FILE}"
+chmod 0644 "${READY_FILE}"
 echo "PASS: egress deny-rules installed for UID ${CRAWLER_UID}. Run crawler only through run_crawler_sandbox.sh."
 echo "NOTE: rules are runtime firewall state; configure persistence and verify after every host reboot before crawling."
