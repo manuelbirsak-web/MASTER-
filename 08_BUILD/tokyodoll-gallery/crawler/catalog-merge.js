@@ -74,7 +74,21 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
           reviewer: evidence.reviewer,
           rationale: evidence.rationale
         },
-        sourceProvenance: [{ sourceId, sourcePost: incoming.sourcePost || null, sourcePageUrl: incoming.sourcePageUrl || null }]
+        sourceProvenance: [{
+          sourceId,
+          sourcePost: incoming.sourcePost || null,
+          sourcePageUrl: incoming.sourcePageUrl || null,
+          ageProvenance: {
+            status: evidence.status,
+            subjectAge: evidence.subjectAge,
+            subjectName: evidence.subjectName,
+            evidenceType: evidence.evidenceType,
+            evidenceUrl: evidence.evidenceUrl,
+            reviewedAt: evidence.reviewedAt,
+            reviewer: evidence.reviewer,
+            rationale: evidence.rationale
+          }
+        }]
       };
 
       const existing = byUrl.get(key);
