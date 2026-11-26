@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
+import { getApprovedSource, readSourceRegistry } from "./source-registry.js";
 
 function readArgs(argv) {
   const out = {};
@@ -25,6 +26,17 @@ const retries = integer("retries", 2, 0, 3);
 const dryRun = args["dry-run"] === "true";
 const force = args.force === "true";
 const baseUrl = args.url || THREAD_BASE;
+const requestedUrl = new URL(baseUrl);
+const legacyUrl = new URL(THREAD_BASE);
+const isExistingLegacyThread = requestedUrl.origin === legacyUrl.origin && requestedUrl.pathname.replace(/\\/$/, "") === legacyUrl.pathname.replace(/\\/$/, "");
+if (!isExistingLegacyThread) {
+  if (!args["source-id"]) throw new Error("Additional source blocked: provide --source-id for a registered, approved source.");
+  const registry = await readSourceRegistry();
+  const approvedSource = getApprovedSource(registry, args["source-id"]);
+  if (requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
+    throw new Error("Requested URL host does not match the approved source registry entry.");
+  }
+}
 const baseDir = path.resolve(args.output || "data");
 const publicDataDir = path.resolve("public/data");
 const publicPagesDir = path.join(publicDataDir, "pages");
