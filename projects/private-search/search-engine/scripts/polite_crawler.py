@@ -11,10 +11,12 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import http.client
 import ipaddress
 import json
 import re
 import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -82,6 +84,54 @@ def validate_url(url: str, allowed_domains: set[str]) -> str:
         raise CrawlError("non-standard ports are not allowed")
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
 
+
+class PublicAddressHTTPSConnection(http.client.HTTPSConnection):
+    """Connect to a DNS-resolved public IP while retaining TLS hostname verification."""
+
+    def connect(self):
+        if self._tunnel_host:
+            raise OSError("HTTPS proxy tunnels are not supported by the pinned transport")
+        try:
+            records = socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM)
+        except OSError as exc:
+            raise OSError("DNS resolution failed") from exc
+        if not records:
+            raise OSError("DNS returned no addresses")
+        targets = []
+        for family, socktype, proto, _canonname, sockaddr in records:
+            try:
+                address = ipaddress.ip_address(sockaddr[0].split("%", 1)[0])
+            except ValueError as exc:
+                raise OSError("DNS returned an invalid address") from exc
+            if not address.is_global:
+                raise OSError("DNS returned a non-public address; connection blocked")
+            target = (family, socktype, proto, sockaddr)
+            if target not in targets:
+                targets.append(target)
+        last_error = None
+        for family, socktype, proto, sockaddr in targets:
+            raw = socket.socket(family, socktype, proto)
+            try:
+                raw.settimeout(self.timeout)
+                if self.source_address:
+                    raw.bind(self.source_address)
+                raw.connect(sockaddr)
+                self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+                return
+            except OSError as exc:
+                last_error = exc
+                raw.close()
+        raise OSError("could not connect to any validated public address") from last_error
+
+
+class PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    """urllib handler that uses the DNS-pinned HTTPS connection above."""
+
+    def https_open(self, req):
+        return self.do_open(
+            PublicAddressHTTPSConnection, req,
+            context=self._context, check_hostname=self._check_hostname
+        )
 
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     def __init__(self, allowed_domains: set[str], host_delay):
@@ -291,7 +341,7 @@ class PoliteCrawler:
         self.tika_url = validate_tika_url(tika_url) if tika_url else None
         self.last_request: dict[str, float] = {}
         self.robots: dict[str, urllib.robotparser.RobotFileParser] = {}
-        self.opener = urllib.request.build_opener(SafeRedirectHandler(domains, self._host_delay))
+        self.opener = urllib.request.build_opener(\n            urllib.request.ProxyHandler({}),\n            PinnedHTTPSHandler(context=ssl.create_default_context()),\n            SafeRedirectHandler(domains, self._host_delay),\n        )
 
     def _host_delay(self, host: str):
         now = time.monotonic()
