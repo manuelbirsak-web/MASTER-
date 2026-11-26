@@ -72,3 +72,41 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source may be admitted when it is publicly reachable without bypass, its terms have been reviewed and do not prohibit the intended indexing/linking, robots policy allows the crawl, external embedding is permitted by the host, and adult provenance is verified for the specific material. An explicit permission letter is not treated as a universal prerequisite where the source's published rules already allow the intended public linking/indexing.
 
 Record each check in `crawler/source-registry.json`. A public category or an 18+ site banner alone is not proof that every item is adult. Sources with mixed or unclear age contexts are excluded. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls. Never download, mirror, rehost or proxy image files.
+
+## Controlled staging merge
+
+The merge utility creates a **new staging preview only**. It never writes to `public/data` or replaces the production manifest.
+
+1. Keep each source's crawler output isolated at `staging/<source-id>/data/catalog.json`.
+2. Keep source-level gates in `crawler/source-registry.json` set to fully approved. A site-wide 18+ label is not item-level evidence.
+3. Create a material review file with this shape:
+
+```json
+{
+  "items": [{
+    "originalUrl": "https://images.example/item.jpg",
+    "status": "verified",
+    "subjectAge": "18+",
+    "evidenceType": "official-profile",
+    "evidenceUrl": "https://source.example/model/profile",
+    "reviewedAt": "2026-11-26T10:00:00Z",
+    "reviewer": "reviewer-id",
+    "rationale": "A specific, reliable source explicitly confirms the depicted subject is an adult."
+  }]
+}
+```
+
+Accepted evidence types are `official-profile`, `verified-document` and `reliable-editorial-source`. Evidence must be HTTPS, dated, attributed and accompanied by a substantive rationale. Missing, invalid or ambiguous evidence blocks that item. No age is inferred from labels, appearance, category placement or neighbouring posts.
+
+Run the merge from this package directory:
+
+```bash
+node crawler/catalog-merge.js \
+  --base-catalog ./public/data/catalog.json \
+  --staging-root ./staging \
+  --source-ids approved-source-id \
+  --material-reviews ./staging/material-reviews.json \
+  --output ./staging/merge-preview/catalog.json
+```
+
+The base input may be a full catalog with an `items` array or the current chunk manifest. The tool retains all base records, deduplicates new records by normalized original image URL, records all source provenance and sends metadata disagreements to the conflict report without silently replacing existing model/set metadata. It emits a separate JSON report next to the preview. Source approval and per-item adult provenance are both mandatory for every new item. Production publication remains a separate, explicitly reviewed release step.
