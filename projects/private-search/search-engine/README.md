@@ -23,6 +23,7 @@ The goal is not to reimplement every mature component. Reuse proven open-source 
 - **OpenSearch or Apache Solr** — candidate first-party index. Select one only after a reproducible benchmark; do not operate both by default.
 - **Apache Tika / dedicated parsers** — candidate document and metadata extraction.
 - **Custom source registry, discovery, media resolver and ranking layer** — first-party capabilities.
+- **DNS-pinned HTTPS crawler transport** — resolves each destination at connection time, rejects any non-public DNS answer, connects directly to the selected validated IP, and retains TLS hostname verification. Environment HTTP proxies are disabled for crawler requests.
 
 Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external discovery/data sources. Their commercial terms, data-use rights, rate limits, storage rights and technical integration must be verified before production use.
 
@@ -34,6 +35,7 @@ Brave Search API, Mojeek, Marginalia and Common Crawl are candidate external dis
 - Preserve original source URL, canonical URL, fetch time and provenance for every indexed item.
 - No claim that a thumbnail is an original/full-resolution asset without verification.
 - Respect applicable law, site terms, robots directives and technical access controls; no authentication bypass or access-control circumvention.
+- DNS-pinned transport reduces DNS-rebinding/TOCTOU exposure, but production crawler release still requires separately provisioned and verified network-level egress filtering.
 - Secrets never enter source control, logs, screenshots or test fixtures.
 - Provider failure must degrade gracefully and must not silently erase other result sources.
 - No paid API, hosting, domain, or infrastructure commitment without explicit approval.
