@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "a4d85fe8ec2f7849fc3498e547bb1ea7d355943b",
+  "last_verified_commit": "7ae45f00d6669e3954821f78c27bbd9136b5eead",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -93,7 +93,7 @@
     {
       "id": "WS-08",
       "name": "Local browser search UI and API",
-      "status": "IMPLEMENTED_NOT_EXECUTED",
+      "status": "IMPLEMENTED_STATIC_REVIEW_ONLY_RUNTIME_NOT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/web/index.html",
         "projects/private-search/search-engine/web/styles.css",
@@ -110,7 +110,7 @@
     {
       "id": "WS-09",
       "name": "Media discovery and provenance",
-      "status": "MEDIA_DISCOVERY_AND_VERIFICATION_IMPLEMENTED_NOT_EXECUTED",
+      "status": "IMPLEMENTED_STATIC_REVIEW_ONLY_RUNTIME_NOT_TESTED",
       "evidence": [
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/scripts/ingest_crawl_results.py",
@@ -167,7 +167,13 @@
     "Added per-page largest verified candidate ranking without asserting that the candidate is the original asset.",
     "Added verified media metadata merge into OpenSearch content records while preserving original-asset status as NOT_ASSERTED.",
     "Added a first-party Images search category using nested MIME-verified media records and an external SearXNG Images category with separate source-page links.",
-    "Updated the browser UI with Web/Images category selection and visible image verification metadata."
+    "Updated the browser UI with Web/Images category selection and visible image verification metadata.",
+    "Reviewed the full image-search result rendering path and identified that the browser UI did not render media previews.",
+    "Added explicit click-to-load image previews; preview URLs must be HTTPS, images send no Referer, and remote image hosts are not contacted until the user clicks.",
+    "Expanded the Content Security Policy to permit HTTPS images only for the explicit preview interaction.",
+    "Added critical requirement SE-027 for explicit-consent remote image loading and no-referrer behavior.",
+    "Removed a duplicate media_probe.py compile target from the GitHub Actions workflow.",
+    "Rechecked repository source files and parsed the updated 27-requirement JSON register; no executable browser or Python runtime was available."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -178,9 +184,17 @@
     "Expand synthetic corpus and relevance judgments to the full benchmark protocol.",
     "Compare Apache Nutch 1.23 with the targeted crawler.",
     "Add video, news, forum and document-specific search adapters only after source and data-use review.",
-    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before release."
+    "Run full requirement-to-evidence validation, independent CRITIC and GUARDIAN before release.",
+    "Run GitHub Actions and confirm Python compile/unit-test results; the connected GitHub interface returned no workflow runs or commit statuses for the latest commit.",
+    "Add automated browser tests proving remote previews do not load before click, reject non-HTTPS URLs and send no Referer.",
+    "Complete runtime end-to-end chain with at least one independently reviewed and approved source."
   ],
-  "blockers": [],
+  "blockers": [
+    "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
+    "No Python/Docker runtime execution has been performed in this session; compile, unit, integration and service readiness remain unverified.",
+    "Network-level egress filtering is not provisioned; crawler production execution remains blocked by the DNS-rebinding/SSRF control requirement.",
+    "MASTER ORCHESTRATOR/CRITIC/GUARDIAN execution runtime is not exposed through connected tools; mandatory governance gates remain NOT_RUN."
+  ],
   "decisions_required_from_owner": [],
   "restrictions": [
     "No paid API activation",
@@ -195,18 +209,18 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest browser UI, API, federated search, crawler, media probe, ingestion, Tika client, benchmark scripts, CI workflow and Compose definitions fetched and statically inspected.",
-    "json_files": "PASS — requirements.json (26 requirements), benchmark/queries.json, benchmark/corpus.json and run-ledger.json parsed successfully from the current branch.",
-    "source_review": "PARTIAL — code inspection only; tests not executed.",
+    "repository_files": "PASS — current search API, federator, crawler, media probe, ingestion, UI and CI workflow statically fetched and reviewed; image-preview consent gap corrected in repository.",
+    "json_files": "PASS — updated requirements.json (27 requirements) and run-ledger.json parsed from fetched repository contents; benchmark JSON fixtures unchanged from previously parsed baseline.",
+    "source_review": "PARTIAL — static source review only; no repository runtime execution.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no status checks returned by connected GitHub interface.",
+    "github_actions": "NOT_VERIFIED — connected GitHub interface returned no workflow runs or commit statuses for latest commit 7ae45f00d6669e3954821f78c27bbd9136b5eead.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "NOT_STARTED"
+    "browser_ui": "NOT_STARTED — click-to-load image preview implemented but browser behavior not exercised."
   },
-  "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through the connected tools in this session. These gates remain NOT_RUN; release is blocked."
+  "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
