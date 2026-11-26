@@ -85,6 +85,9 @@ The merge utility creates a **new staging preview only**. It never writes to `pu
 {
   "items": [{
     "originalUrl": "https://images.example/item.jpg",
+    "subjectName": "Exact model name from the catalog record",
+    "identityMatch": true,
+    "evidenceScope": "specific-subject",
     "status": "verified",
     "subjectAge": "18+",
     "evidenceType": "official-profile",
@@ -96,7 +99,7 @@ The merge utility creates a **new staging preview only**. It never writes to `pu
 }
 ```
 
-Accepted evidence types are `official-profile`, `verified-document` and `reliable-editorial-source`. Evidence must be HTTPS, dated, attributed and accompanied by a substantive rationale. Missing, invalid or ambiguous evidence blocks that item. No age is inferred from labels, appearance, category placement or neighbouring posts.
+Accepted evidence types are `official-profile`, `verified-document` and `reliable-editorial-source`. Evidence must be bound to the exact catalog model name, explicitly attest identity match and specific-subject scope, and be HTTPS, dated, attributed and accompanied by a substantive rationale. A general profile or category statement without subject-to-record matching is insufficient. Missing, invalid or ambiguous evidence blocks that item. No age is inferred from labels, appearance, category placement or neighbouring posts.
 
 Run the merge from this package directory:
 
