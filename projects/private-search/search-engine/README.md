@@ -138,7 +138,7 @@ python scripts/apply_retention.py --registry source-registry.csv --index private
 python scripts/apply_retention.py --registry source-registry.csv --index private-search-content --apply
 ```
 
-For OpenSearch snapshots, `scripts/apply_snapshot_retention.py` provides a separate preview-first cleanup. It only considers successful snapshots older than the configured retention period, matching a required name prefix and containing exactly the named index. No snapshot is deleted without `--apply`:
+For OpenSearch snapshots, `scripts/apply_snapshot_retention.py` provides a separate preview-first cleanup. It only considers successful snapshots older than the configured retention period, matching a required name prefix, containing exactly the named index and explicitly excluding global cluster state. No snapshot is deleted without `--apply`:
 
 ```bash
 python scripts/apply_snapshot_retention.py --repository private-search-snapshots --prefix private-search-daily- --index private-search-content --retention-days 30
