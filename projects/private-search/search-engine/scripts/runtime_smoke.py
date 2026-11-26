@@ -51,8 +51,8 @@ def main() -> int:
         external_data = json.loads(response.read().decode("utf-8"))
     if external_data.get("external_queries_enabled") is not True:
         raise RuntimeError("explicit external opt-in was not propagated")
-    if not any(item.get("provider") == "searxng" for item in external_data.get("provider_status", [])):
-        raise RuntimeError("SearXNG provider was not invoked after explicit opt-in")
+    if not any(item.get("provider") == "searxng" and item.get("status") == "ok" for item in external_data.get("provider_status", [])):
+        raise RuntimeError("SearXNG did not return a valid JSON search response after explicit opt-in")
     print("PASS: live loopback API returned first-party results; external forwarding stayed off by default and SearXNG was invoked only after explicit opt-in.")
     return 0
 
