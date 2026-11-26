@@ -24,6 +24,22 @@ Each additional SearXNG engine/provider requires a separate review of:
 - rate limits, attribution and caching restrictions;
 - whether source crawling/indexing is separately permitted (search-result access is not crawl permission).
 
+## External search provider candidates reviewed
+
+| Provider | Official policy finding | Decision |
+|---|---|---|
+| Mojeek | Website terms prohibit automated access unless authorised and expressly prohibit scraping without prior consent. API terms allow combining results, but prohibit indexing/storing results without a storage-rights plan and impose paid/plan terms. | DO NOT ENABLE through web scraping or use as a first-party index source. Revisit only with an accepted API plan and legal review. |
+| Marginalia Search | Official API documentation offers a free non-commercial route by contacting the provider and a shared `public` key for experimentation; returned data is CC-BY-NC-SA 4.0. The shared public key is rate-limited and not a production credential. | CANDIDATE ONLY. Requires provider contact/key, attribution and confirmation that the private deployment remains non-commercial. Do not enable by default. |
+| Brave Search | SearXNG documents a standard web-interface engine and a separate official API engine that requires an API key. | CANDIDATE ONLY. Prefer official API if owner authorizes the plan/cost; no paid key or service enabled. |
+
+Primary policy sources reviewed 2026-11-26:
+- Mojeek API terms: https://www.mojeek.com/about/legal/api-terms.html
+- Mojeek website terms: https://www.mojeek.com/about/terms.html
+- Marginalia API documentation: https://about.marginalia-search.com/article/api/
+- Marginalia crawler information: https://about.marginalia-search.com/article/crawler/
+- SearXNG Brave engine documentation: https://docs.searxng.org/dev/engines/online/brave.html
+
+These findings are an engineering policy screen, not legal advice or a signed provider agreement. No new provider is activated. External provider coverage remains limited to the currently configured Wikipedia engine until approval and credentials/terms are resolved.
 ## Required release evidence
 
 1. Record exact image digests and SBOM for all production images.
