@@ -65,7 +65,7 @@ def main() -> int:
         if delete_status not in (200, 202):
             raise RuntimeError("snapshot deletion failed for " + name)
         result = json.loads(delete_body) if delete_body else {}
-        if result and result.get("accepted") is False and result.get("acknowledged") is False:
+        if result.get("acknowledged") is False or result.get("accepted") is False:
             raise RuntimeError("snapshot deletion was not acknowledged for " + name)
         deleted.append(name)
     print(json.dumps({"status": "PASS", "repository": args.repository, "deleted_snapshots": deleted, "count": len(deleted)}))
