@@ -36,16 +36,12 @@ if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !=
   throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
 }
 if (!args["public-output"] || !args.output) {
-  throw new Error("Every source requires separate --output and --public-output staging directories; canonical output is never used.");
+  throw new Error("Provide the shared catalog paths with --output and --public-output.");
 }
-const expectedStage = path.resolve("staging", sourceId);
 const privateOutput = path.resolve(args.output);
 const publicOutput = path.resolve(args["public-output"]);
-if (!privateOutput.startsWith(expectedStage + path.sep) || !publicOutput.startsWith(expectedStage + path.sep)) {
-  throw new Error("Source output must remain inside staging/<source-id>/.");
-}
-if (publicOutput === path.resolve("public/data")) {
-  throw new Error("Refusing to overwrite the production catalog.");
+if (privateOutput !== path.resolve("data") || publicOutput !== path.resolve("public/data")) {
+  throw new Error("Additive ingestion is limited to the shared data/ and public/data/ catalog paths.");
 }
 
 const USER_AGENT = "TokyoDollGalleryIndex/1.1 (metadata-only)";
@@ -63,11 +59,12 @@ const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
 const publicPagesDir = path.join(publicDataDir, "pages");
 await fs.mkdir(baseDir, { recursive: true });
+await fs.mkdir(path.dirname(checkpointPath), { recursive: true });
 await fs.mkdir(publicPagesDir, { recursive: true });
 
 const catalogPath = path.join(baseDir, "catalog.json"); // local canonical state; public output is chunked
 const manifestPath = path.join(publicDataDir, "catalog.json");
-const checkpointPath = path.join(baseDir, "checkpoint.json");
+const checkpointPath = path.join(baseDir, "checkpoints", `${sourceId}.json`);
 const logPath = path.join(baseDir, "crawl-log.json");
 
 async function readJson(file, fallback) {
@@ -116,7 +113,7 @@ async function loadPublishedCatalog() {
     if (!pageData || !Array.isArray(pageData.items)) throw new Error(`Missing or invalid catalog page chunk: ${relativeFile}`);
     pageItems.push(...pageData.items);
   }
-  return { schemaVersion: 1, sourceThread: manifest.sourceThread, items: pageItems, updatedAt: manifest.generatedAt };
+  return { schemaVersion: 1, sourceThreads: manifest.sourceThreads || [manifest.sourceThread].filter(Boolean), items: pageItems, updatedAt: manifest.generatedAt };
 }
 
 async function publishCatalogChunks(catalog) {
@@ -141,7 +138,7 @@ async function publishCatalogChunks(catalog) {
   const sets = new Set(catalog.items.map(item => item.set).filter(Boolean));
   const manifest = {
     schemaVersion: 1,
-    sourceThread: catalog.sourceThread,
+    sourceThreads: catalog.sourceThreads || [...new Set(catalog.items.map(item => item.sourceThread).filter(Boolean))],
     generatedAt: new Date().toISOString(),
     itemCount: catalog.items.length,
     directImageCount: directCount,
@@ -156,21 +153,20 @@ async function publishCatalogChunks(catalog) {
 
 let catalog = await readJson(catalogPath, null);
 if (!catalog) catalog = await loadPublishedCatalog();
-if (!catalog) catalog = { schemaVersion: 1, sourceThread: baseUrl, items: [] };
-let checkpoint = await readJson(checkpointPath, { schemaVersion: 1, sourceThread: baseUrl, completedPages: [], stopped: false });
+if (!catalog) catalog = { schemaVersion: 1, sourceThreads: [], items: [] };
+let checkpoint = await readJson(checkpointPath, { schemaVersion: 1, sourceId, sourceThread: baseUrl, completedPages: [], stopped: false });
 let log = await readJson(logPath, []);
-if (catalog.sourceThread !== baseUrl || checkpoint.sourceThread !== baseUrl) {
-  if (!force) throw new Error("Existing catalog/checkpoint belongs to another thread. Use --force only to reset this output directory.");
-  catalog = { schemaVersion: 1, sourceThread: baseUrl, items: [] };
-  checkpoint = { schemaVersion: 1, sourceThread: baseUrl, completedPages: [], stopped: false };
+if (checkpoint.sourceId !== sourceId || checkpoint.sourceThread !== baseUrl) {
+  if (!force) throw new Error("This source checkpoint belongs to a different source/thread. Use a new source ID or --force to reset only this source checkpoint.");
+  checkpoint = { schemaVersion: 1, sourceId, sourceThread: baseUrl, completedPages: [], stopped: false };
   log = [];
 }
 if (force) {
-  catalog = { schemaVersion: 1, sourceThread: baseUrl, items: [] };
-  checkpoint = { schemaVersion: 1, sourceThread: baseUrl, completedPages: [], stopped: false };
+  checkpoint = { schemaVersion: 1, sourceId, sourceThread: baseUrl, completedPages: [], stopped: false };
   log = [];
 }
-const byOriginal = new Map(catalog.items.map(item => [item.originalUrl, item]));
+if (!catalog.sourceThreads) catalog.sourceThreads = catalog.sourceThread ? [catalog.sourceThread] : [];
+if (!catalog.sourceThreads.includes(baseUrl)) catalog.sourceThreads.push(baseUrl);
 let processed = 0;
 
 for (let page = start; page <= end; page++) {
@@ -210,21 +206,10 @@ for (let page = start; page <= end; page++) {
 
   for (const item of parsed.items) {
     item.sourceId = sourceId;
-    const existing = byOriginal.get(item.originalUrl);
-    if (!existing) { byOriginal.set(item.originalUrl, item); catalog.items.push(item); }
-    else {
-      existing.duplicateSourcePages = [...new Set([...(existing.duplicateSourcePages || [existing.sourcePage]), page])].sort((a,b) => a-b);
-      if ((!existing.model || !existing.set) && item.model && item.set) {
-        Object.assign(existing, { model: item.model, set: item.set, label: item.label, extractionStatus: "parsed" });
-      } else if (item.model && item.set && (existing.model !== item.model || existing.set !== item.set)) {
-        existing.metadataConflict = true;
-        existing.metadataConflicts = existing.metadataConflicts || [];
-        const conflict = { sourcePage: page, sourcePost: item.sourcePost, model: item.model, set: item.set };
-        if (!existing.metadataConflicts.some(x => x.sourcePage === conflict.sourcePage && x.model === conflict.model && x.set === conflict.set)) {
-          existing.metadataConflicts.push(conflict);
-        }
-      }
-    }
+    item.sourceThread = baseUrl;
+    // Keep every source occurrence. Duplicate resolution is a later catalog-cleanup task.
+    item.id = `${sourceId}-${item.id}`;
+    catalog.items.push(item);
   }
   checkpoint.completedPages = [...new Set([...checkpoint.completedPages, page])].sort((a,b) => a-b);
   checkpoint.currentPage = page;
