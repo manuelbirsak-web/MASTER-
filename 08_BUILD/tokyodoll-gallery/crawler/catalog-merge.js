@@ -84,6 +84,8 @@ export function mergeCatalogs({ baseCatalog, stagedCatalogs, registry, materialR
             status: evidence.status,
             subjectAge: evidence.subjectAge,
             subjectName: evidence.subjectName,
+            identityMatch: evidence.identityMatch,
+            evidenceScope: evidence.evidenceScope,
             evidenceType: evidence.evidenceType,
             evidenceUrl: evidence.evidenceUrl,
             reviewedAt: evidence.reviewedAt,
