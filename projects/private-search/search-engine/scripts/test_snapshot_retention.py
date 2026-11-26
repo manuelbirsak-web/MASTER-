@@ -24,7 +24,7 @@ class SnapshotRetentionTests(unittest.TestCase):
     def test_no_matching_prefix_returns_empty(self):
         self.assertEqual(select_expired_snapshots(self.payload, "archive-", 30, self.now, "private-search-content"), [])
 
-    @patch("apply_snapshot_retention.time.time", return_value=self.now / 1000)
+    @patch("apply_snapshot_retention.time.time", return_value=2_000_000_000)
     @patch("apply_snapshot_retention.validate_endpoint", return_value="http://127.0.0.1:9200")
     @patch("apply_snapshot_retention.request")
     @patch("sys.argv", ["apply_snapshot_retention.py", "--repository", "snapshots", "--prefix", "ps-", "--index", "private-search-content", "--retention-days", "30"])
@@ -34,7 +34,7 @@ class SnapshotRetentionTests(unittest.TestCase):
         request_mock.assert_called_once()
         self.assertEqual(request_mock.call_args.args[1], "GET")
 
-    @patch("apply_snapshot_retention.time.time", return_value=self.now / 1000)
+    @patch("apply_snapshot_retention.time.time", return_value=2_000_000_000)
     @patch("apply_snapshot_retention.validate_endpoint", return_value="http://127.0.0.1:9200")
     @patch("apply_snapshot_retention.request")
     @patch("sys.argv", ["apply_snapshot_retention.py", "--repository", "snapshots", "--prefix", "ps-", "--index", "private-search-content", "--retention-days", "30", "--apply"])
