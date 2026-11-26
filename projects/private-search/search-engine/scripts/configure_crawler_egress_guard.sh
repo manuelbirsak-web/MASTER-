@@ -8,7 +8,8 @@ V6_CHAIN="PS_CRAWLER_EGRESS"
 if [[ "${EUID}" -ne 0 ]]; then echo "Run as root; no firewall changes were made." >&2; exit 2; fi
 command -v iptables >/dev/null || { echo "iptables is required; failing closed." >&2; exit 2; }
 command -v ip6tables >/dev/null || { echo "ip6tables is required; failing closed." >&2; exit 2; }
-id "${CRAWLER_USER}" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "${CRAWLER_USER}"
+getent group "${CRAWLER_USER}" >/dev/null 2>&1 || groupadd --system "${CRAWLER_USER}"
+id "${CRAWLER_USER}" >/dev/null 2>&1 || useradd --system --gid "${CRAWLER_USER}" --no-create-home --shell /usr/sbin/nologin "${CRAWLER_USER}"
 CRAWLER_UID="$(id -u "${CRAWLER_USER}")"
 
 iptables -N "${V4_CHAIN}" 2>/dev/null || true
