@@ -41,6 +41,11 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org:invalid/", {"example.org"})
 
+    def test_html_declared_language_is_extracted(self):
+        parser = TextExtractor()
+        parser.feed('<html lang="nl-NL"><head><title>Test</title></head><body>Hallo</body></html>')
+        self.assertEqual(parser.language, "nl-nl")
+
     def test_content_length_rejects_malformed_negative_and_oversized_values(self):
         for value in ("unknown", "-1"):
             with self.subTest(value=value), self.assertRaises(CrawlError):
