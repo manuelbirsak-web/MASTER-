@@ -123,6 +123,15 @@ The browser exposes provider, time range, language and domain filters. First-par
 
 Federated results use reciprocal-rank fusion (RRF) with a fixed rank constant of 60. This avoids treating raw scores from unrelated providers as directly comparable. Canonical duplicates are represented once, while every contributing provider/source URL is retained in `provenance_sources` and shown in the UI. The current ranking is explainable rank fusion only; source reliability, calibrated freshness and language/domain relevance still require a judged benchmark corpus before release.
 
+Per-source retention is also supported through `scripts/apply_retention.py`. It uses each approved registry row's `retention_days` and is preview-only unless `--apply` is passed:
+
+```bash
+python scripts/apply_retention.py --registry source-registry.csv --index private-search-content
+python scripts/apply_retention.py --registry source-registry.csv --index private-search-content --apply
+```
+
+Retention deletion is not backup/snapshot erasure; production backup expiry and the schedule for running this job must be configured separately.
+
 ## Search categories
 
 The UI exposes Web, Images, Video, News, Documents and Forums. First-party document search filters PDF records; video/news/forum search filters the reviewed source type stored in the source registry. External categories are mapped to SearXNG categories, but only the engines enabled in the local SearXNG configuration can return results. The initial Wikipedia-only configuration does not imply broad provider coverage.
