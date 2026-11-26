@@ -12,10 +12,17 @@ from polite_crawler import CrawlError, PoliteCrawler, load_approved_domains
 def probe_candidates(records: list[dict], crawler: PoliteCrawler) -> list[dict]:
     output = []
     for record in records:
+        if not isinstance(record, dict):
+            continue
         page_url = record.get("url", "")
         page_hash = record.get("sha256", "")
-        for candidate in record.get("media_candidates", []):
+        candidates = record.get("media_candidates", [])
+        if not isinstance(candidates, list):
+            continue
+        for candidate in candidates:
             url = candidate.get("url") if isinstance(candidate, dict) else None
+            if not isinstance(url, str) or not url:
+                continue
             if not url:
                 continue
             try:
