@@ -89,6 +89,15 @@ jobs:
             sleep 1
           done
           python scripts/runtime_smoke.py
+      - name: Upload benchmark smoke reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-search-benchmark-smoke
+          path: |
+            /tmp/private-search-opensearch.json
+            /tmp/private-search-solr.json
+          retention-days: 14
       - name: Stop benchmark services
         if: always()
         working-directory: projects/private-search/search-engine
