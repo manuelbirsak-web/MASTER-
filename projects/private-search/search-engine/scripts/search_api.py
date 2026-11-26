@@ -73,7 +73,7 @@ def parse_payload(raw: bytes) -> tuple[str, bool, str]:
     if not isinstance(include_external, bool):
         raise ValueError("include_external must be a boolean")
     category = payload.get("category", "general")
-    if category not in {"general", "images"}:
+    if not isinstance(category, str) or category not in {"general", "images"}:
         raise ValueError("category must be general or images")
     return query.strip(), include_external, category
 
@@ -147,7 +147,7 @@ class SearchHandler(BaseHTTPRequestHandler):
             )
             body = json.dumps(result, ensure_ascii=False).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
-        except (ValueError, json.JSONDecodeError) as exc:
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             body = json.dumps({"error": str(exc)}).encode("utf-8")
             self._send(400, body, "application/json; charset=utf-8")
         except Exception as exc:
