@@ -72,6 +72,27 @@ python scripts/search_api.py
 
 Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web and Images categories and searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified and load only after an explicit click; preview requests send no referrer. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
 
+## Host-level crawler egress guard
+
+A host firewall guard is supplied for a dedicated unprivileged `private-search-crawler` user. It blocks loopback, private, link-local, carrier-grade NAT, documentation, benchmarking and reserved destination ranges for both IPv4 and IPv6 while allowing DNS only to configured loopback resolvers. It does not change firewall rules until explicitly run as root.
+
+On a dedicated Linux host with `iptables` and `ip6tables`, inspect the script and then apply it:
+
+```bash
+sudo bash scripts/configure_crawler_egress_guard.sh
+```
+
+Run the crawler only under the dedicated account:
+
+```bash
+sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
+  --registry source-registry-template.csv \\
+  --url https://approved.example.org/ \\
+  --contact mailto:ops@example.org \\
+  --output /var/lib/private-search-crawler/crawl-results.jsonl
+```
+
+The guard is host runtime state and is not automatically persistent across reboot. Configure and verify persistence with the host's firewall-management system before any crawl. The guard is not yet applied to a production host in this repository workflow; until host-side verification is captured, the network-egress release gate remains open. Never run the crawler as root or bypass this wrapper.
 ## Source governance, suppression and takedown
 
 `source-registry-template.csv` is the allowlist input; an entry is not approved unless a human reviewer explicitly records `permission_status=approved` and the required policy metadata. The application does not auto-approve sources.
