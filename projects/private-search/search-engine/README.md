@@ -87,10 +87,10 @@ sudo bash scripts/configure_crawler_egress_guard.sh
 Run the crawler only under the dedicated account:
 
 ```bash
-sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
-  --registry source-registry-template.csv \\
-  --url https://approved.example.org/ \\
-  --contact mailto:ops@example.org \\
+sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \
+  --registry source-registry-template.csv \
+  --url https://approved.example.org/ \
+  --contact mailto:ops@example.org \
   --output /var/lib/private-search-crawler/crawl-results.jsonl
 ```
 
@@ -186,21 +186,21 @@ cd projects/private-search/search-engine
    ```
    Then run the crawler and media probe only through the dedicated unprivileged account and wrappers. Replace every placeholder with a real, monitored contact and a genuinely approved source:
    ```bash
-   sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
-     --registry /path/to/approved-source-registry.csv \\
-     --url https://approved.example.org/ \\
-     --contact https://your-domain.example/contact \\
-     --tika-url http://127.0.0.1:9998 \\
+   sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \
+     --registry /path/to/approved-source-registry.csv \
+     --url https://approved.example.org/ \
+     --contact https://your-domain.example/contact \
+     --tika-url http://127.0.0.1:9998 \
      --output /tmp/private-search-crawl.jsonl
-   sudo -u private-search-crawler -- bash scripts/run_media_probe_sandbox.sh \\
-     --input /tmp/private-search-crawl.jsonl \\
-     --registry /path/to/approved-source-registry.csv \\
-     --contact https://your-domain.example/contact \\
+   sudo -u private-search-crawler -- bash scripts/run_media_probe_sandbox.sh \
+     --input /tmp/private-search-crawl.jsonl \
+     --registry /path/to/approved-source-registry.csv \
+     --contact https://your-domain.example/contact \
      --output /tmp/private-search-media.jsonl
-   python scripts/ingest_crawl_results.py \\
-     --input /tmp/private-search-crawl.jsonl \\
-     --registry /path/to/approved-source-registry.csv \\
-     --media-results /tmp/private-search-media.jsonl \\
+   python scripts/ingest_crawl_results.py \
+     --input /tmp/private-search-crawl.jsonl \
+     --registry /path/to/approved-source-registry.csv \
+     --media-results /tmp/private-search-media.jsonl \
      --suppression-file suppression-registry.json
    ```
    The egress guard permits only configured DNS resolvers, the local Tika parser port and public destinations; the crawler still enforces HTTPS, robots, exact approved hosts, redirect checks, per-host delay and response-size limits. Ingestion runs separately from the crawler UID so it can reach the loopback-only index. Delete the temporary crawl/media files after successful ingestion and required audit retention.
