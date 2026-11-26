@@ -1,9 +1,9 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from pathlib import Path
 import tempfile
 
-from polite_crawler import CrawlError, PublicAddressHTTPSConnection, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url, sniff_image_type, image_dimensions
+from polite_crawler import CrawlError, PublicAddressHTTPSConnection, TextExtractor, load_approved_domains, normalize_media_candidates, validate_url, sniff_image_type, image_dimensions, validate_content_length
 
 
 class CrawlerPolicyTests(unittest.TestCase):
@@ -41,6 +41,35 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org:invalid/", {"example.org"})
 
+    def test_content_length_rejects_malformed_negative_and_oversized_values(self):
+        for value in ("unknown", "-1"):
+            with self.subTest(value=value), self.assertRaises(CrawlError):
+                validate_content_length(value, 1024)
+        with self.assertRaisesRegex(CrawlError, "exceeds size limit"):
+            validate_content_length("1025", 1024)
+
+    def test_content_length_accepts_missing_and_within_limit_values(self):
+        self.assertIsNone(validate_content_length(None, 1024))
+        self.assertIsNone(validate_content_length("1024", 1024))
+
+    @patch("polite_crawler.socket.socket")
+    @patch("polite_crawler.socket.getaddrinfo")
+    def test_pinned_https_connection_uses_resolved_ip_and_original_tls_hostname(self, getaddrinfo, socket_factory):
+        import socket
+        getaddrinfo.return_value = [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))
+        ]
+        raw_socket = MagicMock()
+        tls_socket = MagicMock()
+        socket_factory.return_value = raw_socket
+        connection = PublicAddressHTTPSConnection("example.org", timeout=1)
+        context = MagicMock()
+        context.wrap_socket.return_value = tls_socket
+        connection._context = context
+        connection.connect()
+        raw_socket.connect.assert_called_once_with(("8.8.8.8", 443))
+        context.wrap_socket.assert_called_once_with(raw_socket, server_hostname="example.org")
+        self.assertIs(connection.sock, tls_socket)
     @patch("polite_crawler.socket.getaddrinfo")
     def test_pinned_https_connection_rejects_private_dns_answer_before_connect(self, getaddrinfo):
         import socket
