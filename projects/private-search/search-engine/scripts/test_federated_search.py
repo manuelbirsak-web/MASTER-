@@ -78,6 +78,10 @@ class FederatedSearchTests(unittest.TestCase):
         self.assertFalse(safe_http_url("http://example.org/image.jpg", https_only=True))
         self.assertTrue(safe_http_url("https://cdn.example.org/image.jpg", https_only=True))
 
+    def test_result_urls_reject_whitespace_and_backslashes(self):
+        for value in ("https://example.org/a b", "https://example.org\\\\@evil.example/", "https://example.org/\\\\path"):
+            with self.subTest(value=value):
+                self.assertFalse(safe_http_url(value))
     @patch("federated_search._http_json", return_value={"results": [
         {"title": "spoof", "url": "https://good.example/page",
          "img_src": "https://user@evil.example/image.jpg"},
