@@ -365,7 +365,8 @@
     "Resolve SearXNG CVE-2022-48174 (BusyBox 1.34.1) and CVE-2026-115557 (Python 3.14.8); do not deploy the current image while Critical findings remain.",
     "Review and remediate or evidence-disposition all High vulnerability matches.",
     "Verify ViperGirls and Models Heaven terms URLs, live robots.txt policy, operator/opt-out contact and exact allowed acquisition scope; do not crawl while permission_status remains pending.",
-    "Execute a real approved-source crawl-to-index test only after source policy and production egress controls pass."
+    "Execute a real approved-source crawl-to-index test only after source policy and production egress controls pass.",
+    "Investigate GitHub Actions runner/job startup failure: runs #458–#465 have zero steps and no runner assignment; obtain a successful run on the exact latest commit before release."
   ],
   "blockers": [
     "Critical container vulnerabilities remain in the current SearXNG image; the updated CI gate must confirm zero Critical findings before release.",
@@ -392,15 +393,15 @@
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
-  "ci_status": "PENDING — workflow must rerun after security remediation commits",
-  "runtime_status": "PARTIAL PASS — synthetic disposable-CI runtime validated; real-source crawl, production-host install and independent MASTER gates unresolved.",
+  "ci_status": "UNRESOLVED — latest workflow runs #458–#465 failed immediately with zero reported steps/runner assignment; no test or security-gate result is available for the updated head.",
+  "runtime_status": "PARTIAL PASS — previous disposable-CI runtime validated; current-head CI rerun unresolved; real-source crawl, production-host install and independent MASTER gates unresolved.",
   "validation_evidence": {
     "repository_files": "PASS — workflow #348 tested the current implementation at source base 18ab41b2ea09abfb93a8490832b4774a90c2f800; subsequent report/ledger/release-blocker documents are later commits.",
     "json_files": "PASS — requirements.json, run-ledger.json and benchmark/corpus.json re-fetched from the current branch and parsed successfully after the final evidence update.",
     "source_review": "PARTIAL — ViperGirls and Models Heaven owner-approved scope recorded; source terms/robots/operator-contact evidence remains pending, and Models Heaven returned HTTP 403.",
     "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
     "repository_unit_tests": "PASS — workflow #410, 97 tests passed.",
-    "github_actions": "PASS — workflow #447 (run ID 45824677696), static-and-unit and docker-smoke succeeded including SBOM generation.",
+    "github_actions": "UNRESOLVED — prior workflow #456 passed on commit 2c6fc5d00df1fddf94ee689cd19fe433d4d0a3bd. After security changes, runs #458–#465 were created but jobs report zero steps and runner_id=0; job logs return 404 BlobNotFound. No PASS is claimed for the updated head.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
     "runtime_integration": "PASS — workflow #410 synthetic live Tika, Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and scale benchmark.",
     "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
