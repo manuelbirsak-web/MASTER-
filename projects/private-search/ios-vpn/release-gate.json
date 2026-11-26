@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH",
-  "revision": "v4.10.3",
+  "revision": "v4.10.4",
   "build_status": "IN_PROGRESS_NO_WAIT_PREPARATION",
   "release_status": "NO_GO_PENDING_TEST_EVIDENCE",
   "execution_policy": {
@@ -56,7 +56,7 @@
     "simplemdm_ddm_status_logging": "documented",
     "simplemdm_exact_always_on_ikev2_secure_asset_delivery": "not_yet_runtime_tested; continue build and test",
     "hide_me_exact_ikev2_authentication_and_network_behavior": "partially_documented; empirically validate on spare test device; vendor confirmation runs in parallel",
-    "simplemdm_ticket_760357": "No new Outlook response in 2026-11-26 00:16 audit; prior Vi Zzyzx screenshot warning remains existing evidence",
+    "simplemdm_ticket_760357": "No new Outlook response found in 2026-11-26 01:39 audit; prior Vi Zzyzx screenshot remains existing evidence only",
     "hide_me_reference_LNGV40-EYGM9W": "automated receipt only; technical response not present in latest recorded mailbox check",
     "apple_always_on_ikev2_nested_schema": "verified_against_apple_device_management_source_yaml",
     "apple_eap_only_authentication": "verified_EAP_MSCHAPv2_implied_when_ExtendedAuth_Enabled",
@@ -78,7 +78,7 @@
     },
     "simplemdm_trial": "official 30-day free trial; no credit card; unrestricted features during trial",
     "apple_always_on_unsupervised_device": "official Apple docs: iOS 27+, Device Enrollment supported, supervision not required",
-    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt only; full body re-fetched 2026-11-26 00:16 Europe/Amsterdam; no technical response"
+    "hide_me_reference_LNGV40_EYGM9W": "Automated receipt only; full message re-fetched 2026-11-26 01:39 Europe/Amsterdam; no technical response"
   },
   "technical_blockers": [],
   "release_blockers": [
@@ -99,7 +99,7 @@
     "Guess LocalIdentifier or server endpoint",
     "Deploy to primary iPhone before all critical tests pass"
   ],
-  "last_mailbox_check": "2026-11-26T00:16:52+01:00",
+  "last_mailbox_check": "2026-11-26T01:39:09+01:00",
   "runtime_test_status": "NOT_STARTED",
   "critic_status": "NOT_RUN",
   "guardian_status": "NOT_RUN",
@@ -120,11 +120,13 @@
     "physical_pilot_dependency": "designated iPhone 15 Pro available from 2026-11-26 per existing project record"
   },
   "mailbox_audit": {
-    "checked_at": "2026-11-26T00:16:52+01:00",
-    "prior_audit": "2026-11-25T23:42:00+01:00",
+    "checked_at": "2026-11-26T01:39:09+01:00",
+    "prior_audit": "2026-11-26T00:16:52+01:00",
     "latest_message_received": "2026-11-25T21:47:27Z",
-    "latest_messages_reviewed": 144,
-    "pages_reviewed": 3,
+    "latest_messages_reviewed": 185,
+    "pages_reviewed": 4,
+    "older_results_remain_available": true,
+    "date_filter_received_2026_11_26_results": 0,
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
     "hide_me": {
@@ -139,33 +141,27 @@
     "simplemdm": {
       "status": "NO_NEW_OUTLOOK_REPLY",
       "ticket": "760357",
+      "searches": [
+        "SimpleMDM",
+        "760357",
+        "PDQ",
+        "PDQ.com",
+        "Vi Zzyzx",
+        "ticket-update wording",
+        "IKEv2",
+        "DDM",
+        "Always-On",
+        "credential asset",
+        "Device Enrollment"
+      ],
       "sender_searches": [
         "support@simplemdm.com",
         "support@pdq.com"
       ],
-      "prior_screenshot_evidence": "Vi Zzyzx personal-device/unsupervised warning remains existing evidence; not a new Outlook response"
+      "prior_screenshot_evidence": "Vi Zzyzx personal-device/unsupervised warning remains existing owner-provided screenshot evidence; not a new Outlook response"
     },
-    "searches": [
-      "LNGV40-EYGM9W",
-      "760357",
-      "SimpleMDM",
-      "Vi Zzyzx",
-      "PDQ.com",
-      "Your ticket has been updated",
-      "Technical clarification required",
-      "native Apple iOS IKEv2",
-      "Always-On VPN",
-      "credential assets",
-      "LocalIdentifier",
-      "EAP-MSCHAPv2",
-      "Device Enrollment",
-      "hide.me received>=2026-11-25",
-      "SimpleMDM received>=2026-11-25",
-      "from:support@hide.zendesk.com",
-      "from:support@simplemdm.com",
-      "from:support@pdq.com"
-    ],
     "outbound_messages_excluded": true,
-    "action": "Audit logged only; no VPN configuration changed; no device enrolled; no release"
+    "release_gate_impact": "NO_CHANGE",
+    "action": "Audit logged only; no VPN configuration changed; no device enrolled; no runtime test; no release"
   }
 }
