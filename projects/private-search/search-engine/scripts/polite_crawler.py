@@ -63,6 +63,19 @@ def is_public_host(host: str) -> bool:
     return True
 
 
+def validate_content_length(value: str | None, max_bytes: int) -> None:
+    """Reject malformed, negative or oversized Content-Length values."""
+    if value is None:
+        return
+    try:
+        declared_size = int(value)
+    except (TypeError, ValueError) as exc:
+        raise CrawlError("invalid Content-Length header") from exc
+    if declared_size < 0:
+        raise CrawlError("invalid Content-Length header")
+    if declared_size > max_bytes:
+        raise CrawlError("declared response exceeds size limit")
+
 def validate_url(url: str, allowed_domains: set[str]) -> str:
     if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or ch == "\\" for ch in url):
         raise CrawlError("URL contains whitespace, control characters or backslashes")
@@ -370,16 +383,7 @@ class PoliteCrawler:
                 content_type = response.headers.get_content_type().lower()
                 if content_type not in ALLOWED_TYPES:
                     raise CrawlError("content type is not allowlisted")
-                declared = response.headers.get("Content-Length")
-                if declared is not None:
-                    try:
-                        declared_size = int(declared)
-                    except (TypeError, ValueError) as exc:
-                        raise CrawlError("invalid Content-Length header") from exc
-                    if declared_size < 0:
-                        raise CrawlError("invalid Content-Length header")
-                    if declared_size > self.max_bytes:
-                        raise CrawlError("declared response exceeds size limit")
+                validate_content_length(response.headers.get("Content-Length"), self.max_bytes)
                 body = response.read(self.max_bytes + 1)
                 if len(body) > self.max_bytes:
                     raise CrawlError("response exceeds size limit")
