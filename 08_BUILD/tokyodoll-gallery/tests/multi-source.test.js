@@ -1,4 +1,6 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import registry from "../crawler/source-registry.json" with { type: "json" };
 import { getApprovedSource, sourceApproval, validateSourceRegistry } from "../crawler/source-registry.js";
@@ -39,6 +41,32 @@ test("source approval requires dated policy evidence on the registered host", ()
   assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
   assert.equal(sourceApproval({ ...source, termsReviewer: "" }).approved, false);
   assert.equal(sourceApproval({ ...source, robotsCheckedAt: "2020-01-01T00:00:00Z" }).approved, false);
+});
+
+
+test("legacy thread has no crawler approval bypass", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /every source, including the legacy thread/);
+});
+
+test("disabled legacy source cannot be crawled even with its source ID", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
+    "--source-id", "vipergirls-tokyodoll-legacy",
+    "--output", "./staging/vipergirls-tokyodoll-legacy/data",
+    "--public-output", "./staging/vipergirls-tokyodoll-legacy/public/data",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /blocked by fail-closed policy/);
 });
 
 test("unregistered sources are never approved", () => {
