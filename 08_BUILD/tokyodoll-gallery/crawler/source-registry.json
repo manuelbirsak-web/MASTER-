@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "policy": "fail-closed",
+  "sources": [
+    {
+      "id": "vipergirls-tokyodoll-legacy",
+      "name": "ViperGirls — existing TokyoDoll thread",
+      "origin": "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
+      "host": "vipergirls.to",
+      "status": "legacy-unverified",
+      "enabled": false,
+      "ageVerification": "unknown",
+      "indexPermission": "unknown",
+      "note": "Existing preserved catalog only. Do not crawl additional threads until forum terms and indexing permission are verified."
+    },
+    {
+      "id": "vipergirls-new-threads",
+      "name": "ViperGirls — additional threads",
+      "origin": "https://vipergirls.to/",
+      "host": "vipergirls.to",
+      "status": "blocked-pending-review",
+      "enabled": false,
+      "ageVerification": "unknown",
+      "indexPermission": "unknown",
+      "note": "No additional threads may be fetched until source permission and adult-age evidence are verified."
+    }
+  ],
+  "excludedHosts": [],
+  "approvalRequirements": [
+    "ageVerification must equal verified",
+    "indexPermission must equal explicit-permission",
+    "status must equal approved",
+    "enabled must equal true",
+    "HTTPS origin must match the registered host"
+  ]
+}
