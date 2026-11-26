@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.4",
+  "revision": "0.4.5",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -145,7 +145,7 @@
       "id": "SE-013",
       "requirement": "Maintain a source registry, takedown/suppression workflow and retention policy.",
       "priority": "critical",
-      "status": "SOURCE_RETENTION_AND_SNAPSHOT_CLEANUP_IMPLEMENTED_TESTED_PRODUCTION_OPERATIONS_PENDING",
+      "status": "SOURCE_AND_SNAPSHOT_RETENTION_CODE_TESTED_PRODUCTION_OPERATIONS_PENDING",
       "evidence": [
         "Auditable suppression registry, ingestion exclusion, preview-only index count and explicit delete-by-query workflow implemented and unit-tested. No real takedown executed; retention TTL and backup purge remain unconfigured.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
@@ -154,7 +154,8 @@
         "Added per-source retention preview and explicit delete-by-query workflow; approved rows only, malformed/invalid retention policy fails closed. Unit tests passed in workflow #313; backup/snapshot erasure and scheduling remain external.",
         "Workflow #348 created disposable OpenSearch records, verified suppression and retention preview counts, applied explicit delete-by-query, and verified zero matching records afterwards. Production backup/snapshot purge and scheduled operation remain pending.",
         "Workflow #374 passed live synthetic source suppression and per-source retention deletion with post-delete zero-match checks. Backup/snapshot purge and scheduled operations remain open.",
-        "Added OpenSearch snapshot cleanup utility with read-only default preview and explicit --apply. It selects only SUCCESS snapshots older than retention, matching a required name prefix, containing exactly the named index and excluding snapshots with global cluster state. Tests prove preview never sends DELETE and apply deletes only the eligible snapshot; workflow #398 static job passed 97 tests. No snapshot repository is configured, so production backup purge/scheduling remain pending."
+        "Added OpenSearch snapshot cleanup utility with read-only default preview and explicit --apply. It selects only SUCCESS snapshots older than retention, matching a required name prefix, containing exactly the named index and excluding snapshots with global cluster state. Tests prove preview never sends DELETE and apply deletes only the eligible snapshot; workflow #398 static job passed 97 tests. No snapshot repository is configured, so production backup purge/scheduling remain pending.",
+        "Workflow #402 (run ID 45821063823) passed the latest snapshot cleanup suite: preview-only GET/no DELETE, explicit apply deletes only expired matching snapshot, exact single-index scope, successful-only, global-state excluded and malformed metadata skipped. Full CI static and Docker jobs passed; 97 Python tests total."
       ]
     },
     {
