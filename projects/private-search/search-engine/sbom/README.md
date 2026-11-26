@@ -27,8 +27,18 @@ Artifact: `private-search-benchmark-smoke`, ID `15118839400`, SHA-256 `aab67964a
 
 - The five CycloneDX files were validated as JSON and each contains package components.
 - Component count is an inventory metric, not a vulnerability count or a quality score.
-- Syft does not perform vulnerability assessment. Grype 0.122.0 is being added as the separate vulnerability scanner; its database timestamp and severity results must be reviewed before release.
-- Review licenses, package provenance, known vulnerabilities, unsupported packages and transitive dependencies; record exceptions and remediation.
+- Syft does not perform vulnerability assessment. Grype 0.122.0 was executed in workflow #456 using a valid database built 2026-11-26T06:22:34Z. It reported 3 Critical matches across SearXNG and Valkey 9.2.0, plus High/Medium findings; see `security-review-2026-11-26.md`.
+- Review licenses, package provenance, known vulnerabilities, unsupported packages and transitive dependencies; record exceptions and remediation. Critical matches block the updated CI security gate.
 - Verify the same digests and regenerate the SBOM on the actual deployment architecture before release.
 - SBOM artifact retention must be at least the approved evidence-retention period; the current workflow is being changed from 14 to 90 days.
 - No release approval is implied by SBOM generation.
+
+
+## Security remediation follow-up — 2026-11-26
+
+- Workflow #456 artifact 15120377492 contains the complete Grype JSON reports and database status. Artifact SHA-256: `49175e4880c5a6b18133d14b15b313803e39313056f6fd57d35939a7c7690a1e`.
+- The baseline scan found 2 Critical matches in SearXNG (BusyBox 1.34.1 / CVE-2022-48174; Python 3.14.8 / CVE-2026-115557) and 1 Critical match in Valkey 9.2.0 (zlib 1.3.2-r1 / CVE-2026-4738).
+- Valkey was updated to 9.2.1-alpine3.24 and pinned to index digest `sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742`. This digest and package remediation must be verified by the next CI SBOM/Grype run; do not treat the version change alone as proof of remediation.
+- The current SearXNG image remains blocked until the two Critical findings are fixed or resolved with documented, independently reviewable evidence.
+- The workflow now fails on any Critical Grype match and uploads scan evidence even when the security gate fails.
+- This manifest is historical for the original image set; the next successful scan must append new digests, SBOM checksums, component counts, database timestamp and severity counts rather than overwrite the baseline.
