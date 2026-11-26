@@ -60,7 +60,7 @@ def validate_origin_header(origin: str, expected_host: str, expected_port: int) 
         return False
 
 
-def parse_payload(raw: bytes) -> tuple[str, bool, str]:
+def parse_payload(raw: bytes) -> tuple[str, bool, str, dict]:
     if not raw or len(raw) > MAX_BODY:
         raise ValueError("request body must be between 1 byte and 4 KiB")
     payload = json.loads(raw.decode("utf-8"))
