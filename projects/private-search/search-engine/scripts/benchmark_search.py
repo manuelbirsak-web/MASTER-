@@ -94,6 +94,15 @@ def search_solr(base_url: str, core: str, query: str, rows: int, timeout: float)
     return [str(doc.get("id", "")) for doc in data.get("response", {}).get("docs", [])]
 
 
+def percentile(values: list[float], percentile_value: float) -> float | None:
+    if not values:
+        return None
+    if not 0 < percentile_value <= 100:
+        raise ValueError("percentile must be in (0, 100]")
+    ordered = sorted(values)
+    index = max(0, math.ceil((percentile_value / 100) * len(ordered)) - 1)
+    return ordered[index]
+
 def run(args: argparse.Namespace) -> list[dict]:
     queries = json.loads(Path(args.queries).read_text(encoding="utf-8"))["queries"]
     search = search_opensearch if args.backend == "opensearch" else search_solr
@@ -142,13 +151,21 @@ def main() -> int:
         parser.error("--rows must be >= 10 and --timeout must be positive")
     results = run(args)
     latencies = [r["latency_ms"] for r in results if r["latency_ms"] is not None]
+    passed_rows = [row for row in results if row["status"] == "PASS"]
+    total_latency = sum(latencies)
     summary = {
         "backend": args.backend,
         "base_url": urllib.parse.urlsplit(args.base_url)._replace(query="", fragment="").geturl(),
         "query_count": len(results),
-        "passed": sum(r["status"] == "PASS" for r in results),
+        "passed": len(passed_rows),
         "failed": sum(r["status"] == "FAIL" for r in results),
         "p50_latency_ms": round(median(latencies), 2) if latencies else None,
+        "p95_latency_ms": round(percentile(latencies, 95), 2) if latencies else None,
+        "p99_latency_ms": round(percentile(latencies, 99), 2) if latencies else None,
+        "queries_per_second": round((len(latencies) * 1000) / total_latency, 2) if total_latency else None,
+        "avg_precision_at_10": round(sum(row["precision_at_10"] for row in passed_rows) / len(passed_rows), 4) if passed_rows else 0.0,
+        "avg_recall_at_10": round(sum(row["recall_at_10"] for row in passed_rows) / len(passed_rows), 4) if passed_rows else 0.0,
+        "avg_ndcg_at_10": round(sum(row["ndcg_at_10"] for row in passed_rows) / len(passed_rows), 4) if passed_rows else 0.0,
         "results": results,
     }
     Path(args.output).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
