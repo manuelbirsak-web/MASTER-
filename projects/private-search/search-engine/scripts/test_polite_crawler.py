@@ -41,6 +41,11 @@ class CrawlerPolicyTests(unittest.TestCase):
         with self.assertRaises(CrawlError):
             validate_url("https://example.org:invalid/", {"example.org"})
 
+    def test_nasa_candidate_is_not_implicitly_approved(self):
+        from pathlib import Path
+        registry = Path(__file__).resolve().parents[1] / "source-registry-template.csv"
+        self.assertEqual(load_approved_domains(str(registry)), set())
+
     def test_html_declared_language_is_extracted(self):
         parser = TextExtractor()
         parser.feed('<html lang="nl-NL"><head><title>Test</title></head><body>Hallo</body></html>')
