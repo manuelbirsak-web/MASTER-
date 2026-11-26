@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import robotsParser from "robots-parser";
 import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
 import { getApprovedSource, readSourceRegistry } from "./source-registry.js";
 
@@ -27,30 +28,44 @@ const dryRun = args["dry-run"] === "true";
 const force = args.force === "true";
 const baseUrl = args.url || THREAD_BASE;
 const requestedUrl = new URL(baseUrl);
-const legacyUrl = new URL(THREAD_BASE);
-const isExistingLegacyThread = requestedUrl.origin === legacyUrl.origin && requestedUrl.pathname.replace(/\/$/, "") === legacyUrl.pathname.replace(/\/$/, "");
-if (!isExistingLegacyThread) {
-  if (!args["source-id"]) throw new Error("Additional source blocked: provide --source-id for a registered, approved source.");
-  const registry = await readSourceRegistry();
-  const approvedSource = getApprovedSource(registry, args["source-id"]);
-  if (requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
-    throw new Error("Requested URL host does not match the approved source registry entry.");
-  }
-  if (!args["public-output"] || !args.output) {
-    throw new Error("Additional sources require separate --output and --public-output staging directories; canonical output is never used.");
-  }
-  const expectedStage = path.resolve("staging", args["source-id"]);
-  const privateOutput = path.resolve(args.output);
-  const publicOutput = path.resolve(args["public-output"]);
-  if (!privateOutput.startsWith(expectedStage + path.sep) || !publicOutput.startsWith(expectedStage + path.sep)) {
-    throw new Error("Additional source output must remain inside staging/<source-id>/.");
-  }
-  if (publicOutput === path.resolve("public/data")) {
-    throw new Error("Refusing to overwrite the production catalog with an additional source.");
+const sourceId = args["source-id"];
+if (!sourceId) throw new Error("Crawl blocked: every source, including the legacy thread, requires a registered and approved --source-id.");
+const registry = await readSourceRegistry();
+const approvedSource = getApprovedSource(registry, sourceId);
+if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
+  throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
+}
+if (!args["public-output"] || !args.output) {
+  throw new Error("Every source requires separate --output and --public-output staging directories; canonical output is never used.");
+}
+const expectedStage = path.resolve("staging", sourceId);
+const privateOutput = path.resolve(args.output);
+const publicOutput = path.resolve(args["public-output"]);
+if (!privateOutput.startsWith(expectedStage + path.sep) || !publicOutput.startsWith(expectedStage + path.sep)) {
+  throw new Error("Source output must remain inside staging/<source-id>/.");
+}
+if (publicOutput === path.resolve("public/data")) {
+  throw new Error("Refusing to overwrite the production catalog.");
+}
+
+const USER_AGENT = "TokyoDollGalleryIndex/1.1 (metadata-only)";
+const robotsUrl = new URL("/robots.txt", approvedSource.origin).href;
+const robotsResponse = await fetch(robotsUrl, {
+  headers: { "user-agent": USER_AGENT },
+  redirect: "error",
+  signal: AbortSignal.timeout(timeoutMs)
+});
+if (!robotsResponse.ok) throw new Error("Robots preflight failed closed: HTTP " + robotsResponse.status);
+const robots = robotsParser(robotsUrl, await robotsResponse.text());
+for (let page = start; page <= end; page++) {
+  const target = threadPageUrl(page, baseUrl);
+  if (robots.isAllowed(target, USER_AGENT) !== true) {
+    throw new Error("Robots policy does not explicitly allow requested page: " + target);
   }
 }
-const baseDir = path.resolve(args.output || "data");
-const publicDataDir = path.resolve(args["public-output"] || "public/data");
+
+const baseDir = path.resolve(args.output);
+const publicDataDir = path.resolve(args["public-output"]);
 const publicPagesDir = path.join(publicDataDir, "pages");
 await fs.mkdir(baseDir, { recursive: true });
 await fs.mkdir(publicPagesDir, { recursive: true });
@@ -77,7 +92,7 @@ async function fetchPage(url) {
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const response = await fetch(url, {
-        headers: { "user-agent": "TokyoDollGalleryIndex/1.1 (metadata-only)" },
+        headers: { "user-agent": USER_AGENT },
         redirect: "follow", signal: AbortSignal.timeout(timeoutMs)
       });
       const html = await response.text();
@@ -199,7 +214,7 @@ for (let page = start; page <= end; page++) {
   }
 
   for (const item of parsed.items) {
-    item.sourceId = args["source-id"] || "vipergirls-tokyodoll-legacy";
+    item.sourceId = sourceId;
     const existing = byOriginal.get(item.originalUrl);
     if (!existing) { byOriginal.set(item.originalUrl, item); catalog.items.push(item); }
     else {
