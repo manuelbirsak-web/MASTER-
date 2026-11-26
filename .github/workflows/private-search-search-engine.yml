@@ -30,6 +30,8 @@ jobs:
           python -m json.tool projects/private-search/search-engine/requirements.json > /dev/null
           python -m json.tool projects/private-search/search-engine/benchmark/queries.json > /dev/null
           python -m json.tool projects/private-search/search-engine/benchmark/corpus.json > /dev/null
+      - name: Validate browser JavaScript syntax
+        run: node --check projects/private-search/search-engine/web/app.js
       - name: Run project unit tests
         working-directory: projects/private-search/search-engine/scripts
         run: python -m unittest discover -v -p 'test_*.py'
