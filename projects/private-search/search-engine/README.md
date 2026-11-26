@@ -90,6 +90,10 @@ python scripts/apply_suppressions.py --registry suppression-registry.json
 
 Deletion is deliberately opt-in and requires an explicit `--apply` after reviewing the preview. See `data-retention-and-takedown.md` for the current retention boundary and operational procedure. Production retention TTLs, backup purging and legal response SLAs remain owner/legal decisions.
 
+## Ranking and duplicate provenance
+
+Federated results use reciprocal-rank fusion (RRF) with a fixed rank constant of 60. This avoids treating raw scores from unrelated providers as directly comparable. Canonical duplicates are represented once, while every contributing provider/source URL is retained in `provenance_sources` and shown in the UI. The current ranking is explainable rank fusion only; source reliability, calibrated freshness and language/domain relevance still require a judged benchmark corpus before release.
+
 ## Search categories
 
 The UI exposes Web, Images, Video, News, Documents and Forums. First-party document search filters PDF records; video/news/forum search filters the reviewed source type stored in the source registry. External categories are mapped to SearXNG categories, but only the engines enabled in the local SearXNG configuration can return results. The initial Wikipedia-only configuration does not imply broad provider coverage.
