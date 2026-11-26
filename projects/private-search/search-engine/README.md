@@ -209,4 +209,4 @@ cd projects/private-search/search-engine
    python -m unittest discover -s scripts -p 'test_*.py' -v
    ```
 
-The included corpus is synthetic and intentionally small. Smoke-test results are not representative of production relevance, coverage, throughput or scaling. Expand and freeze the benchmark corpus/query judgments before making a component selection.
+Both benchmark corpora are synthetic. The 8-document smoke corpus validates integration; the 1,000-document/10-query scale corpus validates repeatability and basic relevance/latency instrumentation. Neither represents production content, source diversity, concurrency or scale. Expand and freeze a representative approved-source corpus/query judgment set before selecting a component.
