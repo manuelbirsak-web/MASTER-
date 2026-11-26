@@ -36,6 +36,18 @@ if (!isExistingLegacyThread) {
   if (requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
     throw new Error("Requested URL host does not match the approved source registry entry.");
   }
+  if (!args["public-output"] || !args.output) {
+    throw new Error("Additional sources require separate --output and --public-output staging directories; canonical output is never used.");
+  }
+  const expectedStage = path.resolve("staging", args["source-id"]);
+  const privateOutput = path.resolve(args.output);
+  const publicOutput = path.resolve(args["public-output"]);
+  if (!privateOutput.startsWith(expectedStage + path.sep) || !publicOutput.startsWith(expectedStage + path.sep)) {
+    throw new Error("Additional source output must remain inside staging/<source-id>/.");
+  }
+  if (publicOutput === path.resolve("public/data")) {
+    throw new Error("Refusing to overwrite the production catalog with an additional source.");
+  }
 }
 const baseDir = path.resolve(args.output || "data");
 const publicDataDir = path.resolve(args["public-output"] || "public/data");
@@ -187,6 +199,7 @@ for (let page = start; page <= end; page++) {
   }
 
   for (const item of parsed.items) {
+    item.sourceId = args["source-id"] || "vipergirls-tokyodoll-legacy";
     const existing = byOriginal.get(item.originalUrl);
     if (!existing) { byOriginal.set(item.originalUrl, item); catalog.items.push(item); }
     else {
