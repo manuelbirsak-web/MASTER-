@@ -148,19 +148,24 @@
     "targeted_search_count": 26,
     "targeted_searches": [
       "LNGV40-EYGM9W",
-      "from:support@hide.zendesk.com",
+      "760357",
+      "SimpleMDM",
       "hide.me",
       "native IKEv2",
       "DDM Always-On",
-      "Always-On VPN",
-      "credential assets",
-      "SimpleMDM",
-      "760357",
-      "PDQ.com",
-      "Vi Zzyzx",
-      "Your ticket has been updated",
+      "LocalIdentifier EAP-MSCHAPv2",
+      "credential asset Enroll by Link PDQ Vi Zzyzx",
+      "IKEv2 VPN Always-On",
+      "received>=2026-11-26",
+      "from:support@hide.zendesk.com",
       "from:support@simplemdm.com",
       "from:support@pdq.com",
+      "760357",
+      "Vi Zzyzx",
+      "PDQ.com",
+      "Your ticket has been updated",
+      "credential assets",
+      "Always-On VPN",
       "iOS 27 Always-On IKEv2 DDM with credential assets",
       "organizationally owned devices",
       "personal devices",
@@ -168,7 +173,7 @@
       "EAP-MSCHAPv2",
       "LocalIdentifier",
       "MOBIKE",
-      "received>=2026-11-26"
+      "ticket 760357"
     ],
     "hide_me": {
       "status": "NO_NEW_REPLY",
@@ -206,64 +211,7 @@
     "new_relevant_vendor_replies": 0,
     "new_technical_confirmations": 0,
     "release_gate_impact": "NO_CHANGE",
-    "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release.",
-    "previous_mailbox_audit": {
-      "checked_at": "2026-11-26T07:17:19+01:00",
-      "prior_audit": "2026-11-26T06:35:12+01:00",
-      "targeted_search_count": 12,
-      "targeted_searches": [
-        "combined provider/reference/ticket/native-IKEv2/DDM/Always-On/credential-term query",
-        "LNGV40-EYGM9W",
-        "from:support@hide.zendesk.com",
-        "760357",
-        "SimpleMDM",
-        "received>=2026-11-26",
-        "PDQ.com",
-        "\"native Apple iOS IKEv2\"",
-        "\"iOS 27 Always-On IKEv2 DDM with credential assets\"",
-        "from:support@simplemdm.com",
-        "from:support@pdq.com",
-        "\"Vi Zzyzx\""
-      ],
-      "date_filter": {
-        "query": "received>=2026-11-26",
-        "messages_returned": 5,
-        "newest": "2026-11-26T04:36:03Z",
-        "newest_europe_amsterdam": "2026-11-26T05:36:03+01:00",
-        "assessment": "All five returned messages are unrelated promotional mail; newest timestamp is unchanged from the prior audit. No newer message was found."
-      },
-      "new_messages_since_prior_audit": 0,
-      "new_messages_relevant_to_project": 0,
-      "hide_me": {
-        "status": "NO_NEW_REPLY",
-        "last_known_reference": "LNGV40-EYGM9W",
-        "last_known_received": "2026-11-25T17:11:05Z",
-        "sender": "hide.me Support <support@hide.zendesk.com>",
-        "confirmed": "Receipt and support review only",
-        "exact_statement": "Your request has been received and is being reviewed by our support staff.",
-        "technical_confirmation": false,
-        "exact_reference_search": "No results",
-        "native_ikev2_search": "Only the two previously sent outbound request copies; no provider reply"
-      },
-      "simplemdm": {
-        "status": "NO_NEW_OUTLOOK_REPLY",
-        "ticket": "760357",
-        "searches": [
-          "760357",
-          "SimpleMDM",
-          "PDQ.com",
-          "Vi Zzyzx",
-          "SimpleMDM request subject phrase",
-          "from:support@simplemdm.com",
-          "from:support@pdq.com"
-        ],
-        "prior_screenshot_evidence": "Vi Zzyzx support response remains existing owner-provided screenshot evidence only; not a newly retrieved Outlook message."
-      },
-      "new_relevant_vendor_replies": 0,
-      "new_technical_confirmations": 0,
-      "release_gate_impact": "NO_CHANGE",
-      "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
-    }
+    "action": "Mailbox findings recorded only; no VPN configuration changed, no device enrolled, no runtime test and no release."
   },
   "previous_mailbox_audit": {
     "checked_at": "2026-11-26T07:17:19+01:00",
