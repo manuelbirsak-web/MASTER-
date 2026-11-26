@@ -48,7 +48,7 @@ async function loadSetIndex({ model, setName, query, page, signal }) {
     if (!Array.isArray(chunk.items)) throw new Error("Cataloguspagina bevat geen items: " + file);
 
     for (const item of chunk.items) {
-      if (!item.model || !item.set) { unclassifiedCount++; continue; }
+      if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") { unclassifiedCount++; continue; }
       models.add(item.model);
       if (model !== "all" && item.model !== model) continue;
       sets.add(item.set);
@@ -175,7 +175,7 @@ function App() {
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
     <ReviewQueue manifest={catalog.manifest} />
-    {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} links zonder herkende model-/setnaam worden niet als setkaart getoond.</span></div>}
+    {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
     <div className="result-bar"><span>{catalog.totalGroups.toLocaleString("nl-NL")} sets</span><span>{catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
     {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
       <section className="set-grid" aria-label="Sets">
