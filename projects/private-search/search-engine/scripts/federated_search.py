@@ -45,16 +45,19 @@ def safe_http_url(value: Any, *, https_only: bool = False) -> bool:
 
 
 def validate_search_filters(filters: dict | None) -> dict:
-    filters = filters or {}
+    if filters is None:
+        filters = {}
     if not isinstance(filters, dict):
         raise ValueError("filters must be an object")
+    if set(filters) - {"provider", "time_range", "language", "domain"}:
+        raise ValueError("unsupported search filter")
     provider = filters.get("provider", "all")
     time_range = filters.get("time_range", "any")
     language = filters.get("language", "")
     domain = filters.get("domain", "")
-    if provider not in {"all", "first_party_index", "external_provider"}:
+    if not isinstance(provider, str) or provider not in {"all", "first_party_index", "external_provider"}:
         raise ValueError("invalid provider filter")
-    if time_range not in {"any", "day", "week", "month", "year"}:
+    if not isinstance(time_range, str) or time_range not in {"any", "day", "week", "month", "year"}:
         raise ValueError("invalid time range filter")
     if not isinstance(language, str) or (language and not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})?", language)):
         raise ValueError("language must be a valid language tag")
