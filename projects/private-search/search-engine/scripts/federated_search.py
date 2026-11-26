@@ -26,7 +26,9 @@ ALLOWED_SCHEMES = {"http", "https"}
 
 def safe_http_url(value: Any, *, https_only: bool = False) -> bool:
     """Accept absolute HTTP(S) URLs without userinfo or malformed ports."""
-    if not isinstance(value, str) or not value or value != value.strip():
+    if not isinstance(value, str) or not value:
+        return False
+    if any(char.isspace() or ord(char) < 32 or ord(char) == 127 or char == "\\" for char in value):
         return False
     try:
         parsed = urllib.parse.urlsplit(value)
