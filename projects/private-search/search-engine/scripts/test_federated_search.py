@@ -143,6 +143,16 @@ class FederatedSearchTests(unittest.TestCase):
         self.assertIn({"term": {"language": "nl"}}, filters)
         self.assertTrue(any("wildcard" in clause.get("bool", {}).get("should", [{}])[0] for clause in filters))
 
+    @patch("federated_search.search_opensearch", return_value=[])
+    @patch("federated_search.search_searxng")
+    def test_first_party_provider_filter_never_forwards_query(self, searx, opensearch):
+        from federated_search import federated_search
+        result = federated_search("privacy", "http://127.0.0.1:8080", "http://127.0.0.1:9200",
+                                  "idx", include_external=True,
+                                  filters={"provider": "first_party_index"})
+        searx.assert_not_called()
+        self.assertFalse(result["external_queries_enabled"])
+
     def test_external_only_filter_requires_explicit_opt_in(self):
         from federated_search import federated_search
         with self.assertRaises(ValueError):
