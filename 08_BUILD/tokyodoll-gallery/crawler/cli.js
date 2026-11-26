@@ -28,7 +28,7 @@ const force = args.force === "true";
 const baseUrl = args.url || THREAD_BASE;
 const requestedUrl = new URL(baseUrl);
 const legacyUrl = new URL(THREAD_BASE);
-const isExistingLegacyThread = requestedUrl.origin === legacyUrl.origin && requestedUrl.pathname.replace(/\\/$/, "") === legacyUrl.pathname.replace(/\\/$/, "");
+const isExistingLegacyThread = requestedUrl.origin === legacyUrl.origin && requestedUrl.pathname.replace(/\/$/, "") === legacyUrl.pathname.replace(/\/$/, "");
 if (!isExistingLegacyThread) {
   if (!args["source-id"]) throw new Error("Additional source blocked: provide --source-id for a registered, approved source.");
   const registry = await readSourceRegistry();
