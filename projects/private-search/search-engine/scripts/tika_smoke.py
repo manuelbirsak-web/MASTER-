@@ -21,14 +21,14 @@ def minimal_pdf(text: str) -> bytes:
     offsets = [0]
     for number, obj in enumerate(objects, start=1):
         offsets.append(len(output))
-        output.extend(f"{number} 0 obj\\n".encode("ascii"))
-        output.extend(obj + b"\\nendobj\\n")
+        output.extend(f"{number} 0 obj\n".encode("ascii"))
+        output.extend(obj + b"\nendobj\n")
     xref_offset = len(output)
-    output.extend(f"xref\\n0 {len(objects) + 1}\\n".encode("ascii"))
-    output.extend(b"0000000000 65535 f \\n")
+    output.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    output.extend(b"0000000000 65535 f \n")
     for offset in offsets[1:]:
-        output.extend(f"{offset:010d} 00000 n \\n".encode("ascii"))
-    output.extend(f"trailer\\n<< /Size {len(objects) + 1} /Root 1 0 R >>\\nstartxref\\n{xref_offset}\\n%%EOF\\n".encode("ascii"))
+        output.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    output.extend(f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n".encode("ascii"))
     return bytes(output)
 
 
