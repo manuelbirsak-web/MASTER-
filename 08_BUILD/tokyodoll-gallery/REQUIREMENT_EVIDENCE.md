@@ -108,3 +108,23 @@ Release gates still outstanding:
 No additional source content was crawled. The 81,826-link production manifest and existing checkpoints remain unchanged. No merge, production deployment or release occurred.
 
 **Overall status: BLOCKED / PRODUCTION NO-GO.**
+
+
+## Preview deployment and anonymous-access verification — 2026-11-26
+
+- Cloudflare Pages deployment for commit `e1bba85965493e568dacdba3341ed035a8287a40` completed successfully. Preview URL: https://22d18c83.tokyodoll-gallery.pages.dev
+- Anonymous live fetch of the preview hostname redirected to the Cloudflare Access login page for `tokyodoll-gallery - Cloudflare Pages`; no gallery HTML or catalog content was returned.
+- Anonymous live fetch of the canonical hostname `https://tokyodoll-gallery.pages.dev` also redirected to the same Cloudflare Access login page; no gallery HTML or catalog content was returned.
+- These are positive anonymous-denial checks for the two tested hostnames only. An authorized user session was not tested; no claim is made that authorized access works.
+- The authenticated gallery E2E remains NOT EXECUTED. Access policy configuration and the middleware's configured environment variables still need separate verification.
+
+## GitHub Actions runner-start investigation — 2026-11-26
+
+- Latest commit `e1bba85965493e568dacdba3341ed035a8287a40` triggered Gallery Checks, MASTER Validation and MASTER Copilot Gate.
+- All three runs failed within 3–4 seconds. Job API payloads report `runner_id: 0`, empty `runner_name`, and `steps: []`. Retrying failed jobs produced the same result.
+- Job log retrieval returned `404 BlobNotFound`; run log retrieval returned an empty body.
+- This confirms failure before any workflow step executes. The exact GitHub-side reason is not exposed by the connected GitHub API. The current evidence does not establish whether the cause is Actions billing/spending limits, repository/owner Actions policy, or GitHub-hosted runner service provisioning.
+- GitHub's documented troubleshooting flow explicitly recommends checking billing errors and Actions budgets when workflows are blocked before execution: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows
+- No runner labels, workflow commands or code were changed speculatively; doing so would not repair an account-level billing or Actions policy block and could create a second failure mode.
+
+**Status:** Preview deployment succeeded and anonymous access was denied on the preview and canonical hostnames. CI execution, authorized-session access, CRITIC and GUARDIAN remain release blockers.
