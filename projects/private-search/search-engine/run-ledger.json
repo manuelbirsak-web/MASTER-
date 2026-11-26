@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "a7a8afe57817e65533ae2a3f3953bbf69aa0fe5d",
+  "last_verified_commit": "e02e4dbe7d188563cf5f9f09e8ad5d7279098f79",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -198,7 +198,11 @@
     "Documented the remaining production requirement for separately provisioned network-level egress filtering; DNS pinning alone is not represented as satisfying the network firewall requirement.",
     "Added a positive DNS-pinning regression proving that the crawler connects to the resolved public IP address while retaining the original hostname for TLS SNI/certificate validation.",
     "Factored Content-Length validation and added tests for missing, valid, malformed, negative and oversized response lengths.",
-    "GitHub Actions workflow run #197 succeeded on Python 3.12.16: all configured scripts compiled, JSON fixtures validated and all 64 unit tests passed."
+    "GitHub Actions workflow run #197 succeeded on Python 3.12.16: all configured scripts compiled, JSON fixtures validated and all 64 unit tests passed.",
+    "Extended GitHub Actions Docker integration to start OpenSearch, Solr, Tika and SearXNG; validated readiness, indexed the same 8-document synthetic corpus into both search engines, and ran all 6 benchmark queries against each backend.",
+    "Executed live loopback search API acceptance: first-party results returned with external forwarding disabled by default; SearXNG provider returned a successful JSON response only after explicit opt-in.",
+    "Uploaded OpenSearch and Solr benchmark smoke reports as GitHub Actions artifact private-search-benchmark-smoke (artifact ID 15106717386; 14-day retention).",
+    "Updated requirement statuses to distinguish unit-tested, synthetic integration-tested, partially tested and not-yet-tested capabilities; no production release claims were added."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -235,7 +239,14 @@
     "Complete browser-level desktop/mobile acceptance testing.",
     "Add a Docker-backed integration job for OpenSearch, Tika and the local search API; validate Compose files, index the synthetic corpus and execute a live HTTP search request.",
     "Add a separate SearXNG smoke test for its JSON endpoint and confirm external forwarding remains opt-in.",
-    "Complete browser-level desktop/mobile acceptance tests."
+    "Complete browser-level desktop/mobile acceptance tests.",
+    "Re-run the full Python and Docker integration workflow after the latest federated result URL hardening changes; current full-stack evidence is run #208 against the immediately preceding base.",
+    "Expand the synthetic benchmark corpus and relevance judgments; current 8-document/6-query smoke benchmark is insufficient for selecting a production index backend.",
+    "Execute a live approved-source crawl → DNS-pinned fetch → media probe → ingestion → first-party Web/Images search chain after an independently reviewed source is approved.",
+    "Run a real PDF through Tika and verify extraction provenance and limits.",
+    "Complete first-party Images search integration and browser-level preview consent/no-referrer tests.",
+    "Provision and verify network-level egress filtering before any production crawler execution.",
+    "Complete desktop/mobile browser acceptance and independent MASTER CRITIC/GUARDIAN gates."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -255,20 +266,20 @@
   "guardian_status": "NOT_RUN",
   "release_status": "NOT_RELEASED",
   "ci_status": "PASS",
-  "runtime_status": "PARTIAL — CI compile/unit tests passed; live Docker services and full API integration not yet started.",
+  "runtime_status": "PARTIAL — live Docker service and API integration passed for synthetic search paths; crawler/media/PDF/browser production path remains unverified.",
   "validation_evidence": {
-    "repository_files": "PASS — DNS-pinned transport, TLS hostname preservation, Content-Length validation and regression tests statically re-fetched from target branch. CI #197 exercised target base a7a8afe57817e65533ae2a3f3953bbf69aa0fe5d.",
+    "repository_files": "PASS — Docker integration workflow #208 tested the full-stack branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79; later federated URL-hardening commits require a final rerun.",
     "json_files": "PASS — requirements.json, benchmark/queries.json and benchmark/corpus.json parsed successfully in GitHub Actions run #182.",
-    "source_review": "PARTIAL — URL, DNS pinning, TLS hostname, Content-Length and canonical-host controls reviewed. Production egress isolation and live service/browser behavior remain open.",
-    "python_compile": "PASS — GitHub Actions run #197, CPython 3.12.16; all configured scripts compiled.",
-    "repository_unit_tests": "PASS — GitHub Actions run #197; 64 tests passed in 0.042 seconds.",
-    "github_actions": "PASS — workflow run #197 (ID 45798696590), job static-and-unit succeeded; compile, JSON fixture validation and 64 unit tests passed.",
-    "docker_compose": "NOT_STARTED",
-    "runtime_integration": "NOT_TESTED",
-    "crawler_network_egress": "PARTIAL — DNS-pinned HTTPS transport with TLS hostname verification tested; separate network-level egress filtering remains unprovisioned.",
+    "source_review": "PARTIAL — security controls and UI source statically reviewed; browser, crawler and real media end-to-end behavior remain open.",
+    "python_compile": "PASS — GitHub Actions workflow #208, Python 3.12.16.",
+    "repository_unit_tests": "PASS — GitHub Actions workflow #208, 64 tests passed.",
+    "github_actions": "PASS — workflow #208 (run ID 45799672237): static-and-unit and docker-smoke jobs both succeeded.",
+    "docker_compose": "PASS — local-dev and benchmark Compose configurations validated; OpenSearch, Solr, Tika and SearXNG started and readiness endpoints succeeded in workflow #208.",
+    "runtime_integration": "PARTIAL PASS — 8-document corpus loaded into OpenSearch and Solr; 6/6 benchmark queries passed on both; live API returned first-party results and successful SearXNG response after explicit opt-in. Crawler/media/PDF/browser full chain not tested.",
+    "crawler_network_egress": "PARTIAL — DNS-pinned transport tested; network-level egress filtering remains unprovisioned.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "NOT_STARTED — static source review only; no browser runtime exercised."
+    "browser_ui": "PARTIAL — loopback UI endpoint and API exercised; browser DOM and mobile/desktop acceptance not run."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
