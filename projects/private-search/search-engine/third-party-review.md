@@ -14,13 +14,14 @@ Status: INVENTORY PARTIAL · LEGAL/OWNER APPROVAL REQUIRED BEFORE DISTRIBUTION O
 
 ## Container image pin evidence — reviewed 2026-11-26
 
-- SearXNG official GHCR tag: `2026.11.23-a7163d091`; GHCR manifest digest: `sha256:a7fc607aa6723f5a8982105bcc5ffba4d1b9fc7c6922a31a88d6e4cba49ef12a`. The Compose service currently pulls the matching version tag from Docker Hub; its exact RepoDigest is recorded from the CI runtime artifact.
-- SearXNG platform digests: linux/amd64 `sha256:c9ea2372a7f1fb3fc01fda5bacfde4adc871621ad96d9cdec903b4cbe542fcf8`; linux/arm/v7 `sha256:120bb910506c624c329b2acf404404de3de3bdfcac617dccb5dd42307e724b26`; linux/arm64 `sha256:5f8fda7807e876332146d923263dc07b90ef83c216db641a5fdf24c45eb6800b`.
-- Valkey official release `9.2.0` was published 2026-11-19; Compose pins `9.2.0-alpine3.24`. Exact digest and SBOM must be captured from the target architecture before release.
-- OpenSearch `3.10.1` RepoDigest: `sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464`.
-- Solr `10.1.0` RepoDigest: `sha256:3b75fc84c3222052b16b8b08dcacaefc581d50d7d9b930b3107ead1952ae4cef`.
-- Tika `4.2.0` RepoDigest: `sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c`.
-- All five Compose image references now pin tag plus immutable digest. SBOM generation, signature verification and vulnerability scanning remain release gates.
+- SearXNG Compose reference: `docker.io/searxng/searxng:2026.11.23-a7163d091@sha256:a7fc607aa6723f5a8982105bcc5ffba4d1b9fc7c6922a31a88d6e4cba49ef12a`.
+- Valkey Compose reference: `docker.io/valkey/valkey:9.2.0-alpine3.24@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882`.
+- OpenSearch Compose reference: `opensearchproject/opensearch:3.10.1@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464`.
+- Solr Compose reference: `solr:10.1.0@sha256:3b75fc84c3222052b16b8b08dcacaefc581d50d7d9b930b3107ead1952ae4cef`.
+- Tika Compose reference: `apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c`.
+- Digests were observed from `docker image inspect` on the successful disposable GitHub Actions x86_64 runner in workflow #428 (artifact `15118612428`). They are pinned in Compose. Verify the same multi-architecture references on the eventual deployment architecture before production.
+- SearXNG GHCR package additionally publishes platform digests: linux/amd64 `sha256:c9ea2372a7f1fb3fc01fda5bacfde4adc871621ad96d9cdec903b4cbe542fcf8`; linux/arm/v7 `sha256:120bb910506c624c329b2acf404404de3de3bdfcac617dccb5dd42307e724b26`; linux/arm64 `sha256:5f8fda7807e876332146d923263dc07b90ef83c216db641a5fdf24c45eb6800b`.
+- SBOM generation, signature verification and vulnerability scanning remain release gates.
 
 Primary image/version sources:
 - SearXNG GHCR package: https://github.com/searxng/searxng/pkgs/container/searxng
