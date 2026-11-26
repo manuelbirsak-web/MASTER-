@@ -31,4 +31,4 @@ jobs:
       - name: Build production bundle
         run: npm run build
       - name: Check crawler syntax
-        run: node --check crawler/cli.js && node --check crawler/parser.js
+        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/catalog-merge.js
