@@ -1,6 +1,6 @@
 {
   "project": "PRIVATE SEARCH — Search Engine",
-  "revision": "0.4.0",
+  "revision": "0.4.1",
   "status": "PARTIAL_IMPLEMENTATION_AND_SYNTHETIC_INTEGRATION_VALIDATED",
   "release_status": "NOT_RELEASED",
   "requirements": [
@@ -142,12 +142,13 @@
       "id": "SE-013",
       "requirement": "Maintain a source registry, takedown/suppression workflow and retention policy.",
       "priority": "critical",
-      "status": "PARTIAL_SUPPRESSION_AND_TAKEDOWN_IMPLEMENTED",
+      "status": "PARTIAL_SUPPRESSION_AND_RETENTION_WORKFLOWS_TESTED",
       "evidence": [
         "Auditable suppression registry, ingestion exclusion, preview-only index count and explicit delete-by-query workflow implemented and unit-tested. No real takedown executed; retention TTL and backup purge remain unconfigured.",
         "GitHub Actions workflow #269 (run ID 45804102396), source base 122fcabffe92110c0ef8633dc9b8bdaad5a4ec97.",
         "Auditable URL/domain/source-ID suppression, ingestion exclusion, preview count and explicit delete-by-query implemented and tested. No real deletion or backup purge executed; TTL and SLA pending.",
-        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5."
+        "GitHub Actions workflow #304 (run ID 45805425392), source base 99ec3207af13f96d6cc6dc1448193d4c02547db5.",
+        "Added per-source retention preview and explicit delete-by-query workflow; approved rows only, malformed/invalid retention policy fails closed. Unit tests passed in workflow #313; backup/snapshot erasure and scheduling remain external."
       ]
     },
     {
@@ -203,7 +204,8 @@
         "projects/private-search/search-engine/scripts/polite_crawler.py",
         "projects/private-search/search-engine/source-registry-template.csv",
         "Approved-source registry and crawler policy guards pass unit tests; no real source has been approved or crawled.",
-        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79."
+        "GitHub Actions workflow run #208 (run ID 45799672237), target branch base e02e4dbe7d188563cf5f9f09e8ad5d7279098f79.",
+        "NASA Earth FAQ recorded as a reviewed candidate with permission_status=pending; automated regression verifies pending candidates are excluded from approved crawl allowlist. Workflow #313 passed."
       ]
     },
     {
