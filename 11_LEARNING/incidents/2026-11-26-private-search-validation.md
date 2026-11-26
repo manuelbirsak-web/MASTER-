@@ -1,0 +1,38 @@
+# Incident learning — PRIVATE SEARCH validation recovery
+
+Date: 2026-11-26
+Scope: `projects/private-search/search-engine`
+
+## Incident 1 — Browser preview acceptance fixture
+
+- Symptom: Playwright reported that the explicit image preview did not load exactly once.
+- Cause: the mocked image response was an invalid four-byte JPEG, and the test asserted the request count before the network route had completed.
+- Impact: browser acceptance was initially red; no production behavior was changed by the test failure.
+- Correction: serve a valid minimal SVG fixture, await the exact image response, and await `HTMLImageElement.decode()` before asserting the completed preview.
+- Regression prevention: browser test now asserts no request before consent, exactly one request after click, successful decode and no Referer on desktop and mobile.
+- Evidence: workflow #269 and #304 browser acceptance passed.
+
+## Incident 2 — Source-type CSV test fixture
+
+- Symptom: approved source-type registry test returned an empty mapping.
+- Cause: CSV test data contained escaped backslash-n characters instead of actual newline separators.
+- Impact: one unit test failed; source-type production logic was not shown to be faulty.
+- Correction: use actual CSV line separators in the test fixture.
+- Regression prevention: the test now asserts approved source types are loaded and pending rows are excluded.
+- Evidence: workflow #269 and #304 static-and-unit jobs passed.
+
+## Incident 3 — Playwright runner environment
+
+- Symptom: browser runtime setup was incompatible/slow on the default Ubuntu runner.
+- Cause: the pinned Playwright version and runner OS/dependency installation path did not align.
+- Impact: browser acceptance could not be relied upon until environment was stabilized.
+- Correction: pin CI to Ubuntu 24.04 and install Chromium without unnecessary apt dependency installation.
+- Regression prevention: browser acceptance remains a required CI job and runs on desktop and iPhone viewport.
+- Evidence: workflow #269 and #304 browser acceptance passed.
+
+## Process control
+
+- Failed validations were not marked PASS; each failure triggered source re-read, correction and a fresh CI run.
+- Temporary validation PRs were closed and not merged.
+- No production crawl, source approval, host firewall installation, deployment or MASTER CRITIC/GUARDIAN execution is claimed.
+- Release remains blocked while mandatory external and governance gates remain unresolved.
