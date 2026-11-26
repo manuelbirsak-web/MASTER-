@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "93d8b4577f81f3d1a73dce0722b37e86306a1d30",
+  "last_verified_commit": "47e2e0e4bb520233a2eaca7dd2703b109afd20da",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -253,7 +253,9 @@
     "Browser acceptance on desktop and iPhone 13 passed with malicious HTML/script, javascript: URL, credential-bearing source URL and HTTP-only media fixtures; no active unsafe links, script execution or insecure preview were permitted.",
     "Snapshot retention suite passed in the 97-test run: preview-only mode performed GET without DELETE; explicit apply selected only expired SUCCESS snapshots with exact index scope and no global cluster state; malformed metadata was skipped.",
     "Workflow #410 repeated live Tika PDF, synthetic first-party categories/filters, external provider opt-in, suppression and source retention deletion, and 1,000-document/10-query benchmarks on OpenSearch and Solr.",
-    "Prepared governance-review-packet.md with explicit independent MASTER CRITIC and GUARDIAN checklists, evidence pointers and PASS/FAIL/NOT_RUN result requirements. Packet is preparation only; neither governance gate was executed."
+    "Prepared governance-review-packet.md with explicit independent MASTER CRITIC and GUARDIAN checklists, evidence pointers and PASS/FAIL/NOT_RUN result requirements. Packet is preparation only; neither governance gate was executed.",
+    "All five Compose images are now pinned by version tag and immutable RepoDigest: OpenSearch 3.10.1, Solr 10.1.0, Tika 4.2.0, SearXNG 2026.11.23-a7163d091 and Valkey 9.2.0-alpine3.24.",
+    "Workflow #440 (run ID 45823947424) passed Compose validation, pulled and ran all five immutable tag+digest references, passed readiness and the complete Docker integration suite, and captured exact RepoDigests in artifact 15119271405."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -383,7 +385,7 @@
     "source_review": "PARTIAL — static security/source review, Python compile, Node.js syntax and 65 unit tests pass; browser-level UI and real-source crawler review remain open.",
     "python_compile": "PASS — workflow #402, Python 3.12.16, including apply_snapshot_retention.py.",
     "repository_unit_tests": "PASS — workflow #410, 97 tests passed.",
-    "github_actions": "PASS — workflow #410 (run ID 45821876599), static-and-unit and docker-smoke succeeded.",
+    "github_actions": "PASS — workflow #440 (run ID 45823947424), static-and-unit and docker-smoke succeeded with all five digest-pinned images.",
     "docker_compose": "PASS — both compose stacks validated; OpenSearch, Solr, Tika and SearXNG started and readiness checks passed.",
     "runtime_integration": "PASS — workflow #410 synthetic live Tika, Web/Images/News/Video/Documents/Forums, filters, external opt-in, suppression/retention deletion and scale benchmark.",
     "crawler_network_egress": "PASS ON DISPOSABLE CI HOST — workflow #374 explicitly tested IPv4/IPv6 resolver allow rules, Tika-only loopback, blocked arbitrary loopback, public HTTPS and metadata/private ranges; production host remains pending.",
@@ -392,7 +394,8 @@
     "browser_ui": "PASS — workflow #410 desktop and iPhone 13; unsafe HTML/script, javascript: URLs, credential-bearing links and HTTP-only media rejection; consent/no-referrer verified.",
     "suppression_takedown": "PASS — suppression registry, ingestion exclusion, preview query and delete-by-query construction unit-tested; no production deletion executed.",
     "benchmark_resources": "PASS — workflow #410 artifact 15116899532 includes 1,000-document/10-query metrics and Docker resource snapshot.",
-    "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge."
+    "retention_suppression": "PASS — suppression and per-source retention query logic unit-tested; no production deletion or backup purge.",
+    "image_provenance": "PASS — all five runtime images tag+digest pinned; actual RepoDigests captured in artifact 15119271405. SBOM/signature/vulnerability scans remain pending."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. A scoped independent review packet is prepared. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
