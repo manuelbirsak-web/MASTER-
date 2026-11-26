@@ -10,7 +10,7 @@ From this directory:
 cp .env.example .env
 ```
 
-Replace `SEARXNG_SECRET` with a cryptographically random value (at least 32 random bytes, hex encoded), then:
+The example pins SearXNG to `2026.11.23-a7163d091` and Valkey to `9.2.0-alpine3.24`. Keep those versions pinned; update them only after a documented compatibility/security review. Record the resolved platform-specific image digests and SBOM before production use. Replace `SEARXNG_SECRET` with a cryptographically random value (at least 32 random bytes, hex encoded), then:
 
 ```bash
 docker compose up -d
@@ -33,6 +33,6 @@ Persistent named volumes are retained by default. Add `-v` only when intentional
 - Do not change the bind address to 0.0.0.0 on the host or expose the port through a router, tunnel or reverse proxy.
 - The initial profile keeps only the Wikipedia engine enabled. This validates the SearXNG UI and API without activating a broad set of external providers before source-policy review.
 - Do not put API keys, user credentials or real crawl targets in this folder.
-- The image tag defaults to `latest` only for an initial local smoke test. Record the resolved image digest and pin an immutable version before reproducible benchmarks or release.
+- SearXNG and Valkey use version-pinned tags; the exact platform image digests still need to be captured in the production SBOM.
 - SearXNG is licensed under AGPL-3.0. Review obligations before distributing a modified version or offering it as a network service.
-- No service was started by committing these files. Docker execution and browser verification remain NOT TESTED.
+- GitHub Actions workflow #410 started SearXNG and Valkey and passed readiness, search API opt-in and browser integration checks on a disposable runner. This does not mean the user's host has been deployed.
