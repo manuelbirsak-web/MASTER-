@@ -32,6 +32,8 @@ def select_expired_snapshots(payload: dict, prefix: str, retention_days: int, no
         indices = item.get("indices")
         if not isinstance(indices, list) or set(indices) != {index_name}:
             continue
+        if item.get("include_global_state") is not False:
+            continue
         started = item.get("start_time_in_millis")
         if not isinstance(started, int) or started < 0:
             continue
