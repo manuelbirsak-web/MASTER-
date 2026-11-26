@@ -11,6 +11,8 @@ command -v ip6tables >/dev/null || { echo "ip6tables is required; failing closed
 getent group "${CRAWLER_USER}" >/dev/null 2>&1 || groupadd --system "${CRAWLER_USER}"
 id "${CRAWLER_USER}" >/dev/null 2>&1 || useradd --system --gid "${CRAWLER_USER}" --no-create-home --shell /usr/sbin/nologin "${CRAWLER_USER}"
 CRAWLER_UID="$(id -u "${CRAWLER_USER}")"
+RESOLV_CONF="${PRIVATE_SEARCH_RESOLV_CONF:-/etc/resolv.conf}"
+if [[ ! -r "${RESOLV_CONF}" ]]; then echo "Resolver configuration is unreadable; failing closed." >&2; exit 2; fi
 READY_FILE="/run/private-search-crawler-egress.ready"
 rm -f "${READY_FILE}"
 # Install temporary deny-all rules first. They remain active if any later setup step fails.
@@ -23,7 +25,7 @@ iptables -F "${V4_CHAIN}"
 iptables -A "${V4_CHAIN}" -d 127.0.0.1/32 -p tcp --dport 9998 -j ACCEPT
 ip6tables -N "${V6_CHAIN}" 2>/dev/null || true
 ip6tables -F "${V6_CHAIN}"
-for resolver in $(awk '$1 == "nameserver" {print $2}' /etc/resolv.conf); do
+for resolver in $(awk '$1 == "nameserver" {print $2}' "${RESOLV_CONF}"); do
   resolver="${resolver%%\%*}"
   if [[ "${resolver}" == *:* ]]; then
     ip6tables -A "${V6_CHAIN}" -d "${resolver}/128" -p udp --dport 53 -j ACCEPT
