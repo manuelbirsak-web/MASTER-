@@ -70,6 +70,29 @@
       "embedPolicy": "unknown",
       "accessMode": "unknown",
       "note": "Excluded: public navigation includes mixed youth/teen-labelled categories alongside TokyoDoll. No reliable item-level age segregation established. Do not crawl, index, preview or embed material from this source."
+    },
+    {
+      "id": "tokyodoll-official-updates",
+      "name": "TOKYODOLL.tv — official public photo-set updates",
+      "origin": "https://www.tokyodoll.tv/update.html",
+      "host": "www.tokyodoll.tv",
+      "status": "approved",
+      "enabled": false,
+      "ageVerification": "verified",
+      "termsReview": "reviewed",
+      "termsEvidenceUrl": "https://www.tokyodoll.tv/termsofuse.html",
+      "termsReviewedAt": "2026-11-26",
+      "termsReviewer": "ChatGPT research review",
+      "indexingPolicy": "allowed",
+      "robotsPolicy": "allow",
+      "robotsEvidenceUrl": "https://www.tokyodoll.tv/robots.txt",
+      "robotsCheckedAt": "2026-11-26",
+      "embedPolicy": "denied",
+      "accessMode": "public-no-bypass",
+      "note": "Metadata-only official source. Public update pages and sample-page URLs may be indexed as labels, dates, content type and outbound source links. No thumbnails, images, video, downloads or media files are embedded, copied, cached, hosted or redistributed. Crawler remains disabled because embedding is denied and this source is handled by a metadata-only adapter.",
+      "userApproved": true,
+      "userApprovalDate": "2026-11-26",
+      "approvalScope": "metadata-only official set references; no media embedding or copying"
     }
   ],
   "excludedHosts": [
