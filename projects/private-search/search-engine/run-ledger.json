@@ -185,7 +185,10 @@
     "Hardened federated search result URL validation against userinfo, invalid ports and unsafe schemes; external image previews now require HTTPS.",
     "Added defensive shape validation for SearXNG/OpenSearch provider payloads and malformed nested hit records, with regression tests.",
     "Hardened federated result URL parsing against credentials, malformed ports, unsafe schemes and malformed provider response structures; added regression tests.",
-    "Hardened media-probe input handling against malformed JSONL records, invalid candidate containers and non-string candidate URLs; added regression test."
+    "Hardened media-probe input handling against malformed JSONL records, invalid candidate containers and non-string candidate URLs; added regression test.",
+    "Hardened browser result rendering: untrusted result/source URLs are validated as absolute HTTP(S), credential-bearing, malformed, whitespace/control and backslash URLs are not rendered as links; remote image previews remain HTTPS-only and explicit-click-only.",
+    "Hardened crawler URL validation against whitespace, control characters and backslashes; malformed/negative Content-Length now fails closed; canonical URLs are accepted only after full HTTPS allowlist and public-host validation.",
+    "Added crawler regression coverage for whitespace and backslash URL rejection; tests have not yet been executed."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -207,7 +210,9 @@
     "Execute search API Host/Origin spoofing regression tests in Python 3.12 and run browser-level same-origin acceptance tests.",
     "Execute API parser and Host/Origin regression tests in Python 3.12; all current checks remain static until runtime evidence is captured.",
     "Execute the new federated-search URL/provider-shape regression tests in Python 3.12; no runtime test result is claimed.",
-    "Execute the latest federated-search and media-probe regression tests in Python 3.12; changes are statically verified only."
+    "Execute the latest federated-search and media-probe regression tests in Python 3.12; changes are statically verified only.",
+    "Execute browser URL-rendering tests or add a browser test harness; current UI hardening is statically reviewed only.",
+    "Execute crawler URL-character and Content-Length regression tests in Python 3.12; no runtime test result is claimed."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -229,9 +234,9 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest changed source and test files fetched from the target branch and key guards verified; no runtime test execution.",
+    "repository_files": "PASS — latest browser UI, crawler and crawler regression source re-fetched from target branch; key URL and response guards statically confirmed. Runtime tests not executed.",
     "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
-    "source_review": "PARTIAL — latest federated-search and media-probe input hardening re-fetched and statically verified; new regression tests have not been executed.",
+    "source_review": "PARTIAL — browser result/source URL validation and crawler URL, Content-Length and canonical URL hardening statically reviewed; no runtime execution.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
     "github_actions": "NOT_VERIFIED — no push-run evidence is accessible through the connected GitHub workflow interface.",
@@ -240,7 +245,7 @@
     "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "NOT_STARTED — browser runtime and HTTP integration not exercised."
+    "browser_ui": "NOT_STARTED — static source review only; no browser runtime exercised."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
