@@ -60,7 +60,7 @@ Overall status: **BLOCKED — no merge, release, deployment, or successful live-
 - The prior push-triggered crawl workflow ran against the legacy thread once. The crawler step returned success, but the persistence step failed and the branch head did not change. The workflow has since been changed to manual-only with explicit opt-in and staging-only output.
 - Independent CRITIC review: NOT EXECUTED.
 - MASTER-GUARDIAN release review: NOT EXECUTED.
-- Authenticated iPhone E2E: NOT EXECUTED.
+- Authenticated gallery access E2E: NOT EXECUTED. (iPhone 15 Pro validation is tracked only in PRIVATE SEARCH.)
 - Cloudflare Access anonymous-denial and authorized-session end-to-end checks: NOT EXECUTED.
 - No production merge, deployment or release.
 
@@ -76,3 +76,35 @@ Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and au
 - Source admission requires dated, attributed HTTPS evidence for terms, robots and embedding. Robots evidence expires after seven days, and every crawl performs a live robots.txt preflight for every requested page. The historical source has no bypass.
 - The Pages middleware verifies the signed Cloudflare Access JWT against the configured issuer, signing keys, application audience and token lifetime. Missing configuration or invalid/missing identity fails closed.
 - Current production manifest remains 81,826 links, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
+
+
+## Corrected source approval and current-head verification — 2026-11-26
+
+Current PR head inspected: `2df2bd486b689e8fb2252ba35ae90f4d93b4835d`.
+
+The source registry explicitly records:
+- ViperGirls legacy thread: `userApproved: true`, `status: approved`, `enabled: false`.
+- ViperGirls additional threads: `userApproved: true`, `status: approved`, `enabled: false`.
+- Models Heaven TokyoDoll category: `userApproved: true`, `status: approved`, `enabled: false`.
+- TeensBay: `status: excluded`, `enabled: false`, host included in `excludedHosts`.
+
+This means the user's source decisions are recorded. It does not mean the operational source-admission gates have passed. Terms/indexing/robots/embedding/access evidence and per-material provenance remain incomplete; therefore no additional crawl or merge is authorized.
+
+Current-head workflow outcomes:
+- [TokyoDoll Gallery Checks](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45827303348): FAILURE.
+- [MASTER Validation](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45827330271): FAILURE.
+- [MASTER Copilot Gate](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45827331640): FAILURE.
+
+Each failed job was retried (attempt 2) and failed again. The GitHub Actions job API reports `runner_id: 0`, empty `runner_name`, and an empty `steps` array; jobs started and failed within approximately 2–3 seconds. The log-download endpoint returned `404 BlobNotFound`. This indicates the jobs did not reach a hosted runner/step execution. The exact GitHub-side cause is not exposed by the available API. It is therefore an infrastructure/runner-start blocker, not evidence of a failing test or build. Current-head code validation remains **UNVERIFIED**.
+
+Release gates still outstanding:
+- Independent CRITIC review: NOT EXECUTED.
+- MASTER-GUARDIAN review: NOT EXECUTED.
+- Authenticated gallery access E2E: NOT EXECUTED.
+- Cloudflare Access anonymous-denial and authorized-session tests: NOT EXECUTED.
+- Cloudflare Pages Preview and Production variables `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`: NOT VERIFIED.
+- Browser/mobile functional QA: NOT EXECUTED.
+
+No additional source content was crawled. The 81,826-link production manifest and existing checkpoints remain unchanged. No merge, production deployment or release occurred.
+
+**Overall status: BLOCKED / PRODUCTION NO-GO.**
