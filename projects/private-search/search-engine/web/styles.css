@@ -92,3 +92,28 @@ h2 { margin: 0; font-size: 26px; letter-spacing: -.035em; }
   .results-heading { align-items: flex-start; flex-direction: column; }
   .footer { flex-direction: column; }
 }
+
+.media-preview-button {
+  display: inline-flex;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.media-preview-button:hover { border-color: var(--accent); }
+.media-preview-button:disabled { opacity: .65; cursor: default; }
+.media-preview {
+  display: block;
+  max-width: min(100%, 560px);
+  max-height: 420px;
+  object-fit: contain;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
