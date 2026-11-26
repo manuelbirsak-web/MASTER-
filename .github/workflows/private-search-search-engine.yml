@@ -33,3 +33,52 @@ jobs:
       - name: Run project unit tests
         working-directory: projects/private-search/search-engine/scripts
         run: python -m unittest discover -v -p 'test_*.py'
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Compose configurations
+        working-directory: projects/private-search/search-engine
+        run: |
+          cp deploy/local-dev/.env.example deploy/local-dev/.env
+          SECRET=$(openssl rand -hex 32)
+          sed -i "s/REPLACE_WITH_RANDOM_64_HEX_CHAR_SECRET/$SECRET/" deploy/local-dev/.env
+          docker compose -f deploy/local-dev/docker-compose.yml --env-file deploy/local-dev/.env config --quiet
+          docker compose -f deploy/benchmark/docker-compose.yml config --quiet
+      - name: Start local OpenSearch and Tika
+        working-directory: projects/private-search/search-engine
+        run: docker compose -f deploy/benchmark/docker-compose.yml up -d opensearch tika
+      - name: Wait for OpenSearch and Tika readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9200/ >/dev/null && curl -fsS http://127.0.0.1:9998/version >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          docker compose -f projects/private-search/search-engine/deploy/benchmark/docker-compose.yml logs
+          exit 1
+      - name: Index synthetic corpus and execute benchmark
+        working-directory: projects/private-search/search-engine
+        run: |
+          python scripts/load_corpus.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark
+          python scripts/benchmark_search.py --backend opensearch --base-url http://127.0.0.1:9200 --index private-search-benchmark --output /tmp/private-search-benchmark.json
+      - name: Exercise live loopback search API
+        working-directory: projects/private-search/search-engine
+        env:
+          OPENSEARCH_INDEX: private-search-benchmark
+        run: |
+          python scripts/search_api.py >/tmp/private-search-api.log 2>&1 &
+          API_PID=$!
+          trap "kill $API_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python scripts/runtime_smoke.py
+      - name: Stop benchmark services
+        if: always()
+        working-directory: projects/private-search/search-engine
+        run: docker compose -f deploy/benchmark/docker-compose.yml down -v
