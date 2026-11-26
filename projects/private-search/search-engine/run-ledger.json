@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "56018acf04accbfb4cc6df140082714934408f89",
+  "last_verified_commit": "054fc86bb131219c3e151385f1b0d9e4defa6753",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -176,7 +176,9 @@
     "Rechecked repository source files and parsed the updated 27-requirement JSON register; no executable browser or Python runtime was available.",
     "Aligned ingestion-time source registry validation with crawler policy by rejecting terms URLs containing credentials, query strings or fragments.",
     "Restricted canonical URL selection to HTTPS hosts present in the approved source registry and rejected canonical URLs containing userinfo.",
-    "Added regression tests for malformed terms metadata and canonical-host poisoning; corrected CSV fixture newline encoding after static review."
+    "Added regression tests for malformed terms metadata and canonical-host poisoning; corrected CSV fixture newline encoding after static review.",
+    "Found a deterministic assertion defect in test_polite_crawler.py: the allowlisted URL test expected docs.example.org although validate_url preserves the exact approved example.org host; corrected the expected value.",
+    "Updated the project README and acceptance specification to describe explicit-click-only remote image previews and no-referrer behavior."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -191,7 +193,9 @@
     "Run GitHub Actions and confirm Python compile/unit-test results; the connected GitHub interface returned no workflow runs or commit statuses for the latest commit.",
     "Add automated browser tests proving remote previews do not load before click, reject non-HTTPS URLs and send no Referer.",
     "Complete runtime end-to-end chain with at least one independently reviewed and approved source.",
-    "Execute the new ingestion registry/canonicalization regression tests in Python 3.12 before treating the changes as validated."
+    "Execute the new ingestion registry/canonicalization regression tests in Python 3.12 before treating the changes as validated.",
+    "Run the full Python 3.12 unit-test suite and py_compile through the GitHub Actions push workflow; the connected interface currently exposes no workflow-run listing for push events.",
+    "After CI evidence is available, add browser-level tests for no network request before consent, HTTPS-only preview loading and no Referer header."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -213,18 +217,18 @@
   "ci_status": "NOT_VERIFIED",
   "runtime_status": "NOT_STARTED",
   "validation_evidence": {
-    "repository_files": "PASS — latest ingestion policy changes, regression-test source, image-preview UI, API CSP and CI workflow fetched and statically reviewed.",
-    "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully; benchmark JSON fixtures unchanged.",
-    "source_review": "PARTIAL — static review; test source reviewed but not executed.",
+    "repository_files": "PASS — current crawler regression test, ingestion source/tests, README, specification, UI and API source fetched and statically reviewed.",
+    "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
+    "source_review": "PARTIAL — static review only; one deterministic failing test expectation corrected, but the suite has not been executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — no workflow runs or commit status checks were returned by the connected GitHub interface.",
+    "github_actions": "NOT_VERIFIED — workflow is configured for push to private-search/search-engine-v1 and should trigger on changes, but the connected GitHub interface only exposes PR-associated runs and returned no run/status evidence.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
-    "browser_ui": "NOT_STARTED — click-to-load image preview implemented but browser behavior not exercised."
+    "browser_ui": "NOT_STARTED — preview consent behavior is statically reviewed only."
   },
   "governance_execution": "MASTER AGENTS.md and mandatory pipeline reviewed. No executable ORCHESTRATOR/CRITIC/GUARDIAN runtime is exposed through connected tools in this session. These gates remain NOT_RUN; release is blocked."
 }
