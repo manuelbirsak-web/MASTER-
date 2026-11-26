@@ -21,13 +21,20 @@ export function validateSourceRegistry(registry) {
   return true;
 }
 
+// Public-link indexing and external embedding are evaluated separately.
+// Explicit permission is not assumed where the source terms do not prohibit
+// public indexing/linking; all source-specific checks must be recorded.
 export function sourceApproval(source) {
   if (!source) return { approved: false, reasons: ["Source is not registered."] };
   const reasons = [];
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
-  if (source.ageVerification !== "verified") reasons.push("Adult-age verification is not verified.");
-  if (source.indexPermission !== "explicit-permission") reasons.push("Explicit indexing permission is not recorded.");
+  if (source.ageVerification !== "verified") reasons.push("Adult provenance is not verified for this source/material.");
+  if (source.termsReview !== "reviewed") reasons.push("Source terms have not been reviewed.");
+  if (source.indexingPolicy !== "allowed") reasons.push("Public metadata/link indexing is not confirmed as allowed.");
+  if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
+  if (source.embedPolicy !== "allowed") reasons.push("External embedding/hotlinking is not confirmed as allowed.");
+  if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
   return { approved: reasons.length === 0, reasons };
 }
 
