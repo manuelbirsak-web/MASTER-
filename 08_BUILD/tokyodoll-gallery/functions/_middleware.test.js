@@ -91,7 +91,11 @@ test("rejects a signed token issued for a different application audience", async
 test("rejects tampered assertions and does not invoke the application", async () => {
   const fixture = await accessFixture();
   try {
-    const tampered = fixture.token.slice(0, -1) + (fixture.token.endsWith("A") ? "B" : "A");
+    const tokenParts = fixture.token.split(".");
+    const signature = Buffer.from(tokenParts[2], "base64url");
+    signature[0] ^= 1;
+    tokenParts[2] = signature.toString("base64url");
+    const tampered = tokenParts.join(".");
     let reachedApp = false;
     const response = await onRequest({
       ...context({ env: fixture.env, token: tampered }),
