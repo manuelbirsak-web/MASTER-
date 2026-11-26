@@ -178,7 +178,8 @@
     "Restricted canonical URL selection to HTTPS hosts present in the approved source registry and rejected canonical URLs containing userinfo.",
     "Added regression tests for malformed terms metadata and canonical-host poisoning; corrected CSV fixture newline encoding after static review.",
     "Found a deterministic assertion defect in test_polite_crawler.py: the allowlisted URL test expected docs.example.org although validate_url preserves the exact approved example.org host; corrected the expected value.",
-    "Updated the project README and acceptance specification to describe explicit-click-only remote image previews and no-referrer behavior."
+    "Updated the project README and acceptance specification to describe explicit-click-only remote image previews and no-referrer behavior.",
+    "Static security review found that ingestion accepted credential-bearing source URLs and non-standard ports; ingestion now rejects both, with regression tests added for userinfo and invalid/non-standard ports."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -195,7 +196,8 @@
     "Complete runtime end-to-end chain with at least one independently reviewed and approved source.",
     "Execute the new ingestion registry/canonicalization regression tests in Python 3.12 before treating the changes as validated.",
     "Run the full Python 3.12 unit-test suite and py_compile through the GitHub Actions push workflow; the connected interface currently exposes no workflow-run listing for push events.",
-    "After CI evidence is available, add browser-level tests for no network request before consent, HTTPS-only preview loading and no Referer header."
+    "After CI evidence is available, add browser-level tests for no network request before consent, HTTPS-only preview loading and no Referer header.",
+    "Execute the newly added ingestion URL-hardening regression tests together with the full Python 3.12 suite; source edits are not runtime validation."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -219,10 +221,10 @@
   "validation_evidence": {
     "repository_files": "PASS — current crawler regression test, ingestion source/tests, README, specification, UI and API source fetched and statically reviewed.",
     "json_files": "PASS — requirements.json (27 requirements) and run-ledger.json parsed successfully from fetched GitHub contents.",
-    "source_review": "PARTIAL — static review only; one deterministic failing test expectation corrected, but the suite has not been executed.",
+    "source_review": "PARTIAL — static review identified and corrected credential-bearing and non-standard-port source URL acceptance in ingestion; new regression tests added but not executed.",
     "python_compile": "NOT_TESTED",
     "repository_unit_tests": "NOT_TESTED",
-    "github_actions": "NOT_VERIFIED — workflow is configured for push to private-search/search-engine-v1 and should trigger on changes, but the connected GitHub interface only exposes PR-associated runs and returned no run/status evidence.",
+    "github_actions": "NOT_VERIFIED — no push-run evidence is accessible through the connected GitHub workflow interface.",
     "docker_compose": "NOT_STARTED",
     "runtime_integration": "NOT_TESTED",
     "crawler_network_egress": "NOT_PROVISIONED",
