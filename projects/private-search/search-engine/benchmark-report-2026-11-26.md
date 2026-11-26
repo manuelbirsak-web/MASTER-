@@ -1,3 +1,41 @@
+# Current completed validation snapshot — workflow #456 (pre-remediation)
+
+- Workflow: [#456](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45825633018)
+- Commit: `2c6fc5d00df1fddf94ee689cd19fe433d4d0a3bd`
+- Static/unit job: PASS; 97 Python unit tests passed; browser acceptance, shell syntax and Python/JavaScript validation passed.
+- Docker job: PASS; OpenSearch, Solr, Tika and SearXNG started; PDF/Tika, API, categories, external opt-in, suppression/retention and 1,000-document scale checks passed.
+- Artifact: [private-search-benchmark-smoke #15120377492](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45825633018/artifacts/15120377492), SHA-256 `49175e4880c5a6b18133d14b15b313803e39313056f6fd57d35939a7c7690a1e`.
+
+## Latest 1,000-document / 10-query synthetic benchmark
+
+| Metric | OpenSearch 3.10.1 | Solr 10.1.0 |
+|---|---:|---:|
+| Indexed documents | 1,000 | 1,000 |
+| Passed queries | 10/10 | 10/10 |
+| P@10 | 1.0000 | 1.0000 |
+| R@10 | 0.0996 | 0.0996 |
+| nDCG@10 | 1.0000 | 1.0000 |
+| P50 | 18.09 ms | 12.94 ms |
+| P95 | 69.23 ms | 43.22 ms |
+| P99 | 69.23 ms | 43.22 ms |
+| Estimated QPS | 42.97 | 54.93 |
+
+Solr led this particular synthetic run on latency and estimated throughput. The perfect P@10/nDCG@10 scores do not mean full recall: R@10 was 0.0996. Ten generated queries and a generated corpus are not representative production relevance evidence; backend selection remains deferred.
+
+## Security scan added to workflow #456
+
+Grype 0.122.0 scanned all five image SBOMs. It found 3 Critical matches (2 SearXNG, 1 Valkey 9.2.0), plus High/Medium findings. The scan report is documented in `security-review-2026-11-26.md`. The next workflow changes Valkey to 9.2.1, blocks any remaining Critical finding and retains scan artifacts on failure. The remediation has not yet been verified.
+
+## Source scope and crawl status
+
+ViperGirls and Models Heaven are recorded as owner-approved source scopes. Their source permission remains pending because terms, live robots policy, exact acquisition scope and monitored operator contact are not yet evidenced. Models Heaven returned HTTP 403 in the public review attempt. No real source crawl or media fetch has been performed.
+
+## Current release status
+
+This workflow validates the prior code/image baseline only; it does not validate later security-remediation commits. Current-head workflows #458–#466 failed before reporting any execution steps or runner assignment, so the updated security gate and Valkey 9.2.1 have not yet been verified. Production release remains blocked; MASTER CRITIC/GUARDIAN, production-host egress, legal review, real-source crawl and deployment authorization remain open.
+
+---
+
 # PRIVATE SEARCH benchmark and acceptance report — 2026-11-26
 
 ## Latest full CI validation
