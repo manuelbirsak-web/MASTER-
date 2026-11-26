@@ -11,6 +11,7 @@ Status: INVENTORY PARTIAL · LEGAL/OWNER APPROVAL REQUIRED BEFORE DISTRIBUTION O
 | Valkey | SearXNG cache dependency; image tag `9.2.0-alpine3.24` | BSD-3-Clause | Docker Hub RepoDigest captured by CI: `sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882`; image is pinned to tag plus digest |
 | Playwright | CI-only browser acceptance tooling | Apache-2.0 | Development/test dependency; not part of runtime service |
 | Syft 1.57.2 | CI-only CycloneDX SBOM generation for digest-pinned images | Apache-2.0 | Official Linux AMD64 release archive checksum-verified before execution; no runtime dependency |
+| Grype 0.122.0 | CI-only vulnerability scan of generated SBOMs | Apache-2.0 | Official Linux AMD64 release archive checksum-verified before execution; vulnerability database provenance/time retained with scan artifact |
 | Python standard library | Crawler, API, ingestion, orchestration | PSF License | License identified; no third-party Python runtime package currently required |
 
 ## Container image pin evidence — reviewed 2026-11-26
