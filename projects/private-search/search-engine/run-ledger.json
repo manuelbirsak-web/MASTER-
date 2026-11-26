@@ -4,7 +4,7 @@
   "branch": "private-search/search-engine-v1",
   "stage": "BUILD",
   "status": "IN_PROGRESS",
-  "last_verified_commit": "eb77dcf737d2764b5f1a3d60da05f9213746e5a9",
+  "last_verified_commit": "5e2f367568c2ffa27b5c84588495e6acdb5720f7",
   "requirements_file": "projects/private-search/search-engine/requirements.json",
   "workstreams": [
     {
@@ -209,7 +209,11 @@
     "Workflow #213 benchmark results: OpenSearch indexed 8 documents and passed 6/6 queries (P50 10.46 ms); Solr indexed 8 documents and passed 6/6 queries (P50 7.54 ms). These are synthetic smoke results only and do not establish a production backend winner.",
     "Workflow #213 confirmed SearXNG returned a successful provider response after explicit opt-in; external forwarding remained disabled by default.",
     "Uploaded final OpenSearch/Solr benchmark reports as GitHub Actions artifact private-search-benchmark-smoke (artifact ID 15106908181; 14-day retention).",
-    "GitHub Actions workflow #217 validated browser JavaScript syntax with node --check and passed all 65 Python unit tests; full Docker integration also succeeded again."
+    "GitHub Actions workflow #217 validated browser JavaScript syntax with node --check and passed all 65 Python unit tests; full Docker integration also succeeded again.",
+    "Added and executed a live PDF extraction smoke test: a generated local PDF was sent through the bounded Tika client to the running Apache Tika 4.2.0 service; expected text was extracted successfully in GitHub Actions workflow #223.",
+    "GitHub Actions workflow #223 passed both jobs: Python compile, Node.js syntax check, 65 unit tests, Docker Compose validation, OpenSearch/Solr/Tika/SearXNG readiness, live PDF extraction, both backend benchmarks, and live API external opt-in.",
+    "Workflow #223 benchmark smoke results: OpenSearch 8 documents / 6 of 6 queries passed / P50 7.96 ms; Solr 8 documents / 6 of 6 queries passed / P50 8.29 ms. Results are synthetic and non-representative of production workloads.",
+    "Uploaded workflow #223 benchmark reports as artifact private-search-benchmark-smoke (artifact ID 15106609297; 14-day retention)."
   ],
   "pending_actions": [
     "Run the complete Python syntax and unit test suite in a real Python 3.12 environment; no CI status is currently exposed.",
@@ -256,7 +260,8 @@
     "Complete desktop/mobile browser acceptance and independent MASTER CRITIC/GUARDIAN gates.",
     "Capture final docker-smoke job result for workflow #213 and update the release evidence ledger.",
     "Run the newly added Node.js syntax check for web/app.js in CI; the full workflow #213 preceded that workflow-file change.",
-    "Execute the new live PDF-to-Tika extraction smoke test; it was added after workflow #217 started."
+    "Execute the new live PDF-to-Tika extraction smoke test; it was added after workflow #217 started.",
+    "Run first-party Images search integration against the newly added synthetic MIME-verified image record; that corpus/runtime change was made after workflow #223 began."
   ],
   "blockers": [
     "No approved source registry entries are currently available; real crawling must remain blocked until a source is reviewed and approved.",
@@ -281,11 +286,11 @@
     "repository_files": "PASS — final source base eb77dcf737d2764b5f1a3d60da05f9213746e5a9 was exercised by workflow #213; ledger update and Node.js workflow syntax check were added afterwards.",
     "json_files": "PASS — requirements.json, benchmark/queries.json and benchmark/corpus.json parsed successfully in GitHub Actions run #182.",
     "source_review": "PARTIAL — source-level controls and JavaScript syntax checked; browser DOM/network acceptance remains open.",
-    "python_compile": "PASS — workflow #213, Python 3.12.16.",
-    "repository_unit_tests": "PASS — workflow #213, 65 tests passed.",
-    "github_actions": "PASS — workflow #213 (65 tests + full Docker integration) and workflow #217 (Node.js syntax check + 65 tests + full Docker integration) succeeded.",
-    "docker_compose": "PASS — workflow #213 validated both Compose stacks and started OpenSearch, Solr, Tika and SearXNG; readiness endpoints passed.",
-    "runtime_integration": "PASS — synthetic integration: 8 documents loaded into both indexes; 6/6 queries passed on each; live API returned first-party results; SearXNG returned successfully only after explicit opt-in. No real crawl/PDF/media/browser acceptance.",
+    "python_compile": "PASS — workflow #223, Python 3.12.16; all configured scripts compiled.",
+    "repository_unit_tests": "PASS — workflow #223, 65 tests passed.",
+    "github_actions": "PASS — workflow #223 (run ID 45800818159): static-and-unit and docker-smoke both succeeded; includes 65 tests, Node.js syntax check and live Tika PDF extraction.",
+    "docker_compose": "PASS — workflow #223 validated and started all four services; all readiness checks passed.",
+    "runtime_integration": "PASS — synthetic runtime path: OpenSearch/Solr/SearXNG/Tika readiness, live PDF extraction, 8 docs and 6/6 benchmark queries per index, first-party Web API and successful SearXNG opt-in. First-party Images search test is the next pending integration.",
     "crawler_network_egress": "PARTIAL — DNS-pinned transport tested; network-level egress filtering remains unprovisioned.",
     "critic": "NOT_RUN",
     "guardian": "NOT_RUN",
