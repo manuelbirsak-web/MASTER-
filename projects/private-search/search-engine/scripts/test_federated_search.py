@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from federated_search import canonical_key, merge_results, validate_endpoint, search_searxng
+from federated_search import canonical_key, merge_results, validate_endpoint, search_searxng, safe_http_url, search_opensearch
 
 
 class FederatedSearchTests(unittest.TestCase):
