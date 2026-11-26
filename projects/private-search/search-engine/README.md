@@ -1,6 +1,6 @@
 # PRIVATE SEARCH — Search Engine
 
-Status: BUILD IN PROGRESS · 25 Nov 2026  
+Status: BUILD IN PROGRESS · 26 Nov 2026  
 Workstream branch: `private-search/search-engine-v1`
 
 This is a separate workstream from the existing iPhone VPN / hide.me / SimpleMDM implementation. The existing `projects/private-search/ios-vpn/` files and checkpoints are preserved unchanged.
@@ -68,7 +68,7 @@ Start SearXNG and OpenSearch first, then run from the project directory:
 python scripts/search_api.py
 ```
 
-Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web and Images categories and searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
+Open `http://127.0.0.1:8765`. The server binds only to loopback, does not log requests, sends `Cache-Control: no-store`, and has no query-history store. The browser supports Web and Images categories and searches the first-party index by default. First-party image results require MIME-verified indexed assets. External image previews remain visibly unverified and load only after an explicit click; preview requests send no referrer. The external-provider toggle must be explicitly enabled to send search terms through SearXNG to external providers.
 
 ## Local benchmark smoke test
 
