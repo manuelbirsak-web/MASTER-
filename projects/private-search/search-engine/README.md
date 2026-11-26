@@ -92,6 +92,8 @@ sudo -u private-search-crawler -- bash scripts/run_crawler_sandbox.sh \\
   --output /var/lib/private-search-crawler/crawl-results.jsonl
 ```
 
+CI executes `scripts/egress_guard_smoke.sh` on a disposable Ubuntu runner: it installs the rules, proves the dedicated crawler UID cannot connect to a loopback listener, verifies public HTTPS still works, and checks IPv4 metadata/IPv6 ULA deny rules. This is runtime evidence for the script, not proof that the intended production host is configured.
+
 The guard is host runtime state and is not automatically persistent across reboot. Configure and verify persistence with the host's firewall-management system before any crawl. The guard is not yet applied to a production host in this repository workflow; until host-side verification is captured, the network-egress release gate remains open. Never run the crawler as root or bypass this wrapper.
 Third-party license/provider review inventory: `third-party-review.md` (inventory only; legal approval remains pending).
 
