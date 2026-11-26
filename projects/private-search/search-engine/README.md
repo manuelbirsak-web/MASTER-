@@ -123,6 +123,8 @@ The browser exposes provider, time range, language and domain filters. First-par
 
 Federated results use reciprocal-rank fusion (RRF) with a fixed rank constant of 60. This avoids treating raw scores from unrelated providers as directly comparable. Canonical duplicates are represented once, while every contributing provider/source URL is retained in `provenance_sources` and shown in the UI. The current ranking is explainable rank fusion only; source reliability, calibrated freshness and language/domain relevance still require a judged benchmark corpus before release.
 
+CI also executes `scripts/data_lifecycle_smoke.py` against disposable OpenSearch records to verify preview counts, explicit suppression deletion and per-source retention deletion, followed by zero-match verification. This validates the local index workflow only; it does not purge snapshots/backups or establish a production SLA.
+
 Per-source retention is also supported through `scripts/apply_retention.py`. It uses each approved registry row's `retention_days` and is preview-only unless `--apply` is passed:
 
 ```bash
