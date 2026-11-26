@@ -13,6 +13,33 @@ test("unverified ViperGirls additions fail closed", () => {
   assert.equal(sourceApproval(registry.sources[0]).approved, false);
 });
 
+
+test("source approval requires dated policy evidence on the registered host", () => {
+  const source = {
+    id: "evidence-source",
+    origin: "https://source.example/",
+    host: "source.example",
+    status: "approved",
+    enabled: true,
+    ageVerification: "verified",
+    termsReview: "reviewed",
+    termsEvidenceUrl: "https://source.example/terms",
+    termsReviewedAt: "2026-11-26T10:00:00Z",
+    termsReviewer: "reviewer-1",
+    indexingPolicy: "allowed",
+    robotsPolicy: "allow",
+    robotsEvidenceUrl: "https://source.example/robots.txt",
+    robotsCheckedAt: "2026-11-26T10:00:00Z",
+    embedPolicy: "allowed",
+    embedEvidenceUrl: "https://source.example/terms#media",
+    embedReviewedAt: "2026-11-26T10:00:00Z",
+    accessMode: "public-no-bypass"
+  };
+  assert.equal(sourceApproval(source).approved, true);
+  assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
+  assert.equal(sourceApproval({ ...source, termsReviewer: "" }).approved, false);
+});
+
 test("unregistered sources are never approved", () => {
   assert.equal(sourceApproval(null).approved, false);
   assert.throws(() => getApprovedSource(registry, "not-registered"), /blocked by fail-closed policy/);
