@@ -163,3 +163,17 @@ No additional source content was crawled. The 81,826-link production manifest an
 - Independent authenticated mobile E2E: NOT EXECUTED; owner smoke test is recorded separately above.
 
 **Overall status: Preview deployed and owner smoke test passed; production remains NO-GO until current-head MASTER checks, CRITIC and GUARDIAN pass.**
+
+
+## Follow-up CI diagnosis — 2026-11-28
+
+- Re-inspected the actual workflow definitions: `.github/workflows/main.yml` (MASTER Validation) and `.github/workflows/copilot-master-gate.yml` (MASTER Copilot Gate). Both use `runs-on: ubuntu-latest`; their job steps are ordinary checkout, Python setup, dependency installation and repository validation. No custom runner label or self-hosted runner requirement is present.
+- Re-inspected the latest failed attempt check-run metadata for head `1d904815491bb95fba9de3c0092ce2ebc7fa773b`. Both checks have one annotation, but the connected GitHub API rejects the annotations endpoint; job logs and steps remain unavailable. The check runs failed before a runner/step was assigned.
+- The PR description currently states that GitHub Actions minutes are exhausted until reset. This is an owner-authored project note and makes the Actions usage/budget limit the leading hypothesis; it is **not independently verified** from billing data.
+- GitHub's official troubleshooting guidance says an Actions budget can unblock workflows that fail due to billing or storage errors by permitting further metered usage. Source: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows
+- The connected GitHub integration exposes repository/code and workflow rerun operations but no Actions billing-budget or repository Actions-settings write operation. The Actions settings/billing endpoints are not in its permitted API surface. No account-level change can therefore be made from this session.
+- No workflow YAML, runner labels, test commands or required gates were weakened or bypassed.
+
+**Next recovery action:** inspect the account's Actions budget/usage and either set a positive budget (if additional metered usage is acceptable) or wait for the included monthly usage reset. Then rerun MASTER Validation and MASTER Copilot Gate and require actual runner steps plus green conclusions. If budget/usage is not the cause, inspect repository/owner Actions policy and GitHub Support diagnostics.
+
+**Release status remains BLOCKED / NO-GO.**
