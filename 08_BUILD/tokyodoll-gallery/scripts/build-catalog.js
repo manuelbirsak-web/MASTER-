@@ -68,7 +68,7 @@ export async function buildCatalog({
     pageFiles.push(`pages/${filename}`);
     writtenItems += items.length;
   }
-  if (writtenItems !== raw.items.length || pageFiles.length === 0) {
+  if (writtenItems !== items.length || pageFiles.length === 0) {
     throw new Error("Catalog chunk validation failed; refusing to publish an incomplete manifest.");
   }
 
