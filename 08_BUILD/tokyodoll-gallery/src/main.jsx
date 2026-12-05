@@ -33,7 +33,7 @@ function groupKey(model, setName, item) {
 
 // Build a compact set index. Image records are not retained in memory: each set
 // keeps one lead image plus the source chunks needed to load its remaining photos on demand.
-async function loadSetIndex({ model, setName, query, page, signal, favoriteIds, favoritesOnly }) {
+async function loadSetIndex({ model, setName, query, signal }) {
   const manifest = await fetchJson(new URL("/data/catalog.json", window.location.origin), "Catalogusmanifest", signal);
   if (!Array.isArray(manifest.pageFiles) || manifest.pageFiles.length === 0) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
@@ -70,7 +70,7 @@ async function loadSetIndex({ model, setName, query, page, signal, favoriteIds, 
   }
 
   const filtered = [...groups.values()]
-    .filter(group => (!query.trim() || group.queryMatch) && (!favoritesOnly || favoriteIds.has(group.key)))
+    .filter(group => !query.trim() || group.queryMatch)
     .sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
   return {
     manifest,
