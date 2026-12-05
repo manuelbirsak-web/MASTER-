@@ -16,7 +16,7 @@ test("build creates every manifest chunk from the canonical catalog", async () =
       { id: "c", sourcePage: 90001, catalogKind: "official-source-link", model: "Model B", set: "02" }
     ];
     await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
-    const result = await buildCatalog({ sourceFile, publicDataDir });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null });
     assert.equal(result.writtenItems, 3);
     assert.equal(result.pageCount, 2);
     const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
@@ -36,7 +36,32 @@ test("build refuses to overwrite output from an empty catalog", async () => {
   try {
     const sourceFile = path.join(temp, "catalog.json");
     await fs.writeFile(sourceFile, JSON.stringify({ items: [] }));
-    await assert.rejects(buildCatalog({ sourceFile, publicDataDir: path.join(temp, "public/data") }), /refusing to publish an empty gallery/);
+    await assert.rejects(buildCatalog({ sourceFile, publicDataDir: path.join(temp, "public/data"), officialUpdatesFile: null }), /refusing to publish an empty gallery/);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("build appends unique official metadata-only updates without changing the archive", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-official-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const officialUpdatesFile = path.join(temp, "official-updates.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const existing = { id: "tokyodoll-official-04267", sourcePage: 90001, catalogKind: "official-source-link" };
+    const addition = {
+      id: "tokyodoll-official-04276", sourcePage: 90001, model: "Yeva P", set: "007",
+      catalogKind: "official-source-link", originalKind: "official-sample-page",
+      sourceId: "tokyodoll-official-updates", thumbnailUrl: null,
+      originalUrl: "https://www.tokyodoll.tv/sample_04276.html"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [existing] }));
+    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [existing, addition] }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile });
+    assert.equal(result.addedOfficialItems, 1);
+    assert.equal(result.writtenItems, 2);
+    const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-90001.json"), "utf8"));
+    assert.deepEqual(chunk.items.map(item => item.id), ["tokyodoll-official-04267", "tokyodoll-official-04276"]);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
