@@ -16,7 +16,7 @@ export function parseDate(text) {
 }
 export function parseLabel(text) {
   const clean = String(text).replace(/\bVIP\b/gi, "").replace(/\s+/g," ").trim();
-  const match = clean.match(/^(.+?)\s+([A-Z0-9]{3,5}[A-Z]?)$/i);
+  const match = clean.match(/^(.+?)\s+(\d{3,5}[A-Z]?)$/i);
   if (!match) return { model: "", set: "" };
   return { model: match[1].trim(), set: match[2].toUpperCase() };
 }
