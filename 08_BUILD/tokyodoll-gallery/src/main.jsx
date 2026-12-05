@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import ReviewQueue from "./ReviewQueue.jsx";
 import { SOURCE_DIRECTORY } from "./source-directory.js";
+import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -105,6 +106,30 @@ function App() {
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
   const [photoLimit, setPhotoLimit] = useState(PHOTO_PAGE_SIZE);
+  const [personalLibrary, setPersonalLibrary] = useState(() => readPersonalLibrary());
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceLabel, setSourceLabel] = useState("");
+  const [sourceModel, setSourceModel] = useState("");
+  const [sourceSet, setSourceSet] = useState("");
+  const [libraryNotice, setLibraryNotice] = useState("");
+
+  const persistLibrary = next => {
+    try { setPersonalLibrary(writePersonalLibrary(next)); return true; }
+    catch { setLibraryNotice("Opslaan in Safari is niet gelukt. Controleer de beschikbare browseropslag."); return false; }
+  };
+  const toggleFavorite = key => {
+    const favorites = personalLibrary.favorites.includes(key) ? personalLibrary.favorites.filter(value => value !== key) : [...personalLibrary.favorites, key];
+    persistLibrary({ ...personalLibrary, favorites });
+  };
+  const saveSourceLink = event => {
+    event.preventDefault();
+    const checked = validateSourceLink(sourceUrl);
+    if (!checked.valid) { setLibraryNotice(checked.reason); return; }
+    if (personalLibrary.savedSources.some(item => item.url === checked.url)) { setLibraryNotice("Deze bronverwijzing staat al in je persoonlijke collectie."); return; }
+    const item = { id: "saved-" + Date.now().toString(36), url: checked.url, host: checked.host, label: sourceLabel.trim() || checked.host, model: sourceModel.trim(), set: sourceSet.trim(), savedAt: new Date().toISOString() };
+    if (persistLibrary({ ...personalLibrary, savedSources: [item, ...personalLibrary.savedSources] })) { setSourceUrl(""); setSourceLabel(""); setSourceModel(""); setSourceSet(""); setLibraryNotice("Bronverwijzing lokaal opgeslagen in deze Safari-browser."); }
+  };
+  const removeSavedSource = id => persistLibrary({ ...personalLibrary, savedSources: personalLibrary.savedSources.filter(item => item.id !== id) });
   const [favoriteIds, setFavoriteIds] = useState(() => {
     try { const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]"); return new Set(Array.isArray(saved) ? saved.filter(x => typeof x === "string") : []); }
     catch { return new Set(); }
@@ -189,6 +214,18 @@ function App() {
         </article>)}
       </div>
     </section>
+    <section className="personal-library" aria-label="Persoonlijke collectie">
+      <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
+      <p className="library-explainer">Bewaar sets als favoriet en voeg links uit geregistreerde bronnen toe. Dit gebeurt lokaal in Safari op dit apparaat; er wordt niets van bronwebsites opgehaald, gekopieerd of ingesloten.</p>
+      <form className="source-save-form" onSubmit={saveSourceLink}>
+        <label>OPENBARE BRONLINK<input type="url" required value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://vipergirls.to/… of https://models-heaven.club/…" /></label>
+        <div className="source-save-fields"><label>NAAM / OMSCHRIJVING<input value={sourceLabel} onChange={e => setSourceLabel(e.target.value)} placeholder="Bijv. TokyoDoll collectie" /></label><label>MODEL (optioneel)<input value={sourceModel} onChange={e => setSourceModel(e.target.value)} placeholder="Modelnaam" /></label><label>SET (optioneel)<input value={sourceSet} onChange={e => setSourceSet(e.target.value)} placeholder="Setnummer" /></label></div>
+        <button type="submit" className="library-save-button">Bewaar bronlink</button>
+      </form>
+      {libraryNotice && <div className="library-notice" role="status">{libraryNotice}</div>}
+      {personalLibrary.savedSources.length > 0 && <div className="saved-source-list"><strong>Opgeslagen bronlinks</strong>{personalLibrary.savedSources.map(item => <article className="saved-source-item" key={item.id}><div><strong>{item.label}</strong><span>{[item.model,item.set ? "Set " + item.set : ""].filter(Boolean).join(" · ") || item.host}</span><small>{item.url}</small></div><div className="saved-source-actions"><a href={item.url} target="_blank" rel="noopener noreferrer">Open ↗</a><button type="button" onClick={() => removeSavedSource(item.id)}>Verwijder</button></div></article>)}</div>}
+      {personalLibrary.favorites.length > 0 && <div className="favorite-summary"><strong>{personalLibrary.favorites.length} favoriete sets opgeslagen.</strong><span>Gebruik de favorietknop op een set om deze toe te voegen of te verwijderen.</span></div>}
+    </section>
     <section className="filters" aria-label="Filters">
       <label>MODEL
         <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
@@ -221,6 +258,7 @@ function App() {
             </span>
             <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>Bekijk set ↗</small></span>
           </button>
+          <button type="button" className={"favorite-toggle" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} aria-pressed={personalLibrary.favorites.includes(group.key)} onClick={() => toggleFavorite(group.key)}>{personalLibrary.favorites.includes(group.key) ? "★ Favoriet opgeslagen" : "☆ Bewaar als favoriet"}</button>
 
         </article>)}
       </section>}
