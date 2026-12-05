@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseThreadPage, detectChallenge, parseModelSetForTest, threadPageUrl } from "./parser.js";
+
+const pageUrl = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38";
+const html = `<!doctype html><html><head><title>Tokyo Doll my collection - Page 38</title></head><body>
+<a href="https://ads.example/ad.jpg"><img src="https://ads.example/ad-thumb.jpg"></a>
+<ul><li class="postbitlegacy postbitim postcontainer old" id="post_124001194">
+<h2 class="title icon">TokyoDoll Beghe B - Set 030A - x150</h2>\n<a href="https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection?p=124001194#post124001194">post</a>
+<blockquote class="postcontent restore">
+<a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a>
+<a href="https://imx.to/i/2p9oi5"><img src="https://image.imx.to/u/t/viewer-thumb.jpg"></a>
+</blockquote></li></ul></body></html>`;
+
+test("builds forum pagination URLs with the page query parameter", () => {
+  assert.equal(threadPageUrl(1), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/");
+  assert.equal(threadPageUrl(38), "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38");
+});
+
+test("extracts direct and viewer image destinations only from forum post bodies", () => {
+  const result = parseThreadPage(html, 38, pageUrl);
+  assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].originalKind, "direct-image");
+  assert.equal(result.items[0].model, "Beghe B");
+  assert.equal(result.items[0].set, "030A");
+  assert.equal(result.items[0].originalUrl, "https://imx.to/u/i/2023/01/21/3pvgv2.jpg");
+  assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg");
+  assert.match(result.items[0].sourcePost, /p=124001194/);
+  assert.equal(result.items[0].postId, "124001194");
+});
+
+test("retains viewer URLs without classifying them as direct image files", () => {
+  const result = parseThreadPage(html.replace("https://imx.to/u/i/2023/01/21/3pvgv2.jpg", "https://imx.to/i/2p9oi5"), 38, pageUrl);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
+});
+
+test("parses model and set labels", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll Beghe B - Set 030A - x150"), { model: "Beghe B", set: "030A" });
+});
+
+test("stops on access denial and challenge pages", () => {
+  assert.equal(detectChallenge("anything", 403), "HTTP_403");
+  assert.equal(detectChallenge("<title>Checking your browser</title>", 200), "CHALLENGE_OR_ACCESS_DENIED");
+});
+
+
+test("retains exact IMX viewer destinations without mislabeling them as direct files", () => {
+  const viewerHtml = `<!doctype html><html><head><title>Tokyo Doll my collection</title></head><body>
+    <li class="postbitlegacy postcontainer" id="post_102042573">
+      <h2 class="title">TokyoDoll Model A - Set 001A</h2>
+      <blockquote class="postcontent">
+        <a href="https://imx.to/i/2p9oe6"><img src="https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(viewerHtml, 1, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/");
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalUrl, "https://imx.to/i/2p9oe6");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
+  assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg");
+});

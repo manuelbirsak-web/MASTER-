@@ -1,0 +1,116 @@
+import * as cheerio from "cheerio";
+import crypto from "node:crypto";
+
+export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
+
+export function threadPageUrl(page, baseUrl = THREAD_BASE) {
+  if (!Number.isInteger(page) || page < 1) throw new Error("Page number must be a positive integer");
+  const url = new URL(baseUrl);
+  if (page === 1) url.searchParams.delete("page");
+  else url.searchParams.set("page", String(page));
+  return url.href;
+}
+
+function normaliseUrl(value, base) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, base);
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    url.hash = "";
+    return url.href;
+  } catch { return null; }
+}
+
+function isDirectImageUrl(value) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return /\.(?:jpe?g|png|webp|gif|avif|bmp|tiff?)(?:$)/i.test(url.pathname);
+  } catch { return false; }
+}
+
+function isKnownImageViewerUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.hostname.toLowerCase() === "imx.to" && /^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname);
+  } catch { return false; }
+}
+
+function parseModelSet(text) {
+  const cleaned = String(text || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
+  const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
+  if (!match) return { model: "", set: "" };
+  return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
+}
+
+export function parseThreadPage(html, pageNumber, pageUrl) {
+  const $ = cheerio.load(html);
+  const items = [];
+  const seen = new Set();
+
+  // Only inspect image links inside actual forum post bodies; exclude page chrome and ads.
+  $("li.postbit, li.postbitlegacy, .postcontainer").each((_, postEl) => {
+    const post = $(postEl);
+    const body = post.find("blockquote.postcontent, .postcontent, .post_message").first();
+    if (!body.length) return;
+
+    const heading = post.find("h2.title, .posttitle h2, h2").first().text().trim();
+    const postText = body.text().replace(/\s+/g, " ").trim();
+    const label = heading.match(/TokyoDoll|Set\s+/i)
+      ? heading
+      : (postText.match(/TokyoDoll[^]{0,180}?Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "");
+    const { model, set } = parseModelSet(label);
+    const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
+    const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
+    const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
+    let postIdFromLink = "";
+    try {
+      const parsedPostLink = new URL(postLink, pageUrl);
+      postIdFromLink = parsedPostLink.searchParams.get("p") || parsedPostLink.hash.match(/post(\d+)/)?.[1] || "";
+    } catch { /* sourcePost already falls back to the page URL */ }
+    const postId = postIdFromElement || postIdFromLink || "";
+
+    body.find("a[href]").each((__, anchor) => {
+      const image = $(anchor).find("img").first();
+      if (!image.length) return;
+
+      const originalUrl = normaliseUrl($(anchor).attr("href"), pageUrl);
+      const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("data-full") || image.attr("src");
+      const thumbnailUrl = normaliseUrl(thumbnailRaw, pageUrl);
+      if (!originalUrl || !thumbnailUrl) return;
+
+      const direct = isDirectImageUrl(originalUrl);
+      const viewer = isKnownImageViewerUrl(originalUrl);
+      if (!direct && !viewer) return;
+
+      // Viewer pages are retained as image-specific destinations, never mislabeled as direct files.
+      const originalKind = direct ? "direct-image" : "image-viewer";
+      const resolutionStatus = direct ? "direct-link-confirmed" : "viewer-link-unresolved";
+      const key = originalUrl;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const digest = crypto.createHash("sha256").update(originalUrl).digest("hex").slice(0, 20);
+      items.push({
+        id: `p${pageNumber}-${digest}`,
+        model, set,
+        label: label || "Unclassified image",
+        thumbnailUrl, originalUrl, originalKind, resolutionStatus,
+        sourcePage: pageNumber, sourcePost, sourcePageUrl: pageUrl, postId,
+        sourceHost: new URL(originalUrl).hostname.toLowerCase(),
+        extractionStatus: model && set ? "parsed" : "needs-review"
+      });
+    });
+  });
+
+  return { items, title: $("title").text().trim(), pageNumber };
+}
+
+export function detectChallenge(html, statusCode) {
+  const body = String(html || "").slice(0, 200000).toLowerCase();
+  if ([401, 403, 429].includes(statusCode)) return `HTTP_${statusCode}`;
+  if (/captcha|cloudflare ray id|checking your browser|verify you are human|access denied|security challenge/.test(body)) return "CHALLENGE_OR_ACCESS_DENIED";
+  if (!/Tokyo Doll my collection|TokyoDoll/i.test(body)) return "UNEXPECTED_PAGE_LAYOUT";
+  return null;
+}
+
+export function parseModelSetForTest(text) { return parseModelSet(text); }

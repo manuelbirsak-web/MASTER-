@@ -1,0 +1,77 @@
+name: TokyoDoll Metadata Crawl
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_crawl:
+        description: "Explicitly authorize a crawl after source approval"
+        required: true
+        type: boolean
+        default: false
+      source_id:
+        description: "Approved source ID from crawler/source-registry.json"
+        required: true
+        type: string
+      url:
+        description: "Public thread URL on the registered source host"
+        required: true
+        type: string
+      start_page:
+        description: "First page"
+        required: true
+        type: number
+        default: 1
+      end_page:
+        description: "Last page"
+        required: true
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokyodoll-metadata-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    if: inputs.enable_crawl == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/tokyodoll-gallery-index
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run crawler and merge regression tests
+        run: npm test
+      - name: Validate approved source and run isolated staging crawl
+        shell: bash
+        env:
+          SOURCE_ID: ${{ inputs.source_id }}
+          SOURCE_URL: ${{ inputs.url }}
+          START_PAGE: ${{ inputs.start_page }}
+          END_PAGE: ${{ inputs.end_page }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_ID" =~ ^[a-z0-9][a-z0-9-]{1,63}$ ]] || { echo "Invalid source ID"; exit 1; }
+          [[ "$START_PAGE" =~ ^[0-9]+$ && "$END_PAGE" =~ ^[0-9]+$ ]] || { echo "Invalid page range"; exit 1; }
+          node crawler/cli.js --url "$SOURCE_URL" --source-id "$SOURCE_ID" --start "$START_PAGE" --end "$END_PAGE" --delay-ms 2500 --timeout-ms 30000 --retries 2 --output "./staging/$SOURCE_ID/data" --public-output "./staging/$SOURCE_ID/public/data"
+      - name: Upload isolated staging result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-staging-${{ inputs.source_id }}-${{ github.run_id }}
+          path: 08_BUILD/tokyodoll-gallery/staging/${{ inputs.source_id }}/
+          if-no-files-found: ignore
+          retention-days: 14
