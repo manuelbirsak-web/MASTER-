@@ -77,6 +77,9 @@ export function extractItems(html, sourceUrl) {
 }
 
 export async function importOfficialUpdates({ outputFile = path.join(ROOT,"data/official-updates.json"), maxPages = 18 } = {}) {
+  if (process.env.TOKYODOLL_METADATA_PERMISSION !== "granted") {
+    throw new Error("Official metadata import is disabled pending written permission from TOKYODOLL; existing data was not modified.");
+  }
   const all = new Map();
   let pagesFetched = 0;
   let lastPageDiagnostics = null;
