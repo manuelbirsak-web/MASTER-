@@ -1,0 +1,95 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as cheerio from "cheerio";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SOURCE_ID = "tokyodoll-official-updates";
+const START_URL = "https://www.tokyodoll.tv/update.html";
+const USER_AGENT = "TokyoDollGalleryIndex/1.2 (public metadata links only)";
+const MONTHS = Object.fromEntries("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ").map((m,i)=>[m,i]));
+
+function parseDate(text) {
+  const match = String(text).match(/(?:NEW\\s+)?([A-Z][a-z]{2})\\s+(\\d{1,2})(?:st|nd|rd|th)?[,]?\\s+(20\\d{2})/);
+  if (!match || MONTHS[match[1]] === undefined) return null;
+  return new Date(Date.UTC(Number(match[3]), MONTHS[match[1]], Number(match[2]))).toISOString().slice(0,10);
+}
+function parseLabel(text) {
+  const clean = String(text).replace(/\\bVIP\\b/gi, "").replace(/\\s+/g," ").trim();
+  const match = clean.match(/^(.+?)\\s+([A-Z0-9]{3,5}[A-Z]?)$/i);
+  if (!match) return { model: "", set: "" };
+  return { model: match[1].trim(), set: match[2].toUpperCase() };
+}
+function pageUrl(page) {
+  const u = new URL(START_URL);
+  if (page > 1) u.searchParams.set("page", String(page));
+  return u.href;
+}
+async function fetchHtml(url) {
+  const response = await fetch(url, { headers: { "user-agent": USER_AGENT, accept: "text/html" }, redirect: "error", signal: AbortSignal.timeout(25000) });
+  if (!response.ok) throw new Error(`Official updates fetch failed: HTTP ${response.status} at ${url}`);
+  const type = response.headers.get("content-type") || "";
+  if (!type.includes("text/html")) throw new Error(`Unexpected content type at ${url}: ${type}`);
+  return response.text();
+}
+function extractItems(html, sourceUrl) {
+  const $ = cheerio.load(html);
+  const items = [];
+  $("a[href]").each((_, node) => {
+    const href = $(node).attr("href") || "";
+    const match = href.match(/^https?:\\/\\/www\\.tokyodoll\\.tv\\/sample_(\\d+)\\.html$/i) || href.match(/^\\/sample_(\\d+)\\.html$/i);
+    if (!match) return;
+    const url = new URL(href, sourceUrl);
+    if (url.hostname !== "www.tokyodoll.tv" || !/^\\/sample_\\d+\\.html$/.test(url.pathname)) return;
+    const idNumber = match[1];
+    let card = $(node);
+    for (let i=0; i<5 && card.parent().length; i++) {
+      const text = card.text().replace(/\\s+/g," ").trim();
+      if (/20\\d{2}/.test(text) && text.length < 500) break;
+      card = card.parent();
+    }
+    const cardText = card.text().replace(/\\s+/g," ").trim();
+    const label = $(node).text().replace(/\\s+/g," ").trim() || card.find("h3,h4").first().text().trim();
+    const { model, set } = parseLabel(label);
+    const date = parseDate(cardText);
+    const contentType = (cardText.match(/\\b(VIP\\s+MOVIES|VIP\\s+PHOTOS|MOVIES|PHOTOS)\\b/i)||[])[1]?.toUpperCase() || "UNSPECIFIED";
+    if (!model || !set || !date) return;
+    items.push({
+      id: `tokyodoll-official-${idNumber}`, model, set, label: label.replace(/\\s+/g," ").trim(),
+      thumbnailUrl: null, originalUrl: url.href, originalKind: "official-sample-page",
+      resolutionStatus: "official-source-link", catalogKind: "official-source-link",
+      contentType, publishedAt: date, sourcePage: 90001, sourcePost: url.href,
+      sourcePageUrl: sourceUrl, sourceHost: "www.tokyodoll.tv", sourceId: SOURCE_ID,
+      sourceThread: START_URL, extractionStatus: "parsed"
+    });
+  });
+  return items;
+}
+
+export async function importOfficialUpdates({ outputFile = path.join(ROOT,"data/official-updates.json"), maxPages = 18 } = {}) {
+  const all = new Map();
+  let pagesFetched = 0;
+  for (let page=1; page<=maxPages; page++) {
+    const url = pageUrl(page);
+    const html = await fetchHtml(url);
+    const items = extractItems(html, url);
+    for (const item of items) all.set(item.id,item);
+    pagesFetched++;
+    const $ = cheerio.load(html);
+    const hasNext = $("a").toArray().some(a => /next/i.test($(a).text()) && $(a).attr("href"));
+    if (!hasNext || items.length === 0) break;
+  }
+  if (all.size === 0) throw new Error("No valid official metadata records found; existing data was not overwritten.");
+  const sorted = [...all.values()].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)||b.id.localeCompare(a.id));
+  const output = { schemaVersion:1, sourceId:SOURCE_ID, sourcePage:90001, sourcePageUrl:START_URL, generatedAt:new Date().toISOString(), pagesFetched, items:sorted };
+  await fs.mkdir(path.dirname(outputFile),{recursive:true});
+  const temp = outputFile + ".tmp";
+  await fs.writeFile(temp,JSON.stringify(output,null,2)+"\\n","utf8");
+  await fs.rename(temp,outputFile);
+  return { pagesFetched, itemCount:sorted.length, outputFile };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  const result=await importOfficialUpdates();
+  console.log(JSON.stringify(result,null,2));
+}
