@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import ReviewQueue from "./ReviewQueue.jsx";
+import { SOURCE_DIRECTORY } from "./source-directory.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -155,6 +156,19 @@ function App() {
         <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde links</span></div>
         <div><strong>{catalog.models.length.toLocaleString("nl-NL")}</strong><span>modellen</span></div>
         <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets in selectie</span></div>
+      </div>
+    </section>
+    <section className="source-directory" aria-label="Externe bronnen">
+      <div className="source-directory-heading">
+        <div><div className="eyebrow">BRONNEN</div><h2>Uitbreiding van de collectie</h2></div>
+        <p>Open aanvullende TokyoDoll-bronnen rechtstreeks. Externe media blijven op de oorspronkelijke website; deze links worden niet als reeds geïndexeerde sets geteld.</p>
+      </div>
+      <div className="source-directory-grid">
+        {SOURCE_DIRECTORY.map(source => <article className="source-entry" key={source.id}>
+          <div className="source-entry-heading"><strong>{source.name}</strong><span>{source.status}</span></div>
+          <p>{source.description}</p>
+          <a href={source.href} target="_blank" rel="noopener noreferrer">Open bron ↗</a>
+        </article>)}
       </div>
     </section>
     <section className="filters" aria-label="Filters">

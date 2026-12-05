@@ -177,3 +177,17 @@ No additional source content was crawled. The 81,826-link production manifest an
 **Next recovery action:** inspect the account's Actions budget/usage and either set a positive budget (if additional metered usage is acceptable) or wait for the included monthly usage reset. Then rerun MASTER Validation and MASTER Copilot Gate and require actual runner steps plus green conclusions. If budget/usage is not the cause, inspect repository/owner Actions policy and GitHub Support diagnostics.
 
 **Release status remains BLOCKED / NO-GO.**
+
+
+## Website source-directory implementation — 2026-12-05
+
+- Added responsive source-directory UI to the private gallery.
+- Added outbound entries for the existing ViperGirls thread, ViperGirls additional-source discovery, the direct Models Heaven TokyoDoll category, and official TOKYODOLL.tv updates.
+- The Models Heaven link was checked against the public forum navigation and points into **Adult Content — 18+ Models Only → Softcore → TokyoDoll**. The mixed top-level forum index is not linked.
+- The existing official-source metadata remains represented by the manifest's 41 official source links. Existing production data manifest currently reports 81,867 records, 92 models and 80 sets; this task does not rewrite it.
+- Added unit checks for source-directory URLs and exclusion of TeensBay.
+- Scope boundary: these website additions are source navigation only. No new media was crawled or imported. The user's statement that all intended material is 18+ is recorded as an owner assertion, but it does not create item-bound age/identity evidence required by the existing ingestion gate.
+- No Terms/robots/embed/access permission was inferred from private-site status. Existing fail-closed source registry and Cloudflare Access middleware remain unchanged.
+- Deployment and authenticated iPhone E2E are pending the result of the post-commit build/deployment checks below.
+
+Release state at this point: source-navigation change implemented in code; actual new media ingestion and production promotion are not claimed.

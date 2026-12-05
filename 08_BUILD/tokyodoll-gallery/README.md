@@ -75,3 +75,10 @@ Record each check in `crawler/source-registry.json`. A public category or an 18+
 ## Official source-only set references
 
 The public manifest may include a separate chunk of metadata-only references to official TOKYODOLL.tv sample pages. These entries contain the public model/set label, publication date, content type, and official sample-page URL only. No sample image, thumbnail, video, or downloadable media is copied or hosted. The gallery renders these records as source-link cards and opens the official sample page in a new tab. Keep these records distinct from image-link records; do not treat a source-page URL as a direct image or viewer URL. The official site states that access is for adults and its legal page contains an 18+ record-keeping compliance statement. Its terms also restrict use of site material to personal use, so this integration is metadata-only and intended for the access-controlled personal gallery; do not republish or redistribute source media.
+
+
+## Website source directory — 2026-12-05
+
+The gallery UI includes a private source directory for the existing ViperGirls archive thread, additional ViperGirls discovery, the direct Models Heaven TokyoDoll forum category, and official TOKYODOLL.tv updates. These are outbound source links, not imported media or indexed records. The Models Heaven link points directly into its **Adult Content — 18+ Models Only → Softcore → TokyoDoll** category, not the site's mixed top-level forum index.
+
+No thumbnails or media are copied, cached, embedded, proxied or hosted by this directory. Sources whose operational admission gates remain incomplete are clearly labelled as external and not yet indexed. The TeensBay source remains excluded.

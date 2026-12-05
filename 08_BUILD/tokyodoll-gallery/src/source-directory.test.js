@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SOURCE_DIRECTORY } from "./source-directory.js";
+
+test("source directory contains the requested adult source entry points", () => {
+  const ids = SOURCE_DIRECTORY.map(source => source.id);
+  assert.ok(ids.includes("vipergirls-additional"));
+  assert.ok(ids.includes("models-heaven-tokyodoll"));
+  assert.ok(ids.includes("tokyodoll-official-updates"));
+});
+
+test("source directory contains only HTTPS links and valid labels", () => {
+  for (const source of SOURCE_DIRECTORY) {
+    assert.equal(new URL(source.href).protocol, "https:");
+    assert.ok(source.name.trim().length > 0);
+    assert.ok(source.status.trim().length > 0);
+  }
+});
+
+test("excluded TeensBay source is not exposed in the gallery navigation", () => {
+  assert.equal(SOURCE_DIRECTORY.some(source => /teensbay/i.test(source.href + " " + source.name)), false);
+});
