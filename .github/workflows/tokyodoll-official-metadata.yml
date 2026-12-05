@@ -1,0 +1,46 @@
+name: TokyoDoll Official Metadata Refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tokyodoll-official-metadata
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
+      - name: Install dependencies
+        working-directory: 08_BUILD/tokyodoll-gallery
+        run: npm ci --no-audit --no-fund
+      - name: Refresh public official metadata only
+        working-directory: 08_BUILD/tokyodoll-gallery
+        run: npm run import:official
+      - name: Validate and commit metadata
+        run: |
+          git diff --check
+          git add 08_BUILD/tokyodoll-gallery/data/official-updates.json
+          if git diff --cached --quiet; then
+            echo "No official metadata changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh official TOKYODOLL metadata"
+          git push origin HEAD:main
