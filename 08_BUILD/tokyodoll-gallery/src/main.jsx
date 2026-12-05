@@ -7,6 +7,7 @@ import { SOURCE_DIRECTORY } from "./source-directory.js";
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
 const PHOTO_PAGE_SIZE = 60;
+const FAVORITES_KEY = "tokyodoll-gallery:favorites:v1";
 
 async function fetchJson(url, label, signal) {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal });
@@ -32,7 +33,7 @@ function groupKey(model, setName, item) {
 
 // Build a compact set index. Image records are not retained in memory: each set
 // keeps one lead image plus the source chunks needed to load its remaining photos on demand.
-async function loadSetIndex({ model, setName, query, page, signal }) {
+async function loadSetIndex({ model, setName, query, signal }) {
   const manifest = await fetchJson(new URL("/data/catalog.json", window.location.origin), "Catalogusmanifest", signal);
   if (!Array.isArray(manifest.pageFiles) || manifest.pageFiles.length === 0) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
@@ -71,10 +72,9 @@ async function loadSetIndex({ model, setName, query, page, signal }) {
   const filtered = [...groups.values()]
     .filter(group => !query.trim() || group.queryMatch)
     .sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
-  const offset = page * GROUP_PAGE_SIZE;
   return {
     manifest,
-    groups: filtered.slice(offset, offset + GROUP_PAGE_SIZE),
+    groups: filtered,
     totalGroups: filtered.length,
     models: uniqueSorted(models),
     sets: uniqueSorted(sets),
@@ -105,23 +105,38 @@ function App() {
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
   const [photoLimit, setPhotoLimit] = useState(PHOTO_PAGE_SIZE);
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    try { const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]"); return new Set(Array.isArray(saved) ? saved.filter(x => typeof x === "string") : []); }
+    catch { return new Set(); }
+  });
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+
+  useEffect(() => {
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteIds])); }
+    catch { setNotice("Favorieten konden niet lokaal worden opgeslagen. Controleer de browseropslag."); }
+  }, [favoriteIds]);
+
+  const toggleFavorite = key => setFavoriteIds(current => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
 
   useEffect(() => {
     const controller = new AbortController();
     const delay = window.setTimeout(() => {
       setNotice("Sets en modellen indexeren…");
-      loadSetIndex({ model, setName, query, page, signal: controller.signal }).then(data => {
+      loadSetIndex({ model, setName, query, signal: controller.signal }).then(data => {
         if (!controller.signal.aborted) {
           setCatalog(data);
           setNotice("");
-          if (data.totalGroups <= page * GROUP_PAGE_SIZE && page > 0) setPage(Math.max(0, Math.ceil(data.totalGroups / GROUP_PAGE_SIZE) - 1));
         }
       }).catch(error => {
         if (!controller.signal.aborted && error.name !== "AbortError") setNotice("Catalogus kon niet volledig worden geladen: " + error.message);
       });
     }, query ? 300 : 0);
     return () => { window.clearTimeout(delay); controller.abort(); };
-  }, [model, setName, query, page]);
+  }, [model, setName, query]);
 
   const openOriginal = url => {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
@@ -139,14 +154,17 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
-  const groups = catalog.groups;
-  const groupPageCount = Math.max(1, Math.ceil(catalog.totalGroups / GROUP_PAGE_SIZE));
+  const matchingGroups = favoritesOnly ? catalog.groups.filter(group => favoriteIds.has(group.key)) : catalog.groups;
+  const totalGroups = matchingGroups.length;
+  const groups = matchingGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
+  const groupPageCount = Math.max(1, Math.ceil(totalGroups / GROUP_PAGE_SIZE));
+  useEffect(() => { if (page >= groupPageCount && page > 0) setPage(groupPageCount - 1); }, [page, groupPageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
 
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a>
+      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{favoriteIds.size}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
     </header>
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
@@ -191,10 +209,11 @@ function App() {
     {notice && <div className="notice" role="status">{notice}</div>}
     <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
-    <div className="result-bar"><span>{catalog.totalGroups.toLocaleString("nl-NL")} sets</span><span>{catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
-    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
+    <div className="result-bar"><span>{favoritesOnly ? "Opgeslagen favorieten" : "Alle sets"} · {totalGroups.toLocaleString("nl-NL")} sets</span><span>{totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
+    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : favoritesOnly ? "Nog geen favorieten" : "Geen sets gevonden"}</strong><span>{notice || (favoritesOnly ? "Tik op het hartje bij een set om deze hier op te slaan." : "Pas de filters aan of wis je zoekopdracht.")}</span></div> :
       <section className="set-grid" aria-label="Sets">
         {groups.map(group => <article className="set-card" key={group.key}>
+          <button className={"favorite-button" + (favoriteIds.has(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={favoriteIds.has(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={favoriteIds.has(group.key)} title={favoriteIds.has(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{favoriteIds.has(group.key) ? "♥" : "♡"}</button>
           <button className="set-lead" onClick={() => openGroup(group)}>
             <span className="set-preview">
               {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">Officiële setvermelding</span>}
@@ -205,10 +224,10 @@ function App() {
 
         </article>)}
       </section>}
-    {catalog.totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
+    {totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); closeGroup(); window.scrollTo(0,0); }}>Eerste</button>
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); closeGroup(); window.scrollTo(0,0); }}>Vorige</button>
-      <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, catalog.totalGroups).toLocaleString("nl-NL")} van {catalog.totalGroups.toLocaleString("nl-NL")}</span>
+      <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, totalGroups).toLocaleString("nl-NL")} van {totalGroups.toLocaleString("nl-NL")}</span>
       <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); closeGroup(); window.scrollTo(0,0); }}>Volgende</button>
       <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(groupPageCount - 1); closeGroup(); window.scrollTo(0,0); }}>Laatste</button>
     </nav>}
