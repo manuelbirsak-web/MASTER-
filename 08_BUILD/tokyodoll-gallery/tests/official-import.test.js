@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractItems, parseDate, parseLabel } from "../scripts/import-official-updates.js";
+import { extractItems, pageUrl, parseDate, parseLabel } from "../scripts/import-official-updates.js";
 
 test("official update parser extracts only sample-page metadata, never media", () => {
   const html = `<!doctype html><html><body>
@@ -26,4 +26,27 @@ test("date and label parsing reject ambiguous metadata",()=>{
   assert.equal(parseDate("date unknown"),null);
   assert.deepEqual(parseLabel("VIP Yeva P 007"),{model:"Yeva P",set:"007"});
   assert.deepEqual(parseLabel("unstructured title"),{model:"",set:""});
+});
+
+test("official update parser handles the live card layout and deduplicates paired links", () => {
+  const html = `<ul><li class="col-sm-3">
+    <h3><a href="https://www.tokyodoll.tv/sample_04277.html" class="basecolor">VIP Glasha A 004</a></h3>
+    <a href="https://www.tokyodoll.tv/sample_04277.html" class="article-link basecolor">
+      <img alt="VIP Glasha A 004" title="VIP Glasha A 004">
+      <div><p class="new-tag">NEW</p><p class="date-line">Dec 6th 2026</p><p class="photo-tag">VIP PHOTOS</p>JPG</div>
+    </a>
+  </li></ul>`;
+  const items = extractItems(html, "https://www.tokyodoll.tv/update.html");
+  assert.equal(items.length, 1);
+  assert.equal(items[0].model, "Glasha A");
+  assert.equal(items[0].set, "004");
+  assert.equal(items[0].publishedAt, "2026-12-06");
+  assert.equal(items[0].contentType, "VIP PHOTOS");
+  assert.equal(items[0].thumbnailUrl, null);
+  assert.equal(items[0].ageProvenanceStatus, "source-2257-declaration");
+});
+test("official update pagination follows the source's numbered update pages", () => {
+  assert.equal(pageUrl(1), "https://www.tokyodoll.tv/update.html");
+  assert.equal(pageUrl(2), "https://www.tokyodoll.tv/update_01.html");
+  assert.equal(pageUrl(14), "https://www.tokyodoll.tv/update_13.html");
 });
