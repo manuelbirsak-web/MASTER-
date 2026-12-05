@@ -158,6 +158,7 @@ function App() {
   const totalGroups = matchingGroups.length;
   const groups = matchingGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
   const groupPageCount = Math.max(1, Math.ceil(totalGroups / GROUP_PAGE_SIZE));
+  useEffect(() => { if (page >= groupPageCount && page > 0) setPage(groupPageCount - 1); }, [page, groupPageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
 
   return <main className="shell">
