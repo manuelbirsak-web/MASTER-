@@ -13,15 +13,38 @@ async function atomicJson(file, value) {
 
 export async function buildCatalog({
   sourceFile = path.join(ROOT, "data/catalog.json"),
-  publicDataDir = path.join(ROOT, "public/data")
+  publicDataDir = path.join(ROOT, "public/data"),
+  officialUpdatesFile = path.join(ROOT, "data/official-updates.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
     throw new Error("Canonical catalog is missing or has no items; refusing to publish an empty gallery.");
   }
 
+  // Add verified official metadata-only links without modifying the large canonical archive.
+  let officialItems = [];
+  if (officialUpdatesFile) {
+    try {
+      const official = JSON.parse(await fs.readFile(officialUpdatesFile, "utf8"));
+      if (!Array.isArray(official.items)) throw new Error("Official updates file must contain an items array.");
+      officialItems = official.items;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+  const existingIds = new Set(raw.items.map(item => item.id));
+  const additions = officialItems.filter(item => {
+    if (!item.id || existingIds.has(item.id)) return false;
+    if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || item.thumbnailUrl !== null || !/^https:\\/\\/www\\.tokyodoll\\.tv\\/sample_\\d+\\.html$/.test(item.originalUrl || "")) {
+      throw new Error("Official update entry failed metadata-only source validation.");
+    }
+    existingIds.add(item.id);
+    return true;
+  });
+  const items = [...raw.items, ...additions];
+
   const grouped = new Map();
-  for (const item of raw.items) {
+  for (const item of items) {
     const page = Number(item.sourcePage);
     if (!Number.isInteger(page) || page < 1 || page > 100000) {
       throw new Error(`Catalog item ${item.id || "(without id)"} has an invalid sourcePage.`);
@@ -49,11 +72,10 @@ export async function buildCatalog({
     throw new Error("Catalog chunk validation failed; refusing to publish an incomplete manifest.");
   }
 
-  const items = raw.items;
   const manifest = {
     schemaVersion: 1,
     sourceThread: raw.sourceThread || items.find(item => item.sourceThread)?.sourceThread || null,
-    sourceThreads: raw.sourceThreads || [...new Set(items.map(item => item.sourceThread).filter(Boolean))],
+    sourceThreads: [...new Set([...(raw.sourceThreads || []), ...items.map(item => item.sourceThread).filter(Boolean)])],
     generatedAt: raw.updatedAt || raw.generatedAt || new Date().toISOString(),
     itemCount: items.length,
     directImageCount: items.filter(item => item.originalKind === "direct-image").length,
@@ -72,7 +94,7 @@ export async function buildCatalog({
       throw new Error(`Generated catalog chunk is invalid: ${relative}`);
     }
   }
-  return { manifest, writtenItems, pageCount: pageFiles.length };
+  return { manifest, writtenItems, pageCount: pageFiles.length, addedOfficialItems: additions.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -80,6 +102,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   console.log(JSON.stringify({
     itemCount: result.writtenItems,
     pageCount: result.pageCount,
+    addedOfficialItems: result.addedOfficialItems,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
   }, null, 2));
