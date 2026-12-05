@@ -105,6 +105,11 @@ function App() {
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
   const [photoLimit, setPhotoLimit] = useState(PHOTO_PAGE_SIZE);
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem("tokyodoll-favorites-v1") || "[]"); } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem("tokyodoll-favorites-v1", JSON.stringify(favorites)); } catch { setNotice("Favorieten konden niet worden opgeslagen in Safari."); } }, [favorites]);
+  const isFavorite = group => favorites.some(item => item.key === group.key);
+  const toggleFavorite = group => setFavorites(current => current.some(item => item.key === group.key) ? current.filter(item => item.key !== group.key) : [...current, { key:group.key, model:group.model, set:group.set, count:group.count, firstItem:group.firstItem, sourceOnly:group.sourceOnly, pageFiles:group.pageFiles }]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -139,14 +144,14 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
-  const groups = catalog.groups;
+  const groups = showFavorites ? favorites : catalog.groups;
   const groupPageCount = Math.max(1, Math.ceil(catalog.totalGroups / GROUP_PAGE_SIZE));
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
 
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a>
+      <div className="topbar-actions"><button className={"favorites-nav" + (showFavorites ? " active" : "")} onClick={() => { setShowFavorites(v => !v); closeGroup(); }}>♥ Favorieten <span>{favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
     </header>
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
@@ -158,7 +163,7 @@ function App() {
         <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets in selectie</span></div>
       </div>
     </section>
-    <section className="source-directory" aria-label="Externe bronnen">
+    {!showFavorites && <section className="source-directory" aria-label="Externe bronnen">
       <div className="source-directory-heading">
         <div><div className="eyebrow">BRONNEN</div><h2>Uitbreiding van de collectie</h2></div>
         <p>Open aanvullende TokyoDoll-bronnen rechtstreeks. Externe media blijven op de oorspronkelijke website; deze links worden niet als reeds geïndexeerde sets geteld.</p>
@@ -170,8 +175,8 @@ function App() {
           <a href={source.href} target="_blank" rel="noopener noreferrer">Open bron ↗</a>
         </article>)}
       </div>
-    </section>
-    <section className="filters" aria-label="Filters">
+    </section>}
+    {!showFavorites && <section className="filters" aria-label="Filters">
       <label>MODEL
         <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
@@ -187,14 +192,15 @@ function App() {
       <label className="search-label">ZOEKEN
         <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
-    </section>
-    {notice && <div className="notice" role="status">{notice}</div>}
-    <ReviewQueue manifest={catalog.manifest} />
-    {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
-    <div className="result-bar"><span>{catalog.totalGroups.toLocaleString("nl-NL")} sets</span><span>{catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
-    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
+    </section>}
+    {notice && !showFavorites && <div className="notice" role="status">{notice}</div>}
+    {!showFavorites && <ReviewQueue manifest={catalog.manifest} />}
+    {!showFavorites && catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
+    <div className="result-bar"><span>{groups.length.toLocaleString("nl-NL")} {showFavorites ? "favorieten" : "sets"}</span><span>{showFavorites ? "Opgeslagen in Safari" : catalog.totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
+    {groups.length === 0 ? <div className="empty"><strong>{showFavorites ? "Nog geen favorieten" : notice ? "Sets worden geladen" : "Geen sets gevonden"}</strong><span>{showFavorites ? "Tik op het hartje bij een set om deze hier te bewaren." : notice || "Pas de filters aan of wis je zoekopdracht."}</span></div> :
       <section className="set-grid" aria-label="Sets">
         {groups.map(group => <article className="set-card" key={group.key}>
+          <button className={"favorite-heart" + (isFavorite(group) ? " selected" : "")} aria-label={isFavorite(group) ? "Verwijder uit favorieten" : "Voeg toe aan favorieten"} onClick={() => toggleFavorite(group)}>{isFavorite(group) ? "♥" : "♡"}</button>
           <button className="set-lead" onClick={() => openGroup(group)}>
             <span className="set-preview">
               {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">Officiële setvermelding</span>}
@@ -205,7 +211,7 @@ function App() {
 
         </article>)}
       </section>}
-    {catalog.totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
+    {!showFavorites && catalog.totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); closeGroup(); window.scrollTo(0,0); }}>Eerste</button>
       <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); closeGroup(); window.scrollTo(0,0); }}>Vorige</button>
       <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, catalog.totalGroups).toLocaleString("nl-NL")} van {catalog.totalGroups.toLocaleString("nl-NL")}</span>
