@@ -9,12 +9,12 @@ const START_URL = "https://www.tokyodoll.tv/update.html";
 const USER_AGENT = "TokyoDollGalleryIndex/1.2 (public metadata links only)";
 const MONTHS = Object.fromEntries("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ").map((m,i)=>[m,i]));
 
-function parseDate(text) {
+export function parseDate(text) {
   const match = String(text).match(/(?:NEW\s+)?([A-Z][a-z]{2})\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})/);
   if (!match || MONTHS[match[1]] === undefined) return null;
   return new Date(Date.UTC(Number(match[3]), MONTHS[match[1]], Number(match[2]))).toISOString().slice(0,10);
 }
-function parseLabel(text) {
+export function parseLabel(text) {
   const clean = String(text).replace(/\bVIP\b/gi, "").replace(/\s+/g," ").trim();
   const match = clean.match(/^(.+?)\s+([A-Z0-9]{3,5}[A-Z]?)$/i);
   if (!match) return { model: "", set: "" };
@@ -32,7 +32,7 @@ async function fetchHtml(url) {
   if (!type.includes("text/html")) throw new Error(`Unexpected content type at ${url}: ${type}`);
   return response.text();
 }
-function extractItems(html, sourceUrl) {
+export function extractItems(html, sourceUrl) {
   const $ = cheerio.load(html);
   const items = [];
   $("a[href]").each((_, node) => {
