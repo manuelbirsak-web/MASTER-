@@ -2,6 +2,10 @@ name: TokyoDoll Official Metadata Refresh
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "08_BUILD/tokyodoll-gallery/data/official-updates.json"
   schedule:
     - cron: "17 4 * * *"
 
@@ -26,7 +30,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         working-directory: 08_BUILD/tokyodoll-gallery
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: Refresh public official metadata only
         working-directory: 08_BUILD/tokyodoll-gallery
         run: npm run import:official
