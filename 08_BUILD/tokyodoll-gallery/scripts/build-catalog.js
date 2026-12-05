@@ -34,7 +34,7 @@ export async function buildCatalog({
   await fs.mkdir(pagesDir, { recursive: true });
   // Remove only generated page chunks, leaving unrelated files untouched.
   for (const name of await fs.readdir(pagesDir)) {
-    if (/^page-\\d{5}\\.json$/.test(name)) await fs.rm(path.join(pagesDir, name));
+    if (/^page-\d{5}\.json$/.test(name)) await fs.rm(path.join(pagesDir, name));
   }
 
   const pageFiles = [];
