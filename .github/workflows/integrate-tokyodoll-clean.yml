@@ -1,0 +1,80 @@
+name: Build clean TokyoDoll integration branch
+
+on:
+  push:
+    branches:
+      - integration/tokyodoll-clean-20261206
+
+permissions:
+  contents: write
+
+jobs:
+  integrate-and-verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout clean integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/tokyodoll-clean-20261206
+          fetch-depth: 0
+
+      - name: Fetch validated maintenance tree
+        run: git fetch origin maintenance/tokyodoll-review-dedupe-20261206
+
+      - name: Overlay only the reconciled TokyoDoll application files
+        working-directory: .
+        run: |
+          git checkout origin/maintenance/tokyodoll-review-dedupe-20261206 -- \
+            08_BUILD/tokyodoll-gallery/RELEASE_STATUS.md \
+            08_BUILD/tokyodoll-gallery/crawler/parser.js \
+            08_BUILD/tokyodoll-gallery/crawler/source-metadata-parser.js \
+            08_BUILD/tokyodoll-gallery/data/catalog.json \
+            08_BUILD/tokyodoll-gallery/data/official-updates.json \
+            08_BUILD/tokyodoll-gallery/data/review-approvals.json \
+            08_BUILD/tokyodoll-gallery/data/source-post-metadata-01-10.json \
+            08_BUILD/tokyodoll-gallery/data/source-post-metadata-11-20.json \
+            08_BUILD/tokyodoll-gallery/data/source-post-metadata-21-30.json \
+            08_BUILD/tokyodoll-gallery/data/source-post-metadata-31-39.json \
+            08_BUILD/tokyodoll-gallery/scripts/build-catalog.js \
+            08_BUILD/tokyodoll-gallery/scripts/cleanup-review-queue.js \
+            08_BUILD/tokyodoll-gallery/scripts/critic-review.py \
+            08_BUILD/tokyodoll-gallery/scripts/run-master-orchestrator.py \
+            08_BUILD/tokyodoll-gallery/src/ReviewQueue.jsx \
+            08_BUILD/tokyodoll-gallery/src/collection-classification.js \
+            08_BUILD/tokyodoll-gallery/src/collection-classification.test.js \
+            08_BUILD/tokyodoll-gallery/src/main.jsx \
+            08_BUILD/tokyodoll-gallery/src/styles.css \
+            08_BUILD/tokyodoll-gallery/tests/build-catalog.test.js \
+            08_BUILD/tokyodoll-gallery/tests/parser.test.js \
+            08_BUILD/tokyodoll-gallery/tests/source-metadata-parser.test.js
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Reconcile catalog and regenerate evidence
+        run: node scripts/cleanup-review-queue.js
+
+      - name: Run tests and production bundle build
+        run: npm run build
+
+      - name: Run MASTER Orchestrator, independent CRITIC and GUARDIAN
+        run: python scripts/run-master-orchestrator.py
+
+      - name: Commit verified integration artifact
+        working-directory: .
+        run: |
+          rm .github/workflows/integrate-tokyodoll-clean.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 08_BUILD/tokyodoll-gallery
+          git commit -m "feat(tokyodoll): integrate reconciled gallery with MASTER release gates"
+          git push origin HEAD:integration/tokyodoll-clean-20261206
