@@ -115,7 +115,7 @@ export async function buildCatalog({
   const items = [];
   let duplicatePhotoRecordCount = 0;
   for (const item of sourceItems) {
-    if (!isPhotoItem(item)) {
+    if (!isPhotoItem(item) || item.metadataConflict || item.extractionStatus === "needs-review") {
       items.push(item);
       continue;
     }
@@ -291,6 +291,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     pageCount: result.pageCount,
     addedOfficialItems: result.addedOfficialItems,
     addedFullViperGirlsItems: result.addedFullViperGirlsItems,
+    duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
   }, null, 2));
