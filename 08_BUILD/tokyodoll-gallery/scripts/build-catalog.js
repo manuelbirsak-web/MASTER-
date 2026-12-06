@@ -120,7 +120,16 @@ export async function buildCatalog({
   const officialSetKeys = new Set(officialItems.map(item => setIdentityKey(item)).filter(Boolean));
   const allItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
   const excludedSourceItems = allItems.filter(item => item.sourceClassification === "non-target");
-  const sourceItems = allItems.filter(item => item.sourceClassification !== "non-target");
+  const preferredFullSetKeys = new Set(fullViperGirlsItems.filter(item => item.completeSet === true).map(item => setIdentityKey(item)).filter(Boolean));
+  let supersededPhotoRecordCount = 0;
+  const sourceItems = allItems.filter(item => {
+    if (item.sourceClassification === "non-target") return false;
+    if (isPhotoItem(item) && item.catalogKind !== "fullset-image" && preferredFullSetKeys.has(setIdentityKey(item))) {
+      supersededPhotoRecordCount++;
+      return false;
+    }
+    return true;
+  });
   const photoByIdentity = new Map();
   const items = [];
   let duplicatePhotoRecordCount = 0;
@@ -279,6 +288,7 @@ export async function buildCatalog({
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
     fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image").length,
     duplicatePhotoRecordCount,
+    supersededPhotoRecordCount,
     pageFiles,
     approvalFile: approvedIds.size ? "review-approvals.json" : null
   };
@@ -291,7 +301,7 @@ export async function buildCatalog({
       throw new Error(`Generated catalog chunk is invalid: ${relative}`);
     }
   }
-  return { manifest, writtenItems, pageCount: pageFiles.length, addedOfficialItems: additions.length, addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image").length, duplicatePhotoRecordCount, excludedNonTargetItems: excludedSourceItems.length };
+  return { manifest, writtenItems, pageCount: pageFiles.length, addedOfficialItems: additions.length, addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image").length, duplicatePhotoRecordCount, supersededPhotoRecordCount, excludedNonTargetItems: excludedSourceItems.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -302,6 +312,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     addedOfficialItems: result.addedOfficialItems,
     addedFullViperGirlsItems: result.addedFullViperGirlsItems,
     duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
+    supersededPhotoRecordCount: result.supersededPhotoRecordCount,
     excludedNonTargetItems: result.excludedNonTargetItems,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
