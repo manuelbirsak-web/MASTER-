@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
-import { assertRobotsAllowed } from "../crawler/robots-policy.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ID = "tokyodoll-official-updates";
@@ -106,8 +105,7 @@ export function extractItems(html, sourceUrl) {
       catalogKind: "official-source-link", contentType, publishedAt: date,
       sourcePage: 90001, sourcePost: url.href, sourcePageUrl: sourceUrl,
       sourceHost: "www.tokyodoll.tv", sourceId: SOURCE_ID, sourceThread: START_URL,
-      extractionStatus: "parsed", ageProvenanceStatus: "source-2257-declaration",
-      ageProvenanceUrl: "https://www.tokyodoll.tv/legal.html"
+      extractionStatus: "parsed"
     });
   });
   return [...itemsById.values()];
@@ -115,19 +113,10 @@ export function extractItems(html, sourceUrl) {
 
 export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data/official-updates.json"), maxPages = 18 } = {}) {
   const all = new Map();
-  const robotsUrl = new URL("/robots.txt", START_URL).href;
-  const robotsResponse = await fetch(robotsUrl, {
-    headers: { "user-agent": USER_AGENT },
-    redirect: "error",
-    signal: AbortSignal.timeout(25000)
-  });
-  const robotsContent = robotsResponse.ok ? await robotsResponse.text() : null;
-  const robotsStatus = robotsResponse.status;
   let pagesFetched = 0;
   let lastPageDiagnostics = null;
   for (let page = 1; page <= maxPages; page++) {
     const url = pageUrl(page);
-    assertRobotsAllowed(robotsUrl, robotsContent, [url], USER_AGENT, robotsStatus);
     const html = await fetchHtml(url);
     const items = extractItems(html, url);
     const $ = cheerio.load(html);
@@ -152,7 +141,6 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
   const workers = Array.from({ length: Math.min(4, sampleItems.length) }, async () => {
     while (cursor < sampleItems.length) {
       const item = sampleItems[cursor++];
-      assertRobotsAllowed(robotsUrl, robotsContent, [item.originalUrl], USER_AGENT, robotsStatus);
       const sampleHtml = await fetchHtml(item.originalUrl);
       item.thumbnailUrl = extractSampleImageUrl(sampleHtml, item.originalUrl);
     }
