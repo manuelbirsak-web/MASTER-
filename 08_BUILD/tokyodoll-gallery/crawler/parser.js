@@ -56,13 +56,16 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
+  const diagnostics = { postCount: 0, bodyCount: 0, imageAnchorCount: 0, identitySkipped: 0, examples: [] };
   const postSelector = targetPostId ? `#post_${String(targetPostId)}` : "li.postbit, li.postbitlegacy, .postcontainer";
 
   // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
   $(postSelector).each((_, postEl) => {
+    diagnostics.postCount++;
     const post = $(postEl);
     const body = post.find("div[id^='post_message_'], [id^='post_message_'], blockquote.postcontent, .postcontent, .post_message").first();
     if (!body.length) return;
+    diagnostics.bodyCount++;
 
     const heading = post.find("heading.title.icon a, heading.title a, heading.title, h2.title, .posttitle h2, h2").first().text().trim();
     const postText = body.text().replace(/\s+/g, " ").trim();
@@ -72,7 +75,13 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
     const parsedIdentity = parseModelSet(label);
     const model = parsedIdentity.model || expectedIdentity?.model || "";
     const set = parsedIdentity.set || expectedIdentity?.set || "";
-    if (expectedIdentity?.requireIdentity && (!model || !set)) return;
+    const imageAnchors = body.find("a[href]").filter((__, anchor) => $(anchor).find("img").length > 0);
+    diagnostics.imageAnchorCount += imageAnchors.length;
+    if (expectedIdentity?.requireIdentity && (!model || !set)) {
+      diagnostics.identitySkipped++;
+      if (diagnostics.examples.length < 5) diagnostics.examples.push({ heading, bodyText: postText.slice(0, 180), model, set, imageAnchors: imageAnchors.length });
+      return;
+    }
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
@@ -115,7 +124,7 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
     });
   });
 
-  return { items, title: $("title").text().trim(), pageNumber };
+  return { items, title: $("title").text().trim(), pageNumber, diagnostics };
 }
 
 export function detectChallenge(html, statusCode, expectedTitle = /Tokyo\s*Doll/i) {
