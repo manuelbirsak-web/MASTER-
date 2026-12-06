@@ -45,3 +45,10 @@ test("extracts only publisher-hosted public sample images", () => {
   assert.equal(extractSampleImageUrl('<div class="single_full_image"><img src="https://evil.example/image.jpg"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
   assert.equal(extractSampleImageUrl('<div><img src="/member_123.html"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
 });
+
+test("extracts only publisher-hosted public sample images", () => {
+  const html = '<div class="single_full_image"><img src="https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg"></div>';
+  assert.equal(extractSampleImageUrl(html, "https://www.tokyodoll.tv/sample_04277.html"), "https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg");
+  assert.equal(extractSampleImageUrl('<div class="single_full_image"><img src="https://evil.example/image.jpg"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
+  assert.equal(extractSampleImageUrl('<div><img src="/member_123.html"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
+});
