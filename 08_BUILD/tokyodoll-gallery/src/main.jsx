@@ -38,6 +38,25 @@ async function loadSetIndex({ model, setName, query, signal }) {
   if (!Array.isArray(manifest.pageFiles) || manifest.pageFiles.length === 0) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
   }
+  if (manifest.indexFile) {
+    const safeIndex = String(manifest.indexFile).replace(/^\\/+/, "");
+    if (safeIndex.includes("..") || !safeIndex.endsWith(".json")) throw new Error("Ongeldig set-indexpad.");
+    const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
+    if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
+    const modelGroups = index.groups.filter(group => model === "all" || group.model === model);
+    const filtered = modelGroups.filter(group =>
+      (setName === "all" || group.set === setName) &&
+      (!query.trim() || String(group.searchText || "").includes(query.trim().toLocaleLowerCase("nl-NL")))
+    );
+    return {
+      manifest,
+      groups: filtered,
+      totalGroups: filtered.length,
+      models: index.models,
+      sets: uniqueSorted(modelGroups.map(group => group.set)),
+      unclassifiedCount: Number(index.unclassifiedCount) || 0
+    };
+  }
   const groups = new Map();
   const models = new Set();
   const sets = new Set();

@@ -44,6 +44,8 @@ export async function buildCatalog({
   const items = [...raw.items, ...additions];
 
   const grouped = new Map();
+  const setGroups = new Map();
+  let unclassifiedCount = 0;
   for (const item of items) {
     const page = Number(item.sourcePage);
     if (!Number.isInteger(page) || page < 1 || page > 100000) {
@@ -51,7 +53,29 @@ export async function buildCatalog({
     }
     if (!grouped.has(page)) grouped.set(page, []);
     grouped.get(page).push(item);
+    if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") {
+      unclassifiedCount++;
+      continue;
+    }
+    const collection = item.catalogKind === "official-source-link" ? (item.sourceId || "official") : "archive";
+    const key = JSON.stringify([item.model, item.set, collection]);
+    let group = setGroups.get(key);
+    if (!group) {
+      group = { key, model: item.model, set: item.set, count: 0, firstItem: item, sourceOnly: item.catalogKind === "official-source-link", pageFiles: [], searchText: "" };
+      setGroups.set(key, group);
+    }
+    group.count++;
+    const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
+    if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
+    group.searchText += " " + [item.model, item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
+  const setIndex = {
+    schemaVersion: 1,
+    unclassifiedCount,
+    models: [...new Set([...setGroups.values()].map(group => group.model))].sort((a,b) => a.localeCompare(b, "nl")),
+    groups: [...setGroups.values()].map(group => ({ ...group, searchText: group.searchText.toLocaleLowerCase("nl-NL") }))
+      .sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"))
+  };
 
   const pagesDir = path.join(publicDataDir, "pages");
   await fs.mkdir(pagesDir, { recursive: true });
@@ -72,8 +96,10 @@ export async function buildCatalog({
     throw new Error("Catalog chunk validation failed; refusing to publish an incomplete manifest.");
   }
 
+  await atomicJson(path.join(publicDataDir, "set-index.json"), setIndex);
   const manifest = {
     schemaVersion: 1,
+    indexFile: "set-index.json",
     sourceThread: raw.sourceThread || items.find(item => item.sourceThread)?.sourceThread || null,
     sourceThreads: [...new Set([...(raw.sourceThreads || []), ...items.map(item => item.sourceThread).filter(Boolean)])],
     generatedAt: raw.updatedAt || raw.generatedAt || new Date().toISOString(),

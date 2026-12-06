@@ -22,6 +22,14 @@ test("build creates every manifest chunk from the canonical catalog", async () =
     const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
     assert.deepEqual(manifest.pageFiles, ["pages/page-00001.json", "pages/page-90001.json"]);
     assert.equal(manifest.itemCount, 3);
+    assert.equal(manifest.indexFile, "set-index.json");
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, manifest.indexFile), "utf8"));
+    assert.equal(index.groups.length, 2);
+    assert.equal(index.unclassifiedCount, 0);
+    const archive = index.groups.find(group => group.model === "Model A");
+    assert.equal(archive.count, 2);
+    assert.deepEqual(archive.pageFiles, ["pages/page-00001.json"]);
+    assert.ok(archive.searchText.includes("model a"));
     for (const relative of manifest.pageFiles) {
       const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, relative), "utf8"));
       assert.ok(Array.isArray(chunk.items) && chunk.items.length > 0);
