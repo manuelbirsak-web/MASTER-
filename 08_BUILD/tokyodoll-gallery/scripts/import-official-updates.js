@@ -55,11 +55,11 @@ export function extractItems(html, sourceUrl) {
     const idNumber = url.pathname.slice(prefix.length, -suffix.length);
     if (!idNumber || [...idNumber].some(character => character < "0" || character > "9")) return;
 
-    const cardText = card.text().replace(/\\s+/g, " ").trim();
-    const label = card.find("h3 a,h4 a,h3,h4").first().text().replace(/\\s+/g, " ").trim();
+    const cardText = card.text().replace(/\s+/g, " ").trim();
+    const label = card.find("h3 a,h4 a,h3,h4").first().text().replace(/\s+/g, " ").trim();
     const { model, set } = parseLabel(label);
     const date = parseDate(cardText);
-    const contentType = (cardText.match(/\\b(VIP\\s+MOVIES|VIP\\s+PHOTOS|MOVIES|PHOTOS)\\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
+    const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
 
     // This gallery indexes photo sets only; movie entries must not appear as photo sets.
     if (!contentType.includes("PHOTOS")) return;
