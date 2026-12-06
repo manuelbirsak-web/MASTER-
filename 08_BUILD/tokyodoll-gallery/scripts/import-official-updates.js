@@ -35,37 +35,39 @@ async function fetchHtml(url) {
 export function extractItems(html, sourceUrl) {
   const $ = cheerio.load(html);
   const itemsById = new Map();
-  $("a[href]").each((_, node) => {
-    const href = $(node).attr("href") || "";
-    const match = href.match(/^https?:\/\/www\.tokyodoll\.tv\/sample_(\d+)\.html$/i) || href.match(/^\/sample_(\d+)\.html$/i);
+
+  // The publisher's update cards are list items. Read one card at a time so
+  // its heading, date and content-type remain associated even though they
+  // live in separate sibling anchors.
+  $("li").each((_, element) => {
+    const card = $(element);
+    const sampleAnchor = card.find("a[href]").toArray().find(anchor => {
+      const href = $(anchor).attr("href") || "";
+      return /^https?:\\/\\/www\\.tokyodoll\\.tv\\/sample_\\d+\\.html$/i.test(href) ||
+        /^\\/sample_\\d+\\.html$/i.test(href);
+    });
+    if (!sampleAnchor) return;
+
+    const href = $(sampleAnchor).attr("href") || "";
+    const match = href.match(/^https?:\\/\\/www\\.tokyodoll\\.tv\\/sample_(\\d+)\\.html$/i) || href.match(/^\\/sample_(\\d+)\\.html$/i);
     if (!match) return;
+
     const url = new URL(href, sourceUrl);
-    if (url.hostname !== "www.tokyodoll.tv" || !/^\/sample_\d+\.html$/.test(url.pathname)) return;
+    if (url.protocol !== "https:" || url.hostname !== "www.tokyodoll.tv" || !/^\\/sample_\\d+\\.html$/.test(url.pathname)) return;
+
     const idNumber = match[1];
-    // The title and publication date are sibling elements inside the same update-card <li>.
-    // Resolve the card container directly instead of stopping at the date-bearing anchor.
-    const card = $(node).closest("li");
-    if (!card.length) return;
-    const cardText = card.text().replace(/\s+/g," ").trim();
-    const candidates = [
-      $(node).text(),
-      $(node).find("img[alt]").first().attr("alt") || "",
-      $(node).find("img[title]").first().attr("title") || "",
-      card.find("h3 a,h4 a,h3,h4").first().text(),
-      ...card.find("a[href]").toArray().map(a => $(a).text())
-    ].map(value => String(value || "").replace(/\s+/g," ").trim());
-    const label = candidates.find(value => {
-      const parsed = parseLabel(value);
-      return Boolean(parsed.model && parsed.set);
-    }) || "";
+    const cardText = card.text().replace(/\\s+/g, " ").trim();
+    const label = card.find("h3 a,h4 a,h3,h4").first().text().replace(/\\s+/g, " ").trim();
     const { model, set } = parseLabel(label);
     const date = parseDate(cardText);
-    const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i)||[])[1]?.toUpperCase() || "UNSPECIFIED";
+    const contentType = (cardText.match(/\\b(VIP\\s+MOVIES|VIP\\s+PHOTOS|MOVIES|PHOTOS)\\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
+
     // This gallery indexes photo sets only; movie entries must not appear as photo sets.
-    if (!/\b(?:VIP\s+)?PHOTOS\b/i.test(contentType)) return;
+    if (!/\\b(?:VIP\\s+)?PHOTOS\\b/i.test(contentType)) return;
     if (!model || !set || !date) return;
+
     itemsById.set(`tokyodoll-official-${idNumber}`, {
-      id: `tokyodoll-official-${idNumber}`, model, set, label: label.replace(/\s+/g," ").trim(),
+      id: `tokyodoll-official-${idNumber}`, model, set, label,
       thumbnailUrl: null, originalUrl: url.href, originalKind: "official-sample-page",
       resolutionStatus: "official-source-link", catalogKind: "official-source-link",
       contentType, publishedAt: date, sourcePage: 90001, sourcePost: url.href,
