@@ -81,9 +81,11 @@ def main():
         pages=sorted({int(x.get("sourcePage",0)) for x in rows})
         source=thread_source_map.get(sid,{})
         expected_url=source.get("origin")
-        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and set(pages).issubset(set(range(1,page_count+1))) and set(pages).union(set(cp.get("emptyPhotoPages",[])))==set(range(1,page_count+1)) and not set(pages).intersection(set(cp.get("emptyPhotoPages",[]))) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and str(x.get("originalUrl","")).startswith("https://") for x in rows) and len({x.get("id") for x in rows})==len(rows))
+        empty_pages=cp.get("emptyPhotoPages",[])
+        conditions={"checkpoint_source_id":cp.get("sourceId")==sid,"checkpoint_thread":cp.get("sourceThread")==expected_url,"checkpoint_pages":cp.get("completedPages")==list(range(1,page_count+1)),"not_stopped":cp.get("stopped") is False,"has_items":len(rows)>0,"item_pages_in_range":set(pages).issubset(set(range(1,page_count+1))),"all_pages_accounted":set(pages).union(set(empty_pages))==set(range(1,page_count+1)),"no_page_overlap":not set(pages).intersection(set(empty_pages)),"item_identity_and_urls":all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and str(x.get("originalUrl","")).startswith("https://") for x in rows),"unique_ids":len({x.get("id") for x in rows})==len(rows)}
+        ok=all(conditions.values())
         thread_ok=thread_ok and ok
-        thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":cp.get("emptyPhotoPages",[]),"passed":ok}
+        thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
       add("collection-thread-expansion","Both exact public threads fully crawled; each item has model/set identity",thread_evidence,thread_ok,("source-registry","raw-catalog","crawl-checkpoints"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
