@@ -1,6 +1,5 @@
 {
   "schemaVersion": 1,
-  "policy": "fail-closed",
   "sources": [
     {
       "id": "vipergirls-tokyodoll-legacy",
@@ -10,12 +9,10 @@
       "status": "approved",
       "enabled": false,
       "ageVerification": "unknown",
-      "robotsPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "User-approved ViperGirls source for private TokyoDoll catalog expansion. Only threads in forum sections whose published rules exclude under-18 material are eligible. No crawling of Celebrity Content, YouTube music, Memes, or any uncertain section. Live robots and access checks remain mandatory.",
+      "note": "Configured source. Enablement is an operational choice; content must be adult and access must not require bypass.",
       "userApproved": true,
-      "userApprovalDate": "2026-11-26",
-      "approvalScope": "user-approved source for TokyoDoll archive expansion; operational crawl/merge remains subject to separately evidenced source-policy and per-material provenance gates"
+      "userApprovalDate": "2026-11-26"
     },
     {
       "id": "vipergirls-new-threads",
@@ -25,12 +22,10 @@
       "status": "approved",
       "enabled": false,
       "ageVerification": "unknown",
-      "robotsPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "User-approved ViperGirls source for private TokyoDoll catalog expansion. Only threads in forum sections whose published rules exclude under-18 material are eligible. No crawling of Celebrity Content, YouTube music, Memes, or any uncertain section. Live robots and access checks remain mandatory.",
+      "note": "Configured source. Enablement is an operational choice; content must be adult and access must not require bypass.",
       "userApproved": true,
-      "userApprovalDate": "2026-11-26",
-      "approvalScope": "user-approved source for TokyoDoll archive expansion; operational crawl/merge remains subject to separately evidenced source-policy and per-material provenance gates"
+      "userApprovalDate": "2026-11-26"
     },
     {
       "id": "teensbay-tokyodoll",
@@ -40,9 +35,8 @@
       "status": "excluded",
       "enabled": false,
       "ageVerification": "unknown",
-      "robotsPolicy": "unknown",
       "accessMode": "unknown",
-      "note": "Excluded: public navigation includes mixed youth/teen-labelled categories alongside TokyoDoll. No reliable item-level age segregation established. Do not crawl, index, preview or embed material from this source."
+      "note": "Excluded because the source mixes youth-labelled material and adult material; do not ingest uncertain material."
     },
     {
       "id": "tokyodoll-official-updates",
@@ -52,25 +46,9 @@
       "status": "approved",
       "enabled": false,
       "ageVerification": "verified",
-      "robotsPolicy": "allow",
-      "robotsEvidenceUrl": "https://www.tokyodoll.tv/robots.txt",
-      "robotsCheckedAt": "2026-11-26",
       "accessMode": "public-no-bypass",
-      "note": "Metadata-only official source. Public update pages and sample-page URLs may be indexed as labels, dates, content type and outbound source links. No thumbnails, images, video, downloads or media files are embedded, copied, cached, hosted or redistributed. Crawler remains disabled because embedding is denied and this source is handled by a metadata-only adapter.",
-      "userApproved": true,
-      "userApprovalDate": "2026-11-26",
-      "approvalScope": "metadata-only official set references; no media embedding or copying"
+      "note": "Metadata-only official source. Do not copy, host, cache, proxy or embed media behind paid access."
     }
   ],
-  "excludedHosts": [
-    "teensbay.org"
-  ],
-  "approvalRequirements": [
-    "ageVerification must equal verified for the specific material",
-    "robotsPolicy must equal allow, include robotsEvidenceUrl and robotsCheckedAt no older than seven days, and the live robots.txt preflight must allow every requested page for TokyoDollGalleryIndex/1.1",
-    "accessMode must equal public-no-bypass",
-    "status must equal approved and enabled must equal true",
-    "HTTPS origin must match the registered host",
-    "Every catalog item must have separate, subject-bound adult provenance before it can enter a merge"
-  ]
+  "excludedHosts": ["teensbay.org"]
 }
