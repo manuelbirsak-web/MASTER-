@@ -56,8 +56,9 @@ def main() -> None:
     evidence_values = {
         "raw-catalog": str(DATA / "catalog.json"),
         "dedupe-report": str(DATA / "dedupe-report.json"),
-    "source-post-metadata": "four source-post-metadata JSON files",
-    "source-post-metadata": "data/source-post-metadata-01-10.json + 11-20 + 21-30 + 31-39",
+        "source-post-metadata": "data/source-post-metadata-01-10.json + 11-20 + 21-30 + 31-39",
+        "official-source-parser": str(APP_ROOT / "scripts" / "import-official-updates.js"),
+        "official-source-parser-tests": str(APP_ROOT / "scripts" / "import-official-updates.test.js"),
         "approval-register": str(DATA / "review-approvals.json"),
         "catalog-manifest": str(PUBLIC_DATA / "catalog.json"),
         "set-index": str(PUBLIC_DATA / "set-index.json"),
@@ -103,6 +104,7 @@ def main() -> None:
         "active-build-integrity",
         "old-new-collection-separation",
         "model-only-collection-handling",
+        "official-source-parser-compatibility",
         "tests-and-production-build",
     )
 
@@ -118,6 +120,7 @@ def main() -> None:
             "The active build excludes non-target material without deleting it from the canonical catalog.",
             "Legacy and official-new collections remain distinguishable; source-only references are not represented as copied media.",
             "The model-only Adriana C collection is visible without inventing a set number.",
+            "The official-source importer supports current public photo-card markup, safe publisher-hosted thumbnail references, numbered pagination and movie exclusion.",
             "Repository tests and production bundle build pass.",
         ),
         locked=True,
@@ -188,6 +191,26 @@ def main() -> None:
             f"manifest={manifest.get('itemCount')}; groups={len(set_index.get('groups', []))}; unclassified={set_index.get('unclassifiedCount')}",
             manifest.get("itemCount") == 80850 and len(set_index.get("groups", [])) == 663 and set_index.get("unclassifiedCount") == 0,
             ("catalog-manifest", "set-index"),
+        )
+
+        parser_source = (APP_ROOT / "scripts" / "import-official-updates.js").read_text(encoding="utf-8")
+        parser_tests = (APP_ROOT / "scripts" / "import-official-updates.test.js").read_text(encoding="utf-8")
+        parser_checks = (
+            "samplePageMatch" in parser_source,
+            'closest("li.col-sm-3")' in parser_source,
+            '".date-line"' in parser_source,
+            '".photo-tag,.movie-tag"' in parser_source,
+            "/thumb/" in parser_source,
+            'if (!contentType.includes("PHOTOS")' in parser_source,
+            "if (sampleLinkCount === 0) break;" in parser_source,
+            "rejects off-host sample and thumbnail URLs" in parser_tests,
+        )
+        add(
+            "official-source-parser-compatibility",
+            "current card selectors, same-host public thumbnail validation, movie exclusion, numbered pagination and regression tests",
+            f"{sum(parser_checks)}/{len(parser_checks)} parser safeguards present",
+            all(parser_checks),
+            ("official-source-parser", "official-source-parser-tests"),
         )
         add(
             "old-new-collection-separation",
