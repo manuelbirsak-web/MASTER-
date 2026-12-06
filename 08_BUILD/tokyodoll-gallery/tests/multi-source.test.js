@@ -60,7 +60,7 @@ test("disabled legacy source cannot be crawled even with its source ID", () => {
     "--dry-run"
   ], { cwd: packageRoot, encoding: "utf8" });
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /blocked by fail-closed policy/);
+  assert.match(result.stderr, /exact owner-approved thread path/);
 });
 
 test("unregistered sources are never approved", () => {
