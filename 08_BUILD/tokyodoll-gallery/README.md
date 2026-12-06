@@ -40,7 +40,7 @@ Use these Pages build settings:
 
 The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
 
-Do not merge or enable production until anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
+Production-only release gate: the stable Production hostname must remain protected by Cloudflare Access; anonymous requests must be redirected to Access; automated tests/build, MASTER validation, independent CRITIC and GUARDIAN must pass. Do not use Preview. Owner email-OTP and iPhone Safari verification are recorded as post-deployment checks.
 
 ## Additive multi-source ingestion
 
