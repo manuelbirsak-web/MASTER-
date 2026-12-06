@@ -84,6 +84,9 @@ const report = {
   ambiguousSameUrlCount: ambiguous.length,
   reviewApprovalCount: approvals.length,
   unresolvedMissingModelOrSetCount: kept.filter(item => !item.model || !item.set).length,
+  missingModelCount: kept.filter(item => !item.model).length,
+  missingSetCount: kept.filter(item => !item.set).length,
+  reviewQueueSamples: kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review").slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, originalKind: item.originalKind || null, originalUrl: item.originalUrl || null, thumbnailUrl: item.thumbnailUrl || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null, postId: item.postId || null, extractionStatus: item.extractionStatus || null, metadataConflict: Boolean(item.metadataConflict) })),
   duplicateDecisions: duplicates,
   ambiguousCollisions: ambiguous
 };
