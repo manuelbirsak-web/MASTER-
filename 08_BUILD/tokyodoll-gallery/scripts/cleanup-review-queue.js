@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseSourceTitle } from "../crawler/source-metadata-parser.js";
+import { isTokyoDollSourceTitle, parseSourceTitle } from "../crawler/source-metadata-parser.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const catalogPath = path.join(root, "data/catalog.json");
@@ -82,7 +82,7 @@ const normalizedItems = raw.items.map(originalItem => {
   if (originalItem.postId && !sourcePost) sourcePostMetadataMissingCount++;
 
   const sourceMetadataTitle = sourcePost?.contentTitle || sourcePost?.title || "";
-  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourceMetadataTitle));
+  const isTargetTitle = Boolean(sourcePost && isTokyoDollSourceTitle(sourceMetadataTitle));
   if (sourcePost && !isTargetTitle) {
     nonTargetSourcePostCount++;
     return {
