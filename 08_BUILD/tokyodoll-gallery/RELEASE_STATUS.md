@@ -3,41 +3,58 @@
 **Verified:** 2026-12-06  
 **Canonical repository:** `manuelbirsak-web/MASTER-`  
 **Application root:** `08_BUILD/tokyodoll-gallery/`  
-**Canonical integration branch:** `Main` (case-sensitive; repository default branch)  
-**Verified application code commit (PR #93):** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
+**Canonical integration / Cloudflare production branch:** `Main` (case-sensitive)  
+**Application code commit:** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`  
+**Current Main / Cloudflare production deployment commit:** `c5b79ea2e2aa3cc511acd1abd38d152a8137b1db`
 
 ## Release decision
 
-**NO-GO — do not enable or deploy production.** Repository CI is green on the current Main commit. This does not satisfy the external security, authenticated-session, device QA, independent CRITIC or GUARDIAN gates.
+**PRODUCTION IS DEPLOYED. RELEASE ACCEPTANCE REMAINS NO-GO pending authenticated-session functional QA, iPhone Safari QA, independent CRITIC and GUARDIAN.** Do not describe the site as not deployed or claim full release acceptance.
 
-## Current integration state
+Cloudflare Pages screenshot supplied on 2026-12-06 shows:
+- Production environment deployment successful.
+- Automatic deployments enabled.
+- Production source branch `Main`.
+- Domain `tokyodoll-gallery.pages.dev`.
+- Deployment commit prefix `c5b79ea`.
 
-PR #88 is merged into Main. It contains the consolidated favorites/personal source library and the compact set-index/performance work.
+GitHub confirms the exact commit `c5b79ea2e2aa3cc511acd1abd38d152a8137b1db` is the latest Main commit and is the documentation-only release-register correction after the application code commit. The deployed Main tree therefore includes PR #93 application code and its ViperGirls count correction.
 
-PR #93 is also merged into Main. It corrects the ViperGirls source-directory count from 126 to 124 and adds a regression test that reads `data/vipergirls-sets.json` and verifies the displayed count against the actual number of records.
+## Verified CI
 
-PR #93 merge commit: `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`.
+All three workflows passed on the exact deployed commit `c5b79ea2e2aa3cc511acd1abd38d152a8137b1db`:
+- TokyoDoll Gallery Checks: PASS — [run 47647955727](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647955727)
+- MASTER Validation: PASS — [run 47647955749](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647955749)
+- MASTER Copilot Gate: PASS — [run 47647955726](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647955726)
 
-| Check on exact verified application commit | Result | Evidence |
-|---|---|---|
-| TokyoDoll Gallery Checks | PASS | [Run 47647758038](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758038): tests, production bundle build and crawler syntax all succeeded |
-| MASTER Validation | PASS | [Run 47647758100](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758100) |
-| MASTER Copilot Gate | PASS | [Run 47647757996](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647757996) |
+The same three workflows also passed on application code commit `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`:
+- Gallery Checks [47647758038](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758038)
+- MASTER Validation [47647758100](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758100)
+- MASTER Copilot Gate [47647757996](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647757996)
 
-PR #86 was closed unmerged and superseded. PR #88 is the merged integration path. PR #92 was closed without merging; no production change was made by that PR. PR #93 was merged successfully.
+## Cloudflare Access — live anonymous checks
+
+Live unauthenticated requests were made on 2026-12-06 to both:
+- Production: `https://tokyodoll-gallery.pages.dev`
+- Preview: `https://1a7c4979.tokyodoll-gallery.pages.dev`
+
+Both returned the Cloudflare Access sign-in page (HTTP 200 for the login page), with no gallery content exposed. **Anonymous Access gate: PASS for these two tested hostnames.** This does not prove that every historical or future Pages deployment hostname is protected, nor does it test an authenticated session.
+
+Cloudflare Pages screenshot confirms `Main` is the production deployment source branch. This supersedes the earlier open item asking to establish the configured production branch.
+
+## Integration history
+
+- PR #88 merged into Main; it contains the consolidated favorites/personal source library and compact set-index/performance work.
+- PR #93 merged into Main; it corrects the ViperGirls source-directory count from 126 to 124 and adds a regression test that reads `data/vipergirls-sets.json`.
+- PR #94, #95 and #96 updated release evidence documentation.
+- PR #86 was closed unmerged and superseded.
+- PR #92 was closed without merging.
 
 ## Branch reconciliation
 
-The repository metadata identifies case-sensitive `Main` as the default branch. Lowercase `main` is a separate, divergent branch.
+GitHub identifies case-sensitive `Main` as the repository default branch. Lowercase `main` is a separate, divergent branch. The latest recorded comparison reported Main 25 commits ahead and main 16 commits ahead, with common merge base `8480efcf14d69d1288d0ac875f2d9952c3d64710`.
 
-The latest comparison after PR #93 reports:
-- `Main` is 25 commits ahead of `main`.
-- `main` is 16 commits ahead of `Main`.
-- They share merge base `8480efcf14d69d1288d0ac875f2d9952c3d64710`.
-
-Do not merge, reset, force-push, or automatically rebase these branches. Their histories contain distinct changes. `Main` is the canonical integration branch. The Cloudflare Pages production-branch setting must be checked directly before deciding whether lowercase `main` is still configured as the Pages production branch. GitHub's default-branch setting alone does not establish Cloudflare's configuration.
-
-The manual Cloudflare workflow checks out `Main` and passes `--branch=Main` to Wrangler. Confirm in Cloudflare Pages whether `Main` is the configured production branch; otherwise this workflow may create a preview deployment rather than a production deployment. Do not dispatch it until the release gates pass.
+Do not merge, reset, force-push, or automatically rebase these branches. Their histories contain distinct changes. `Main` is the canonical integration branch and the Cloudflare production deployment branch, as evidenced by the Pages dashboard screenshot.
 
 ## Source and provenance status
 
@@ -49,17 +66,13 @@ TOKYODOLL.tv remains metadata-only. Its crawler entry remains disabled; the impo
 
 TeensBay remains excluded. Do not crawl, index, preview or embed material from that source.
 
-## Open release gates
+## Remaining release-acceptance gates
 
-1. **Cloudflare Access coverage:** Independently verify the Access application and policy cover every active Pages preview hostname and the production/custom hostname.
-2. **Access environment variables:** Verify `CF_ACCESS_TEAM_DOMAIN` and the correct application-specific `CF_ACCESS_AUD` separately in Preview and Production. GitHub integration cannot inspect Cloudflare account settings or reveal secret values.
-3. **Anonymous denial:** Test every active hostname without an Access session and prove no gallery content is returned.
-4. **Authorized-session E2E:** With a valid Access session, test full catalog loading, set opening, original-source navigation, review queue, favorites, saved links and pagination.
-5. **Current preview:** Deploy/verify a preview for the exact current Main commit. The previously documented successful preview belongs to an earlier candidate and is not evidence for the current commit.
-6. **iPhone Safari QA:** Verify responsive layout, filters, favorites persistence after browser restart, reopening favorites and saved-source actions on the user's iPhone.
-7. **Independent CRITIC:** NOT RUN — no independent review receipt for the exact current release candidate is recorded.
-8. **GUARDIAN:** NOT RUN — no release authorization receipt for the exact current release candidate is recorded.
-9. **Production configuration/deploy:** Confirm Cloudflare's configured production branch and Access configuration. Keep production disabled until every preceding gate is evidence-backed PASS.
+1. **Authorized-session E2E:** With the user's valid Cloudflare Access session, test full catalog loading, set opening, original-source navigation, review queue, favorites, saved links and pagination. Not yet verified.
+2. **iPhone Safari QA:** Verify responsive layout, filters, favorites persistence after browser restart, reopening favorites and saved-source actions on the user's iPhone. Not yet verified.
+3. **Access configuration audit:** Verify application policy, identity allowlist and any required Access environment variables/secrets in Preview and Production. The live anonymous gate passed on the two tested hostnames; dashboard policy and secret values were not inspected.
+4. **Independent CRITIC:** NOT RUN — no independent review receipt for the exact deployed release candidate is recorded.
+5. **GUARDIAN:** NOT RUN — no release authorization receipt for the exact deployed release candidate is recorded.
 
 ## Scope exclusions
 
