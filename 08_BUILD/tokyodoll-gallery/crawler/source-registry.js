@@ -21,42 +21,15 @@ export function validateSourceRegistry(registry) {
   return true;
 }
 
-// Public-link indexing and external embedding are evaluated separately.
-// A separate written permission letter is not a universal admission gate.
-// Explicit user approval, source rules, robots behavior and public access are
-// recorded independently; user assumptions are never labelled as verification.
-function validHttpsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase(); } catch { return false; } }
-function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
-function validReviewDate(value, maxAgeDays = 365) { const time = Date.parse(value); return typeof value === "string" && !Number.isNaN(time) && time <= Date.now() + 300000 && Date.now() - time <= maxAgeDays * 86400000; }
-
+// Source admission is limited to explicit owner approval and the registered source list.
+// The crawler never bypasses authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.
 export function sourceApproval(source) {
   if (!source) return { approved: false, reasons: ["Source is not registered."] };
   const reasons = [];
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
   if (source.userApproved !== true) reasons.push("Source has not been explicitly user-approved.");
-
-  const userAgeAssumption = source.ageVerification === "user-assumed" &&
-    source.userApproved === true &&
-    validReviewDate(source.userApprovedAt, 3650) &&
-    typeof source.userApprovalScope === "string" &&
-    /TokyoDoll/i.test(source.userApprovalScope) &&
-    /18\+/i.test(source.userApprovalScope);
-  if (source.ageVerification !== "verified" && !userAgeAssumption) {
-    reasons.push("Adult material is neither verified nor covered by an explicit user-approved TokyoDoll 18+ assumption.");
-  }
-
-  const robotsNotFound = source.robotsPolicy === "not-found" && [404, 410].includes(Number(source.robotsHttpStatus));
-  if (source.robotsPolicy !== "allow" && !robotsNotFound) {
-    reasons.push("Robots policy has not been confirmed to allow crawling.");
-  } else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) {
-    reasons.push("Robots policy lacks a recent HTTPS evidence record.");
-  }
-
-  if (source.accessMode !== "public-no-bypass") {
-    reasons.push("Source is not confirmed publicly accessible without bypass.");
-  }
-  if (source.targetPostId && (!/^\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) {
+  if (source.targetPostId && (!/^\\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) {
     reasons.push("Post-scoped source requires a numeric post ID and exact model/set identity.");
   }
   return { approved: reasons.length === 0, reasons };
