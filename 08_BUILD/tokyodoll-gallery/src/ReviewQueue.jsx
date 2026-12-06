@@ -32,7 +32,7 @@ export default function ReviewQueue({ manifest }) {
         const queue = [];
         let approvedIds = new Set();
         if (manifest.approvalFile) {
-          const safeApprovalFile = String(manifest.approvalFile).replace(/^\\/+/, "");
+          const safeApprovalFile = String(manifest.approvalFile).replace(/^\/+/, "");
           if (safeApprovalFile.includes("..") || !safeApprovalFile.endsWith(".json")) throw new Error("Ongeldig goedkeuringsbestand");
           const approvals = await readJson(new URL("/data/" + safeApprovalFile, window.location.origin), controller.signal);
           if (!Array.isArray(approvals.approvedIds)) throw new Error("Ongeldig goedkeuringsbestand");
