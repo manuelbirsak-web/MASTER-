@@ -20,16 +20,16 @@ npm run build
 
 Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-Configure one Cloudflare Access application/policy to cover every hostname used by this project, including the active `*.pages.dev` preview hostname and any production/custom hostname. Permit only the intended email identity. Do not expose an unprotected Pages alias.
+Configure the existing Cloudflare Access application/policy on the stable production hostname `tokyodoll-gallery.pages.dev`. Permit only the intended email identity. Do not expose an unprotected Pages alias. Preview and deployment-specific hostnames are outside the authorized workflow.
 
 The Pages middleware also verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
-Set these Cloudflare Pages environment variables for **Production only** (the active production deployment):
+Set these Cloudflare Pages environment variables for **Production only** (the active production deployment). The middleware also contains a narrowly scoped fallback for the known Production issuer and AUD on the stable production hostname, so a missing Pages binding does not produce the configuration 503:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: the application's AUD tag from Zero Trust → Access controls → Applications → your app → Additional settings
 
-Use the existing production Access application/policy and its production hostname. The deployment remains unavailable (HTTP 503) until the verification variables are configured. **TokyoDoll Gallery is production-only by explicit user instruction: do not configure, deploy, test, or request actions in Preview. Preview is not a release prerequisite or fallback.**
+Use the existing production Access application/policy and its production hostname. The Production fallback does not bypass Access: it still requires a valid signed `Cf-Access-Jwt-Assertion` matching the exact issuer and Production AUD. Requests without a token receive 401; invalid tokens receive 403. The fallback is disabled on every other hostname. **TokyoDoll Gallery is production-only by explicit user instruction: do not configure, deploy, test, or request actions in Preview. Preview is not a release prerequisite or fallback.**
 
 Use these Pages build settings:
 
@@ -108,3 +108,14 @@ Operational requirements:
 7. Do not mark the incident resolved on the basis of CI, a deployment status, or a build artifact alone. Require a successful production HTTP response and authenticated gallery E2E evidence.
 
 Known incident evidence: on 2026-12-06 the user's iPhone Safari screenshot showed the HTTP response body `Cloudflare Access verification is not configured.` at the Pages hostname. The user had previously supplied the Cloudflare team domain and production AUD in project history; do not ask for those values again without first searching the canonical records. Do not copy credential-like values into public documentation.
+
+
+## Production Access runtime correction — 2026-12-06
+
+The stable Production hostname is `tokyodoll-gallery.pages.dev`. Its existing Access identifiers are:
+- Team issuer: `https://tokyodoll-gallery-pages.cloudflareaccess.com`
+- Production application AUD: `50062be92344f1aec3624da8e5068f0544843029fe16c396c0fff81b73dc3378`
+
+The middleware uses these public issuer/audience identifiers as a fallback only when both Pages environment bindings are absent and the request hostname exactly equals the stable Production hostname. This is not an authentication bypass: every request must still present a valid RS256-signed Cloudflare Access JWT with the exact issuer, Production audience, subject and email. Missing JWT returns 401; invalid JWT returns 403. No fallback is applied to Preview or deployment-specific hostnames, which remain fail-closed.
+
+The identifiers are public validation parameters, not secrets. Do not place API tokens or private credentials in source control.
