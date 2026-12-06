@@ -33,7 +33,7 @@ The candidate consolidates favorites into one Safari-local store, provides an in
 - MASTER Validation and MASTER Copilot Gate now include canonical `Main` in their push and pull-request branch filters. Their exact-PR checks now run on PR #86.
 - The manual Cloudflare production workflow now checks out and deploys branch `Main`, not lowercase `main`.
 - An earlier integration branch had duplicate `toggleFavorite` declarations, which caused a real Vite compile failure despite 41 passing unit tests. The duplicate state and duplicate card control were removed in the consolidated candidate. The fixed candidate now passes the complete Gallery CI pipeline.
-- PR #84 (favorites-only) and PR #85 (older unrebased source-library candidate) are superseded by PR #86; they remain open pending administrative closure after the consolidated PR is accepted.
+- PR #84 (favorites-only) and PR #85 (older unrebased source-library candidate) have been closed as superseded by PR #86. Both were closed unmerged; PR #86 is the single active integration path.
 
 ## Open deliverables and release gates
 
