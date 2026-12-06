@@ -72,6 +72,7 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
     const parsedIdentity = parseModelSet(label);
     const model = parsedIdentity.model || expectedIdentity?.model || "";
     const set = parsedIdentity.set || expectedIdentity?.set || "";
+    if (expectedIdentity?.requireIdentity && (!model || !set)) return;
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
