@@ -13,7 +13,7 @@
 | Favorites | Existing archive/official favorites migrate to normalized set identity | Implemented and covered by tests |
 | Completeness labels | 37 complete official sets, one partial (96/100), two preview-only (7/100 and 4/200) | Candidate build report |
 | Deduplication | Exact original-image URLs deduplicated within normalized model/set; duplicate provenance retained | Candidate build reports zero duplicate photo records |
-| Catalog build | 82,427 records, 617 groups, 97 models, 61 chunks, zero unclassified | Candidate build |
+| Catalog build | 82,427 records, 617 groups, 97 models, 61 chunks, 1,351 explicitly classified non-gallery records: 210 collection-only and 1,141 non-target | Candidate build |
 | Media handling | Public image URLs are referenced at their source; no image files copied or rehosted | Code and source-data review |
 | Source admission | Explicit owner approval and exact enabled source entries; five post-scoped sources plus two exact thread paths | Implemented; collection-thread ingestion pending |
 | Removed project gates | robots.txt preflight, per-item maturity classification, terms-review, indexing-policy and embedding-policy gates removed | Implemented on current candidate branch |
