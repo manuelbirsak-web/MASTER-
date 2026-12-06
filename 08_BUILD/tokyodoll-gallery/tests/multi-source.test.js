@@ -100,5 +100,8 @@ test("explicitly user-approved ViperGirls full-set sources are admitted", () => 
     assert.equal(source.ageVerification, "user-assumed");
     assert.equal(source.robotsPolicy, "not-found");
     assert.equal(source.robotsHttpStatus, 404);
+    assert.ok(source.targetPostId);
+    assert.ok(source.targetModel);
+    assert.ok(source.targetSet);
   }
 });
