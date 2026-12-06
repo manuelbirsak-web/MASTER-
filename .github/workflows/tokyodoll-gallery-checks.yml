@@ -11,6 +11,7 @@ on:
     branches:
       - Main
       - feature/tokyodoll-gallery-index
+      - fix/tokyodoll-official-metadata-parser-20261206
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
@@ -37,5 +38,13 @@ jobs:
         run: npm test
       - name: Build production bundle
         run: npm run build
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install MASTER dependencies
+        run: python -m pip install -r ../../requirements.txt
+      - name: Run MASTER Orchestrator, independent CRITIC and GUARDIAN
+        run: python scripts/run-master-orchestrator.py
       - name: Check crawler syntax
         run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
