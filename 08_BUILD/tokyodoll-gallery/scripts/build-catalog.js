@@ -45,7 +45,7 @@ export async function buildCatalog({
   const existingIds = new Set(raw.items.map(item => item.id));
   const additions = officialItems.filter(item => {
     if (!item.id || existingIds.has(item.id)) return false;
-    if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || !/^https:\/\/www\.tokyodoll\.tv\/sample_\d+\.html$/.test(item.originalUrl || "") || (item.thumbnailUrl !== null && !/^https:\/\/www\.tokyodoll\.tv\/sample\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(item.thumbnailUrl))) {
+    if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || !/^https:\/\/www\.tokyodoll\.tv\/sample_\d+\.html$/.test(item.originalUrl || "") || (item.thumbnailUrl !== null && !/^https:\/\/www\.tokyodoll\.tv\/(?:sample|thumb)\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(item.thumbnailUrl))) {
       throw new Error("Official update entry failed metadata-only source validation.");
     }
     existingIds.add(item.id);
