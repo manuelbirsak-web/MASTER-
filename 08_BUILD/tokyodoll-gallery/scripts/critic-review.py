@@ -6,7 +6,7 @@ from urllib.parse import urlparse, urlunparse
 APP=Path(__file__).resolve().parents[1]
 DATA=APP/"data"; PUBLIC=APP/"public"/"data"; OUT=DATA/"critic-review.json"
 EXPECTED={"vipergirls-glasha-a-002":100,"vipergirls-ziliya-c-002":200,"vipergirls-mila-a-002":121,"vipergirls-aksana-k-007":7,"vipergirls-adriana-c-012":4}
-MISSING={"tokyodoll-official-04277","tokyodoll-official-04275","tokyodoll-official-04272","tokyodoll-official-04271}
+MISSING={"tokyodoll-official-04277","tokyodoll-official-04275","tokyodoll-official-04272","tokyodoll-official-04271"}
 
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def valid_https(value,host=None,prefix=None):
