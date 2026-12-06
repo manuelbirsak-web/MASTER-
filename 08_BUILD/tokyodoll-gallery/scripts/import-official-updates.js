@@ -89,6 +89,21 @@ export function extractSampleImageUrl(html, pageUrl) {
   return image.href;
 }
 
+export function hasNextUpdatePage(html, currentPage, sourceUrl) {
+  const $ = cheerio.load(html);
+  const nextPath = currentPage === 1
+    ? "/update_01.html"
+    : `/update_${String(currentPage).padStart(2, "0")}.html`;
+  return $("a[href]").toArray().some(node => {
+    try {
+      const url = new URL($(node).attr("href") || "", sourceUrl);
+      return url.protocol === "https:" && url.hostname === "www.tokyodoll.tv" && url.pathname === nextPath;
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function extractItems(html, sourceUrl) {
   const $ = cheerio.load(html);
   const itemsById = new Map();
@@ -161,6 +176,7 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
     // The publisher uses numbered pagination rather than a textual "Next" link.
     // Continue through every populated page, including movie-only pages, then stop on the first empty page.
     if (sampleLinkCount === 0) break;
+    if (!hasNextUpdatePage(html, page, url)) break;
   }
   if (all.size === 0) throw new Error(`No valid official photo metadata found; existing data was not overwritten. Diagnostics: ${JSON.stringify(lastPageDiagnostics)}.`);
 
