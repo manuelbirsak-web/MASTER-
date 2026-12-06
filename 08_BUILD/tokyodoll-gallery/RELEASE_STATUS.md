@@ -7,7 +7,7 @@
 - Base Main commit: `5115f141f9c21baf45c40e874826e88d4017c5fe`.
 - The candidate integrates normalized model/set linking, favorite migration, five exact owner-approved public source posts, and the official update refresh.
 - The candidate build previously completed with 82,427 records, 617 model/set groups, 97 models, 61 chunks and zero exact duplicate photo records.
-- The candidate includes 45 official photo-set references, 124 metadata-only source-post references and 432 public image references from five exact posts.
+- The candidate includes 45 official photo-set references, 124 metadata-only source-post references and 432 public image references from five exact posts. Two additional exact public collection threads (5 and 13 pages) have been approved for expansion; their page-level ingestion remains pending.
 - The four official references missing from the prior public chunks are included: 04277, 04275, 04272 and 04271.
 - Source expansion counts: Glasha A 002 (100), Ziliya C 002 (200), Mila A 002 (121), Aksana K 007 (7 preview images) and Adriana C 012 (4 preview images).
 - Official-set completeness: 37 complete, one partial (96/100), two preview-only (7/100 and 4/200).
