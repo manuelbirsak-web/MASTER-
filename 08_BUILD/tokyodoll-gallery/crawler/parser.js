@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import crypto from "node:crypto";
+import { parseSourceTitle } from "./source-metadata-parser.js";
 
 export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 
@@ -46,13 +47,8 @@ function isKnownImageViewerUrl(value) {
 }
 
 function parseModelSet(text) {
-  const cleaned = String(text || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
-  const match = cleaned.match(/^(.+?)\s*(?:-\s*|\s+)(?:VIP\s+)?Set\s+([A-Za-z0-9-]+)/i);
-  if (!match) {
-    const modelOnly = cleaned.match(/^(.+?)\s+-\s+\d+\s+images$/i);
-    return modelOnly ? { model: modelOnly[1].trim(), set: "" } : { model: "", set: "" };
-  }
-  return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
+  const parsed = parseSourceTitle(text);
+  return { model: parsed?.model || "", set: parsed?.set || "" };
 }
 
 export function parseThreadPage(html, pageNumber, pageUrl) {
