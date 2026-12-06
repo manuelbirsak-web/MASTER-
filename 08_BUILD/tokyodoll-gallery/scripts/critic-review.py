@@ -271,6 +271,7 @@ def main():
         "receipt": str(OUT),
     }, indent=2))
     if findings:
+        print(json.dumps({"failed_checks": [x for x in checks if x["status"] == "FAIL"], "findings": findings}, indent=2, ensure_ascii=False))
         raise SystemExit(1)
 
 
