@@ -1,0 +1,96 @@
+name: TokyoDoll Approved Collection Expansion
+
+on:
+  push:
+    branches:
+      - integration/tokyodoll-gallery-current-main-20261206
+    paths:
+      - .github/workflows/tokyodoll-collection-expansion.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tokyodoll-collection-expansion
+  cancel-in-progress: false
+
+jobs:
+  expand:
+    name: Crawl exact approved collection threads
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout integration candidate
+        uses: actions/checkout@v4
+        with:
+          ref: integration/tokyodoll-gallery-current-main-20261206
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run existing regression tests
+        run: npm test
+
+      - name: Crawl TokyoDoll Collection — pages 1–5
+        run: >-
+          node crawler/cli.js
+          --source-id vipergirls-new-threads
+          --url https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/
+          --start 1 --end 5
+          --delay-ms 2500 --timeout-ms 30000 --retries 2
+          --output data --public-output public/data
+
+      - name: Crawl TokyoDoll Special Collection — pages 1–13
+        run: >-
+          node crawler/cli.js
+          --source-id vipergirls-tokyodoll-legacy
+          --url https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/
+          --start 1 --end 13
+          --delay-ms 2500 --timeout-ms 30000 --retries 2
+          --output data --public-output public/data
+
+      - name: Rebuild integrated production catalog
+        run: npm run build
+
+      - name: Validate MASTER and CRITIC Python syntax
+        run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
+
+      - name: Run MASTER Validator, independent CRITIC and GUARDIAN
+        run: python scripts/run-master-orchestrator.py
+
+      - name: Commit only validated catalog expansion to integration branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/crawl-log.json data/checkpoints/ public/data/ data/critic-review.json data/master-orchestrator-state.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes to commit."
+            exit 0
+          fi
+          git commit -m "Add validated TokyoDoll collection thread expansion"
+          git push origin HEAD:integration/tokyodoll-gallery-current-main-20261206
+
+      - name: Preserve crawl and release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-collection-expansion-evidence
+          path: |
+            08_BUILD/tokyodoll-gallery/data/crawl-log.json
+            08_BUILD/tokyodoll-gallery/data/checkpoints/
+            08_BUILD/tokyodoll-gallery/data/critic-review.json
+            08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json
+          if-no-files-found: warn
