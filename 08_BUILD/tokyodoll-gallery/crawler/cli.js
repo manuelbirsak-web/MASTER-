@@ -199,7 +199,7 @@ for (let page = start; page <= end; page++) {
     process.exitCode = 2; break;
   }
 
-  const expectedTitle = approvedSource.targetModel ? new RegExp(approvedSource.targetModel.replace(/[.*+?^${}()|[\]\\]/g, "\\const challenge = detectChallenge(html, response.status);"), "i") : /Tokyo\\s*Doll/i;
+  const expectedTitle = approvedSource.targetModel ? new RegExp(approvedSource.targetModel, "i") : /Tokyo\s*Doll/i;
   const challenge = detectChallenge(html, response.status, expectedTitle);
   if (challenge || !response.ok) {
     const reason = challenge || `HTTP_${response.status}`;
