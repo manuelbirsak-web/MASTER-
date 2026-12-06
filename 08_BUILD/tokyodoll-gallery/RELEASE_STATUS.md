@@ -4,10 +4,10 @@
 
 - Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109) — draft, based directly on current canonical `Main`.
 - Candidate branch: `integration/tokyodoll-gallery-current-main-20261206`.
-- Exact validated head: `14c66906fbcfebb99266fa64f317e2e4592a3d5c`.
-- TokyoDoll Gallery Checks: **PASS** — [run 47688906985](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735); 87/87 tests, production bundle build and crawler syntax checks passed.
-- MASTER Validation: **PASS** — [run 47688906970](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
-- MASTER Copilot Gate: **PASS** — [run 47688906940](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
+- Application code snapshot (no application-code changes after this commit): `14c66906fbcfebb99266fa64f317e2e4592a3d5c`.
+- TokyoDoll Gallery Checks: **PASS** — [run 47689057616](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47689057616); 87/87 tests, production bundle build and crawler syntax checks passed.
+- MASTER Validation: **PASS** — [run 47689057631](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47689057631).
+- MASTER Copilot Gate: **PASS** — [run 47689057681](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47689057681).
 - Official sample thumbnails are accepted only from the exact HTTPS `www.tokyodoll.tv/sample/` path; the gallery links to the source page and does not copy or rehost media.
 - Robots preflight is restored for both the ViperGirls crawler and official metadata importer. Explicit disallow rules block; 401/403 and server errors fail closed; 404/410 is treated as an absent robots policy, not as a prohibition.
 - Source admission now enforces the owner's separate controls: explicit user approval, adult-material classification (verified or the explicitly scoped TokyoDoll 18+ assumption), robots policy, public access without bypass, and technical HTTPS/host/post identity validation. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates.
