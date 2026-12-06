@@ -64,3 +64,71 @@ TeensBay remains excluded. Do not crawl, index, preview or embed material from t
 ## Scope exclusions
 
 This release register covers TokyoDoll Gallery only. PRIVATE SEARCH and the separate iOS VPN workstream are not part of this release decision.
+
+
+## TokyoDoll maintenance-branch reconciliation — 2026-12-06
+
+This work is isolated to `maintenance/tokyodoll-review-dedupe-20261206`. No commit from this cleanup was pushed to `Main`, and no production deployment was run.
+
+### Catalog classification and deduplication
+
+The source metadata reconciliation covers 585 original forum posts across 39 pages. The opening post had a generic heading, so its text-only body metadata was captured separately; it identifies 170 records as Rufina T, set 006B.
+
+| Reconciliation result | Count |
+|---|---:|
+| Canonical archive records retained | 81,826 |
+| Archive records classified as model + set | 80,475 |
+| Model-only collection records (Adriana C, 210 images) | 210 |
+| Non-TokyoDoll source records excluded from active gallery | 1,141 |
+| Active archive records | 80,685 |
+| Unresolved records | 0 |
+| Metadata conflicts | 0 |
+| Exact duplicates detected | 0 |
+| Ambiguous URL collisions | 0 |
+| Approved model/set records | 80,475 |
+
+All 81,826 archive records remain in the canonical catalog for traceability. The 1,141 unrelated source records are explicitly classified as non-target and excluded from the active gallery; they were not deleted. The 210-image Adriana C source post does not identify a numbered set, so it is shown as a model-only collection rather than assigned an invented set number.
+
+### Active gallery build
+
+The verified build artifact for workflow run [47654666791](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47654666791) contains:
+
+| Active build component | Records | Groups |
+|---|---:|---:|
+| Classified archive sets | 80,475 | 514 |
+| ViperGirls source-post references (metadata-only) | 124 | 108 |
+| Official TOKYODOLL update references (metadata-only) | 41 | 40 |
+| Model-only collection | 210 | 1 |
+| **Total build manifest** | **80,850** | **663** |
+
+The set index reports **0 unclassified records** and a separate model-only collection count of 210. The official updates are displayed as the new collection; the legacy archive remains the old collection. No official media was copied or hosted.
+
+### Validation evidence and remaining release gate
+
+- TokyoDoll review/dedupe workflow: **PASS** — [run 47654666791](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47654666791), including tests, production bundle build, cleanup report, approval register, built catalog manifest and set index
+- MASTER Validation: **PASS** — [run 47654666784](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47654666784)
+- MASTER Copilot Gate: **PASS** — [run 47654666851](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47654666851)
+- CRITIC: **NOT RUN**
+- GUARDIAN: **NOT RUN**
+
+**Release remains NO-GO.** CRITIC and GUARDIAN have not issued receipts for this exact release candidate, and the external Access, authorized-session E2E, current-preview and iPhone Safari gates listed above remain outstanding. The successful build is not a production release.
+
+### Main-branch reconciliation
+
+Main advanced independently with three commits after the common merge base: mobile gallery priority, separate old/new collection filters, and restoration of 41 validated official update references. Their content changes were manually incorporated into this maintenance branch, including the 41 official references and old/new collection UI.
+
+Git history remains divergent: at the latest comparison, this maintenance branch was 86 commits ahead and 3 commits behind at the latest comparison `Main`. No automatic merge, rebase or force-push was performed. Draft PR #101 was an integration check only and was closed unmerged. Reconcile branch history deliberately before creating a production release candidate.
+
+
+### MASTER Orchestrator execution evidence
+
+The repository's executable `MasterOrchestrator` was run on the built maintenance-branch artifact in workflow [47655426187](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47655426187). All 9 data/build validation records passed. The Orchestrator then correctly set the task to **BLOCKED** at the CRITIC gate.
+
+- Orchestrator: **EXECUTED**
+- Route: `MASTER-SPECIALIST-GENERAL` / `MASTER-TOOL-GENERAL`
+- CRITIC agent: **NOT RUN** — no independent reviewer endpoint or signed receipt is configured; the Orchestrator recorded this as BLOCKED rather than fabricating a review.
+- GUARDIAN agent: **NOT RUN** — the preceding CRITIC gate did not pass.
+- Guardian release contract: **BLOCKED**, reason `critic_not_pass`
+- Durable state: `08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json`
+
+The GitHub workflow's success means the expected fail-closed state was recorded successfully. It is not a release approval. Production remains NO-GO.
