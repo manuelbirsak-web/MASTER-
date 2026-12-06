@@ -123,11 +123,11 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
       if (item.completeSet === true) group.completeSet = true;
       if (item.previewOnly === true) group.previewOnly = true;
+      if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
       if (isPhotoItem(item)) {
         group.count++;
         group.sourceOnly = false;
         if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
-        if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
       }
       if (itemMatches({ ...item, model: modelName, set: setValue }, query)) group.queryMatch = true;
     }
@@ -162,7 +162,9 @@ async function loadGroupPhotos(group, signal) {
     for (const item of chunk.items) {
       if (group.collectionOnly
         ? (normalizeModelName(item.model) === normalizeModelName(group.model) && item.sourceClassification === "model-only-collection" && item.sourceCollectionLabel === group.collectionLabel)
-        : (isPhotoItem(item) && setIdentityKey(item) === group.key)) photos.push(item);
+        : (setIdentityKey(item) === group.key && (group.sourceOnly
+          ? ["official-source-link", "source-post-link"].includes(item.catalogKind)
+          : isPhotoItem(item)))) photos.push(item);
     }
   }
   return photos;
