@@ -1,0 +1,56 @@
+name: TokyoDoll review queue cleanup
+
+on:
+  push:
+    branches:
+      - maintenance/tokyodoll-review-dedupe-20261206
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dedupe-and-validate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout maintenance branch
+        uses: actions/checkout@v4
+        with:
+          ref: maintenance/tokyodoll-review-dedupe-20261206
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Deduplicate and apply sample-guided approvals
+        run: node scripts/cleanup-review-queue.js
+      - name: Run tests and production build
+        run: npm run build
+      - name: Publish cleanup report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-review-dedupe-report
+          path: |
+            08_BUILD/tokyodoll-gallery/data/dedupe-report.json
+            08_BUILD/tokyodoll-gallery/data/review-approvals.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit cleaned catalog and approval register
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/review-approvals.json data/dedupe-report.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes to commit."
+          else
+            git commit -m "chore(tokyodoll): deduplicate catalog and apply approved review batch"
+            git push origin HEAD:maintenance/tokyodoll-review-dedupe-20261206
+          fi
