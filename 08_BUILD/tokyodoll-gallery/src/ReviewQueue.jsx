@@ -30,6 +30,14 @@ export default function ReviewQueue({ manifest }) {
     (async () => {
       try {
         const queue = [];
+        let approvedIds = new Set();
+        if (manifest.approvalFile) {
+          const safeApprovalFile = String(manifest.approvalFile).replace(/^\\/+/, "");
+          if (safeApprovalFile.includes("..") || !safeApprovalFile.endsWith(".json")) throw new Error("Ongeldig goedkeuringsbestand");
+          const approvals = await readJson(new URL("/data/" + safeApprovalFile, window.location.origin), controller.signal);
+          if (!Array.isArray(approvals.approvedIds)) throw new Error("Ongeldig goedkeuringsbestand");
+          approvedIds = new Set(approvals.approvedIds);
+        }
         for (const file of manifest.pageFiles) {
           if (controller.signal.aborted) return;
           const safeFile = String(file).replace(/^\/+/, "");
@@ -37,6 +45,7 @@ export default function ReviewQueue({ manifest }) {
           const chunk = await readJson(new URL("/data/" + safeFile, window.location.origin), controller.signal);
           if (!Array.isArray(chunk.items)) throw new Error("Ongeldige cataloguspagina");
           for (const item of chunk.items) {
+            if (item.id && approvedIds.has(item.id)) continue;
             if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") {
               queue.push({ ...item, reviewReason: reviewReason(item) });
             }
