@@ -42,7 +42,7 @@ if (approvedSource.targetPostId && requestedUrl.searchParams.get("p") !== String
 if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
   throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
 }
-if (approvedSource.threadPath && requestedUrl.pathname.replace(/\\/+$/, "") !== String(approvedSource.threadPath).replace(/\\/+$/, "")) {
+if (approvedSource.threadPath && (requestedUrl.pathname.endsWith("/") ? requestedUrl.pathname.slice(0, -1) : requestedUrl.pathname) !== (String(approvedSource.threadPath).endsWith("/") ? String(approvedSource.threadPath).slice(0, -1) : String(approvedSource.threadPath))) {
   throw new Error("Requested URL path does not match the exact owner-approved thread path.");
 }
 if (!args["public-output"] || !args.output) {
