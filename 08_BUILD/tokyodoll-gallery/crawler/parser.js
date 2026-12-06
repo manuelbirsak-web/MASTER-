@@ -56,7 +56,7 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
-  const diagnostics = { postCount: 0, bodyCount: 0, imageAnchorCount: 0, identitySkipped: 0, examples: [] };
+  const diagnostics = { postCount: 0, bodyCount: 0, imageAnchorCount: 0, identitySkipped: 0, candidateLinkCount: 0, acceptedLinkCount: 0, unsupportedLinkCount: 0, hostCounts: {}, unsupportedSamples: [], parsedExamples: [], examples: [] };
   const postSelector = targetPostId ? `#post_${String(targetPostId)}` : "li.postbit, li.postbitlegacy, .postcontainer";
 
   // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
@@ -82,6 +82,7 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
       if (diagnostics.examples.length < 5) diagnostics.examples.push({ heading, bodyText: postText.slice(0, 180), model, set, imageAnchors: imageAnchors.length });
       return;
     }
+    if (diagnostics.parsedExamples.length < 8) diagnostics.parsedExamples.push({ heading, model, set, imageAnchors: imageAnchors.length, bodyText: postText.slice(0, 140) });
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
@@ -100,10 +101,19 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
       const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("data-full") || image.attr("src");
       const thumbnailUrl = normaliseUrl(thumbnailRaw, pageUrl);
       if (!originalUrl || !thumbnailUrl) return;
+      diagnostics.candidateLinkCount++;
+      const parsedOriginal = new URL(originalUrl);
+      const host = parsedOriginal.hostname.toLowerCase();
+      diagnostics.hostCounts[host] = (diagnostics.hostCounts[host] || 0) + 1;
 
       const direct = isDirectImageUrl(originalUrl);
       const viewer = isKnownImageViewerUrl(originalUrl);
-      if (!direct && !viewer) return;
+      if (!direct && !viewer) {
+        diagnostics.unsupportedLinkCount++;
+        if (diagnostics.unsupportedSamples.length < 8) diagnostics.unsupportedSamples.push({ host, path: parsedOriginal.pathname.slice(0, 100) });
+        return;
+      }
+      diagnostics.acceptedLinkCount++;
 
       // Viewer pages are retained as image-specific destinations, never mislabeled as direct files.
       const originalKind = direct ? "direct-image" : "image-viewer";
