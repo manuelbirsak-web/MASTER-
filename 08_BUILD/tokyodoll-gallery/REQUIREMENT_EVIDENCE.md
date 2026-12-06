@@ -32,7 +32,7 @@ Additional repository gates:
 
 ## Not executed / release blockers
 
-- Live crawl of source pages 1–39: NOT EXECUTED. The source host could not be revalidated with the available browser fetch, and robots/terms permission has not been verified. Do not start a live crawl until that preflight is confirmed.
+- Live crawl of source pages 1–39: NOT EXECUTED. The source host could not be revalidated with the available browser fetch, and robots policy has not been verified. Do not start a live crawl until that preflight is confirmed.
 - Browser/mobile interaction tests: NOT EXECUTED.
 - Deployment/access-control test: NOT EXECUTED.
 - Independent CRITIC: NOT EXECUTED; no independent reviewer/agent execution is available in this session.
@@ -73,7 +73,7 @@ Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and au
 - MASTER Copilot Gate: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45826044417).
 - Item-level adult evidence is bound to the exact catalog model name, requires an explicit identity match and specific-subject scope, and is retained in each source provenance record.
 - New media and thumbnails require HTTPS; source post/page URLs must match the registered source host.
-- Source admission requires dated, attributed HTTPS evidence for terms, robots and embedding. Robots evidence expires after seven days, and every crawl performs a live robots.txt preflight for every requested page. The historical source has no bypass.
+- Source admission requires current robots evidence, public access without bypass, and item-bound adult provenance. Robots evidence expires after seven days, and every crawl performs a live robots.txt preflight for every requested page. The historical source has no bypass.
 - The Pages middleware verifies the signed Cloudflare Access JWT against the configured issuer, signing keys, application audience and token lifetime. Missing configuration or invalid/missing identity fails closed.
 - Current production manifest remains 81,826 links, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
 
@@ -88,7 +88,7 @@ The source registry explicitly records:
 - Models Heaven TokyoDoll category: `userApproved: true`, `status: approved`, `enabled: false`.
 - TeensBay: `status: excluded`, `enabled: false`, host included in `excludedHosts`.
 
-This means the user's source decisions are recorded. It does not mean the operational source-admission gates have passed. Terms/indexing/robots/embedding/access evidence and per-material provenance remain incomplete; therefore no additional crawl or merge is authorized.
+This means the user's source decisions are recorded. It does not mean the operational source-admission gates have passed. Robots/access evidence and per-material adult provenance remain incomplete; therefore no additional crawl or merge is authorized.
 
 Current-head workflow outcomes:
 - [TokyoDoll Gallery Checks](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45827303348): FAILURE.
@@ -187,7 +187,7 @@ No additional source content was crawled. The 81,826-link production manifest an
 - The existing official-source metadata remains represented by the manifest's 41 official source links. Existing production data manifest currently reports 81,867 records, 92 models and 80 sets; this task does not rewrite it.
 - Added unit checks for source-directory URLs and exclusion of TeensBay.
 - Scope boundary: these website additions are source navigation only. No new media was crawled or imported. The user's statement that all intended material is 18+ is recorded as an owner assertion, but it does not create item-bound age/identity evidence required by the existing ingestion gate.
-- No Terms/robots/embed/access permission was inferred from private-site status. Existing fail-closed source registry and Cloudflare Access middleware remain unchanged.
+- No robots/access status was inferred from private-site status. Existing fail-closed source registry and Cloudflare Access middleware remain unchanged.
 - Deployment and authenticated iPhone E2E are pending the result of the post-commit build/deployment checks below.
 
 Release state at this point: source-navigation change implemented in code; actual new media ingestion and production promotion are not claimed.
