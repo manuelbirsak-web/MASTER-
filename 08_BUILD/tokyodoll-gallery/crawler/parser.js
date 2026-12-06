@@ -105,11 +105,12 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
   return { items, title: $("title").text().trim(), pageNumber };
 }
 
-export function detectChallenge(html, statusCode) {
+export function detectChallenge(html, statusCode, expectedTitle = /Tokyo\\s*Doll/i) {
   const body = String(html || "").slice(0, 200000).toLowerCase();
   if ([401, 403, 429].includes(statusCode)) return `HTTP_${statusCode}`;
   if (/captcha|cloudflare ray id|checking your browser|verify you are human|access denied|security challenge/.test(body)) return "CHALLENGE_OR_ACCESS_DENIED";
-  if (!/Tokyo Doll my collection|TokyoDoll/i.test(body)) return "UNEXPECTED_PAGE_LAYOUT";
+  const titlePattern = expectedTitle instanceof RegExp ? expectedTitle : new RegExp(String(expectedTitle), "i");
+  if (!titlePattern.test(body) || !/<title|postbit|postcontainer/i.test(body)) return "UNEXPECTED_PAGE_LAYOUT";
   return null;
 }
 

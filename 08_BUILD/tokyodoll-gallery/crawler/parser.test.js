@@ -62,3 +62,10 @@ test("retains exact IMX viewer destinations without mislabeling them as direct f
   assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg");
 });
+
+
+test("accepts other TokyoDoll thread titles while rejecting unrelated pages", () => {
+  assert.equal(detectChallenge("<title>Tokyo Doll Collection - Page 1</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>TokyoDoll Special Collection</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>Unrelated collection</title><li class='postbit'></li>", 200), "UNEXPECTED_PAGE_LAYOUT");
+});
