@@ -2,9 +2,9 @@ name: MASTER Copilot Gate
 
 on:
   push:
-    branches: [main, feat/copilot-master-integration]
+    branches: [Main, main, feat/copilot-master-integration]
   pull_request:
-    branches: [main]
+    branches: [Main, main]
 
 permissions:
   contents: read
