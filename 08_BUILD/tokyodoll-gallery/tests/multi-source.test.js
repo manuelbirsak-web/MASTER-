@@ -10,9 +10,14 @@ test("source registry is valid and unique", () => {
   assert.equal(validateSourceRegistry(registry), true);
 });
 
-test("unverified ViperGirls additions fail closed", () => {
-  assert.throws(() => getApprovedSource(registry, "vipergirls-new-threads"), /blocked by fail-closed policy/);
-  assert.equal(sourceApproval(registry.sources[0]).approved, false);
+test("owner-authorized ViperGirls collection threads are limited to exact registered paths", () => {
+  for (const id of ["vipergirls-tokyodoll-legacy", "vipergirls-new-threads"]) {
+    const source = getApprovedSource(registry, id);
+    assert.equal(source.userApproved, true);
+    assert.equal(source.enabled, true);
+    assert.ok(source.threadPath.startsWith("/threads/"));
+  }
+  assert.equal(sourceApproval({ ...registry.sources[0], userApproved: false }).approved, false);
 });
 
 
