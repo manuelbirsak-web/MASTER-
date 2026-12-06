@@ -243,6 +243,8 @@ export async function buildCatalog({
   const setIndex = {
     schemaVersion: 2,
     unclassifiedCount,
+    collectionOnlyCount: raw.items.filter(item => item.sourceClassification === "model-only-collection").length,
+    nonTargetCount: raw.items.filter(item => item.sourceClassification === "non-target").length,
     models: [...new Set(groups.map(group => group.model))].sort((a,b) => a.localeCompare(b, "nl")),
     groups
   };
