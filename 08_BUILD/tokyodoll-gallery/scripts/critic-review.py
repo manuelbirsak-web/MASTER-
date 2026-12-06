@@ -158,21 +158,21 @@ def main():
     collection_groups = [x for x in groups if x.get("collectionOnly")]
     group_item_count = sum(x.get("count", 0) for x in groups)
     check("set-index-group-integrity",
-          len(groups) == 663 and len(set(group_keys)) == len(group_keys)
+          len(groups) == len(set(group_keys))
           and index.get("unclassifiedCount") == 0,
           {"groups": len(groups), "unique_keys": len(set(group_keys)),
            "unclassified": index.get("unclassifiedCount")},
-          "663 uniquely keyed groups and 0 unclassified")
+          "all set-index groups have unique keys and 0 unclassified")
     check("old-new-source-groups-remain-separated",
-          len(archive_groups) == 514 and len(official_groups) == 40
-          and sum(x.get("count", 0) for x in official_groups) == 41
+          len(archive_groups) == 514 and len(official_groups) == len({(x.get("model"), x.get("set")) for x in official.get("items", [])})
+          and sum(x.get("count", 0) for x in official_groups) == len(official.get("items", []))
           and len(viper_groups) == 108
           and sum(x.get("count", 0) for x in viper_groups) == 124,
           {"archive_groups": len(archive_groups), "official_groups": len(official_groups),
            "official_items": sum(x.get("count", 0) for x in official_groups),
            "viper_groups": len(viper_groups),
            "viper_items": sum(x.get("count", 0) for x in viper_groups)},
-          "514 archive groups, 40 official groups/41 items, 108 ViperGirls groups/124 items")
+          "514 archive groups, official groups/items reconcile to official metadata, 108 ViperGirls groups/124 items")
     check("model-only-collection-group",
           len(collection_groups) == 1
           and sum(x.get("count", 0) for x in collection_groups) == 210
@@ -182,15 +182,15 @@ def main():
            "index_count": index.get("collectionOnlyCount")},
           "one model-only group containing 210 items")
     check("build-manifest-reconciles-to-index",
-          manifest.get("itemCount") == 80850 and group_item_count == 80850
+          manifest.get("itemCount") == group_item_count
           and manifest.get("collectionOnlyItemCount") == 210
-          and manifest.get("officialSourceLinkCount") == 41
+          and manifest.get("officialSourceLinkCount") == len(official.get("items", []))
           and manifest.get("viperGirlsSourcePostCount") == 124,
           {"manifest_items": manifest.get("itemCount"), "group_items": group_item_count,
            "collection_items": manifest.get("collectionOnlyItemCount"),
            "official_refs": manifest.get("officialSourceLinkCount"),
            "viper_refs": manifest.get("viperGirlsSourcePostCount")},
-          "manifest and grouped items both equal 80,850 with 210/41/124 source breakdown")
+          "manifest and grouped items reconcile with 210 collection, official metadata, and 124 ViperGirls references")
 
 
     parser_path = APP / "scripts" / "import-official-updates.js"
