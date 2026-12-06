@@ -111,6 +111,7 @@ test("user-assumed age provenance requires explicit user approval", () => {
   const approved = registry.sources.find(source => source.id === "vipergirls-mila-a-002");
   assert.equal(sourceApproval({ ...approved, userApproved: false }).approved, false);
   assert.equal(sourceApproval({ ...approved, userApprovalScope: "" }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "User approved public images but gave no age assumption." }).approved, false);
 });
 
 test("post-scoped ViperGirls source cannot run without its exact post ID", () => {
