@@ -172,3 +172,40 @@ The former maintenance branch diverged from `Main` and its draft PR #103 was not
 7. Final review of separate PR #104, which adds four more official metadata references and an automatic scheduled production-deploy workflow. That workflow must not bypass MASTER release gates.
 
 No production deployment was run by this integration workflow. No changes were pushed to `Main`.
+
+
+## Current clean release candidate — 2026-12-06
+
+This is the current authoritative integration status. Earlier maintenance/integration branch history notes above are retained for audit trail only.
+
+- Candidate branch: `integration/tokyodoll-release-candidate-20261206`
+- Base: current canonical `Main` at `29ca8b8ae7d797df36fe97650d233401b6087409`
+- Candidate commit at validation: `8e8a20770970912dca8b4dd5f7315bd7e76fd2b0`
+- Build/validation workflow: [run 47661324657](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47661324657) — **PASS**
+- MASTER Orchestrator: **RELEASED** for the catalog artifact
+- Independent CRITIC: **PASS**, 17/17 checks, zero findings
+- GUARDIAN: **RELEASE**
+- Guardian release contract: **PASS**
+- Production decision: **NO-GO**; no production deployment occurred
+
+The candidate was recreated directly from the latest `Main` to avoid the former maintenance branch's divergent history. The temporary bootstrap workflow has been removed. The branch is intended to contain only the reconciled TokyoDoll application, source metadata, catalog data, generated public gallery data and evidence.
+
+### Current catalog totals
+
+81,826 canonical archive records retained; 80,475 model/set records; 210 model-only collection records; 1,141 unrelated source records excluded from the active gallery but retained in the canonical archive. The 585 source posts have metadata coverage with zero missing posts. The current build contains 80,850 records in 663 groups, including 41 official source references and 124 ViperGirls metadata-only references. The deduplication report records zero unresolved records, metadata conflicts, exact duplicates and ambiguous URL collisions.
+
+### Separate pending official-update change
+
+PR #104 (`fix/tokyodoll-live-official-photo-updates`) is a separate, unmerged change proposing four additional official metadata references and a scheduled workflow that writes directly to `Main` and deploys Cloudflare Pages. Its current test run failed in `scripts/import-official-updates.js` with a JavaScript regular-expression syntax error. Its scheduled direct-to-production workflow also bypasses this MASTER CRITIC/GUARDIAN release path. Do not merge that workflow as written. The four additional metadata references are not included in this candidate.
+
+### Remaining production gates
+
+1. Confirm Cloudflare Access application and policy coverage for all preview and production hostnames.
+2. Verify Access environment variables and the application-specific audience in Preview and Production.
+3. Prove anonymous requests are denied on every active hostname.
+4. Execute authorized-session end-to-end checks for catalog loading, set opening, original-source navigation, review queue, favorites and pagination.
+5. Verify a current preview deployment for this exact candidate commit.
+6. Complete iPhone Safari responsive and persistence QA.
+7. Review PR #104 separately; any accepted changes must pass the same MASTER pipeline and must not deploy outside GUARDIAN authorization.
+
+**Production remains NO-GO until these environment and device gates have evidence-backed PASS results.** The artifact-level CRITIC and GUARDIAN gates have passed; they do not imply that the production environment has been tested or released.
