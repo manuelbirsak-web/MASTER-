@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertRobotsAllowed } from "../crawler/robots-policy.js";
 
 const robotsUrl = "https://source.example/robots.txt";
-const agent = "TokyoDollGalleryIndex/1.1 (metadata-only)";
+const agent = "TokyoDollGalleryIndex/1.2 (public-link-indexing; no-media-download)";
 
 test("explicit Allow rule permits every requested thread page", () => {
   const content = "User-agent: TokyoDollGalleryIndex\nAllow: /threads/\nDisallow: /private/";
