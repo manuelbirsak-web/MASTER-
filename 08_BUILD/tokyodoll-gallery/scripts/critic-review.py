@@ -101,8 +101,8 @@ def main():
     partial=sum(x.get("completeness")=="partial" for x in og)
     preview=sum(x.get("completeness")=="preview" for x in og)
     missing=sum(x.get("completeness")=="missing" for x in og)
-    check("official-completeness",len(og)==44 and complete==37 and partial==1 and preview==2 and missing==4,
-          {"official_sets":len(og),"complete":complete,"partial":partial,"preview_only":preview,"missing":missing},"44 official sets: 37 complete, 1 partial, 2 preview-only, 4 without photo records")
+    check("official-completeness",len(og)==44 and complete==38 and partial==1 and preview==2 and missing==3,
+          {"official_sets":len(og),"complete":complete,"partial":partial,"preview_only":preview,"missing":missing},"44 official sets: 38 complete, 1 partial, 2 preview-only, 3 without photo records")
     seen=set(); dup=[]
     for x in published:
         if x.get("originalKind") not in {"direct-image","image-viewer"}: continue
