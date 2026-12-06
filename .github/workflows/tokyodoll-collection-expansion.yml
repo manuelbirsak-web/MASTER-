@@ -6,6 +6,9 @@ on:
       - integration/tokyodoll-gallery-current-main-20261206
     paths:
       - .github/workflows/tokyodoll-collection-expansion.yml
+      - 08_BUILD/tokyodoll-gallery/crawler/parser.js
+      - 08_BUILD/tokyodoll-gallery/crawler/cli.js
+      - 08_BUILD/tokyodoll-gallery/crawler/source-registry.json
 
 permissions:
   contents: write
