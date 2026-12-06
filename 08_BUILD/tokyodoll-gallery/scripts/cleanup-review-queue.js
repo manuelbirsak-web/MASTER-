@@ -17,6 +17,13 @@ function normalizeUrl(value) {
   } catch { return null; }
 }
 
+function inferModelSet(label) {
+  const cleaned = String(label || "").replace(/^TokyoDoll\\s*/i, "").replace(/\\s+/g, " ").trim();
+  const match = cleaned.match(/^(?:\\(\\d{2}-\\d{2}-\\d{4}\\)\\s*)?(.+?)\\s+-\\s+(?:VIP\\s+)?Set\\s+([A-Za-z0-9-]+)(?:\\s+\\d+)?(?:\\s+-\\s+x\\d+)?$/i);
+  if (!match) return null;
+  return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
+}
+
 function quality(item) {
   return [
     Boolean(item.model), Boolean(item.set), Boolean(item.thumbnailUrl),
@@ -30,17 +37,41 @@ if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
   throw new Error("Canonical catalog missing or empty; no changes made.");
 }
 
-const byUrl = new Map();
+const reviewQueueIds = new Set(raw.items
+  .filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review")
+  .map(item => item.id).filter(Boolean));
+let recoveredModelSetCount = 0;
+const normalizedItems = raw.items.map(item => {
+  if (item.model && item.set) return item;
+  const inferred = inferModelSet(item.label);
+  if (!inferred) return item;
+  recoveredModelSetCount++;
+  return {
+    ...item,
+    model: item.model || inferred.model,
+    set: item.set || inferred.set,
+    extractionStatus: item.extractionStatus === "needs-review" ? "parsed" : item.extractionStatus,
+    classificationMethod: "source-label-v1"
+  };
+});
+
+const byOriginal = new Map();
+const byThumbnail = new Map();
 const kept = [];
 const duplicates = [];
 const ambiguous = [];
-for (const item of raw.items) {
-  const key = normalizeUrl(item.originalUrl);
-  if (!key) { kept.push(item); continue; }
-  const previousIndex = byUrl.get(key);
-  if (previousIndex === undefined) {
-    byUrl.set(key, kept.length);
+for (const item of normalizedItems) {
+  const originalKey = normalizeUrl(item.originalUrl);
+  const thumbnailKey = normalizeUrl(item.thumbnailUrl) && item.model && item.set
+    ? [normalizeUrl(item.thumbnailUrl), item.model, item.set].join("|")
+    : null;
+  const previousIndex = (originalKey && byOriginal.get(originalKey)) ??
+    (thumbnailKey && byThumbnail.get(thumbnailKey));
+  if (previousIndex === undefined || previousIndex === null) {
+    const index = kept.length;
     kept.push(item);
+    if (originalKey) byOriginal.set(originalKey, index);
+    if (thumbnailKey) byThumbnail.set(thumbnailKey, index);
     continue;
   }
   const previous = kept[previousIndex];
@@ -49,7 +80,8 @@ for (const item of raw.items) {
     (previous.catalogKind || "") === (item.catalogKind || "");
   if (!sameClassification) {
     ambiguous.push({
-      originalUrl: key,
+      originalUrl: originalKey,
+      thumbnailUrl: normalizeUrl(item.thumbnailUrl),
       keptId: previous.id || null,
       candidateId: item.id || null,
       keptModel: previous.model || null,
@@ -57,21 +89,31 @@ for (const item of raw.items) {
       candidateModel: item.model || null,
       candidateSet: item.set || null
     });
+    const index = kept.length;
     kept.push(item);
+    if (originalKey && !byOriginal.has(originalKey)) byOriginal.set(originalKey, index);
+    if (thumbnailKey && !byThumbnail.has(thumbnailKey)) byThumbnail.set(thumbnailKey, index);
     continue;
   }
   const current = kept[previousIndex];
-  if (quality(item) > quality(current)) {
-    kept[previousIndex] = item;
-    duplicates.push({ removedId: current.id || null, retainedId: item.id || null, originalUrl: key });
-  } else {
-    duplicates.push({ removedId: item.id || null, retainedId: current.id || null, originalUrl: key });
-  }
+  const winner = quality(item) > quality(current) ? item : current;
+  const removed = winner === item ? current : item;
+  kept[previousIndex] = winner;
+  if (originalKey) byOriginal.set(originalKey, previousIndex);
+  if (thumbnailKey) byThumbnail.set(thumbnailKey, previousIndex);
+  const previousThumbnail = normalizeUrl(current.thumbnailUrl);
+  if (previousThumbnail && current.model && current.set) byThumbnail.set([previousThumbnail, current.model, current.set].join("|"), previousIndex);
+  duplicates.push({
+    removedId: removed.id || null,
+    retainedId: winner.id || null,
+    originalUrl: originalKey,
+    thumbnailUrl: normalizeUrl(item.thumbnailUrl),
+    matchType: originalKey && normalizeUrl(current.originalUrl) === originalKey ? "original-url" : "thumbnail-model-set"
+  });
 }
 
 const approvals = kept
-  .filter(item => item.id && item.model && item.set)
-  .filter(item => item.metadataConflict || item.extractionStatus === "needs-review")
+  .filter(item => item.id && reviewQueueIds.has(item.id) && item.model && item.set)
   .map(item => item.id);
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
@@ -83,9 +125,11 @@ const report = {
   exactDuplicateCount: duplicates.length,
   ambiguousSameUrlCount: ambiguous.length,
   reviewApprovalCount: approvals.length,
+  recoveredModelSetCount,
   unresolvedMissingModelOrSetCount: kept.filter(item => !item.model || !item.set).length,
   missingModelCount: kept.filter(item => !item.model).length,
   missingSetCount: kept.filter(item => !item.set).length,
+  unparsedReviewQueueSamples: kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review").slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null })),
   reviewQueueSamples: kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review").slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, originalKind: item.originalKind || null, originalUrl: item.originalUrl || null, thumbnailUrl: item.thumbnailUrl || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null, postId: item.postId || null, extractionStatus: item.extractionStatus || null, metadataConflict: Boolean(item.metadataConflict) })),
   duplicateDecisions: duplicates,
   ambiguousCollisions: ambiguous
