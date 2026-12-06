@@ -41,7 +41,7 @@ export function sourceApproval(source) {
     validReviewDate(source.userApprovedAt, 3650) &&
     typeof source.userApprovalScope === "string" &&
     /TokyoDoll/i.test(source.userApprovalScope) &&
-    /18\\+/i.test(source.userApprovalScope);
+    /18\+/i.test(source.userApprovalScope);
   if (source.ageVerification !== "verified" && !userAgeAssumption) {
     reasons.push("Adult material is neither verified nor covered by an explicit user-approved TokyoDoll 18+ assumption.");
   }
@@ -56,7 +56,7 @@ export function sourceApproval(source) {
   if (source.accessMode !== "public-no-bypass") {
     reasons.push("Source is not confirmed publicly accessible without bypass.");
   }
-  if (source.targetPostId && (!/^\\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) {
+  if (source.targetPostId && (!/^\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) {
     reasons.push("Post-scoped source requires a numeric post ID and exact model/set identity.");
   }
   return { approved: reasons.length === 0, reasons };
