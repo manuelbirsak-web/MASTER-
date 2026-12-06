@@ -81,12 +81,14 @@ const normalizedItems = raw.items.map(originalItem => {
   const sourcePost = originalItem.postId ? sourcePostMetadata.get(String(originalItem.postId)) : null;
   if (originalItem.postId && !sourcePost) sourcePostMetadataMissingCount++;
 
-  const sourceMetadataTitle = sourcePost?.contentTitle || sourcePost?.title || "";\n  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourceMetadataTitle));
+  const sourceMetadataTitle = sourcePost?.contentTitle || sourcePost?.title || "";
+  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourceMetadataTitle));
   if (sourcePost && !isTargetTitle) {
     nonTargetSourcePostCount++;
     return {
       ...originalItem,
-      sourcePostTitle: sourcePost.title,\n      sourcePostContentTitle: sourcePost.contentTitle || null,
+      sourcePostTitle: sourcePost.title,
+      sourcePostContentTitle: sourcePost.contentTitle || null,
       sourceClassification: "non-target",
       sourceExclusionReason: "Source post is not part of the TokyoDoll collection",
       catalogKind: "non-tokyodoll-source",
@@ -151,7 +153,8 @@ const normalizedItems = raw.items.map(originalItem => {
       sourceClassification: "set",
       extractionStatus: item.metadataConflict ? "needs-review" : "parsed",
       classificationMethod: sourceInference?.set ? "source-post-title-v1" : (item.classificationMethod || "source-label-v2"),
-      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null,\n      sourcePostContentTitle: sourcePost?.contentTitle || item.sourcePostContentTitle || null
+      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null,
+      sourcePostContentTitle: sourcePost?.contentTitle || item.sourcePostContentTitle || null
     };
   }
 
