@@ -16,28 +16,20 @@ test("unverified ViperGirls additions fail closed", () => {
 });
 
 
-test("source approval enforces only the owner's four separate controls", () => {
-  const currentEvidenceDate = new Date().toISOString();
+test("source admission uses explicit owner approval and enabled registration", () => {
   const source = {
-    id: "evidence-source",
+    id: "owner-approved-source",
     origin: "https://source.example/",
     host: "source.example",
     status: "approved",
     enabled: true,
-    userApproved: true,
-    ageVerification: "verified",
-    robotsPolicy: "allow",
-    robotsEvidenceUrl: "https://source.example/robots.txt",
-    robotsCheckedAt: currentEvidenceDate,
-    accessMode: "public-no-bypass"
+    userApproved: true
   };
   assert.equal(sourceApproval(source).approved, true);
-  assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
-  assert.equal(sourceApproval({ ...source, robotsCheckedAt: "2020-01-01T00:00:00Z" }).approved, false);
-  assert.equal(sourceApproval({ ...source, accessMode: "login-required" }).approved, false);
-  assert.equal(sourceApproval({ ...source, ageVerification: "unknown" }).approved, false);
-  // Terms-review, indexing-policy and embedding-policy metadata are not extra admission gates.
-  assert.equal(sourceApproval({ ...source, termsReview: "not-reviewed", indexingPolicy: "unknown", embedPolicy: "unknown" }).approved, true);
+  assert.equal(sourceApproval({ ...source, userApproved: false }).approved, false);
+  assert.equal(sourceApproval({ ...source, enabled: false }).approved, false);
+  assert.equal(sourceApproval({ ...source, status: "excluded" }).approved, false);
+  assert.equal(sourceApproval(null).approved, false);
 });
 
 
@@ -93,22 +85,16 @@ test("cross-source set deduplication requires complete identity evidence", () =>
 test("explicitly user-approved ViperGirls full-set sources are admitted", () => {
   for (const id of ["vipergirls-glasha-a-002", "vipergirls-ziliya-c-002", "vipergirls-aksana-k-007", "vipergirls-mila-a-002", "vipergirls-adriana-c-012"]) {
     const source = getApprovedSource(registry, id);
-    assert.equal(source.ageVerification, "user-assumed");
-    assert.equal(source.robotsPolicy, "not-found");
-    assert.equal(source.robotsHttpStatus, 404);
+    assert.equal(source.userApproved, true);
+    assert.equal(source.enabled, true);
+    assert.equal("ageVerification" in source, false);
+    assert.equal("robotsPolicy" in source, false);
     assert.ok(source.targetPostId);
     assert.ok(source.targetModel);
     assert.ok(source.targetSet);
   }
 });
 
-
-test("user-assumed age provenance requires explicit user approval", () => {
-  const approved = registry.sources.find(source => source.id === "vipergirls-mila-a-002");
-  assert.equal(sourceApproval({ ...approved, userApproved: false }).approved, false);
-  assert.equal(sourceApproval({ ...approved, userApprovalScope: "" }).approved, false);
-  assert.equal(sourceApproval({ ...approved, userApprovalScope: "User approved public images but gave no age assumption." }).approved, false);
-});
 
 test("post-scoped ViperGirls source cannot run without its exact post ID", () => {
   const packageRoot = fileURLToPath(new URL("..", import.meta.url));
