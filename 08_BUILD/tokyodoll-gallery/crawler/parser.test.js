@@ -83,6 +83,18 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("excludes insecure HTTP image anchors from indexed records", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll - Milana R - Set 1A - x170</a></heading>
+      <div id="post_message_18449708">
+        <a href="http://imx.to/img-5702f84e37c06.html"><img src="http://image.imx.to/u/t/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 0);
+});
+
 test("extracts model/set from body when thread title is generic", () => {
   const html = `<!doctype html><html><head><title>TokyoDoll Special Collection</title></head><body>
     <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
