@@ -211,7 +211,7 @@ for (let page = start; page <= end; page++) {
     process.exitCode = 3; break;
   }
 
-  const parsed = parseThreadPage(html, page, url, targetPostId || null);
+  const parsed = parseThreadPage(html, page, url, targetPostId || null, { model: approvedSource.targetModel, set: approvedSource.targetSet });
   if (approvedSource.targetModel && parsed.items.some(item => item.model !== approvedSource.targetModel || item.set !== approvedSource.targetSet)) {
     throw new Error("Parsed post model/set does not match the registered source identity.");
   }
