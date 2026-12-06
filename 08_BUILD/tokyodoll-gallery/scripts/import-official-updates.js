@@ -45,7 +45,7 @@ export function extractItems(html, sourceUrl) {
     let card = $(node);
     for (let i=0; i<8 && card.parent().length; i++) {
       const text = card.text().replace(/\s+/g," ").trim();
-      if (/20\d{2}/.test(text) && text.length < 1000) break;
+      if (/20\d{2}/.test(text) && text.length < 1000 && card.find("h3 a,h4 a,h3,h4").length) break;
       card = card.parent();
     }
     const cardText = card.text().replace(/\s+/g," ").trim();
