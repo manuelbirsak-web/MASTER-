@@ -20,7 +20,7 @@ function isValidOfficialSampleThumbnail(value) {
   }
 }
 
-function atomicJson(file, value) {
+async function atomicJson(file, value) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   const temp = `${file}.${process.pid}.tmp`;
   await fs.writeFile(temp, JSON.stringify(value) + "\n", "utf8");
