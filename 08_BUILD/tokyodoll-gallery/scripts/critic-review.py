@@ -31,12 +31,15 @@ def main():
         checks.append({"check":code,"status":"PASS" if ok else "FAIL","actual":actual,"expected":expected})
         if not ok: findings.append(f"{code}: expected {expected}; observed {actual}")
 
-    raw_items=raw.get("items",[]); raw_ids=[x.get("id") for x in raw_items]
-    check("canonical-records",len(raw_items)==81826 and None not in raw_ids and len(set(raw_ids))==len(raw_ids),
-          {"records":len(raw_items),"unique_ids":len(set(raw_ids))},"81,826 unique canonical records")
-    sets=[x for x in raw_items if x.get("sourceClassification") not in {"non-target","model-only-collection"}]
-    coll=[x for x in raw_items if x.get("sourceClassification")=="model-only-collection"]
-    non=[x for x in raw_items if x.get("sourceClassification")=="non-target"]
+    raw_items=raw.get("items",[]); thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
+    base_items=[x for x in raw_items if x.get("sourceId") not in thread_ids]
+    thread_items=[x for x in raw_items if x.get("sourceId") in thread_ids]
+    raw_ids=[x.get("id") for x in base_items]
+    check("canonical-records",len(base_items)==81826 and None not in raw_ids and len(set(raw_ids))==len(raw_ids),
+          {"original_records":len(base_items),"total_records":len(raw_items),"unique_original_ids":len(set(raw_ids))},"81,826 unique original canonical records retained")
+    sets=[x for x in base_items if x.get("sourceClassification") not in {"non-target","model-only-collection"}]
+    coll=[x for x in base_items if x.get("sourceClassification")=="model-only-collection"]
+    non=[x for x in base_items if x.get("sourceClassification")=="non-target"]
     approved=approvals.get("approvedIds",[])
     check("classification-and-approvals",len(sets)==80475 and len(coll)==210 and len(non)==1141 and set(approved)=={x.get("id") for x in sets} and len(approved)==len(set(approved)),
           {"sets":len(sets),"collections":len(coll),"non_target":len(non),"approvals":len(approved)},"80,475 sets; 210 collection; 1,141 non-target; exact approval register")
@@ -73,6 +76,20 @@ def main():
         orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (re.fullmatch(r"img\d+\.pixhost\.cc",im.hostname or "",re.I) and im.path.startswith("/images/")) or (im.hostname=="imx.to" and im.path.startswith("/i/"))))
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
     check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"expected":"432 image references from five exact owner-approved posts"})
+    thread_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in thread_ids}
+    expected_pages={"vipergirls-tokyodoll-legacy":13,"vipergirls-new-threads":5}
+    thread_checks={}; thread_ok=True
+    for sid,page_count in expected_pages.items():
+        cp_path=DATA/"checkpoints"/(sid+".json")
+        cp=load(cp_path) if cp_path.exists() else {}
+        rows=[x for x in thread_items if x.get("sourceId")==sid]
+        pages=sorted({int(x.get("sourcePage",0)) for x in rows})
+        source=thread_sources.get(sid,{})
+        expected_url=source.get("origin")
+        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and pages==list(range(1,page_count+1)) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and valid_https(x.get("originalUrl")) for x in rows) and len({x.get("id") for x in rows})==len(rows))
+        thread_ok=thread_ok and ok
+        thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"passed":ok}
+    check("collection-thread-expansion",thread_ok,thread_checks,"Both exact public collection threads fully crawled with model/set identity and completed page checkpoints")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath")]
@@ -89,20 +106,20 @@ def main():
         chunk=load(p)
         if not isinstance(chunk.get("items"),list) or not chunk["items"]: errors.append(str(rel)); continue
         published.extend(chunk["items"])
-    pids={x.get("id") for x in published if x.get("id")}
+    pids={x.get("id") for x in published if x.get("id")}|{d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")}
     groups=index.get("groups",[])
-    check("catalog-build",manifest.get("itemCount")==82427 and len(published)==82427 and len(page_files)==61 and not errors and len(groups)==617 and len(index.get("models",[]))==97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
+    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=617 and len(index.get("models",[]))>=97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
-          "82,427 records, 61 chunks, 617 groups, 97 models; 210 collection-only and 1,141 non-target records are explicitly counted outside the 97-model gallery")
-    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING
+          "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery")
+    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING|{x.get("id") for x in thread_items}
     check("all-source-additions-published",required.issubset(pids),{"required":len(required),"published":len(required&pids),"missing":sorted(required-pids)[:20]},"all official, metadata and fullset records present in public chunks")
     og=[x for x in groups if x.get("hasOfficialUpdate")]
     complete=sum(x.get("completeness")=="complete" for x in og)
     partial=sum(x.get("completeness")=="partial" for x in og)
     preview=sum(x.get("completeness")=="preview" for x in og)
     missing=sum(x.get("completeness")=="missing" for x in og)
-    check("official-completeness",len(og)==44 and complete==38 and partial==1 and preview==2 and missing==3,
-          {"official_sets":len(og),"complete":complete,"partial":partial,"preview_only":preview,"missing":missing},"44 official sets: 38 complete, 1 partial, 2 preview-only, 3 without photo records")
+    check("official-completeness",len(og)==44 and complete>=38 and partial<=1 and preview<=2 and missing<=3 and complete+partial+preview+missing==len(og),
+          {"official_sets":len(og),"complete":complete,"partial":partial,"preview_only":preview,"missing":missing},"44 official sets; maintain or improve the measured baseline of 38 complete, 1 partial, 2 preview-only, 3 missing")
     seen=set(); dup=[]
     for x in published:
         if x.get("originalKind") not in {"direct-image","image-viewer"}: continue
