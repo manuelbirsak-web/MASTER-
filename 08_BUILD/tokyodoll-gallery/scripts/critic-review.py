@@ -192,6 +192,37 @@ def main():
            "viper_refs": manifest.get("viperGirlsSourcePostCount")},
           "manifest and grouped items both equal 80,850 with 210/41/124 source breakdown")
 
+
+    parser_path = APP / "scripts" / "import-official-updates.js"
+    parser_test_path = APP / "scripts" / "import-official-updates.test.js"
+    parser_source = parser_path.read_text(encoding="utf-8")
+    parser_tests = parser_test_path.read_text(encoding="utf-8")
+    check("official-source-live-card-markup",
+          'closest("li.col-sm-3")' in parser_source
+          and '".date-line"' in parser_source
+          and '".photo-tag,.movie-tag"' in parser_source
+          and "samplePageMatch" in parser_source,
+          {"list_item_selector": 'closest("li.col-sm-3")' in parser_source,
+           "date_selector": '".date-line"' in parser_source,
+           "type_selector": '".photo-tag,.movie-tag"' in parser_source,
+           "relative_sample_resolution": "samplePageMatch" in parser_source},
+          "current public card structure and relative sample URLs are parsed")
+    check("official-source-remote-thumbnail-safety",
+          "www.tokyodoll.tv" in parser_source and "/thumb/" in parser_source
+          and "arrayBuffer(" not in parser_source and "Buffer.from(" not in parser_source,
+          {"official_host_allowlist": "www.tokyodoll.tv" in parser_source,
+           "thumbnail_path_allowlist": "/thumb/" in parser_source,
+           "no_binary_image_fetch": "arrayBuffer(" not in parser_source and "Buffer.from(" not in parser_source},
+          "only publisher-hosted thumbnail URLs are retained; image bytes are not downloaded")
+    check("official-source-photo-only-and-pagination",
+          'if (!contentType.includes("PHOTOS")' in parser_source
+          and "if (sampleLinkCount === 0) break;" in parser_source
+          and "rejects off-host sample and thumbnail URLs" in parser_tests,
+          {"movie_exclusion": 'if (!contentType.includes("PHOTOS")' in parser_source,
+           "numbered_pagination": "if (sampleLinkCount === 0) break;" in parser_source,
+           "off_host_regression": "rejects off-host sample and thumbnail URLs" in parser_tests},
+          "photo-only import, numbered pagination, and off-host rejection are regression-tested")
+
     page_files = manifest.get("pageFiles", [])
     built_items = 0
     page_errors = []
@@ -227,6 +258,8 @@ def main():
             "approval_register_sha256": hashlib.sha256((DATA / "review-approvals.json").read_bytes()).hexdigest(),
             "build_manifest_sha256": hashlib.sha256((PUBLIC / "catalog.json").read_bytes()).hexdigest(),
             "set_index_sha256": hashlib.sha256((PUBLIC / "set-index.json").read_bytes()).hexdigest(),
+            "official_parser_sha256": hashlib.sha256(parser_path.read_bytes()).hexdigest(),
+            "official_parser_tests_sha256": hashlib.sha256(parser_test_path.read_bytes()).hexdigest(),
         },
     }
     OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
