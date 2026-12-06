@@ -58,3 +58,35 @@ test("access challenge and rate limit fail closed", () => {
 test("unrelated HTML is not silently treated as a thread page", () => {
   assert.equal(detectChallenge("<html><title>login</title></html>", 200), "UNEXPECTED_PAGE_LAYOUT");
 });
+
+
+test("post-scoped parsing excludes unrelated posts on a mixed collection page", () => {
+  const mixed = page38Fixture.replace("</ul>", `
+    <li class="postbit postbitlegacy postcontainer" id="post_999999">
+      <h2 class="title">Other Model - Set 001 - x50</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://imx.to/i/other1"><img src="https://image.imx.to/u/t/2023/01/21/other1.jpg"></a>
+      </blockquote>
+    </li></ul>`);
+  const result = parseThreadPage(mixed, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38", "124001194");
+  assert.equal(result.items.length, 2);
+  assert.ok(result.items.every(item => item.postId === "124001194"));
+});
+
+test("registered identity resolves a nonstandard TokyoDoll title and Pixhost image", () => {
+  const html = `
+  <html><body>
+    <li class="postbit postbitlegacy postcontainer" id="post_225983797">
+      <h2 class="title">Tokyodoll 0424 Aksana K Set 007 (x100) 3600x2400</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://img12.pixhost.cc/images/2026/01/01/aksana001.jpg"><img src="https://t12.pixhost.cc/thumbs/2026/01/01/aksana001.jpg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/12893537-Amazing-Emo-Girls-Babes-Models-Sets?p=225983797", "225983797", { model: "Aksana K", set: "007" });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Aksana K");
+  assert.equal(result.items[0].set, "007");
+  assert.equal(result.items[0].originalKind, "direct-image");
+  assert.equal(result.items[0].sourceHost, "img12.pixhost.cc");
+});
