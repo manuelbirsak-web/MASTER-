@@ -174,3 +174,29 @@ test("full ViperGirls image records are validated and published as direct thumbn
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("exact duplicate image URLs are removed within a set and provenance is retained", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-dedupe-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const shared = "https://imx.to/u/i/2022/08/19/shared001.jpeg";
+    const records = [
+      { id: "image-a", sourcePage: 1, model: "Model A", set: "01", originalKind: "direct-image", thumbnailUrl: "https://image.imx.to/u/t/2022/08/19/shared001.jpeg", originalUrl: shared, sourcePost: "https://vipergirls.to/threads/1?p=100#post100" },
+      { id: "image-b", sourcePage: 2, model: "(02-04-2019) Model A", set: "01", originalKind: "direct-image", thumbnailUrl: "https://image.imx.to/u/t/2022/08/19/shared001.jpeg", originalUrl: shared, sourcePost: "https://vipergirls.to/threads/2?p=200#post200" }
+    ];
+    await fs.writeFile(sourceFile, JSON.stringify({ items: records }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null });
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    assert.equal(result.writtenItems, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 1);
+    assert.equal(index.groups[0].count, 1);
+    const page = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-00001.json"), "utf8"));
+    assert.equal(page.items[0].duplicateRecords.length, 1);
+    assert.equal(page.items[0].duplicateRecords[0].id, "image-b");
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
