@@ -195,10 +195,10 @@ Release state at this point: source-navigation change implemented in code; actua
 
 ## Current integration candidate — PR #109 — 2026-12-06
 
-- Exact candidate head: `d5863b712db8a6c2dc30d8332be585f91fcaf33b`.
-- Gallery Checks: PASS — 87/87 tests, production bundle build, crawler syntax checks; run [47688771700](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735).
-- MASTER Validation: PASS — [run 47688771701](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
-- MASTER Copilot Gate: PASS — [run 47688771711](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
+- Exact candidate head: `14c66906fbcfebb99266fa64f317e2e4592a3d5c`.
+- Gallery Checks: PASS — 87/87 tests, production bundle build, crawler syntax checks; run [47688906985](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735).
+- MASTER Validation: PASS — [run 47688906970](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
+- MASTER Copilot Gate: PASS — [run 47688906940](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
 - Official sample thumbnail validation accepts only HTTPS URLs on `www.tokyodoll.tv` under `/sample/`; arbitrary hosts and paths are rejected by regression tests.
 - Robots preflight is executed before requests to both source thread pages and official sample pages. The policy helper has regression coverage for explicit allow/disallow, 404/410, and fail-closed 401/403/5xx behavior.
 - PR #109 is not merged or deployed. No Preview was used for acceptance. CRITIC, GUARDIAN, Cloudflare Access/authenticated-session E2E and iPhone Safari QA remain NOT EXECUTED.
