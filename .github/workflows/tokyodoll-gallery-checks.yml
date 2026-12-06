@@ -1,6 +1,7 @@
 name: TokyoDoll Gallery Checks
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - Main
@@ -48,6 +49,6 @@ jobs:
         with:
           name: tokyodoll-master-release-receipts
           path: |
-            data/critic-review.json
-            data/master-orchestrator-state.json
+            08_BUILD/tokyodoll-gallery/data/critic-review.json
+            08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json
           if-no-files-found: warn
