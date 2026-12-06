@@ -34,3 +34,17 @@ Unexpected billing is prohibited.
 
 ## First-time-right
 When requirements are not met, MASTER corrects the result or blocks. It does not lower requirements to obtain release.
+
+
+## Explicit user constraints and operational continuity
+
+Explicit user constraints are binding requirements and must be carried forward into project records and subsequent execution. Do not ask the user to repeat information already available in project history or canonical records. Do not invent missing prerequisites or claim a setting, credential, test, agent, or release gate is verified without evidence.
+
+For a project with an explicit production-only instruction:
+- Do not create, deploy, open, test, or request user action in Preview unless the user explicitly reverses that instruction.
+- Treat Preview as out of scope, not as a prerequisite or fallback.
+- Perform diagnosis and remediation against the active Production environment only.
+- Preserve existing authentication and access controls; never disable security to make a deployment appear available.
+- Distinguish repository/GitHub capabilities from external provider account settings that the connected tools cannot inspect or change.
+- If an external provider action is required but unavailable, record the exact blocker and the smallest necessary external action; do not claim completion.
+- Before release, reconcile the original request and all carried-forward constraints against the implementation and evidence.
