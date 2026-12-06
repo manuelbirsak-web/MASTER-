@@ -40,3 +40,14 @@ jobs:
         run: npm run build
       - name: Check crawler syntax
         run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
+      - name: Run MASTER Validator, independent CRITIC and GUARDIAN
+        run: python scripts/run-master-orchestrator.py
+      - name: Upload MASTER release receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-master-release-receipts
+          path: |
+            data/critic-review.json
+            data/master-orchestrator-state.json
+          if-no-files-found: warn
