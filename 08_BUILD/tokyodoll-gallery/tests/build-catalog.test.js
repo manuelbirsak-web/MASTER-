@@ -200,3 +200,57 @@ test("exact duplicate image URLs are removed within a set and provenance is reta
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("official updates retain only validated public TOKYODOLL sample thumbnails", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-official-thumbnail-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const officialUpdatesFile = path.join(temp, "official-updates.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const archive = {
+      id: "archive-glasha-004", sourcePage: 1, model: "Glasha A", set: "004",
+      originalKind: "direct-image", thumbnailUrl: "https://image.example/archive-thumb.jpg",
+      originalUrl: "https://image.example/archive.jpg"
+    };
+    const official = {
+      id: "tokyodoll-official-04277", sourcePage: 90001, model: "Glasha A", set: "004",
+      catalogKind: "official-source-link", originalKind: "official-sample-page",
+      sourceId: "tokyodoll-official-updates",
+      thumbnailUrl: "https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg",
+      originalUrl: "https://www.tokyodoll.tv/sample_04277.html"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
+    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [official] }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null });
+    assert.equal(result.addedOfficialItems, 1);
+    const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-90001.json"), "utf8"));
+    assert.equal(chunk.items[0].thumbnailUrl, official.thumbnailUrl);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("official update thumbnails from unregistered hosts fail validation", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-official-thumbnail-host-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const officialUpdatesFile = path.join(temp, "official-updates.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const official = {
+      id: "tokyodoll-official-unsafe", sourcePage: 90001, model: "Glasha A", set: "004",
+      catalogKind: "official-source-link", originalKind: "official-sample-page",
+      sourceId: "tokyodoll-official-updates",
+      thumbnailUrl: "https://images.example/sample/VIP_GlashaA004.jpg",
+      originalUrl: "https://www.tokyodoll.tv/sample_04277.html"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive", sourcePage: 1, model: "Archive", set: "01" }] }));
+    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [official] }));
+    await assert.rejects(
+      buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null }),
+      /Official update entry failed metadata-only source validation/
+    );
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
