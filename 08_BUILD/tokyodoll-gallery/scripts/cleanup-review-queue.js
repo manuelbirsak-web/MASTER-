@@ -71,8 +71,7 @@ for (const item of raw.items) {
 
 const approvals = kept
   .filter(item => item.id && item.model && item.set)
-  .filter(item => !item.metadataConflict || item.model && item.set)
-  .filter(item => item.extractionStatus !== "needs-review" || item.model && item.set)
+  .filter(item => item.metadataConflict || item.extractionStatus === "needs-review")
   .map(item => item.id);
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
