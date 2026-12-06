@@ -63,6 +63,14 @@ export function parseSourceTitle(title) {
   }
 
   if (!match) {
+    match = cleaned.match(/(?:^|\\s-\\s)(\\d{3}[A-Z]?)\\s*(?=-\\s*\\d+\\s*(?:pics|images)\\b)/i);
+    if (match) {
+      set = compactCode(match[1]);
+      setIndex = match.index + match[0].lastIndexOf(match[1]);
+    }
+  }
+
+  if (!match) {
     match = cleaned.match(/(?:^|\\s-\\s|\\s)(\\d{3}[A-Z]?)\\s*(?:\\(x\\d+\\))?\\s*$/i);
     if (match) {
       set = compactCode(match[1]);
