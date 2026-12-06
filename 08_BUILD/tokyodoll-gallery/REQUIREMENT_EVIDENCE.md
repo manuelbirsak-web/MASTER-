@@ -1,6 +1,6 @@
 # Requirement Evidence — TOKYODOLL-GALLERY-2026-11-24
 
-# Current implementation evidence — 2026-12-06
+## Current implementation evidence — 2026-12-06
 
 This section supersedes earlier source-admission and set-linking assumptions below where they conflict. Historical check results remain historical and are not evidence for the current candidate.
 
