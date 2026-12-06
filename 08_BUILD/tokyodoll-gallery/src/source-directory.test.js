@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { SOURCE_DIRECTORY } from "./source-directory.js";
 
 test("source directory contains the requested ViperGirls and official source entry points", () => {
@@ -7,6 +8,12 @@ test("source directory contains the requested ViperGirls and official source ent
   assert.ok(ids.includes("vipergirls-additional"));
   assert.ok(ids.includes("tokyodoll-official-updates"));
   assert.equal(ids.some(id => /models-heaven/i.test(id)), false);
+});
+
+test("ViperGirls source-directory count matches the checked-in metadata records", async () => {
+  const data = JSON.parse(await readFile(new URL("../data/vipergirls-sets.json", import.meta.url), "utf8"));
+  const source = SOURCE_DIRECTORY.find(item => item.id === "vipergirls-additional");
+  assert.ok(source.status.includes(data.items.length + " setverwijzingen"));
 });
 
 test("source directory contains only HTTPS links and valid labels", () => {
