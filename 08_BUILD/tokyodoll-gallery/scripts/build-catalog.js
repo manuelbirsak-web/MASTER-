@@ -211,12 +211,12 @@ export async function buildCatalog({
     if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
     if (item.completeSet === true) group.completeSet = true;
     if (item.previewOnly === true) group.previewOnly = true;
+    const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
+    if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
     if (isPhotoItem(item)) {
       group.count++;
       group.sourceOnly = false;
       if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
-      const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
-      if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
     }
     group.searchText += " " + [modelName, setName, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
