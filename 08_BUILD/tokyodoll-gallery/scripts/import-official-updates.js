@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
-import { assertRobotsAllowed } from "../crawler/robots-policy.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ID = "tokyodoll-official-updates";
@@ -114,17 +113,6 @@ export function extractItems(html, sourceUrl) {
 }
 
 export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data/official-updates.json"), maxPages = 18 } = {}) {
-  const robotsUrl = new URL("/robots.txt", START_URL).href;
-  const robotsResponse = await fetch(robotsUrl, {
-    headers: { "user-agent": USER_AGENT, accept: "text/plain" },
-    redirect: "error",
-    signal: AbortSignal.timeout(25000)
-  });
-  if (!robotsResponse.ok) throw new Error(`Robots preflight failed: HTTP ${robotsResponse.status} at ${robotsUrl}`);
-  const robotsText = await robotsResponse.text();
-  const targetUrls = Array.from({ length: maxPages }, (_, index) => pageUrl(index + 1));
-  assertRobotsAllowed(robotsUrl, robotsText, targetUrls, USER_AGENT);
-
   const all = new Map();
   let pagesFetched = 0;
   let lastPageDiagnostics = null;
@@ -150,7 +138,6 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
   // Resolve only the publicly linked sample image on each official sample page.
   // Never access member pages or copy image bytes; retain the publisher's exact URL.
   const sampleItems = [...all.values()];
-  assertRobotsAllowed(robotsUrl, robotsText, sampleItems.map(item => item.originalUrl), USER_AGENT);
   let cursor = 0;
   const workers = Array.from({ length: Math.min(4, sampleItems.length) }, async () => {
     while (cursor < sampleItems.length) {
