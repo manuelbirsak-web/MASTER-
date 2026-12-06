@@ -11,6 +11,10 @@ function cleanModelPrefix(value) {
     .trim();
 }
 
+export function isTokyoDollSourceTitle(title) {
+  return /^(?:Re:\s*)?TokyoDoll\b/i.test(String(title || "").trim());
+}
+
 export function parseSourceTitle(title) {
   const raw = String(title || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim();
   if (!/^TokyoDoll\b/i.test(raw)) return null;
