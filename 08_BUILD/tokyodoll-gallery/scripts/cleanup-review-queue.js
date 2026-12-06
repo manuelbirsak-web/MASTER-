@@ -18,8 +18,8 @@ function normalizeUrl(value) {
 }
 
 function inferModelSet(label) {
-  const cleaned = String(label || "").replace(/^TokyoDoll\\s*/i, "").replace(/\\s+/g, " ").trim();
-  const match = cleaned.match(/^(?:\\(\\d{2}-\\d{2}-\\d{4}\\)\\s*)?(.+?)\\s+-\\s+(?:VIP\\s+)?Set\\s+([A-Za-z0-9-]+)(?:\\s+\\d+)?(?:\\s+-\\s+x\\d+)?$/i);
+  const cleaned = String(label || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
+  const match = cleaned.match(/^(?:\(\d{2}-\d{2}-\d{4}\)\s*)?(.+?)\s+-\s+(?:VIP\s+)?Set\s+([A-Za-z0-9-]+)(?:\s+\d+)?(?:\s+-\s+x\d+)?$/i);
   if (!match) return null;
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
