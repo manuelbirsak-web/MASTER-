@@ -104,7 +104,7 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT,"data/
     for (const item of items) all.set(item.id,item);
     pagesFetched++;
     const hasNext = $("a").toArray().some(a => /next/i.test($(a).text()) && $(a).attr("href"));
-    if (!hasNext || items.length === 0) break;
+    if (!hasNext || lastPageDiagnostics.sampleLinkCount === 0) break;
   }
   if (all.size === 0) throw new Error(`No valid official metadata records found; existing data was not overwritten. Diagnostics: ${JSON.stringify(lastPageDiagnostics)}. No access controls or age gates were bypassed.`);
   const sorted = [...all.values()].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)||b.id.localeCompare(a.id));
