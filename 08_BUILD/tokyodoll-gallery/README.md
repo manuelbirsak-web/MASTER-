@@ -86,3 +86,7 @@ No thumbnails or media are copied, cached, embedded, proxied or hosted by this d
 ## Personal collection — favorites and saved source links
 
 The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
+
+## Current integration candidate
+
+The consolidated in-site favorites and personal source library implementation is tracked in [PR #86](https://github.com/manuelbirsak-web/MASTER-/pull/86). Release approval remains subject to the gates in this document; a successful preview is not production authorization.
