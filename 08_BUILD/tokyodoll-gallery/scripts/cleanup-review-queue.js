@@ -24,6 +24,12 @@ function inferModelSet(label) {
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
 
+function inferModelOnly(label) {
+  const cleaned = String(label || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
+  const match = cleaned.match(/^(.+?)\s+-\s+\d+\s+images$/i);
+  return match ? match[1].trim() : null;
+}
+
 function quality(item) {
   return [
     Boolean(item.model), Boolean(item.set), Boolean(item.thumbnailUrl),
@@ -41,10 +47,19 @@ const reviewQueueIds = new Set(raw.items
   .filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review")
   .map(item => item.id).filter(Boolean));
 let recoveredModelSetCount = 0;
+let modelOnlyClassifiedCount = 0;
 const normalizedItems = raw.items.map(item => {
   if (item.model && item.set) return item;
   const inferred = inferModelSet(item.label);
-  if (!inferred) return item;
+  if (!inferred) {
+    const modelOnly = inferModelOnly(item.label);
+    if (!modelOnly) return item;
+    if (item.model && item.model !== modelOnly) {
+      return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null }, extractionStatus: "needs-review" };
+    }
+    modelOnlyClassifiedCount++;
+    return { ...item, model: item.model || modelOnly, extractionStatus: "needs-review", classificationMethod: "source-label-model-only-v1" };
+  }
   const modelConflict = Boolean(item.model && item.model !== inferred.model);
   const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== inferred.set);
   if (modelConflict || setConflict) {
@@ -122,6 +137,17 @@ for (const item of normalizedItems) {
   });
 }
 
+const unresolvedItems = kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review");
+const unresolvedGroupsMap = new Map();
+for (const item of unresolvedItems) {
+  const key = JSON.stringify([item.label || "", item.sourcePost || ""]);
+  const group = unresolvedGroupsMap.get(key) || { label: item.label || null, sourcePost: item.sourcePost || null, count: 0, model: item.model || null, set: item.set || null, sampleIds: [] };
+  group.count++;
+  if (group.sampleIds.length < 5 && item.id) group.sampleIds.push(item.id);
+  unresolvedGroupsMap.set(key, group);
+}
+const unresolvedGroups = [...unresolvedGroupsMap.values()].sort((a,b) => b.count-a.count).slice(0,100);
+
 const approvals = kept
   .filter(item => item.id && reviewQueueIds.has(item.id) && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review")
   .map(item => item.id);
@@ -136,6 +162,10 @@ const report = {
   ambiguousSameUrlCount: ambiguous.length,
   reviewApprovalCount: approvals.length,
   recoveredModelSetCount,
+  modelOnlyClassifiedCount,
+  unresolvedReviewCount: unresolvedItems.length,
+  metadataConflictCount: kept.filter(item => item.metadataConflict).length,
+  unresolvedGroups,
   unresolvedMissingModelOrSetCount: kept.filter(item => !item.model || !item.set).length,
   missingModelCount: kept.filter(item => !item.model).length,
   missingSetCount: kept.filter(item => !item.set).length,
