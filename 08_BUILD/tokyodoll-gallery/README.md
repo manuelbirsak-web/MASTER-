@@ -57,7 +57,7 @@ npm run crawl -- \
 
 The crawler stores a separate checkpoint per source ID, appends every extracted record (including duplicates), and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. Duplicate cleanup is deliberately deferred to a later catalog-wide maintenance step. Do not run two crawlers simultaneously against the shared catalog.
 
-The crawler refuses unregistered or disabled sources, mismatched hosts, inaccessible/disallowing robots policies, login/CAPTCHA/anti-bot challenges and unexpected page layouts. It does not bypass access controls or download image files. ViperGirls ingestion remains disabled until the source is enabled in the registry and its robots, public-access and adult-provenance checks pass.
+The crawler uses the configured source registry and handles login/CAPTCHA/anti-bot challenges and unexpected page layouts as fetch failures. It does not bypass access controls or download image files. A source must be enabled operationally; adult-material and no-bypass safeguards remain.
 
 The historical 81,826-record catalog is loaded from its existing chunk manifest before appending. Do not use `--force` unless intentionally resetting that source's checkpoint; it does not reset the shared catalog.
 
@@ -67,7 +67,7 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-The gallery indexes public source links and displays linked images without copying or hosting source files. Source admission uses technical availability and safety checks: public access without bypass, a robots.txt allowance, and adult provenance for the specific material.
+The gallery indexes source links and displays linked images without copying or hosting source files. Repository-specific robots.txt admission checks and technical source-approval workflows have been removed. Minimum safeguards against underage sexual material and bypassing third-party access controls remain.
 
 Record each check in `crawler/source-registry.json`. A public category or an 18+ site banner alone is not proof that every item is adult. Sources with mixed or unclear age contexts are excluded. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls. Never download, mirror, rehost or proxy image files.
 
