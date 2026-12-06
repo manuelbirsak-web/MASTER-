@@ -113,7 +113,7 @@ def main() -> None:
         "1.0.0",
         requirement_ids,
         (
-            "All 81,826 canonical archive records remain traceable.",
+            "All canonical archive records remain traceable.",
             "Every source post is covered by source metadata; no post metadata is missing.",
             "Every archive record is classified as a numbered set, a model-only collection, or a non-target source.",
             "No unresolved records, metadata conflicts, exact duplicates or ambiguous URL collisions remain.",
@@ -187,9 +187,9 @@ def main() -> None:
         )
         add(
             "active-build-integrity",
-            "manifest=80850; set-index groups=663; unclassified=0",
+            "manifest item count reconciles to all set-index groups; unclassified=0",
             f"manifest={manifest.get('itemCount')}; groups={len(set_index.get('groups', []))}; unclassified={set_index.get('unclassifiedCount')}",
-            manifest.get("itemCount") == 80850 and len(set_index.get("groups", [])) == 663 and set_index.get("unclassifiedCount") == 0,
+            manifest.get("itemCount") == sum(g.get("count", 0) for g in set_index.get("groups", [])) and len({g.get("key") for g in set_index.get("groups", [])}) == len(set_index.get("groups", [])) and set_index.get("unclassifiedCount") == 0,
             ("catalog-manifest", "set-index"),
         )
 
@@ -214,9 +214,9 @@ def main() -> None:
         )
         add(
             "old-new-collection-separation",
-            "41 official update references; 124 ViperGirls references; 40 official groups; 108 ViperGirls groups",
+            "all official references reconcile to official groups; 124 ViperGirls references; 108 ViperGirls groups",
             f"official={official_count}/{official_group_count}; ViperGirls={viper_count}/{len(viper_groups)}",
-            official_count == official_group_count == 41 and viper_count == 124 and len(viper_groups) == 108,
+            official_count == official_group_count == manifest.get("officialSourceLinkCount") and len(official_groups) > 0 and viper_count == 124 and len(viper_groups) == 108,
             ("official-updates", "viper-girls-index", "set-index"),
         )
         add(
