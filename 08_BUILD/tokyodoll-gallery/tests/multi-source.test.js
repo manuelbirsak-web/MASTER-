@@ -105,7 +105,7 @@ test("all five approved ViperGirls sources are pinned to exact model/set posts",
   for (const id of ids) {
     const source = getApprovedSource(registry, id);
     assert.equal(sourceApproval(source).approved, true, id);
-    assert.ok(/^\\d+$/.test(String(source.targetPostId)), id);
+    assert.ok(/^\d+$/.test(String(source.targetPostId)), id);
     assert.ok(source.targetModel, id);
     assert.ok(source.targetSet, id);
     assert.equal(source.ageVerification, "user-assumed");
