@@ -38,7 +38,7 @@ export function extractItems(html, sourceUrl) {
 
   // The publisher's update cards are list items. Read one card at a time so
   // its heading, date and content-type remain associated across sibling anchors.
-  $("li").each((_, element) => {
+  $("li, div.update, div").each((_, element) => {
     const card = $(element);
     const sampleAnchor = card.find("a[href]").toArray().find(anchor => {
       const href = $(anchor).attr("href") || "";
@@ -62,6 +62,7 @@ export function extractItems(html, sourceUrl) {
     const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
 
     // This gallery indexes photo sets only; movie entries must not appear as photo sets.
+    console.log("CARD_DEBUG", idNumber, JSON.stringify({ label, model, set, date, contentType, cardText }));
     if (!contentType.includes("PHOTOS")) return;
     if (!model || !set || !date) return;
 
