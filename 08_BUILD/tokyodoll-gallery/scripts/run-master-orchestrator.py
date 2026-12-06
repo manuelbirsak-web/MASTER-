@@ -85,7 +85,10 @@ def main():
     receipt_path=DATA/"critic-review.json"
     def independent_critic(_state):
       result=subprocess.run([sys.executable,str(APP/"scripts"/"critic-review.py")],capture_output=True,text=True,check=False)
-      if result.returncode: raise RuntimeError("Independent CRITIC failed: "+result.stdout[-3000:]+result.stderr[-3000:])
+      if result.returncode:
+        print("INDEPENDENT_CRITIC_STDOUT_BEGIN\\n"+result.stdout+"\\nINDEPENDENT_CRITIC_STDOUT_END",flush=True)
+        print("INDEPENDENT_CRITIC_STDERR_BEGIN\\n"+result.stderr+"\\nINDEPENDENT_CRITIC_STDERR_END",flush=True)
+        raise RuntimeError("Independent CRITIC failed: "+result.stdout[-5000:]+result.stderr[-5000:])
       receipt=load(receipt_path); digest=hashlib.sha256(receipt_path.read_bytes()).hexdigest()
       return CriticRecord(status=receipt["status"],findings=tuple(receipt.get("findings",[])),reviewer=receipt["reviewer"],independence_basis=receipt["independence_basis"]+" Receipt SHA-256: "+digest)
 
