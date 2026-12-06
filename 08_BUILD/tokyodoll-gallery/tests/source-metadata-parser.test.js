@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseSourceTitle } from "../crawler/source-metadata-parser.js";
+
+test("parses dated VIP Set title while retaining the date in the model label", () => {
+  assert.deepEqual(parseSourceTitle("TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"), {
+    model: "(07-30-2017) Rufina T", set: "011",
+    sourceTitle: "TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"
+  });
+});
+
+test("parses standard set metadata with release details after the set number", () => {
+  const result = parseSourceTitle("TokyoDoll Adriana C - Set 013 - x210 - 3600px - Jun 14, 2019");
+  assert.equal(result.model, "Adriana C");
+  assert.equal(result.set, "013");
+});
+
+test("preserves VIP-only set identifiers", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Adriana C - VIP 001a - x115").set, "VIP 001A");
+  assert.equal(parseSourceTitle("TokyoDoll Ivanna L - Set VIP 008B - x150").set, "VIP 008B");
+});
+
+test("parses named collection sets", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Mila A & Svetlana K - New Year Special 2022A - x130").set, "New Year Special 2022A");
+  assert.equal(parseSourceTitle("TokyoDoll Svetlana K - Christmas 2019B").set, "Christmas 2019B");
+});
+
+test("parses legacy shorthand set codes", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Glasha A S017 x120").set, "S017");
+  assert.equal(parseSourceTitle("TokyoDoll Beghe B 004").set, "004");
+  assert.equal(parseSourceTitle("TokyoDoll Milana R VIP 01").set, "VIP 01");
+});
+
+test("parses reply titles that preserve the original set metadata", () => {
+  const result = parseSourceTitle("Re: TokyoDoll Adriana C - Set 024A - x100");
+  assert.equal(result.model, "Adriana C");
+  assert.equal(result.set, "024A");
+});
+
+test("retains model-only metadata without inventing a set", () => {
+  assert.deepEqual(parseSourceTitle("TokyoDoll Adriana C - 210 images"), {
+    model: "Adriana C", set: null, sourceTitle: "TokyoDoll Adriana C - 210 images"
+  });
+});
+
+test("rejects unrelated source posts and thread-level replies", () => {
+  assert.equal(parseSourceTitle("Tokyo-Hot Ayaka Nakai e1141"), null);
+  assert.equal(parseSourceTitle("Re: Tokyo Doll my collection"), null);
+});
