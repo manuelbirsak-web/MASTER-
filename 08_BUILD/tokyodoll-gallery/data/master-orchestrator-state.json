@@ -1,0 +1,279 @@
+{
+  "schema": "MASTER-ORCHESTRATOR-STATE-v1",
+  "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
+  "status": "BLOCKED",
+  "release_decision": "BLOCKED",
+  "artifact": {
+    "branch": "maintenance/tokyodoll-review-dedupe-20261206",
+    "commit": "5b8a9f8acd411ecf035f2c3e875c48e19832e455",
+    "workflow_run_id": "47655426187",
+    "raw_record_count": 81826,
+    "retained_record_count": 81826,
+    "classified_model_set_count": 80475,
+    "model_only_collection_count": 210,
+    "excluded_non_target_count": 1141,
+    "active_archive_count": 80685,
+    "official_update_count": 41,
+    "viper_girls_source_reference_count": 124,
+    "build_manifest_item_count": 80850,
+    "set_index_group_count": 663,
+    "unclassified_count": 0,
+    "collection_only_count": 210,
+    "approval_count": 80475,
+    "archive_group_count": 514,
+    "official_group_count": 40,
+    "official_group_item_count": 41,
+    "viper_group_count": 108,
+    "collection_group_count": 1
+  },
+  "route": {
+    "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
+    "objective": "Reconcile and validate the TokyoDoll catalog on the maintenance branch without production release.",
+    "constraints": [
+      "Do not modify Main.",
+      "Do not deploy production.",
+      "Preserve every canonical source record and provenance reference.",
+      "Exclude unrelated source material from the active gallery without deleting it.",
+      "Fail closed when an independent CRITIC receipt is unavailable."
+    ],
+    "required_evidence": [
+      "raw-catalog",
+      "dedupe-report",
+      "source-post-metadata",
+      "approval-register",
+      "catalog-manifest",
+      "set-index",
+      "official-updates",
+      "viper-girls-index",
+      "workflow-run"
+    ],
+    "unresolved_questions": [],
+    "selected_skills": [
+      "MASTER-CORE-EXECUTION"
+    ],
+    "selected_agents": [
+      "MASTER-SPECIALIST-GENERAL"
+    ],
+    "required_tools": [
+      "MASTER-TOOL-GENERAL"
+    ],
+    "execution_plan": [
+      "EXECUTE_SPECIFICATION"
+    ],
+    "validation_plan": [
+      "VALIDATE_MANDATORY_REQUIREMENTS"
+    ],
+    "critic_required": true,
+    "guardian_required": true,
+    "release_conditions": [
+      "validation_pass",
+      "critic_pass",
+      "guardian_release",
+      "provenance_complete"
+    ]
+  },
+  "validations": [
+    {
+      "requirement": "raw-record-preservation",
+      "status": "PASS",
+      "expected": "sourceItemCount == retainedItemCount == raw catalog item count == 81826",
+      "actual": "81826 == 81826 == 81826",
+      "evidence": [
+        "dedupe-report",
+        "raw-catalog"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "source-metadata-coverage",
+      "status": "PASS",
+      "expected": "585 source posts; 0 missing post metadata",
+      "actual": "585 source posts; 0 missing",
+      "evidence": [
+        "dedupe-report",
+        "source-post-metadata"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "classification-accounting",
+      "status": "PASS",
+      "expected": "classified + model-only + non-target == 81826",
+      "actual": "80475 + 210 + 1141 == 81826",
+      "evidence": [
+        "dedupe-report",
+        "raw-catalog"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "deduplication-and-conflict-check",
+      "status": "PASS",
+      "expected": "0 unresolved; 0 conflicts; 0 exact duplicates; 0 ambiguous collisions",
+      "actual": "unresolved=0; conflicts=0; duplicates=0; ambiguous=0",
+      "evidence": [
+        "dedupe-report"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "approval-register-integrity",
+      "status": "PASS",
+      "expected": "approval register matches classified model/set count (80475)",
+      "actual": "approvals=80475; classified=80475",
+      "evidence": [
+        "approval-register",
+        "dedupe-report"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "active-build-integrity",
+      "status": "PASS",
+      "expected": "manifest=80850; set-index groups=663; unclassified=0",
+      "actual": "manifest=80850; groups=663; unclassified=0",
+      "evidence": [
+        "catalog-manifest",
+        "set-index"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "old-new-collection-separation",
+      "status": "PASS",
+      "expected": "41 official update references; 124 ViperGirls references; 40 official groups; 108 ViperGirls groups",
+      "actual": "official=41/41; ViperGirls=124/108",
+      "evidence": [
+        "official-updates",
+        "viper-girls-index",
+        "set-index"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "model-only-collection-handling",
+      "status": "PASS",
+      "expected": "one Adriana C model-only collection with 210 images; no unclassified items",
+      "actual": "collection_groups=1; items=210; unclassified=0",
+      "evidence": [
+        "set-index",
+        "raw-catalog"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    },
+    {
+      "requirement": "tests-and-production-build",
+      "status": "PASS",
+      "expected": "npm run build completed before this Orchestrator step",
+      "actual": "GitHub Actions run 47655426187 reached Orchestrator after build step",
+      "evidence": [
+        "workflow-run"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+    }
+  ],
+  "critic": {
+    "status": "BLOCKED",
+    "findings": [
+      "No independent CRITIC reviewer endpoint or signed review receipt is configured for this execution.",
+      "An independent adversarial review has therefore not been performed."
+    ],
+    "reviewer": "MASTER.CRITIC.UNAVAILABLE",
+    "independence_basis": "No separate reviewer service or independently authenticated reviewer is available."
+  },
+  "critic_agent_execution": "NOT_RUN",
+  "guardian": null,
+  "guardian_agent_execution": "NOT_RUN",
+  "guardian_contract_status": "BLOCKED",
+  "guardian_contract_reason": "critic_not_pass",
+  "events": [
+    {
+      "timestamp": "2026-12-06T13:31:34.398253+00:00",
+      "stage": "DISCOVER",
+      "status": "PASS",
+      "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
+      "provider": "github-actions"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398285+00:00",
+      "stage": "SOURCE",
+      "status": "PASS",
+      "count": 9
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398290+00:00",
+      "stage": "EVIDENCE",
+      "status": "PASS",
+      "verified": 9
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398292+00:00",
+      "stage": "RESOLUTION",
+      "status": "PASS"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398294+00:00",
+      "stage": "SPECIFICATION",
+      "status": "PASS",
+      "specification_id": "TOKYODOLL-CATALOG-CLEANUP",
+      "version": "1.0.0"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398296+00:00",
+      "stage": "SKILL_SELECTION",
+      "status": "PASS",
+      "controlled_by": "ORCHESTRATOR",
+      "skills": [
+        "MASTER-CORE-EXECUTION"
+      ]
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398298+00:00",
+      "stage": "ORCHESTRATION",
+      "status": "PASS",
+      "agents": [
+        "MASTER-SPECIALIST-GENERAL"
+      ],
+      "capabilities": [
+        "general.execution"
+      ],
+      "tools": [
+        "MASTER-TOOL-GENERAL"
+      ]
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398301+00:00",
+      "stage": "EXECUTION",
+      "status": "START"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398305+00:00",
+      "stage": "BUILD",
+      "status": "PASS"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398310+00:00",
+      "stage": "VALIDATION",
+      "status": "START"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398363+00:00",
+      "stage": "VALIDATION",
+      "status": "PASS",
+      "checks": 9
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398366+00:00",
+      "stage": "CRITIC",
+      "status": "START"
+    },
+    {
+      "timestamp": "2026-12-06T13:31:34.398386+00:00",
+      "stage": "CRITIC",
+      "status": "BLOCKED",
+      "reason": "CRITIC result is not PASS."
+    }
+  ],
+  "provenance": [],
+  "note": "The Orchestrator validated the artifact and blocked at CRITIC because no independent reviewer is configured. GUARDIAN agent was not run; the Guardian release contract separately confirms critic_not_pass."
+}
