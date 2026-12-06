@@ -64,3 +64,30 @@ TeensBay remains excluded. Do not crawl, index, preview or embed material from t
 ## Scope exclusions
 
 This release register covers TokyoDoll Gallery only. PRIVATE SEARCH and the separate iOS VPN workstream are not part of this release decision.
+
+
+## Maintenance-branch catalog cleanup — 2026-12-06
+
+This work is isolated to `maintenance/tokyodoll-review-dedupe-20261206`. Production and the canonical `Main` branch were not changed.
+
+The source metadata reconciliation now covers 585 original forum posts across 39 pages. The opening post's text metadata was also captured because its post heading was generic while its body identified the model and set.
+
+| Reconciliation result | Count |
+|---|---:|
+| Original catalog records | 81,826 |
+| Records retained in canonical catalog | 81,826 |
+| Model/set classified from source metadata | 80,475 |
+| Model-only collection classified separately | 210 |
+| Non-TokyoDoll source records excluded from active gallery | 1,141 |
+| Unresolved records | 0 |
+| Metadata conflicts | 0 |
+| Exact duplicates detected | 0 |
+| Ambiguous URL collisions | 0 |
+
+All 81,826 source records remain in the canonical catalog for traceability. The 1,141 unrelated source records are classified as non-target and excluded from the active TokyoDoll gallery; they were not deleted. The 210-image Adriana C source post has no set identifier in its source title, so it is represented as a model-only collection rather than assigned an invented set number.
+
+The active gallery build contains 80,685 records: 80,475 model/set records and 210 model-only collection records. The review queue has zero unresolved records.
+
+**TokyoDoll review/dedupe workflow:** PASS — run [47653746113](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47653746113). This run completed the cleanup script, repository tests and production bundle build on the maintenance branch. It did not deploy production.
+
+CRITIC and GUARDIAN remain NOT RUN for a production release candidate. This cleanup does not authorize publication. The release gates above remain mandatory.
