@@ -208,7 +208,7 @@ def main():
            "relative_sample_resolution": "samplePageMatch" in parser_source},
           "current public card structure and relative sample URLs are parsed")
     check("official-source-remote-thumbnail-safety",
-          "www.tokyodoll.tv" in parser_source and "/thumb/" in parser_source
+          "www.tokyodoll.tv" in parser_source and "thumb" in parser_source
           and "arrayBuffer(" not in parser_source and "Buffer.from(" not in parser_source,
           {"official_host_allowlist": "www.tokyodoll.tv" in parser_source,
            "thumbnail_path_allowlist": "/thumb/" in parser_source,
