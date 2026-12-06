@@ -115,7 +115,9 @@ def main():
       "guardian_contract_reason":reason,"events":state.events,"provenance":state.provenance,
       "note":"CRITIC is an independent subprocess. GUARDIAN is executed by the MASTER Orchestrator after validation and CRITIC pass. Production deployment is user-authorized; no Preview or Cloudflare setting changes are used. Authenticated owner-session QA remains a post-deployment check."}
     OUT.write_text(json.dumps(output,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    if state.status is not Status.RELEASED: raise SystemExit("MASTER artifact gate did not release: "+state.status.value)
+    if state.status is not Status.RELEASED:
+      print(json.dumps({"debug_status":state.status.value,"validations":[asdict(x) for x in state.validations],"critic":asdict(state.critic) if state.critic else None,"guardian":asdict(state.guardian) if state.guardian else None,"guardian_contract_status":contract,"guardian_contract_reason":reason},indent=2,default=str))
+      raise SystemExit("MASTER artifact gate did not release: "+state.status.value)
     if not state.critic or state.critic.status!="PASS": raise SystemExit("Independent CRITIC did not pass.")
     if not state.guardian or state.guardian.status!="RELEASE": raise SystemExit("MASTER GUARDIAN did not authorize the artifact.")
     if contract!="PASS": raise SystemExit("Guardian contract blocked: "+str(reason))
