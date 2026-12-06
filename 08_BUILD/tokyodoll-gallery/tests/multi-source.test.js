@@ -100,7 +100,9 @@ test("all five approved ViperGirls sources are pinned to exact model/set posts",
     "vipergirls-ziliya-c-002",
     "vipergirls-aksana-k-007",
     "vipergirls-mila-a-002",
-    "vipergirls-adriana-c-012"
+    "vipergirls-adriana-c-012",
+    "vipergirls-amelie-k-003a",
+    "vipergirls-beghe-b-012"
   ];
   for (const id of ids) {
     const source = getApprovedSource(registry, id);
