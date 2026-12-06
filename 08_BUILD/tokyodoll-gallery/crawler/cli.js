@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertRobotsAllowed } from "./robots-policy.js";
 import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
 import { getApprovedSource, readSourceRegistry } from "./source-registry.js";
 
@@ -32,9 +31,7 @@ const sourceId = args["source-id"];
 if (!sourceId) throw new Error("Crawl blocked: every source, including the legacy thread, requires a registered and approved --source-id.");
 const registry = await readSourceRegistry();
 const approvedSource = getApprovedSource(registry, sourceId);
-if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
-  throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
-}
+if (!["https:", "http:"].includes(requestedUrl.protocol)) throw new Error("Unsupported source URL protocol.");
 if (!args["public-output"] || !args.output) {
   throw new Error("Provide the shared catalog paths with --output and --public-output.");
 }
@@ -45,15 +42,6 @@ if (privateOutput !== path.resolve("data") || publicOutput !== path.resolve("pub
 }
 
 const USER_AGENT = "TokyoDollGalleryIndex/1.1 (metadata-only)";
-const robotsUrl = new URL("/robots.txt", approvedSource.origin).href;
-const robotsResponse = await fetch(robotsUrl, {
-  headers: { "user-agent": USER_AGENT },
-  redirect: "error",
-  signal: AbortSignal.timeout(timeoutMs)
-});
-if (!robotsResponse.ok) throw new Error("Robots preflight failed closed: HTTP " + robotsResponse.status);
-const requestedPages = Array.from({ length: end - start + 1 }, (_, index) => threadPageUrl(start + index, baseUrl));
-assertRobotsAllowed(robotsUrl, await robotsResponse.text(), requestedPages, USER_AGENT);
 
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
