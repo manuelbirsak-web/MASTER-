@@ -5,8 +5,8 @@
   "release_decision": "BLOCKED",
   "artifact": {
     "branch": "maintenance/tokyodoll-review-dedupe-20261206",
-    "commit": "546e726b609d1639c5cd43ec70b7ddb58c857356",
-    "workflow_run_id": "47655635131",
+    "commit": "432fe8041931d1a5afa1e400aa9e312656ca6870",
+    "workflow_run_id": "47660434356",
     "raw_record_count": 81826,
     "retained_record_count": 81826,
     "classified_model_set_count": 80475,
@@ -165,7 +165,7 @@
       "requirement": "tests-and-production-build",
       "status": "PASS",
       "expected": "npm run build completed before this Orchestrator step",
-      "actual": "GitHub Actions run 47655635131 reached Orchestrator after build step",
+      "actual": "GitHub Actions run 47660434356 reached Orchestrator after build step",
       "evidence": [
         "workflow-run"
       ],
@@ -188,38 +188,38 @@
   "guardian_contract_reason": "critic_not_pass",
   "events": [
     {
-      "timestamp": "2026-12-06T13:33:37.539975+00:00",
+      "timestamp": "2026-12-06T14:22:47.712805+00:00",
       "stage": "DISCOVER",
       "status": "PASS",
       "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
       "provider": "github-actions"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540015+00:00",
+      "timestamp": "2026-12-06T14:22:47.712843+00:00",
       "stage": "SOURCE",
       "status": "PASS",
       "count": 9
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540022+00:00",
+      "timestamp": "2026-12-06T14:22:47.712848+00:00",
       "stage": "EVIDENCE",
       "status": "PASS",
       "verified": 9
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540025+00:00",
+      "timestamp": "2026-12-06T14:22:47.712849+00:00",
       "stage": "RESOLUTION",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540028+00:00",
+      "timestamp": "2026-12-06T14:22:47.712852+00:00",
       "stage": "SPECIFICATION",
       "status": "PASS",
       "specification_id": "TOKYODOLL-CATALOG-CLEANUP",
       "version": "1.0.0"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540032+00:00",
+      "timestamp": "2026-12-06T14:22:47.712854+00:00",
       "stage": "SKILL_SELECTION",
       "status": "PASS",
       "controlled_by": "ORCHESTRATOR",
@@ -228,7 +228,7 @@
       ]
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540035+00:00",
+      "timestamp": "2026-12-06T14:22:47.712856+00:00",
       "stage": "ORCHESTRATION",
       "status": "PASS",
       "agents": [
@@ -242,33 +242,33 @@
       ]
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540039+00:00",
+      "timestamp": "2026-12-06T14:22:47.712859+00:00",
       "stage": "EXECUTION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540043+00:00",
+      "timestamp": "2026-12-06T14:22:47.712866+00:00",
       "stage": "BUILD",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540057+00:00",
+      "timestamp": "2026-12-06T14:22:47.712872+00:00",
       "stage": "VALIDATION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540132+00:00",
+      "timestamp": "2026-12-06T14:22:47.712929+00:00",
       "stage": "VALIDATION",
       "status": "PASS",
       "checks": 9
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540139+00:00",
+      "timestamp": "2026-12-06T14:22:47.712933+00:00",
       "stage": "CRITIC",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T13:33:37.540170+00:00",
+      "timestamp": "2026-12-06T14:22:47.712957+00:00",
       "stage": "CRITIC",
       "status": "BLOCKED",
       "reason": "CRITIC result is not PASS."
