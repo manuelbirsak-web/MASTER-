@@ -66,3 +66,17 @@ test("thread parser extracts complete Pixhost thumbnails from TokyoDoll.tv model
   assert.equal(result.items[0].thumbnailUrl, "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-ac-001.jpg");
   assert.equal(result.items[0].originalUrl, "https://pixhost.cc/show/306/100887937_ziliy-ac-001.jpg");
 });
+
+
+test("post-scoped parsing excludes other posts on a mixed collection page", () => {
+  const mixed = page38Fixture.replace("</ul>", `
+    <li class="postbit postbitlegacy postcontainer" id="post_999999">
+      <h2 class="title">Other Model - Set 001 - x50</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://imx.to/i/other1"><img src="https://image.imx.to/u/t/2023/01/21/other1.jpg"></a>
+      </blockquote>
+    </li></ul>`);
+  const result = parseThreadPage(mixed, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38", "124001194");
+  assert.equal(result.items.length, 2);
+  assert.ok(result.items.every(item => item.postId === "124001194"));
+});
