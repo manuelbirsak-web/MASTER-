@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { onRequest } from "./_middleware.js";
 
+const productionDomain = "https://tokyodoll-gallery-pages.cloudflareaccess.com";
+const productionAud = "50062be92344f1aec3624da8e5068f0544843029fe16c396c0fff81b73dc3378";
+
 async function accessFixture({ audience, issuer, email = "user@example.com" } = {}) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const kid = randomUUID();
@@ -34,16 +37,16 @@ async function accessFixture({ audience, issuer, email = "user@example.com" } = 
   };
 }
 
-function context({ env = {}, token, nextResponse = new Response("private content", { status: 200 }) } = {}) {
+function context({ env = {}, token, url = "https://gallery.example/", nextResponse = new Response("private content", { status: 200 }) } = {}) {
   const headers = token ? { "Cf-Access-Jwt-Assertion": token } : {};
   return {
-    request: new Request("https://gallery.example/", { headers }),
+    request: new Request(url, { headers }),
     env,
     next: async () => nextResponse
   };
 }
 
-test("fails closed when Access verification configuration is missing", async () => {
+test("fails closed when Access verification configuration is missing outside Production", async () => {
   let reachedApp = false;
   const response = await onRequest({
     ...context(),
@@ -52,6 +55,32 @@ test("fails closed when Access verification configuration is missing", async () 
   assert.equal(response.status, 503);
   assert.equal(reachedApp, false);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
+});
+
+test("does not apply Production fallback to preview or deployment-specific hostnames", async () => {
+  const fixture = await accessFixture({ issuer: productionDomain, audience: productionAud });
+  try {
+    const response = await onRequest(context({
+      url: "https://preview-123.tokyodoll-gallery.pages.dev/",
+      token: fixture.token
+    }));
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /verification is not configured/);
+  } finally { fixture.restore(); }
+});
+
+test("uses the existing Production Access identifiers only on the stable production hostname", async () => {
+  const fixture = await accessFixture({ issuer: productionDomain, audience: productionAud });
+  try {
+    const response = await onRequest(context({
+      url: "https://tokyodoll-gallery.pages.dev/",
+      token: fixture.token
+    }));
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "private content");
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive");
+  } finally { fixture.restore(); }
 });
 
 test("rejects requests without a Cloudflare Access assertion", async () => {
