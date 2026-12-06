@@ -38,7 +38,7 @@ test("imports public photo metadata, including VIP photos, and excludes movie pr
 
 test("rejects off-host sample and thumbnail URLs", () => {
   const malicious = html.replace('href="sample_04277.html"', 'href="https://evil.example/sample_04277.html"');
-  assert.equal(extractItems(malicious, "https://www.tokyodoll.tv/update.html").length, 2);
+  assert.equal(extractItems(malicious, "https://www.tokyodoll.tv/update.html").length, 1);
 });
 
 test("parses publication dates and set labels", () => {
