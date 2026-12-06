@@ -54,8 +54,8 @@ test("thread parser extracts complete Pixhost thumbnails from TokyoDoll.tv model
     <li class="postbit postbitlegacy postcontainer" id="post_46774230">
       <h2 class="title">TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200</h2>
       <blockquote class="postcontent restore">
-        <a href="https://pixhost.cc/show/306/100887937_ziliy ac_001.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887937_ziliy ac_001.jpg"></a>
-        <a href="https://pixhost.cc/show/306/100887939_ziliy ac_002.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887939_ziliy ac_002.jpg"></a>
+        <a href="https://pixhost.cc/show/306/100887937_ziliy-ac-001.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887937_ziliy-ac-001.jpg"></a>
+        <a href="https://pixhost.cc/show/306/100887939_ziliy-ac-002.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887939_ziliy-ac-002.jpg"></a>
       </blockquote>
     </li>
   </body></html>`;
@@ -63,6 +63,6 @@ test("thread parser extracts complete Pixhost thumbnails from TokyoDoll.tv model
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].model, "Ziliya C");
   assert.equal(result.items[0].set, "002");
-  assert.equal(result.items[0].thumbnailUrl, "https://t29.pixhost.cc/thumbs/306/100887937_ziliy ac_001.jpg");
-  assert.equal(result.items[0].originalUrl, "https://pixhost.cc/show/306/100887937_ziliy ac_001.jpg");
+  assert.equal(result.items[0].thumbnailUrl, "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-ac-001.jpg");
+  assert.equal(result.items[0].originalUrl, "https://pixhost.cc/show/306/100887937_ziliy-ac-001.jpg");
 });
