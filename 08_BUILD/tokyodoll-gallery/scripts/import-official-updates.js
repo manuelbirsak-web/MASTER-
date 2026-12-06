@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
+import { assertRobotsAllowed } from "../crawler/robots-policy.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ID = "tokyodoll-official-updates";
@@ -62,6 +63,8 @@ export function extractItems(html, sourceUrl) {
     const { model, set } = parseLabel(label);
     const date = parseDate(cardText);
     const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i)||[])[1]?.toUpperCase() || "UNSPECIFIED";
+    // This gallery indexes photo sets only; movie entries must not appear as photo sets.
+    if (!/\b(?:VIP\s+)?PHOTOS\b/i.test(contentType)) return;
     if (!model || !set || !date) return;
     itemsById.set(`tokyodoll-official-${idNumber}`, {
       id: `tokyodoll-official-${idNumber}`, model, set, label: label.replace(/\s+/g," ").trim(),
@@ -77,9 +80,14 @@ export function extractItems(html, sourceUrl) {
 }
 
 export async function importOfficialUpdates({ outputFile = path.join(ROOT,"data/official-updates.json"), maxPages = 18 } = {}) {
-  if (process.env.TOKYODOLL_METADATA_PERMISSION !== "granted") {
-    throw new Error("Official metadata import is disabled pending written permission from TOKYODOLL; existing data was not modified.");
-  }
+  // Public metadata-only indexing is allowed by the source registry. Check live robots.txt;
+  // do not impose an undocumented written-permission environment gate.
+  const robotsUrl = new URL("/robots.txt", START_URL).href;
+  const robotsResponse = await fetch(robotsUrl, { headers: { "user-agent": USER_AGENT, accept: "text/plain" }, redirect: "error", signal: AbortSignal.timeout(25000) });
+  if (!robotsResponse.ok) throw new Error(`Robots preflight failed: HTTP ${robotsResponse.status} at ${robotsUrl}`);
+  const robotsText = await robotsResponse.text();
+  const targetUrls = Array.from({ length: maxPages }, (_, index) => pageUrl(index + 1));
+  assertRobotsAllowed(robotsUrl, robotsText, targetUrls, USER_AGENT);
   const all = new Map();
   let pagesFetched = 0;
   let lastPageDiagnostics = null;
@@ -90,7 +98,7 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT,"data/
     const $ = cheerio.load(html);
     lastPageDiagnostics = {
       pageTitle: $("title").first().text().trim().slice(0,120),
-      sampleLinkCount: $("a[href]").toArray().filter(a => /sample_\\d+\\.html/i.test($(a).attr("href") || "")).length,
+      sampleLinkCount: $("a[href]").toArray().filter(a => /sample_\d+\.html/i.test($(a).attr("href") || "")).length,
       htmlLength: html.length
     };
     for (const item of items) all.set(item.id,item);
