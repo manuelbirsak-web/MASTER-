@@ -1,11 +1,18 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseSourceTitle } from "../crawler/source-metadata-parser.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const catalogPath = path.join(root, "data/catalog.json");
 const approvalsPath = path.join(root, "data/review-approvals.json");
 const reportPath = path.join(root, "data/dedupe-report.json");
+const sourceMetadataPaths = [
+  "source-post-metadata-01-10.json",
+  "source-post-metadata-11-20.json",
+  "source-post-metadata-21-30.json",
+  "source-post-metadata-31-39.json"
+].map(name => path.join(root, "data", name));
 
 function normalizeUrl(value) {
   if (typeof value !== "string" || !value.trim()) return null;
@@ -42,41 +49,69 @@ const raw = JSON.parse(await fs.readFile(catalogPath, "utf8"));
 if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
   throw new Error("Canonical catalog missing or empty; no changes made.");
 }
+const sourcePostMetadata = new Map();
+for (const metadataPath of sourceMetadataPaths) {
+  const metadata = JSON.parse(await fs.readFile(metadataPath, "utf8"));
+  if (!metadata?.metadataOnly || !Array.isArray(metadata.posts)) {
+    throw new Error(`Invalid source metadata file: ${metadataPath}`);
+  }
+  for (const post of metadata.posts) {
+    if (post.postId && post.title) sourcePostMetadata.set(String(post.postId), post);
+  }
+}
 
 const reviewQueueIds = new Set(raw.items
   .filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review")
   .map(item => item.id).filter(Boolean));
 let recoveredModelSetCount = 0;
+let recoveredFromSourcePostCount = 0;
+let recoveredFromLabelCount = 0;
 let modelOnlyClassifiedCount = 0;
+let nonTargetSourcePostCount = 0;
+let sourcePostMetadataMissingCount = 0;
 const normalizedItems = raw.items.map(item => {
   if (item.model && item.set) return item;
-  const inferred = inferModelSet(item.label);
-  if (!inferred) {
-    const modelOnly = inferModelOnly(item.label);
+  const sourcePost = item.postId ? sourcePostMetadata.get(String(item.postId)) : null;
+  if (item.postId && !sourcePost) sourcePostMetadataMissingCount++;
+  const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
+  const labelInference = inferModelSet(item.label);
+  const inferred = sourceInference?.set ? sourceInference : labelInference;
+  if (!inferred?.set) {
+    const modelOnly = sourceInference?.model || inferModelOnly(item.label);
+    if (sourcePost && !/^Re:\\s*TokyoDoll\\b|^TokyoDoll\\b/i.test(sourcePost.title)) nonTargetSourcePostCount++;
     if (!modelOnly) return item;
     if (item.model && item.model !== modelOnly) {
-      return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null }, extractionStatus: "needs-review" };
+      return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null, sourcePostTitle: sourcePost?.title || null }, extractionStatus: "needs-review" };
     }
     modelOnlyClassifiedCount++;
-    return { ...item, model: item.model || modelOnly, extractionStatus: "needs-review", classificationMethod: "source-label-model-only-v1" };
+    return {
+      ...item,
+      model: item.model || modelOnly,
+      extractionStatus: "needs-review",
+      classificationMethod: sourceInference ? "source-post-title-model-only-v1" : "source-label-model-only-v1",
+      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
+    };
   }
   const modelConflict = Boolean(item.model && item.model !== inferred.model);
-  const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== inferred.set);
+  const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== String(inferred.set).toUpperCase());
   if (modelConflict || setConflict) {
     return {
       ...item,
       metadataConflict: true,
-      classificationConflict: { existingModel: item.model || null, inferredModel: inferred.model, existingSet: item.set || null, inferredSet: inferred.set },
+      classificationConflict: { existingModel: item.model || null, inferredModel: inferred.model, existingSet: item.set || null, inferredSet: inferred.set, sourcePostTitle: sourcePost?.title || null },
       extractionStatus: "needs-review"
     };
   }
   recoveredModelSetCount++;
+  if (sourceInference?.set) recoveredFromSourcePostCount++;
+  else recoveredFromLabelCount++;
   return {
     ...item,
     model: item.model || inferred.model,
     set: item.set || inferred.set,
     extractionStatus: item.metadataConflict ? "needs-review" : (item.extractionStatus === "needs-review" ? "parsed" : item.extractionStatus),
-    classificationMethod: "source-label-v2"
+    classificationMethod: sourceInference?.set ? "source-post-title-v1" : "source-label-v2",
+    sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
   };
 });
 
@@ -141,7 +176,7 @@ const unresolvedItems = kept.filter(item => !item.model || !item.set || item.met
 const unresolvedGroupsMap = new Map();
 for (const item of unresolvedItems) {
   const key = JSON.stringify([item.label || "", item.sourcePost || ""]);
-  const group = unresolvedGroupsMap.get(key) || { label: item.label || null, sourcePost: item.sourcePost || null, count: 0, model: item.model || null, set: item.set || null, sampleIds: [] };
+  const group = unresolvedGroupsMap.get(key) || { label: item.label || null, sourcePostTitle: item.sourcePostTitle || null, sourcePost: item.sourcePost || null, count: 0, model: item.model || null, set: item.set || null, sampleIds: [] };
   group.count++;
   if (group.sampleIds.length < 5 && item.id) group.sampleIds.push(item.id);
   unresolvedGroupsMap.set(key, group);
@@ -163,6 +198,11 @@ const report = {
   reviewApprovalCount: approvals.length,
   recoveredModelSetCount,
   modelOnlyClassifiedCount,
+  recoveredFromSourcePostCount,
+  recoveredFromLabelCount,
+  sourcePostMetadataCount: sourcePostMetadata.size,
+  sourcePostMetadataMissingCount,
+  nonTargetSourcePostCount,
   unresolvedReviewCount: unresolvedItems.length,
   metadataConflictCount: kept.filter(item => item.metadataConflict).length,
   unresolvedGroups,
@@ -179,6 +219,11 @@ await fs.writeFile(catalogPath, JSON.stringify(updated, null, 2) + "\n", "utf8")
 await fs.writeFile(approvalsPath, JSON.stringify({ schemaVersion: 1, approvedIds: approvals }, null, 2) + "\n", "utf8");
 await fs.writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", "utf8");
 console.log(JSON.stringify({
+  sourcePostMetadataCount: report.sourcePostMetadataCount,
+  recoveredFromSourcePostCount: report.recoveredFromSourcePostCount,
+  recoveredFromLabelCount: report.recoveredFromLabelCount,
+  modelOnlyClassifiedCount: report.modelOnlyClassifiedCount,
+  nonTargetSourcePostCount: report.nonTargetSourcePostCount,
   sourceItemCount: report.sourceItemCount,
   retainedItemCount: report.retainedItemCount,
   exactDuplicateCount: report.exactDuplicateCount,
