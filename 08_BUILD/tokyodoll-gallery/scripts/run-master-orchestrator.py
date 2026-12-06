@@ -238,7 +238,7 @@ def main() -> None:
 
     task = Task(
         task_id="TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
-        objective="Reconcile and validate the TokyoDoll catalog on the maintenance branch without production release.",
+        objective="Validate the TokyoDoll official metadata parser repair against the canonical catalog on an isolated branch without production release.",
         constraints=(
             "Do not modify Main.",
             "Do not deploy production.",
@@ -284,11 +284,11 @@ def main() -> None:
         "artifact_release_decision": "RELEASED" if state.status is Status.RELEASED else "BLOCKED",
         "production_release_decision": "NO_GO",
         "production_release_blockers": [
-            "Cloudflare Access policy and environment configuration not independently verified",
-            "Anonymous denial and authorized-session end-to-end checks not executed",
-            "Current preview deployment not verified for this exact commit",
+            "Production secret values remain encrypted; the misspelled CF_ACCES_AUD secret has not been reconciled",
+            "Anonymous Access redirect is verified; authorized post-login gallery E2E remains unverified",
+            "No Preview deployment is used; Preview is explicitly excluded by user instruction",
             "iPhone Safari end-to-end QA not executed",
-            "Maintenance-branch integration into canonical Main not completed",
+            "Candidate parser changes are not yet integrated into canonical Main",
         ],
         "artifact": state.artifact,
         "route": asdict(state.route),
