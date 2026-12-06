@@ -96,7 +96,7 @@ def main():
     active_ids={x.get("id") for x in active_posts}
     removed={"ageVerification","robotsPolicy","accessMode","termsReview","indexingPolicy","embedPolicy"}
     thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
-    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and not (removed & set(x)) for x in active_threads)
+    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and x.get("requireIdentity") is True and not (removed & set(x)) for x in active_threads)
     check("owner-source-scope",registry_ok,{"post_sources":sorted(active_ids),"thread_sources":sorted(x.get("id") for x in active_threads)},"five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent")
 
     page_files=manifest.get("pageFiles",[]); published=[]; errors=[]
