@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T13:11:05.524Z",
+  "generatedAt": "2026-12-06T13:14:13.216Z",
   "sourceItemCount": 81826,
   "retainedItemCount": 81826,
   "exactDuplicateCount": 0,
   "ambiguousSameUrlCount": 0,
-  "reviewApprovalCount": 80305,
+  "reviewApprovalCount": 80475,
   "recoveredModelSetCount": 0,
   "modelOnlyClassifiedCount": 210,
   "modelOnlyCollectionCount": 210,
-  "excludedNonTargetItemCount": 1311,
-  "activeCatalogItemCount": 80515,
-  "recoveredFromSourcePostCount": 71873,
+  "excludedNonTargetItemCount": 1141,
+  "activeCatalogItemCount": 80685,
+  "recoveredFromSourcePostCount": 80475,
   "recoveredFromLabelCount": 0,
-  "reclassifiedFromLabelCount": 8432,
-  "classifiedModelSetCount": 80305,
+  "reclassifiedFromLabelCount": 0,
+  "classifiedModelSetCount": 80475,
   "sourcePostMetadataCount": 585,
   "sourcePostMetadataMissingCount": 0,
-  "nonTargetSourcePostCount": 1311,
+  "nonTargetSourcePostCount": 1141,
   "nonTargetGroups": [
     {
       "sourcePostTitle": "Tokyo-Hot Rika Kinoshita e1144",
@@ -29,18 +29,6 @@
         "p36-5c551a684f6e1e038e70",
         "p36-628ef78ffa125fb67e68",
         "p36-3ca7e35e81930b04331d"
-      ]
-    },
-    {
-      "sourcePostTitle": "Tokyo Doll my collection",
-      "sourcePost": "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/threads/6853166-Tokyo-Doll-my-collection?s=372da7b1a1ad8eeda55535632a039f21&p=102042573&viewfull=1",
-      "count": 170,
-      "sampleIds": [
-        "p1-b743e41ec6fff889ccfe",
-        "p1-0fd62836c6d6786503c2",
-        "p1-e14de0056562103bb60f",
-        "p1-63bfac93d4ff7a4de8a4",
-        "p1-56f7c3c1882b5b4dbb1d"
       ]
     },
     {
