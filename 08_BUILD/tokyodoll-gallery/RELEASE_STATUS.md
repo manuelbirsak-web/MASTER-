@@ -8,6 +8,54 @@
 
 ## Release decision
 
+## Current candidate — 2026-12-06 (not merged or deployed)
+
+**Branch:** `fix/tokyodoll-gallery-mainline-integration`  
+**Base:** current canonical `Main` at branch creation  
+**Production state:** unchanged; no deployment or release claimed.
+
+This candidate preserves the latest Main catalog reconciliation, review approvals, dedupe report, MASTER Orchestrator artifacts and old/new collection UI. It adds normalized model/set linking so official update records and matching archive photos become one gallery set, with the existing in-gallery viewer used for the complete photo sequence.
+
+### Current source coverage
+
+- Official update file: 45 records, 44 unique model/set identities.
+- Existing Main archive: 37 official-set groups with photos. The 119-image legacy copy of Mila A Set 002 is superseded by the complete 121-image curated post for that same identity.
+- Seven exact public ViperGirls posts provide 712 image references:
+  - Glasha A Set 002: 100.
+  - Ziliya C Set 002: 200.
+  - Mila A Set 002: 121; preferred over the older 119-image archive copy.
+  - Aksana K Set 007: 7/100 public previews.
+  - Adriana C Set 012: 4/200 public previews.
+  - Amelie K Set 003A: 110.
+  - Beghe B Set 012: 170.
+- Combined official-set coverage: 40 complete, one partial (Sofya G Set 017, 96/100), two preview-only (Aksana K 7/100 and Adriana C 4/200), and one source-only set (Glafira E Set 014B). Its ViperGirls post exposes premium archive download links only; the official sample page exists, but its terms restrict use to personal use and prohibit making the material available to others. The sample image is therefore not embedded while the gallery's Access protection is not independently reverified.
+- No premium archive links are imported. Public Pixhost/IMX image URLs are referenced directly; image files are not downloaded or rehosted.
+- Exact original-image URLs are deduplicated within normalized model/set identity. Complete curated source posts supersede older archive photos for the same set; the build records the superseded count. The current source file contains no exact duplicate original URLs.
+
+### Implemented changes
+
+- Normalized model/set identity across official updates, existing archive records, metadata-only source posts and full-set image records.
+- Direct in-gallery viewing for matched new sets; complete, partial, preview-only and source-only states are distinct.
+- Existing favorites migrate to the normalized set key.
+- Build-time exact URL deduplication retains duplicate provenance; complete curated sets take precedence over older archive copies.
+- Seven exact source posts are registered with user approval, exact post IDs and model/set identity. The user's TokyoDoll 18+ assumption is recorded as `user-assumed`, not independent verification.
+- Robots.txt 404/410 is treated as an absent policy file under RFC 9309; 401/403, explicit disallow rules and server errors remain fail-closed.
+- Mixed-thread crawler runs are pinned to the exact registered post and cannot ingest other posts from the same page.
+- Isolated staging workflow accepts exact post ID and does not mutate the canonical catalog.
+
+### Validation status for this candidate
+
+- Source-record structural audit: **PASS** — 712 records, seven registered source IDs, exact post/model/set matches, allowed Pixhost/IMX URL forms, zero duplicate original URLs in the imported file.
+- Automated tests and production build on this exact branch head: **NOT RUN / pending PR checks**.
+- Independent CRITIC on this exact branch: **NOT RUN**.
+- GUARDIAN on this exact branch: **NOT RUN**.
+- Cloudflare Preview/authenticated-session E2E and anonymous-denial tests: **NOT RUN**.
+- iPhone Safari QA: **NOT RUN**.
+- Production merge/deployment: **NO-GO**.
+
+The prior Main/maintenance artifact has its own successful MASTER receipts, but those receipts do not validate this new candidate. Re-run the gates against this exact branch head before release.
+
+
 **NO-GO — do not enable or deploy production.** Repository CI is green on the current Main commit. This does not satisfy the external security, authenticated-session, device QA, independent CRITIC or GUARDIAN gates.
 
 ## Current integration state
@@ -43,9 +91,9 @@ The manual Cloudflare workflow checks out `Main` and passes `--branch=Main` to W
 
 The additional ViperGirls metadata file contains 124 metadata-only records from two threads (57 + 67) across 18 source pages. This is a separate source-data file; it must not be described as 124 new records imported into the active gallery catalog.
 
-Both ViperGirls source registry entries remain `enabled: false`. Terms, current robots policy, access/embedding policy and item-bound adult provenance are not all evidenced. No new crawl or active-catalog merge is authorized by this release status.
+The 124 earlier ViperGirls metadata-only records remain a separate source-data file and are not counted as full image sets. This candidate separately registers seven exact public ViperGirls posts as enabled, user-approved sources with exact post IDs and model/set identity. The user's TokyoDoll 18+ assumption is recorded as `user-assumed`; it is not represented as independent per-item verification.
 
-TOKYODOLL.tv remains metadata-only. Its crawler entry remains disabled; the import adapter is fail-closed pending the required permission evidence. No official media is copied, hosted, cached, proxied or embedded.
+TOKYODOLL.tv official update records remain metadata references. The Glafira E Set 014B sample page exposes one public sample image, but its terms restrict use to personal use and prohibit making the content available to others. Because Access protection for the gallery has not been independently reverified for this candidate, that sample image is not embedded. The official page remains a source link.
 
 TeensBay remains excluded. Do not crawl, index, preview or embed material from that source.
 
