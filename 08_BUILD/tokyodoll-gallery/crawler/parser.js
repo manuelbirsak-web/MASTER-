@@ -51,13 +51,14 @@ function parseModelSet(text) {
   return { model: parsed?.model || "", set: parsed?.set || "" };
 }
 
-export function parseThreadPage(html, pageNumber, pageUrl) {
+export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, expectedIdentity = null) {
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
+  const postSelector = targetPostId ? `#post_${String(targetPostId)}` : "li.postbit, li.postbitlegacy, .postcontainer";
 
-  // Only inspect image links inside actual forum post bodies; exclude page chrome and ads.
-  $("li.postbit, li.postbitlegacy, .postcontainer").each((_, postEl) => {
+  // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
+  $(postSelector).each((_, postEl) => {
     const post = $(postEl);
     const body = post.find("blockquote.postcontent, .postcontent, .post_message").first();
     if (!body.length) return;
@@ -67,7 +68,9 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
     const label = heading.match(/TokyoDoll|Set\s+/i)
       ? heading
       : (postText.match(/TokyoDoll[^]{0,180}?Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "");
-    const { model, set } = parseModelSet(label);
+    const parsedIdentity = parseModelSet(label);
+    const model = parsedIdentity.model || expectedIdentity?.model || "";
+    const set = parsedIdentity.set || expectedIdentity?.set || "";
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
