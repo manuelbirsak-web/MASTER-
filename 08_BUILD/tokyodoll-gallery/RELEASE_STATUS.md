@@ -117,4 +117,4 @@ The set index reports **0 unclassified records** and a separate model-only colle
 
 Main advanced independently with three commits after the common merge base: mobile gallery priority, separate old/new collection filters, and restoration of 41 validated official update references. Their content changes were manually incorporated into this maintenance branch, including the 41 official references and old/new collection UI.
 
-Git history remains divergent: at the latest comparison, this maintenance branch was 76 commits ahead and 3 commits behind `Main`. No automatic merge, rebase or force-push was performed. Draft PR #101 was an integration check only and was closed unmerged. Reconcile branch history deliberately before creating a production release candidate.
+Git history remains divergent: at the latest comparison, this maintenance branch was 80 commits ahead and 3 commits behind `Main`. No automatic merge, rebase or force-push was performed. Draft PR #101 was an integration check only and was closed unmerged. Reconcile branch history deliberately before creating a production release candidate.
