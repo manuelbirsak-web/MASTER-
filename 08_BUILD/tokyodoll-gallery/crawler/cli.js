@@ -40,20 +40,23 @@ if (!args["public-output"] || !args.output) {
 }
 const privateOutput = path.resolve(args.output);
 const publicOutput = path.resolve(args["public-output"]);
-if (privateOutput !== path.resolve("data") || publicOutput !== path.resolve("public/data")) {
-  throw new Error("Additive ingestion is limited to the shared data/ and public/data/ catalog paths.");
+const stagingRoot = path.resolve("staging", sourceId);
+const isSharedCatalog = privateOutput === path.resolve("data") && publicOutput === path.resolve("public/data");
+const isIsolatedStaging = privateOutput === path.join(stagingRoot, "data") && publicOutput === path.join(stagingRoot, "public/data");
+if (!isSharedCatalog && !isIsolatedStaging) {
+  throw new Error("Ingestion is limited to the shared catalog paths or the exact per-source staging paths.");
 }
 
-const USER_AGENT = "TokyoDollGalleryIndex/1.1 (metadata-only)";
+const USER_AGENT = "TokyoDollGalleryIndex/1.2 (public-link-indexing; no-media-download)";
 const robotsUrl = new URL("/robots.txt", approvedSource.origin).href;
 const robotsResponse = await fetch(robotsUrl, {
   headers: { "user-agent": USER_AGENT },
   redirect: "error",
   signal: AbortSignal.timeout(timeoutMs)
 });
-if (!robotsResponse.ok) throw new Error("Robots preflight failed closed: HTTP " + robotsResponse.status);
 const requestedPages = Array.from({ length: end - start + 1 }, (_, index) => threadPageUrl(start + index, baseUrl));
-assertRobotsAllowed(robotsUrl, await robotsResponse.text(), requestedPages, USER_AGENT);
+const robotsContent = robotsResponse.ok ? await robotsResponse.text() : null;
+assertRobotsAllowed(robotsUrl, robotsContent, requestedPages, USER_AGENT, robotsResponse.status);
 
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
