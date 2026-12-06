@@ -126,7 +126,7 @@ def main():
       "manifest_sha256":hashlib.sha256((PUBLIC/"catalog.json").read_bytes()).hexdigest(),
       "set_index_sha256":hashlib.sha256((PUBLIC/"set-index.json").read_bytes()).hexdigest()}}
     OUT.write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    print(json.dumps({"critic_status":result["status"],"checks":len(checks),"passed":sum(x["status"]=="PASS" for x in checks),"failed":len(findings),"receipt":str(OUT)},indent=2))
+    print(json.dumps({"critic_status":result["status"],"checks":len(checks),"passed":sum(x["status"]=="PASS" for x in checks),"failed":len(findings),"findings":findings,"failed_checks":[x for x in checks if x["status"]=="FAIL"],"receipt":str(OUT)},indent=2))
     if findings: raise SystemExit(1)
 
 if __name__=="__main__": main()
