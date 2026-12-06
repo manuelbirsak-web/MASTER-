@@ -5,13 +5,15 @@ import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from 
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-async function isValidOfficialSampleThumbnail(value) {
+function isValidOfficialSampleThumbnail(value) {
   if (value === null) return true;
   try {
     const url = new URL(value);
+    const filename = url.pathname.slice("/sample/".length);
     return url.protocol === "https:" &&
       url.hostname === "www.tokyodoll.tv" &&
-      /^\\/sample\\/[A-Za-z0-9_-]+\\.(?:jpg|jpeg|png|webp)$/i.test(url.pathname) &&
+      url.pathname.startsWith("/sample/") &&
+      /^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(filename) &&
       !url.search && !url.hash;
   } catch {
     return false;
