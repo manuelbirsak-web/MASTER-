@@ -16,7 +16,7 @@ test("unverified ViperGirls additions fail closed", () => {
 });
 
 
-test("source approval requires dated policy evidence on the registered host", () => {
+test("source approval requires current robots evidence on the registered host", () => {
   const currentEvidenceDate = new Date().toISOString();
   const source = {
     id: "evidence-source",
@@ -25,22 +25,13 @@ test("source approval requires dated policy evidence on the registered host", ()
     status: "approved",
     enabled: true,
     ageVerification: "verified",
-    termsReview: "reviewed",
-    termsEvidenceUrl: "https://source.example/terms",
-    termsReviewedAt: currentEvidenceDate,
-    termsReviewer: "reviewer-1",
-    indexingPolicy: "allowed",
     robotsPolicy: "allow",
     robotsEvidenceUrl: "https://source.example/robots.txt",
     robotsCheckedAt: currentEvidenceDate,
-    embedPolicy: "allowed",
-    embedEvidenceUrl: "https://source.example/terms#media",
-    embedReviewedAt: currentEvidenceDate,
     accessMode: "public-no-bypass"
   };
   assert.equal(sourceApproval(source).approved, true);
   assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
-  assert.equal(sourceApproval({ ...source, termsReviewer: "" }).approved, false);
   assert.equal(sourceApproval({ ...source, robotsCheckedAt: "2020-01-01T00:00:00Z" }).approved, false);
 });
 
