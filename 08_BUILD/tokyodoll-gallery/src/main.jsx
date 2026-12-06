@@ -8,7 +8,6 @@ import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from ".
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
 const PHOTO_PAGE_SIZE = 60;
-const FAVORITES_KEY = "tokyodoll-gallery:favorites:v1";
 
 async function fetchJson(url, label, signal) {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal });
@@ -130,22 +129,7 @@ function App() {
     if (persistLibrary({ ...personalLibrary, savedSources: [item, ...personalLibrary.savedSources] })) { setSourceUrl(""); setSourceLabel(""); setSourceModel(""); setSourceSet(""); setLibraryNotice("Bronverwijzing lokaal opgeslagen in deze Safari-browser."); }
   };
   const removeSavedSource = id => persistLibrary({ ...personalLibrary, savedSources: personalLibrary.savedSources.filter(item => item.id !== id) });
-  const [favoriteIds, setFavoriteIds] = useState(() => {
-    try { const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]"); return new Set(Array.isArray(saved) ? saved.filter(x => typeof x === "string") : []); }
-    catch { return new Set(); }
-  });
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-
-  useEffect(() => {
-    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteIds])); }
-    catch { setNotice("Favorieten konden niet lokaal worden opgeslagen. Controleer de browseropslag."); }
-  }, [favoriteIds]);
-
-  const toggleFavorite = key => setFavoriteIds(current => {
-    const next = new Set(current);
-    if (next.has(key)) next.delete(key); else next.add(key);
-    return next;
-  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -179,7 +163,7 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
-  const matchingGroups = favoritesOnly ? catalog.groups.filter(group => favoriteIds.has(group.key)) : catalog.groups;
+  const matchingGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
   const totalGroups = matchingGroups.length;
   const groups = matchingGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
   const groupPageCount = Math.max(1, Math.ceil(totalGroups / GROUP_PAGE_SIZE));
@@ -189,7 +173,7 @@ function App() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{favoriteIds.size}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
+      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{personalLibrary.favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
     </header>
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
@@ -250,7 +234,7 @@ function App() {
     {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : favoritesOnly ? "Nog geen favorieten" : "Geen sets gevonden"}</strong><span>{notice || (favoritesOnly ? "Tik op het hartje bij een set om deze hier op te slaan." : "Pas de filters aan of wis je zoekopdracht.")}</span></div> :
       <section className="set-grid" aria-label="Sets">
         {groups.map(group => <article className="set-card" key={group.key}>
-          <button className={"favorite-button" + (favoriteIds.has(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={favoriteIds.has(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={favoriteIds.has(group.key)} title={favoriteIds.has(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{favoriteIds.has(group.key) ? "♥" : "♡"}</button>
+          <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
           <button className="set-lead" onClick={() => openGroup(group)}>
             <span className="set-preview">
               {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">Officiële setvermelding</span>}
@@ -258,7 +242,6 @@ function App() {
             </span>
             <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>Bekijk set ↗</small></span>
           </button>
-          <button type="button" className={"favorite-toggle" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} aria-pressed={personalLibrary.favorites.includes(group.key)} onClick={() => toggleFavorite(group.key)}>{personalLibrary.favorites.includes(group.key) ? "★ Favoriet opgeslagen" : "☆ Bewaar als favoriet"}</button>
 
         </article>)}
       </section>}
