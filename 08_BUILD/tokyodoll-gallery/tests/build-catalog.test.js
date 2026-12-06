@@ -16,7 +16,7 @@ test("build creates every manifest chunk from the canonical catalog", async () =
       { id: "c", sourcePage: 90001, catalogKind: "official-source-link", model: "Model B", set: "02" }
     ];
     await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
-    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null });
     assert.equal(result.writtenItems, 3);
     assert.equal(result.pageCount, 2);
     const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
@@ -65,7 +65,7 @@ test("build appends unique official metadata-only updates without changing the a
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [existing] }));
     await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [existing, addition] }));
-    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null });
     assert.equal(result.addedOfficialItems, 1);
     assert.equal(result.writtenItems, 2);
     const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-90001.json"), "utf8"));
@@ -93,7 +93,7 @@ test("build groups metadata-only ViperGirls references by normalized set identit
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive", sourcePage: 1, model: "Milana R", set: "1A" }] }));
     await fs.writeFile(viperGirlsFile, JSON.stringify({ metadataOnly: true, sourceId: "vipergirls-additional", items: [reference] }));
-    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile, fullViperGirlsFile: null });
     assert.equal(result.writtenItems, 2);
     assert.equal(result.manifest.viperGirlsSourcePostCount, 1);
     const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
