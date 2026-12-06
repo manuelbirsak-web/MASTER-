@@ -175,6 +175,7 @@ if (force) {
 }
 if (!catalog.sourceThreads) catalog.sourceThreads = catalog.sourceThread ? [catalog.sourceThread] : [];
 if (!catalog.sourceThreads.includes(sourceThreadUrl)) catalog.sourceThreads.push(sourceThreadUrl);
+checkpoint.emptyPhotoPages = Array.isArray(checkpoint.emptyPhotoPages) ? checkpoint.emptyPhotoPages : [];
 let processed = 0;
 
 for (let page = start; page <= end; page++) {
@@ -208,13 +209,27 @@ for (let page = start; page <= end; page++) {
     throw new Error("Parsed post model/set does not match the registered source identity.");
   }
   if (parsed.items.length === 0) {
-    checkpoint.stopped = true;
-    checkpoint.stopReason = "NO_POST_IMAGES_FOUND";
+    const pageHasForumPosts = parsed.diagnostics?.postCount > 0 && parsed.diagnostics?.bodyCount > 0;
+    if (!pageHasForumPosts) {
+      checkpoint.stopped = true;
+      checkpoint.stopReason = "NO_POST_IMAGES_FOUND";
+      checkpoint.currentPage = page;
+      console.log(JSON.stringify({ parseDiagnostics: parsed.diagnostics, title: parsed.title, page, url }, null, 2));
+      log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
+      if (!dryRun) { await atomicJson(checkpointPath, checkpoint); await atomicJson(logPath, log); }
+      process.exitCode = 4; break;
+    }
+    checkpoint.completedPages = [...new Set([...checkpoint.completedPages, page])].sort((a,b) => a-b);
+    checkpoint.emptyPhotoPages = [...new Set([...checkpoint.emptyPhotoPages, page])].sort((a,b) => a-b);
     checkpoint.currentPage = page;
-    console.log(JSON.stringify({ parseDiagnostics: parsed.diagnostics, title: parsed.title, page, url }, null, 2));
-    log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
+    checkpoint.stopped = false;
+    checkpoint.stopReason = null;
+    checkpoint.lastUpdated = new Date().toISOString();
+    log.push({ page, url, status: "PASS_NO_PHOTOS", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
     if (!dryRun) { await atomicJson(checkpointPath, checkpoint); await atomicJson(logPath, log); }
-    process.exitCode = 4; break;
+    processed++;
+    if (page < end) await sleep(delayMs);
+    continue;
   }
 
   for (const item of parsed.items) {
