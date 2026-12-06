@@ -26,10 +26,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Deduplicate and apply sample-guided approvals
         run: node scripts/cleanup-review-queue.js
       - name: Run tests and production build
