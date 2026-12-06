@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSourceTitle } from "../crawler/source-metadata-parser.js";
+import { isTokyoDollSourceTitle, parseSourceTitle } from "../crawler/source-metadata-parser.js";
+
+test("recognizes only TokyoDoll source titles, including replies", () => {
+  assert.equal(isTokyoDollSourceTitle("TokyoDoll Adriana C - Set 013"), true);
+  assert.equal(isTokyoDollSourceTitle("Re: TokyoDoll Adriana C - Set 013"), true);
+  assert.equal(isTokyoDollSourceTitle("Tokyo-Hot Ayaka Nakai e1141"), false);
+  assert.equal(isTokyoDollSourceTitle("Tokyo Doll my collection"), false);
+});
 
 test("parses dated VIP Set title while retaining the date in the model label", () => {
   assert.deepEqual(parseSourceTitle("TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"), {
