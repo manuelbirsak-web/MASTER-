@@ -91,7 +91,7 @@ export async function buildCatalog({
     if (!grouped.has(page)) grouped.set(page, []);
     grouped.get(page).push(item);
     if (item.sourceClassification === "model-only-collection" && item.model && item.sourceCollectionLabel) {
-      const key = JSON.stringify([item.model, "model-only-collection", item.sourceCollectionLabel]);
+      const key = JSON.stringify([item.model, null, "model-only-collection", item.sourceCollectionLabel]);
       let group = collectionGroups.get(key);
       if (!group) {
         group = { key, model: item.model, set: null, collectionOnly: true, collectionLabel: item.sourceCollectionLabel, count: 0, firstItem: item, sourceOnly: false, sourceLinkKind: null, pageFiles: [], searchText: "" };
