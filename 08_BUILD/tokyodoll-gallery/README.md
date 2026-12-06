@@ -65,14 +65,14 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source may be admitted when it is publicly reachable without bypass, its applicable rules have been reviewed, indexing is not disallowed, and the requested image links are publicly rendered. A separate written permission letter is not a universal prerequisite; user approval and source-specific rules are recorded separately. For TokyoDoll-branded material, the user explicitly instructed that models may be assumed 18+; the registry records this as `user-assumed`, not as independent verification. This assumption does not extend to other brands or sources.
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted only when the owner has explicitly approved it, adult-material classification is recorded (independently verified or covered by the owner's explicit TokyoDoll 18+ assumption), robots.txt has been checked, access is public without bypass, and technical source validation confirms HTTPS, registered host and exact post/model/set scope where applicable. These are separate controls. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates. The TokyoDoll 18+ assumption is recorded as `user-assumed`, never as independent verification, and does not extend to other brands or sources.
 
 Record each check in `crawler/source-registry.json`. A missing robots.txt (404/410) is not an invented prohibition; explicit disallow rules, authentication failures, paywalls, CAPTCHA, rate limits and anti-bot challenges remain respected. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
 
 
-## Official source-only set references
+## Official sample previews and source links
 
-The public manifest may include a separate chunk of metadata-only references to official TOKYODOLL.tv sample pages. These entries contain the public model/set label, publication date, content type, and official sample-page URL only. No sample image, thumbnail, video, or downloadable media is copied or hosted. The gallery renders these records as source-link cards and opens the official sample page in a new tab. Keep these records distinct from image-link records; do not treat a source-page URL as a direct image or viewer URL. The official site states that access is for adults and its legal page contains an 18+ record-keeping compliance statement. Its terms also restrict use of site material to personal use, so this integration is metadata-only and intended for the access-controlled personal gallery; do not republish or redistribute source media.
+Official update records include the publicly exposed sample thumbnail URL and the corresponding official sample-page URL. The gallery loads the thumbnail directly from the publisher's HTTPS host and opens the official sample page as the source destination. It does not download, copy, rehost, cache or proxy media. These sample previews remain distinct from the archive's full photo-set records; a sample preview is not represented as a complete set.
 
 
 ## Website source directory — 2026-12-06
