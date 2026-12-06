@@ -124,7 +124,9 @@ export async function buildCatalog({
       items.push(item);
       continue;
     }
-    const imageUrl = new URL(item.originalUrl);
+    let imageUrl;
+    try { imageUrl = new URL(item.originalUrl); }
+    catch { items.push(item); continue; }
     imageUrl.hash = "";
     const duplicateKey = JSON.stringify([identity, imageUrl.href]);
     const existing = photoByIdentity.get(duplicateKey);
