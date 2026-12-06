@@ -2,9 +2,22 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const keySets = new Map();
 
-function getAccessConfig(env) {
-  const rawDomain = String(env?.CF_ACCESS_TEAM_DOMAIN || "").trim();
-  const audience = String(env?.CF_ACCESS_AUD || "").trim();
+// Public identifiers for the already-configured Production Access application.
+// These are issuer/audience identifiers, not credentials. The fallback is
+// deliberately restricted to the stable production hostname; no preview or
+// deployment-specific hostname receives fallback configuration.
+const PRODUCTION_HOST = "tokyodoll-gallery.pages.dev";
+const PRODUCTION_TEAM_DOMAIN = "https://tokyodoll-gallery-pages.cloudflareaccess.com";
+const PRODUCTION_ACCESS_AUD = "50062be92344f1aec3624da8e5068f0544843029fe16c396c0fff81b73dc3378";
+
+function getAccessConfig(env, request) {
+  let rawDomain = String(env?.CF_ACCESS_TEAM_DOMAIN || "").trim();
+  let audience = String(env?.CF_ACCESS_AUD || "").trim();
+
+  if (!rawDomain && !audience && new URL(request.url).hostname === PRODUCTION_HOST) {
+    rawDomain = PRODUCTION_TEAM_DOMAIN;
+    audience = PRODUCTION_ACCESS_AUD;
+  }
   if (!rawDomain || !audience) throw new Error("ACCESS_CONFIGURATION_MISSING");
   let domain;
   try { domain = new URL(rawDomain); } catch { throw new Error("ACCESS_CONFIGURATION_INVALID"); }
@@ -23,7 +36,7 @@ function accessKeySet(issuer) {
 }
 
 export async function verifyAccessJwt(request, env) {
-  const { issuer, audience } = getAccessConfig(env);
+  const { issuer, audience } = getAccessConfig(env, request);
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
   if (!token) throw new Error("ACCESS_TOKEN_MISSING");
   const { payload } = await jwtVerify(token, accessKeySet(issuer), {
