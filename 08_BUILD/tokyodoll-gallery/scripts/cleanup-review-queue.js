@@ -208,7 +208,7 @@ for (const item of unresolvedItems) {
 const unresolvedGroups = [...unresolvedGroupsMap.values()].sort((a,b) => b.count-a.count).slice(0,100);
 
 const approvals = [...new Set(kept
-  .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id)) && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
+  .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id) || item.classificationMethod === "source-label-v2") && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
   .map(item => item.id))];
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
