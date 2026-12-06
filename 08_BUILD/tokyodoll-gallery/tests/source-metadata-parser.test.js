@@ -9,6 +9,17 @@ test("parses dated VIP Set title while retaining the date in the model label", (
   });
 });
 
+test("normalizes model prefixes before set metadata", () => {
+  const result = parseSourceTitle("TokyoDoll Angelina T - 140 pics - 3600px - Set 001 (23-05-2019)");
+  assert.equal(result.model, "Angelina T");
+  assert.equal(result.set, "001");
+});
+
+test("preserves set suffix letters and VIP set identifiers", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Rufina T - Set 004 B (x240)").set, "004B");
+  assert.equal(parseSourceTitle("TokyoDoll Milana R - Set VIP 004 - x210").set, "VIP 004");
+});
+
 test("parses standard set metadata with release details after the set number", () => {
   const result = parseSourceTitle("TokyoDoll Adriana C - Set 013 - x210 - 3600px - Jun 14, 2019");
   assert.equal(result.model, "Adriana C");
