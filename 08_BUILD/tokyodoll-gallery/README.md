@@ -44,23 +44,21 @@ Do not merge or enable production until anonymous requests to every hostname are
 
 ## Additive multi-source ingestion
 
-ViperGirls sources use the same crawler and append to the **same catalog**. There is no separate per-source catalog and no mandatory merge step. Run sources sequentially so each run can safely update the shared manifest and chunks.
+ViperGirls sources use the same crawler, but the manual workflow writes to an isolated per-source staging directory and uploads an artifact. It does not mutate the canonical catalog or production site.
+
+For a source registered to one exact post, the URL must include `?p=POST_ID` and the matching `--post-id`. The registry also pins the expected model and set, so unrelated posts on a mixed collection page cannot enter the TokyoDoll catalog.
 
 ```bash
-npm run crawl -- \
-  --url "https://source.example/thread/" \
-  --source-id "registered-source-id" \
-  --start 1 --end 10 \
-  --output "./data" \
-  --public-output "./public/data"
+node crawler/cli.js --url "https://vipergirls.to/threads/THREAD/?p=POST_ID" --source-id "registered-source-id" --post-id "POST_ID" --start 1 --end 1 --output "./staging/registered-source-id/data" --public-output "./staging/registered-source-id/public/data"
 ```
 
-The crawler stores a separate checkpoint per source ID, appends every extracted record (including duplicates), and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. Duplicate cleanup is deliberately deferred to a later catalog-wide maintenance step. Do not run two crawlers simultaneously against the shared catalog.
+The crawler stores a separate checkpoint per source ID and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. The build step removes exact duplicate original-image URLs within the same normalized model/set and preserves the duplicate provenance on the surviving record. It does not collapse matching URLs across different model/set identities.
+
+The manual workflow requires explicit `enable_crawl=true`, runs tests first, and uploads the isolated staging result. Review source provenance, model/set identity, image counts and duplicate records before merging any staging data into the canonical catalog. Shared `data/` and `public/data/` paths remain available for an explicitly reviewed canonical build; the workflow does not use them.
 
 The crawler refuses unregistered or disabled sources, mismatched hosts, explicit robots disallow rules, login/CAPTCHA/anti-bot challenges and unexpected page layouts. A robots.txt 404/410 is treated as an absent policy file under RFC 9309; 401/403 and server errors remain fail-closed. It does not bypass access controls. User-approved public ViperGirls TokyoDoll threads are enabled; the user's explicit assumption that TokyoDoll models are 18+ is recorded as user-assumed, not misrepresented as independent per-item verification. Public image thumbnails/viewer links are indexed; premium-download archive links are not imported.
 
-The historical 81,826-record catalog is loaded from its existing chunk manifest before appending. Do not use `--force` unless intentionally resetting that source's checkpoint; it does not reset the shared catalog.
-
+When the crawler is explicitly run against the shared catalog paths, it loads the existing chunk manifest before appending. Isolated staging runs start in their own per-source directory and leave the canonical catalog unchanged.
 ## Review queue
 
 Unclassified records, records marked `needs-review`, and metadata conflicts are excluded from the main gallery and listed under **Ter beoordeling**. The queue is metadata-only and shows the reason and source provenance. Nothing is automatically promoted.
