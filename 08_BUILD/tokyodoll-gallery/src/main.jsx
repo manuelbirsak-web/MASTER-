@@ -39,7 +39,7 @@ async function loadSetIndex({ model, setName, query, signal }) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
   }
   if (manifest.indexFile) {
-    const safeIndex = String(manifest.indexFile).replace(/^\\/+/, "");
+    const safeIndex = String(manifest.indexFile).replace(/^\/+/, "");
     if (safeIndex.includes("..") || !safeIndex.endsWith(".json")) throw new Error("Ongeldig set-indexpad.");
     const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
     if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
