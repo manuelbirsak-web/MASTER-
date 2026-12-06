@@ -20,7 +20,6 @@ const html = `<!doctype html><html><head><title>UPDATES</title></head><body>
 
 test("imports public photo metadata, including VIP photos, but excludes movie products", () => {
   const items = extractItems(html, "https://www.tokyodoll.tv/update.html");
-  console.log("OFFICIAL_IMPORT_TEST_ITEMS", JSON.stringify(items));
   assert.equal(items.length, 2);
   assert.deepEqual(items.map(item => [item.id, item.model, item.set, item.contentType, item.publishedAt]), [
     ["tokyodoll-official-04277", "Glasha A", "004", "VIP PHOTOS", "2026-12-06"],
