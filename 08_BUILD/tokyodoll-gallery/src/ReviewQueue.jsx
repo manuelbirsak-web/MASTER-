@@ -46,6 +46,7 @@ export default function ReviewQueue({ manifest }) {
           if (!Array.isArray(chunk.items)) throw new Error("Ongeldige cataloguspagina");
           for (const item of chunk.items) {
             if (item.id && approvedIds.has(item.id)) continue;
+            if (item.sourceClassification === "model-only-collection" || item.sourceClassification === "non-target") continue;
             if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") {
               queue.push({ ...item, reviewReason: reviewReason(item) });
             }
