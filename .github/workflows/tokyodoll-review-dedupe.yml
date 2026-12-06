@@ -36,6 +36,8 @@ jobs:
         run: node scripts/cleanup-review-queue.js
       - name: Run tests and production build
         run: npm run build
+      - name: Run MASTER Orchestrator with fail-closed CRITIC gate
+        run: python scripts/run-master-orchestrator.py
       - name: Publish cleanup report
         uses: actions/upload-artifact@v4
         with:
@@ -43,6 +45,7 @@ jobs:
           path: |
             08_BUILD/tokyodoll-gallery/data/dedupe-report.json
             08_BUILD/tokyodoll-gallery/data/review-approvals.json
+            08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json
             08_BUILD/tokyodoll-gallery/public/data/catalog.json
             08_BUILD/tokyodoll-gallery/public/data/set-index.json
           if-no-files-found: error
@@ -51,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json data/review-approvals.json data/dedupe-report.json
+          git add data/catalog.json data/review-approvals.json data/dedupe-report.json data/master-orchestrator-state.json
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
           else
