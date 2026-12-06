@@ -83,6 +83,11 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("model/set parser handles dash-separated TokyoDoll labels", () => {
+  assert.deepEqual(parseModelSetForTest("Tokyodoll - Milana R - Set 1A - x170"), { model: "Milana R", set: "1A" });
+  assert.deepEqual(parseModelSetForTest("TokyoDoll - Pasha T - Set 3 - x210"), { model: "Pasha T", set: "3" });
+});
+
 test("model/set parser handles ViperGirls TokyoDoll.tv title prefix", () => {
   assert.deepEqual(parseModelSetForTest("TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200 - 3600px"), { model: "Ziliya C", set: "002" });
 });
