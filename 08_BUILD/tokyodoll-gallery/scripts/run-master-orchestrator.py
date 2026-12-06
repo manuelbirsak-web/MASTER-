@@ -36,7 +36,7 @@ def main():
       "unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),
       "chunks":len(manifest.get("pageFiles",[]))}
     req=("canonical-record-preservation","classification-and-approval-integrity","source-post-metadata-coverage",
-      "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","five-fullset-expansions",
+      "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","one-photo-set-expansion","five-fullset-expansions",
       "catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
     spec=Specification("TOKYODOLL-GALLERY-PRODUCTION-RELEASE","1.0.0",req,(
       "Preserve all canonical records and provenance.","Publish all 45 official photo references, including the four missing public-chunk records.",
@@ -87,6 +87,10 @@ def main():
         thread_ok=thread_ok and ok
         thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
       add("collection-thread-expansion","Both exact public threads fully crawled; each item has model/set identity",thread_evidence,thread_ok,("source-registry","raw-catalog","crawl-checkpoints"))
+      expansion=load(DATA/"collection-expansion-report.json")
+      add("one-photo-set-expansion","Measured expansion of existing one-photo sets plus at least five new set groups",
+        {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"expanded_one_photo":expansion.get("expandedOnePhotoSetCount"),"new_groups":expansion.get("newSetGroupCount"),"new_models":expansion.get("newModelCount"),"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
+        expansion.get("baseline",{}).get("groups")==617 and expansion.get("expandedOnePhotoSetCount",0)>0 and expansion.get("newSetGroupCount",0)>=5 and expansion.get("newModelCount",0)>=4 and expansion.get("addedPhotoCount",0)>=19000 and expansion.get("threadItemsTotal",0)>=19000,("baseline-set-index","set-index","collection-expansion-report"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
