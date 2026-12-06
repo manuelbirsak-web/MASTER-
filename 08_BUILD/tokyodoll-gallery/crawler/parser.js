@@ -52,13 +52,14 @@ function parseModelSet(text) {
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
 
-export function parseThreadPage(html, pageNumber, pageUrl) {
+export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null) {
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
+  const postSelector = targetPostId ? `#post_${String(targetPostId)}` : "li.postbit, li.postbitlegacy, .postcontainer";
 
-  // Only inspect image links inside actual forum post bodies; exclude page chrome and ads.
-  $("li.postbit, li.postbitlegacy, .postcontainer").each((_, postEl) => {
+  // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
+  $(postSelector).each((_, postEl) => {
     const post = $(postEl);
     const body = post.find("blockquote.postcontent, .postcontent, .post_message").first();
     if (!body.length) return;
