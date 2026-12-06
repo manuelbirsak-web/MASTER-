@@ -43,7 +43,7 @@ The manual Cloudflare workflow checks out `Main` and passes `--branch=Main` to W
 
 The additional ViperGirls metadata file contains 124 metadata-only records from two threads (57 + 67) across 18 source pages. This is a separate source-data file; it must not be described as 124 new records imported into the active gallery catalog.
 
-Both ViperGirls source registry entries remain `enabled: false`. Terms, current robots policy, access/embedding policy and item-bound adult provenance are not all evidenced. No new crawl or active-catalog merge is authorized by this release status.
+Both ViperGirls source registry entries remain `enabled: false`. Current robots policy, public-access status and item-bound adult provenance are not all evidenced. No new crawl or active-catalog merge is authorized by this release status.
 
 TOKYODOLL.tv remains metadata-only. Its crawler entry remains disabled; the import adapter is fail-closed pending the required permission evidence. No official media is copied, hosted, cached, proxied or embedded.
 
