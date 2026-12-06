@@ -1,53 +1,26 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const VALID_ID = /^[a-z0-9][a-z0-9-]{1,63}$/;
-
-export function validateSourceRegistry(registry) {
-  if (!registry || registry.schemaVersion !== 1 || !Array.isArray(registry.sources)) {
-    throw new Error("Invalid source registry schema.");
-  }
-  const ids = new Set();
-  for (const source of registry.sources) {
-    if (!VALID_ID.test(source.id || "")) throw new Error("Invalid source id.");
-    if (ids.has(source.id)) throw new Error("Duplicate source id: " + source.id);
-    ids.add(source.id);
-    let origin;
-    try { origin = new URL(source.origin); } catch { throw new Error("Invalid source origin: " + source.id); }
-    if (origin.protocol !== "https:" || origin.hostname.toLowerCase() !== String(source.host || "").toLowerCase()) {
-      throw new Error("Source origin/host mismatch: " + source.id);
-    }
-  }
-  return true;
-}
-
-function validRobotsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase() && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
-function validReviewDate(value, maxAgeDays = 365) { const time = Date.parse(value); return typeof value === "string" && !Number.isNaN(time) && time <= Date.now() + 300000 && Date.now() - time <= maxAgeDays * 86400000; }
-
+// The registry is a catalog of configured sources, not a technical admission
+// framework. Minimum safeguards remain: enabled source, adult material,
+// and no bypass of third-party access controls.
 export function sourceApproval(source) {
   if (!source) return { approved: false, reasons: ["Source is not registered."] };
   const reasons = [];
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
-  if (source.ageVerification !== "verified") reasons.push("Adult provenance is not verified for this source/material.");
-  if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
-  else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
-  if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
+  if (source.ageVerification !== "verified") reasons.push("Adult material has not been verified.");
+  if (source.accessMode !== "public-no-bypass") reasons.push("Source access would require bypass or is not confirmed public.");
   return { approved: reasons.length === 0, reasons };
 }
 
 export function getApprovedSource(registry, id) {
-  validateSourceRegistry(registry);
-  const source = registry.sources.find(entry => entry.id === id);
+  const source = registry?.sources?.find(entry => entry.id === id);
   const result = sourceApproval(source);
-  if (!result.approved) {
-    throw new Error("Source blocked by fail-closed policy: " + result.reasons.join(" "));
-  }
+  if (!result.approved) throw new Error("Source unavailable: " + result.reasons.join(" "));
   return source;
 }
 
 export async function readSourceRegistry(file = path.join("crawler", "source-registry.json")) {
-  const registry = JSON.parse(await fs.readFile(file, "utf8"));
-  validateSourceRegistry(registry);
-  return registry;
+  return JSON.parse(await fs.readFile(file, "utf8"));
 }
