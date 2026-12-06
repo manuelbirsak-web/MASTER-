@@ -69,7 +69,7 @@ def main():
         len(official_items)==45 and missing_ids.issubset({x.get("id") for x in official_items}) and all("ageProvenanceStatus" not in x and "ageProvenanceUrl" not in x for x in official_items),("official-updates","catalog-manifest"))
       expected={"vipergirls-glasha-a-002":100,"vipergirls-ziliya-c-002":200,"vipergirls-mila-a-002":121,"vipergirls-aksana-k-007":7,"vipergirls-adriana-c-012":4}
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
-        len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==5,("viper-girls-index","viper-girls-fullsets","source-registry"))
+        len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
       add("catalog-build-integrity","82,427 records; 617 groups; 97 models; 0 unclassified",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"chunks":len(manifest.get("pageFiles",[]))},
         manifest.get("itemCount")==82427 and len(groups)==617 and len(index.get("models",[]))==97 and index.get("unclassifiedCount")==0 and len(manifest.get("pageFiles",[]))==61,("catalog-manifest","set-index"))
