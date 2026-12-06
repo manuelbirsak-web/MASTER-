@@ -211,7 +211,8 @@ for (let page = start; page <= end; page++) {
     checkpoint.stopped = true;
     checkpoint.stopReason = "NO_POST_IMAGES_FOUND";
     checkpoint.currentPage = page;
-    log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, at: new Date().toISOString() });
+    console.log(JSON.stringify({ parseDiagnostics: parsed.diagnostics, title: parsed.title, page, url }, null, 2));
+    log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
     if (!dryRun) { await atomicJson(checkpointPath, checkpoint); await atomicJson(logPath, log); }
     process.exitCode = 4; break;
   }
