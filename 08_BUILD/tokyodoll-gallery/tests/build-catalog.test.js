@@ -75,7 +75,7 @@ test("build appends unique official metadata-only updates without changing the a
   }
 });
 
-test("build adds ViperGirls metadata-only source-post references without merging them into archive sets", async () => {
+test("build groups metadata-only ViperGirls references by normalized set identity", async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-viper-"));
   try {
     const sourceFile = path.join(temp, "catalog.json");
@@ -156,7 +156,7 @@ test("full ViperGirls image records are validated and published as direct thumbn
       sourcePage: 1002, sourcePost: "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002?p=46774230#post46774230",
       sourcePageUrl: "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002",
       postId: "46774230", model: "Ziliya C", set: "002",
-      thumbnailUrl: "https://t29.pixhost.cc/thumbs/306/100887937_ziliy c_001.jpg".replace(" ", ""),
+      thumbnailUrl: "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-c_001.jpg",
       originalUrl: "https://pixhost.cc/show/306/100887937_ziliyac_001.jpg",
       originalKind: "direct-image", resolutionStatus: "direct-link-confirmed",
       sourceHost: "pixhost.cc", extractionStatus: "parsed", catalogKind: "fullset-image"
