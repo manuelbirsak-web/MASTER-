@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractItems, extractSampleImageUrl, parseDate, parseLabel, pageUrl } from "./import-official-updates.js";
+import { extractItems, extractSampleImageUrl, hasNextUpdatePage, parseDate, parseLabel, pageUrl } from "./import-official-updates.js";
 
 const html = `<!doctype html><html><head><title>UPDATES</title></head><body>
 <ul>
@@ -57,4 +57,11 @@ test("extracts only publisher-hosted public sample images", () => {
   assert.equal(extractSampleImageUrl(sample, "https://www.tokyodoll.tv/sample_04277.html"), "https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg");
   assert.equal(extractSampleImageUrl('<div class="single_full_image"><img src="https://evil.example/image.jpg"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
   assert.equal(extractSampleImageUrl('<div><img src="/member_123.html"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
+});
+
+test("stops at the publisher's last numbered page without requesting a missing page", () => {
+  const pageOne = '<a href="update_01.html">2</a><a href="update_13.html">14</a>';
+  const lastPage = '<a href="update_12.html">13</a>';
+  assert.equal(hasNextUpdatePage(pageOne, 1, "https://www.tokyodoll.tv/update.html"), true);
+  assert.equal(hasNextUpdatePage(lastPage, 14, "https://www.tokyodoll.tv/update_13.html"), false);
 });
