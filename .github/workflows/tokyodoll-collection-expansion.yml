@@ -11,6 +11,7 @@ on:
       - 08_BUILD/tokyodoll-gallery/crawler/source-registry.json
       - 08_BUILD/tokyodoll-gallery/scripts/run-master-orchestrator.py
       - 08_BUILD/tokyodoll-gallery/scripts/critic-review.py
+      - 08_BUILD/tokyodoll-gallery/scripts/compare-collection-expansion.js
 
 permissions:
   contents: write
@@ -44,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Capture pre-expansion set index baseline
+        run: cp public/data/set-index.json data/baseline-set-index.json
+
       - name: Run existing regression tests
         run: npm test
 
@@ -68,6 +72,9 @@ jobs:
       - name: Rebuild integrated production catalog
         run: npm run build
 
+      - name: Measure one-photo set expansion and new coverage
+        run: node scripts/compare-collection-expansion.js data/baseline-set-index.json public/data/set-index.json data/collection-expansion-report.json
+
       - name: Validate MASTER and CRITIC Python syntax
         run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
 
@@ -80,12 +87,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json data/crawl-log.json data/checkpoints/ public/data/ data/critic-review.json data/master-orchestrator-state.json
+          git add data/catalog.json data/crawl-log.json data/checkpoints/ public/data/ data/collection-expansion-report.json data/critic-review.json data/master-orchestrator-state.json
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
             exit 0
           fi
           git commit -m "Add validated TokyoDoll collection thread expansion"
+          git fetch origin integration/tokyodoll-gallery-current-main-20261206
+          git rebase origin/integration/tokyodoll-gallery-current-main-20261206
           git push origin HEAD:integration/tokyodoll-gallery-current-main-20261206
 
       - name: Preserve crawl and release evidence
@@ -94,6 +103,10 @@ jobs:
         with:
           name: tokyodoll-collection-expansion-evidence
           path: |
+            08_BUILD/tokyodoll-gallery/data/catalog.json
+            08_BUILD/tokyodoll-gallery/data/baseline-set-index.json
+            08_BUILD/tokyodoll-gallery/data/collection-expansion-report.json
+            08_BUILD/tokyodoll-gallery/public/data/
             08_BUILD/tokyodoll-gallery/data/crawl-log.json
             08_BUILD/tokyodoll-gallery/data/checkpoints/
             08_BUILD/tokyodoll-gallery/data/critic-review.json
