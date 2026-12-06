@@ -46,6 +46,10 @@ test("model/set parser preserves the date prefix used by the archive", () => {
   assert.deepEqual(parseModelSetForTest("TokyoDoll (02-21-2017) Rufina T - Set 006B"), { model: "(02-21-2017) Rufina T", set: "006B" });
 });
 
+test("model-only labels retain the source model without inventing a set", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll Adriana C - 210 images"), { model: "Adriana C", set: "" });
+});
+
 test("access challenge and rate limit fail closed", () => {
   assert.equal(detectChallenge("<html>captcha verify you are human</html>", 200), "CHALLENGE_OR_ACCESS_DENIED");
   assert.equal(detectChallenge("blocked", 429), "HTTP_429");
