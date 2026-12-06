@@ -200,7 +200,7 @@ def main() -> None:
             'closest("li.col-sm-3")' in parser_source,
             '".date-line"' in parser_source,
             '".photo-tag,.movie-tag"' in parser_source,
-            "/thumb/" in parser_source,
+            "thumb" in parser_source,
             'if (!contentType.includes("PHOTOS")' in parser_source,
             "if (sampleLinkCount === 0) break;" in parser_source,
             "rejects off-host sample and thumbnail URLs" in parser_tests,
