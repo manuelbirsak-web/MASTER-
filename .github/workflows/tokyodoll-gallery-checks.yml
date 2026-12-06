@@ -40,6 +40,8 @@ jobs:
         run: npm run import:official
       - name: Build production bundle
         run: npm run build
+      - name: Report single-record set coverage
+        run: node scripts/report-set-coverage.js
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
