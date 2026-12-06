@@ -53,6 +53,17 @@ function findCard(anchor, $) {
   return $(anchor).parent();
 }
 
+export function extractSampleImageUrl(html, pageUrl) {
+  const $ = cheerio.load(html);
+  const raw = $(".single_full_image img[src]").first().attr("src");
+  if (!raw) return null;
+  let image;
+  try { image = new URL(raw, pageUrl); } catch { return null; }
+  if (image.protocol !== "https:" || image.hostname !== "www.tokyodoll.tv" ||
+      !/^\/sample\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(image.pathname)) return null;
+  return image.href;
+}
+
 export function extractItems(html, sourceUrl) {
   const $ = cheerio.load(html);
   const itemsById = new Map();
@@ -136,11 +147,27 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
   }
   if (all.size === 0) throw new Error(`No valid official photo metadata found; existing data was not overwritten. Diagnostics: ${JSON.stringify(lastPageDiagnostics)}.`);
 
+  // Resolve only the publicly linked sample image on each official sample page.
+  // Never access member pages or copy image bytes; the gallery hotlinks the exact publisher URL.
+  const sampleItems = [...all.values()];
+  assertRobotsAllowed(robotsUrl, robotsText, sampleItems.map(item => item.originalUrl), USER_AGENT);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(4, sampleItems.length) }, async () => {
+    while (cursor < sampleItems.length) {
+      const item = sampleItems[cursor++];
+      const sampleHtml = await fetchHtml(item.originalUrl);
+      item.thumbnailUrl = extractSampleImageUrl(sampleHtml, item.originalUrl);
+    }
+  });
+  await Promise.all(workers);
+  const sampleImagesFetched = sampleItems.filter(item => item.thumbnailUrl).length;
+  if (sampleImagesFetched === 0) throw new Error("No public official sample images were found; existing data was not overwritten.");
+
   const sorted = [...all.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id.localeCompare(a.id));
   const output = {
     schemaVersion: 1, sourceId: SOURCE_ID, sourcePage: 90001,
     sourcePageUrl: START_URL, generatedAt: new Date().toISOString(),
-    pagesFetched, items: sorted
+    pagesFetched, sampleImagesFetched, items: sorted
   };
   await fs.mkdir(path.dirname(outputFile), { recursive: true });
   const temp = outputFile + ".tmp";
