@@ -38,6 +38,14 @@ test("model/set parser handles a standard TokyoDoll title", () => {
   assert.deepEqual(parseModelSetForTest("TokyoDoll Rufina T - Set 006B - x150"), { model: "Rufina T", set: "006B" });
 });
 
+test("model/set parser handles dated VIP Set labels without a hyphen", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"), { model: "(07-30-2017) Rufina T", set: "011" });
+});
+
+test("model/set parser preserves the date prefix used by the archive", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll (02-21-2017) Rufina T - Set 006B"), { model: "(02-21-2017) Rufina T", set: "006B" });
+});
+
 test("access challenge and rate limit fail closed", () => {
   assert.equal(detectChallenge("<html>captcha verify you are human</html>", 200), "CHALLENGE_OR_ACCESS_DENIED");
   assert.equal(detectChallenge("blocked", 429), "HTTP_429");
