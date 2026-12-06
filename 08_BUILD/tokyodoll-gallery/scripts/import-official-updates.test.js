@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractItems, parseDate, parseLabel, pageUrl } from "./import-official-updates.js";
+import { extractItems, extractSampleImageUrl, parseDate, parseLabel, pageUrl } from "./import-official-updates.js";
 
 const html = `<!doctype html><html><head><title>UPDATES</title></head><body>
 <ul>
@@ -37,4 +37,11 @@ test("parses publication dates and set labels", () => {
 test("uses the publisher's real update pagination", () => {
   assert.equal(pageUrl(1), "https://www.tokyodoll.tv/update.html");
   assert.equal(pageUrl(2), "https://www.tokyodoll.tv/update_01.html");
+});
+
+test("extracts only publisher-hosted public sample images", () => {
+  const html = '<div class="single_full_image"><img src="https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg"></div>';
+  assert.equal(extractSampleImageUrl(html, "https://www.tokyodoll.tv/sample_04277.html"), "https://www.tokyodoll.tv/sample/VIP_GlashaA004.jpg");
+  assert.equal(extractSampleImageUrl('<div class="single_full_image"><img src="https://evil.example/image.jpg"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
+  assert.equal(extractSampleImageUrl('<div><img src="/member_123.html"></div>', "https://www.tokyodoll.tv/sample_04277.html"), null);
 });
