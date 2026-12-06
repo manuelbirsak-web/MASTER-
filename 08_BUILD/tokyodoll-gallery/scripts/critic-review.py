@@ -74,10 +74,13 @@ def main():
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
     check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"valid public image links"})
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
-    active_ids={x.get("id") for x in active}
+    active_posts=[x for x in active if x.get("targetPostId")]
+    active_threads=[x for x in active if x.get("threadPath")]
+    active_ids={x.get("id") for x in active_posts}
     removed={"ageVerification","robotsPolicy","accessMode","termsReview","indexingPolicy","embedPolicy"}
-    registry_ok=len(active)==5 and active_ids==set(EXPECTED) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active)
-    check("owner-source-scope",registry_ok,{"active":sorted(active_ids)},"five owner-approved exact post/model/set sources; rejected policy gates absent")
+    thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
+    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and not (removed & set(x)) for x in active_threads)
+    check("owner-source-scope",registry_ok,{"post_sources":sorted(active_ids),"thread_sources":sorted(x.get("id") for x in active_threads)},"five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent")
 
     page_files=manifest.get("pageFiles",[]); published=[]; errors=[]
     for rel in page_files:
