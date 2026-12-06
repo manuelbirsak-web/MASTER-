@@ -24,7 +24,7 @@ The actual defect was collection identity: official update links were grouped se
 - Five additional exact ViperGirls posts: 432 public image references:
   - Glasha A Set 002: 100 images.
   - Ziliya C Set 002: 200 images.
-  - Mila A Set 002: 121 image links against a 120-image set.
+  - Mila A Set 002: 121 publicly rendered image links in the complete source post.
   - Aksana K Set 007: 7/100 public previews.
   - Adriana C Set 012: 4/200 public previews.
 - Combined coverage: 37 complete sets, one partial set (96/100), and two preview-only sets (7/100 and 4/200). The UI labels partial and preview-only sets rather than presenting them as complete.
