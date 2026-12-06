@@ -110,7 +110,41 @@ export async function buildCatalog({
     }
   }
 
-  const items = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
+  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
+  const photoByIdentity = new Map();
+  const items = [];
+  let duplicatePhotoRecordCount = 0;
+  for (const item of sourceItems) {
+    if (!isPhotoItem(item)) {
+      items.push(item);
+      continue;
+    }
+    const identity = setIdentityKey(item);
+    if (!identity) {
+      items.push(item);
+      continue;
+    }
+    const imageUrl = new URL(item.originalUrl);
+    imageUrl.hash = "";
+    const duplicateKey = JSON.stringify([identity, imageUrl.href]);
+    const existing = photoByIdentity.get(duplicateKey);
+    if (existing) {
+      existing.duplicateRecords ??= [];
+      existing.duplicateRecords.push({
+        id: item.id,
+        sourceId: item.sourceId || null,
+        sourceThread: item.sourceThread || null,
+        sourcePost: item.sourcePost || null,
+        sourcePage: item.sourcePage
+      });
+      duplicatePhotoRecordCount++;
+      continue;
+    }
+    const retained = { ...item, duplicateRecords: Array.isArray(item.duplicateRecords) ? item.duplicateRecords : [] };
+    photoByIdentity.set(duplicateKey, retained);
+    items.push(retained);
+  }
+
   const grouped = new Map();
   const setGroups = new Map();
   let unclassifiedCount = 0;
@@ -228,7 +262,8 @@ export async function buildCatalog({
     setCount: groups.length,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
-    fullViperGirlsImageCount: fullViperGirlsItems.length,
+    fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image").length,
+    duplicatePhotoRecordCount,
     pageFiles
   };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);
@@ -244,7 +279,8 @@ export async function buildCatalog({
     writtenItems,
     pageCount: pageFiles.length,
     addedOfficialItems: additions.length,
-    addedFullViperGirlsItems: fullViperGirlsItems.length
+    addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image").length,
+    duplicatePhotoRecordCount
   };
 }
 
