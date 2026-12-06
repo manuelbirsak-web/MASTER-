@@ -37,25 +37,24 @@ export function extractItems(html, sourceUrl) {
   const itemsById = new Map();
 
   // The publisher's update cards are list items. Read one card at a time so
-  // its heading, date and content-type remain associated even though they
-  // live in separate sibling anchors.
+  // its heading, date and content-type remain associated across sibling anchors.
   $("li").each((_, element) => {
     const card = $(element);
     const sampleAnchor = card.find("a[href]").toArray().find(anchor => {
       const href = $(anchor).attr("href") || "";
-      return /^https?:\\/\\/www\\.tokyodoll\\.tv\\/sample_\\d+\\.html$/i.test(href) ||
-        /^\\/sample_\\d+\\.html$/i.test(href);
+      return href.includes("sample_") && href.endsWith(".html");
     });
     if (!sampleAnchor) return;
 
     const href = $(sampleAnchor).attr("href") || "";
-    const match = href.match(/^https?:\\/\\/www\\.tokyodoll\\.tv\\/sample_(\\d+)\\.html$/i) || href.match(/^\\/sample_(\\d+)\\.html$/i);
-    if (!match) return;
-
     const url = new URL(href, sourceUrl);
-    if (url.protocol !== "https:" || url.hostname !== "www.tokyodoll.tv" || !/^\\/sample_\\d+\\.html$/.test(url.pathname)) return;
+    const prefix = "/sample_";
+    const suffix = ".html";
+    if (url.protocol !== "https:" || url.hostname !== "www.tokyodoll.tv" ||
+        !url.pathname.startsWith(prefix) || !url.pathname.endsWith(suffix)) return;
+    const idNumber = url.pathname.slice(prefix.length, -suffix.length);
+    if (!idNumber || [...idNumber].some(character => character < "0" || character > "9")) return;
 
-    const idNumber = match[1];
     const cardText = card.text().replace(/\\s+/g, " ").trim();
     const label = card.find("h3 a,h4 a,h3,h4").first().text().replace(/\\s+/g, " ").trim();
     const { model, set } = parseLabel(label);
@@ -63,7 +62,7 @@ export function extractItems(html, sourceUrl) {
     const contentType = (cardText.match(/\\b(VIP\\s+MOVIES|VIP\\s+PHOTOS|MOVIES|PHOTOS)\\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
 
     // This gallery indexes photo sets only; movie entries must not appear as photo sets.
-    if (!/\\b(?:VIP\\s+)?PHOTOS\\b/i.test(contentType)) return;
+    if (!contentType.includes("PHOTOS")) return;
     if (!model || !set || !date) return;
 
     itemsById.set(`tokyodoll-official-${idNumber}`, {
