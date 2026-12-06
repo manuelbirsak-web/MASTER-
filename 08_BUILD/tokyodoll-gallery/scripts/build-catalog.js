@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanModelName, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -85,14 +85,20 @@ export async function buildCatalog({
           thumbnail = new URL(item.thumbnailUrl);
           original = new URL(item.originalUrl);
         } catch { throw new Error("ViperGirls full-set record contains an invalid URL."); }
+        const pixhostThumbnail = /^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) && /^\/thumbs\//i.test(thumbnail.pathname);
+        const imxThumbnail = thumbnail.hostname === "image.imx.to" && /^\/u\/[ti]\//i.test(thumbnail.pathname);
+        const pixhostOriginal = (original.hostname === "pixhost.cc" && /^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname)) ||
+          (/^img\d+\.pixhost\.cc$/i.test(original.hostname) && /^\/images\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname));
+        const imxViewer = original.hostname === "imx.to" && /^\/i\/[a-z0-9]+$/i.test(original.pathname);
+        const imageKindValid = (pixhostOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
+          (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
         if (thread.protocol !== "https:" || thread.hostname !== "vipergirls.to" ||
             post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
-            thumbnail.protocol !== "https:" || !/^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) ||
-            original.protocol !== "https:" || original.hostname !== "pixhost.cc" ||
-            !/^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname) ||
+            thumbnail.protocol !== "https:" || !(pixhostThumbnail || imxThumbnail) ||
+            original.protocol !== "https:" || !imageKindValid ||
             !/^vipergirls-[a-z0-9-]+$/.test(item.sourceId || "") ||
-            item.originalKind !== "direct-image" || item.resolutionStatus !== "direct-link-confirmed" ||
             !isPhotoItem(item) || !item.model || !item.set || !item.postId ||
+            item.sourceHost !== original.hostname ||
             !Number.isInteger(Number(item.sourcePage)) || !item.sourcePageUrl) {
           throw new Error("ViperGirls full-set record failed source, host, image or provenance validation.");
         }
@@ -136,6 +142,10 @@ export async function buildCatalog({
         sourceOnly: true,
         sourceLinkKind: null,
         sourceUrl: null,
+        expectedPhotoCount: expectedPhotoCount(item),
+        completeSet: false,
+        previewOnly: false,
+        completeness: "missing",
         collectionType: "old",
         hasOfficialUpdate: false,
         pageFiles: [],
@@ -143,6 +153,11 @@ export async function buildCatalog({
       };
       setGroups.set(key, group);
     }
+
+    const expected = expectedPhotoCount(item);
+    if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
+    if (item.completeSet === true) group.completeSet = true;
+    if (item.previewOnly === true) group.previewOnly = true;
 
     if (photo) {
       group.count++;
@@ -165,10 +180,14 @@ export async function buildCatalog({
     group.searchText += " " + [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
 
-  const groups = [...setGroups.values()].map(group => ({
-    ...group,
-    searchText: group.searchText.toLocaleLowerCase("nl-NL")
-  })).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
+  const groups = [...setGroups.values()].map(group => {
+    const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
+    return {
+      ...group,
+      completeness: complete ? "complete" : group.count > 0 ? "preview" : "missing",
+      searchText: group.searchText.toLocaleLowerCase("nl-NL")
+    };
+  }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
 
   const setIndex = {
     schemaVersion: 2,
