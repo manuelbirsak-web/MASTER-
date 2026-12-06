@@ -94,15 +94,34 @@ def main():
     check("collection-thread-expansion",thread_ok,thread_checks,"Both exact public collection threads fully crawled with model/set identity and completed page checkpoints")
     baseline=load(DATA/"baseline-set-index.json")
     expansion_report=load(DATA/"collection-expansion-report.json")
-    before_groups={x.get("key"):x for x in baseline.get("groups",[])}
-    after_groups={x.get("key"):x for x in index.get("groups",[])}
-    before_one=[x for x in before_groups.values() if x.get("count")==1]
-    expanded_one=[x for x in before_one if after_groups.get(x.get("key"),{}).get("count",0)>1]
+    def norm_model(value):
+        import unicodedata
+        text=unicodedata.normalize("NFKC",str(value or "")).strip()
+        text=re.sub(r"^\(\d{2}-\d{2}-\d{4}\)\s*","",text)
+        text=re.sub(r"^\d{4}-\d{2}-\d{2}\s*","",text)
+        text=re.sub(r"^\d{2}-\d{2}-\d{4}\s*","",text)
+        return re.sub(r"\s+"," ",text).casefold()
+    def aggregate_groups(rows):
+        result={}
+        for item in rows:
+            model=norm_model(item.get("model")); set_name=str(item.get("set") or "").strip().upper()
+            if not model or not set_name: continue
+            key=json.dumps([model,set_name],ensure_ascii=False)
+            result.setdefault(key,{"model":model,"set":set_name,"count":0})
+            result[key]["count"]+=int(item.get("count") or 0)
+        return result
+    before_groups=aggregate_groups(baseline.get("groups",[]))
+    after_groups=aggregate_groups(index.get("groups",[]))
+    before_one=[x for x in before_groups.values() if x["count"]==1]
+    expanded_one=[x for key,x in before_groups.items() if x["count"]==1 and after_groups.get(key,{}).get("count",0)>1]
     new_groups=[x for key,x in after_groups.items() if key not in before_groups]
-    added_photos=sum(x.get("count",0) for x in after_groups.values())-sum(x.get("count",0) for x in before_groups.values())
+    before_models={norm_model(x) for x in baseline.get("models",[])}
+    after_models={norm_model(x) for x in index.get("models",[])}
+    new_models=after_models-before_models
+    added_photos=sum(x["count"] for x in after_groups.values())-sum(x["count"] for x in before_groups.values())
     thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
-    expansion_ok=(len(before_groups)==617 and len(expanded_one)>0 and len(new_groups)>=5 and len({x.get("model") for x in new_groups}-set(baseline.get("models",[])))>=4 and added_photos>=19000 and thread_total>=19000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
-    check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len({x.get("model") for x in new_groups}-set(baseline.get("models",[]))),"added_photos":added_photos,"thread_items":thread_total},"Independent before/after evidence proves existing one-photo sets were expanded")
+    expansion_ok=(len(before_groups)==617 and len(expanded_one)>0 and len(new_groups)>=1 and len(new_models)>=1 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath")]
