@@ -76,13 +76,15 @@ let recoveredFromLabelCount = 0;
 let modelOnlyClassifiedCount = 0;
 let nonTargetSourcePostCount = 0;
 let sourcePostMetadataMissingCount = 0;
-const normalizedItems = raw.items.map(item => {
-  const sourcePost = item.postId ? sourcePostMetadata.get(String(item.postId)) : null;
-  if (item.postId && !sourcePost) sourcePostMetadataMissingCount++;
-  if (sourcePost && !/^Re:\\s*TokyoDoll\\b|^TokyoDoll\\b/i.test(sourcePost.title)) {
+const normalizedItems = raw.items.map(originalItem => {
+  const sourcePost = originalItem.postId ? sourcePostMetadata.get(String(originalItem.postId)) : null;
+  if (originalItem.postId && !sourcePost) sourcePostMetadataMissingCount++;
+
+  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourcePost.title));
+  if (sourcePost && !isTargetTitle) {
     nonTargetSourcePostCount++;
     return {
-      ...item,
+      ...originalItem,
       sourcePostTitle: sourcePost.title,
       sourceClassification: "non-target",
       sourceExclusionReason: "Source post is not part of the TokyoDoll collection",
@@ -91,16 +93,58 @@ const normalizedItems = raw.items.map(item => {
       classificationMethod: "source-post-title-non-target-v1"
     };
   }
-  if (item.model && item.set) return item;
+
+  let item = originalItem;
+  if (item.sourceClassification === "non-target") {
+    item = {
+      ...item,
+      sourceClassification: undefined,
+      sourceExclusionReason: undefined,
+      catalogKind: item.catalogKind === "non-tokyodoll-source" ? undefined : item.catalogKind,
+      extractionStatus: undefined,
+      classificationMethod: undefined
+    };
+  }
+
   const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
-  if (!inferred?.set) {
-    const modelOnly = sourceInference?.model || inferModelOnly(item.label);
-    if (sourcePost && !/^Re:\\s*TokyoDoll\\b|^TokyoDoll\\b/i.test(sourcePost.title)) nonTargetSourcePostCount++;
-    if (!modelOnly) return item;
+
+  if (inferred?.set) {
+    const modelConflict = Boolean(item.model && item.model !== inferred.model);
+    const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== String(inferred.set).toUpperCase());
+    if (modelConflict || setConflict) {
+      return {
+        ...item,
+        metadataConflict: true,
+        classificationConflict: { existingModel: item.model || null, inferredModel: inferred.model, existingSet: item.set || null, inferredSet: inferred.set, sourcePostTitle: sourcePost?.title || null },
+        extractionStatus: "needs-review"
+      };
+    }
+
+    if (!item.model || !item.set) recoveredModelSetCount++;
+    if (sourceInference?.set) recoveredFromSourcePostCount++;
+    else recoveredFromLabelCount++;
+    return {
+      ...item,
+      model: item.model || inferred.model,
+      set: item.set || inferred.set,
+      sourceClassification: "set",
+      extractionStatus: item.metadataConflict ? "needs-review" : "parsed",
+      classificationMethod: sourceInference?.set ? "source-post-title-v1" : (item.classificationMethod || "source-label-v2"),
+      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
+    };
+  }
+
+  const modelOnly = sourceInference?.model || inferModelOnly(item.label);
+  if (modelOnly) {
     if (item.model && item.model !== modelOnly) {
-      return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null, sourcePostTitle: sourcePost?.title || null }, extractionStatus: "needs-review" };
+      return {
+        ...item,
+        metadataConflict: true,
+        classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null, sourcePostTitle: sourcePost?.title || null },
+        extractionStatus: "needs-review"
+      };
     }
     modelOnlyClassifiedCount++;
     const collectionLabel = sourcePost?.title?.match(/-\s*(\d+\s*(?:pics|images))\s*$/i)?.[1] || null;
@@ -115,27 +159,11 @@ const normalizedItems = raw.items.map(item => {
       sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
     };
   }
-  const modelConflict = Boolean(item.model && item.model !== inferred.model);
-  const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== String(inferred.set).toUpperCase());
-  if (modelConflict || setConflict) {
-    return {
-      ...item,
-      metadataConflict: true,
-      classificationConflict: { existingModel: item.model || null, inferredModel: inferred.model, existingSet: item.set || null, inferredSet: inferred.set, sourcePostTitle: sourcePost?.title || null },
-      extractionStatus: "needs-review"
-    };
+
+  if (sourcePost && item.model && item.set) {
+    return { ...item, sourceClassification: "set", sourcePostTitle: sourcePost.title };
   }
-  recoveredModelSetCount++;
-  if (sourceInference?.set) recoveredFromSourcePostCount++;
-  else recoveredFromLabelCount++;
-  return {
-    ...item,
-    model: item.model || inferred.model,
-    set: item.set || inferred.set,
-    extractionStatus: item.metadataConflict ? "needs-review" : (item.extractionStatus === "needs-review" ? "parsed" : item.extractionStatus),
-    classificationMethod: sourceInference?.set ? "source-post-title-v1" : "source-label-v2",
-    sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
-  };
+  return { ...item, sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null };
 });
 
 const byOriginal = new Map();
@@ -208,7 +236,7 @@ for (const item of unresolvedItems) {
 const unresolvedGroups = [...unresolvedGroupsMap.values()].sort((a,b) => b.count-a.count).slice(0,100);
 
 const approvals = [...new Set(kept
-  .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id) || item.classificationMethod === "source-label-v2") && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
+  .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id) || item.classificationMethod === "source-label-v2" || item.sourceClassification === "set") && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
   .map(item => item.id))];
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
@@ -227,6 +255,7 @@ const report = {
   activeCatalogItemCount: activeTargetItems.length,
   recoveredFromSourcePostCount,
   recoveredFromLabelCount,
+  classifiedModelSetCount: kept.filter(item => item.sourceClassification === "set").length,
   sourcePostMetadataCount: sourcePostMetadata.size,
   sourcePostMetadataMissingCount,
   nonTargetSourcePostCount,
@@ -250,6 +279,7 @@ console.log(JSON.stringify({
   recoveredFromSourcePostCount: report.recoveredFromSourcePostCount,
   recoveredFromLabelCount: report.recoveredFromLabelCount,
   modelOnlyClassifiedCount: report.modelOnlyClassifiedCount,
+  classifiedModelSetCount: report.classifiedModelSetCount,
   modelOnlyCollectionCount: report.modelOnlyCollectionCount,
   excludedNonTargetItemCount: report.excludedNonTargetItemCount,
   activeCatalogItemCount: report.activeCatalogItemCount,
