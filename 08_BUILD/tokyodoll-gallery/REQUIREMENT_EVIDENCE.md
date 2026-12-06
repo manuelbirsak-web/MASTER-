@@ -73,7 +73,7 @@ Overall status remains **BLOCKED FOR PRODUCTION RELEASE**. Implementation and au
 - MASTER Copilot Gate: [PASS](https://github.com/manuelbirsak-web/MASTER-/actions/runs/45826044417).
 - Item-level adult evidence is bound to the exact catalog model name, requires an explicit identity match and specific-subject scope, and is retained in each source provenance record.
 - New media and thumbnails require HTTPS; source post/page URLs must match the registered source host.
-- Repository-specific robots.txt evidence, technical source validation and evidence-freshness gates have been removed from crawler admission. Minimum adult-material and no-bypass safeguards remain.
+- Robots.txt preflight is restored as a separate technical source control for the ViperGirls crawler and official metadata importer. Explicit disallow rules block; HTTP 401/403 and server errors fail closed; HTTP 404/410 is treated as an absent policy file, not a prohibition. Public access without bypass, adult-material classification, explicit user approval, HTTPS/registered-host validation and exact post/model/set scoping remain separate controls. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates.
 - The Pages middleware verifies the signed Cloudflare Access JWT against the configured issuer, signing keys, application audience and token lifetime. Missing configuration or invalid/missing identity fails closed.
 - Current production manifest remains 81,826 links, 60,052 direct-image links, 21,774 viewer links, 92 models and 80 sets. No production catalog write occurred.
 
@@ -191,3 +191,14 @@ No additional source content was crawled. The 81,826-link production manifest an
 - Deployment and authenticated iPhone E2E are pending the result of the post-commit build/deployment checks below.
 
 Release state at this point: source-navigation change implemented in code; actual new media ingestion and production promotion are not claimed.
+
+
+## Current integration candidate — PR #109 — 2026-12-06
+
+- Exact candidate head: `292c9e9696e56247d484a918d3eb317750409ce6`.
+- Gallery Checks: PASS — 87/87 tests, production bundle build, crawler syntax checks; run [47688634735](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735).
+- MASTER Validation: PASS — [run 47688634778](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
+- MASTER Copilot Gate: PASS — [run 47688634794](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
+- Official sample thumbnail validation accepts only HTTPS URLs on `www.tokyodoll.tv` under `/sample/`; arbitrary hosts and paths are rejected by regression tests.
+- Robots preflight is executed before requests to both source thread pages and official sample pages. The policy helper has regression coverage for explicit allow/disallow, 404/410, and fail-closed 401/403/5xx behavior.
+- PR #109 is not merged or deployed. No Preview was used for acceptance. CRITIC, GUARDIAN, Cloudflare Access/authenticated-session E2E and iPhone Safari QA remain NOT EXECUTED.
