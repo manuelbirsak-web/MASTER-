@@ -47,7 +47,7 @@ function isKnownImageViewerUrl(value) {
 
 function parseModelSet(text) {
   const cleaned = String(text || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
-  const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
+  const match = cleaned.match(/^(.+?)\s*(?:-\s*|\s+)(?:VIP\s+)?Set\s+([A-Za-z0-9-]+)/i);
   if (!match) return { model: "", set: "" };
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
