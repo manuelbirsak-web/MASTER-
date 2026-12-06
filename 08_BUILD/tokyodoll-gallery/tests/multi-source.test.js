@@ -92,3 +92,13 @@ test("cross-source set deduplication requires complete identity evidence", () =>
   assert.equal(compareSetIdentity(a,{...b,filenames:[]}).autoMerge,false);
   assert.equal(compareSetIdentity(a,{...b,releaseDate:""}).confidence,"insufficient-evidence");
 });
+
+
+test("explicitly user-approved ViperGirls full-set sources are admitted", () => {
+  for (const id of ["vipergirls-glasha-a-002", "vipergirls-ziliya-c-002"]) {
+    const source = getApprovedSource(registry, id);
+    assert.equal(source.ageVerification, "user-assumed");
+    assert.equal(source.robotsPolicy, "not-found");
+    assert.equal(source.robotsHttpStatus, 404);
+  }
+});
