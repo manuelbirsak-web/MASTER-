@@ -7,37 +7,53 @@
 
 ## Release decision
 
-**NO-GO — production remains disabled.** A successful Cloudflare preview is not a production release and is not sufficient evidence for the security, authorized-session, mobile, provenance, CRITIC or GUARDIAN gates.
+**NO-GO — production remains disabled.** The current integration candidate has passing repository CI and a successful Cloudflare preview, but the security, authorized-session, iPhone/mobile and independent CRITIC/GUARDIAN gates are not all evidenced.
 
-## Evidence-backed progress
+## Current integration candidate
 
-| Item | Status | Evidence |
+[PR #86 — consolidated favorites and personal source library](https://github.com/manuelbirsak-web/MASTER-/pull/86)  
+Branch: `feature/tokyodoll-personal-library-consolidated`  
+Verified candidate commit: `08c4fb51a80dae95718d0c17f678ca5cfc591390`
+
+| Check | Result | Evidence |
 |---|---|---|
-| Main gallery test/build | PASS on commit `5dbe5a58728350de1264b50015d81e0044faf18d` | GitHub Actions run [47625350515](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625350515): tests, Vite build and crawler syntax checks succeeded |
-| Gallery CI triggers | Updated | `.github/workflows/tokyodoll-gallery-checks.yml` now includes pull requests to `Main` and pushes to `Main` |
-| Production workflow branch case | Corrected in source | `.github/workflows/tokyodoll-cloudflare-deploy.yml` now checks out and deploys branch `Main`, not stale lowercase `main` |
-| Favorites-only change | Preview PASS; not released | [PR #84](https://github.com/manuelbirsak-web/MASTER-/pull/84), Cloudflare preview build succeeded for `c2a860c` |
-| Unified favorites + personal source library | Validation in progress | [PR #85](https://github.com/manuelbirsak-web/MASTER-/pull/85); duplicate `toggleFavorite` declaration found and removed; a single Safari-local favorites store is now used; preview build succeeded for `7eae137`; gallery CI rerun queued/running on `2390ed5` |
-| Historical catalog | Preserved | Last build output recorded 81,826 records, 39 chunks, 92 models, 80 sets; no new ViperGirls/Models Heaven crawl was performed |
-| Source directory | Present in Main | ViperGirls existing thread, ViperGirls discovery, Models Heaven TokyoDoll category and official TOKYODOLL updates are listed as outbound source links |
+| TokyoDoll tests | PASS | [Run 47625967003](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967003): test step completed successfully |
+| Production bundle build | PASS | Same run: Vite build completed successfully |
+| Crawler syntax | PASS | Same run: all configured `node --check` checks passed |
+| MASTER Validation | PASS | [Run 47625967043](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967043), exact candidate commit |
+| MASTER Copilot Gate | PASS | [Run 47625967007](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967007), exact candidate commit |
+| Cloudflare Pages preview | PASS | [Preview](https://c21bf32c.tokyodoll-gallery.pages.dev), latest candidate commit |
+| PR mergeability | PASS | GitHub reports mergeable; PR remains open and unmerged |
 
-## Open deliverables and gates
+The candidate consolidates favorites into one Safari-local store, provides an in-site favorites view, and adds a personal saved-source-link list with HTTPS and registered-host validation. It also includes catalog build integrity checks and an official metadata-only import adapter. No source media is copied, hosted, cached or proxied.
 
-1. **PR consolidation:** Complete CI for PR #85; inspect the full diff and resolve branch/base divergence. PR #84 is overlapping and should be closed only after the consolidated PR is accepted or deliberately rejected.
-2. **Personal library acceptance:** Verify on iPhone Safari that favorites can be added/removed, remain after browser restart, appear in the single favorites view and reopen the correct set. Verify saved source URLs accept only registered HTTPS hosts and reopen correctly.
-3. **Source admission:** ViperGirls (existing and additional threads) and Models Heaven remain user-approved but operationally disabled. Terms, current robots policy, access mode, embedding policy and item-bound adult provenance are not all evidenced. Do not crawl or merge until each source-specific gate passes. TeensBay remains excluded. Official TOKYODOLL integration remains metadata-only; no media is copied, hosted, cached or proxied.
-4. **Access security:** Verify Cloudflare Access coverage for every preview alias and production hostname. Verify Preview and Production environment variables `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` independently. Anonymous requests must be denied/redirected before gallery content is returned.
-5. **Authorized-session E2E:** Not run. Verify full catalog load, set opening, original-source navigation, review queue and pagination with a valid authorized session.
-6. **iPhone/mobile QA:** Not run on the current release candidate. Verify responsive layout, filters, favorites and saved-source interactions in Safari on iPhone.
-7. **Independent release controls:** MASTER validation, independent CRITIC and GUARDIAN receipts for the exact release commit are not present in the evidence reviewed for this run. They remain NOT RUN / NOT VERIFIED.
-8. **Production configuration/deploy:** The Pages production branch must remain disabled until all prior gates are PASS. The production deployment workflow is manual and must not be dispatched before release authorization.
+## Other repository corrections completed
 
-## Known technical corrections
+- Gallery checks now run for pull requests and pushes to canonical `Main`; the previous workflow only covered a legacy feature branch.
+- MASTER Validation and MASTER Copilot Gate now include canonical `Main` in their push and pull-request branch filters. Their exact-PR checks now run on PR #86.
+- The manual Cloudflare production workflow now checks out and deploys branch `Main`, not lowercase `main`.
+- An earlier integration branch had duplicate `toggleFavorite` declarations, which caused a real Vite compile failure despite 41 passing unit tests. The duplicate state and duplicate card control were removed in the consolidated candidate. The fixed candidate now passes the complete Gallery CI pipeline.
+- PR #84 (favorites-only) and PR #85 (older unrebased source-library candidate) are superseded by PR #86; they remain open pending administrative closure after the consolidated PR is accepted.
 
-- The gallery checks workflow previously targeted only the legacy feature branch for push and did not validate the current `Main` integration path. This was corrected.
-- The production deploy workflow previously checked out lowercase `main`, while the repository's current default integration branch is uppercase `Main`. The workflow source now targets `Main`.
-- A separate integration branch contained two declarations of `toggleFavorite`, causing a real Vite compile failure after all 41 tests passed. The duplicate favorites state and duplicate card control were removed in PR #85. The fixed commit still requires a fresh successful CI run.
+## Open deliverables and release gates
+
+1. **Cloudflare Access coverage:** Not independently verified for every active `*.pages.dev` preview alias and the production hostname. The web inspection channel could not access the Pages URLs. Cloudflare account settings are not directly available through the connected GitHub integration.
+2. **Access environment variables:** Verify `CF_ACCESS_TEAM_DOMAIN` and the correct application-specific `CF_ACCESS_AUD` independently in both Preview and Production. Do not assume one environment's value is valid for the other.
+3. **Anonymous denial:** Execute an unauthenticated request against each hostname and prove that no gallery content is returned before Access authentication.
+4. **Authorized-session E2E:** Not run. With a valid Access session, verify full catalog loading, set opening, original-source navigation, review queue, favorites, saved links and pagination.
+5. **iPhone Safari QA:** Not run on the current candidate. Verify responsive layout, filters, favorites persistence after browser restart, reopening a favorite and saved-source actions on the user's iPhone.
+6. **Independent CRITIC:** NOT RUN — no independent review receipt for the exact release candidate is recorded.
+7. **GUARDIAN:** NOT RUN — no release authorization receipt for the exact release candidate is recorded.
+8. **Production configuration/deploy:** Keep the Pages production branch disabled. The manual production deployment workflow must not be dispatched until all gates above are evidence-backed PASS.
+
+## Source and provenance status
+
+- Existing ViperGirls thread, ViperGirls discovery and Models Heaven TokyoDoll category are present as outbound source-directory links.
+- ViperGirls (existing and additional threads) and Models Heaven are user-approved but remain operationally disabled for crawling. Current source terms, robots policy, access/embedding policy and item-bound adult provenance are not all evidenced. No new crawl or merge was performed.
+- TeensBay remains excluded and is not exposed in the gallery navigation.
+- Official TOKYODOLL.tv integration remains metadata-only. The import adapter is fail-closed pending written metadata permission; the checked-in official updates data file is empty. No official media is copied or embedded.
+- The historical archive remains preserved. The last successful catalog build reported 81,826 records, 39 chunks, 92 models and 80 sets.
 
 ## Scope exclusions
 
-This status file covers TokyoDoll Gallery only. PRIVATE SEARCH and the separate iOS VPN workstream are not part of this release decision.
+This release register covers TokyoDoll Gallery only. PRIVATE SEARCH and the separate iOS VPN workstream are not part of this release decision.
