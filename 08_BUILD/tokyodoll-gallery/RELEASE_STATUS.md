@@ -4,7 +4,8 @@
 **Canonical repository:** `manuelbirsak-web/MASTER-`  
 **Application root:** `08_BUILD/tokyodoll-gallery/`  
 **Canonical integration branch:** `Main` (case-sensitive; repository default branch)  
-**Current verified Main commit:** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
+**Current Main HEAD (documentation-only PR #94):** `e99e64e06cb43e80d72ac61c26594662129b80e9`  
+**Verified application commit:** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
 
 ## Release decision
 
@@ -18,7 +19,7 @@ PR #93 is also merged into Main. It corrects the ViperGirls source-directory cou
 
 PR #93 merge commit: `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`.
 
-| Check on exact current Main commit | Result | Evidence |
+| Check on exact verified application commit | Result | Evidence |
 |---|---|---|
 | TokyoDoll Gallery Checks | PASS | [Run 47647758038](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758038): tests, production bundle build and crawler syntax all succeeded |
 | MASTER Validation | PASS | [Run 47647758100](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758100) |
