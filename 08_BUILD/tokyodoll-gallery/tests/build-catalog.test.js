@@ -95,13 +95,20 @@ test("build appends unique official metadata-only updates without changing the a
       sourceId: "tokyodoll-official-updates", thumbnailUrl: null,
       originalUrl: "https://www.tokyodoll.tv/sample_04276.html"
     };
+    const thumbnailAddition = {
+      id: "tokyodoll-official-04277", sourcePage: 90001, model: "Glasha A", set: "004",
+      catalogKind: "official-source-link", originalKind: "official-sample-page",
+      sourceId: "tokyodoll-official-updates",
+      thumbnailUrl: "https://www.tokyodoll.tv/thumb/p_vip_glashaa004.jpg",
+      originalUrl: "https://www.tokyodoll.tv/sample_04277.html"
+    };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [existing] }));
-    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [existing, addition] }));
+    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [existing, addition, thumbnailAddition] }));
     const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null });
-    assert.equal(result.addedOfficialItems, 1);
-    assert.equal(result.writtenItems, 2);
+    assert.equal(result.addedOfficialItems, 2);
+    assert.equal(result.writtenItems, 3);
     const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-90001.json"), "utf8"));
-    assert.deepEqual(chunk.items.map(item => item.id), ["tokyodoll-official-04267", "tokyodoll-official-04276"]);
+    assert.deepEqual(chunk.items.map(item => item.id), ["tokyodoll-official-04267", "tokyodoll-official-04276", "tokyodoll-official-04277"]);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
