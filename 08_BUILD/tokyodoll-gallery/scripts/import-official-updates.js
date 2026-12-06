@@ -163,22 +163,6 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
   const sampleImagesFetched = sampleItems.filter(item => item.thumbnailUrl).length;
   if (sampleImagesFetched === 0) throw new Error("No public official sample images were found; existing data was not overwritten.");
 
-  // Resolve only the publicly linked sample image on each official sample page.
-  // Never access member pages or copy image bytes; the gallery hotlinks the exact publisher URL.
-  const sampleItems = [...all.values()];
-  assertRobotsAllowed(robotsUrl, robotsText, sampleItems.map(item => item.originalUrl), USER_AGENT);
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(4, sampleItems.length) }, async () => {
-    while (cursor < sampleItems.length) {
-      const item = sampleItems[cursor++];
-      const sampleHtml = await fetchHtml(item.originalUrl);
-      item.thumbnailUrl = extractSampleImageUrl(sampleHtml, item.originalUrl);
-    }
-  });
-  await Promise.all(workers);
-  const sampleImagesFetched = sampleItems.filter(item => item.thumbnailUrl).length;
-  if (sampleImagesFetched === 0) throw new Error("No public official sample images were found; existing data was not overwritten.");
-
   const sorted = [...all.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id.localeCompare(a.id));
   const output = {
     schemaVersion: 1, sourceId: SOURCE_ID, sourcePage: 90001,
