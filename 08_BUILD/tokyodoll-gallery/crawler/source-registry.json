@@ -5,28 +5,28 @@
     {
       "id": "vipergirls-tokyodoll-legacy",
       "name": "ViperGirls — existing TokyoDoll thread",
-      "origin": "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
+      "origin": "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/",
       "host": "vipergirls.to",
       "status": "approved",
-      "enabled": false,
+      "enabled": true,
       "note": "User-approved ViperGirls source for private TokyoDoll catalog expansion. Only threads in forum sections whose published rules exclude under-18 material are eligible. No crawling of Celebrity Content, YouTube music, Memes, or any uncertain section. Live robots and access checks remain mandatory.",
       "userApproved": true,
       "userApprovalDate": "2026-11-26",
       "userApprovedAt": "2026-12-06T00:00:00.000Z",
-      "userApprovalNote": "Owner-approved TokyoDoll source for the private gallery; source media is linked from its original host and not copied or rehosted."
+      "userApprovalNote": "Previously owner-approved TokyoDoll thread; the current owner instruction authorizes expansion of its existing source-only set references."
     },
     {
       "id": "vipergirls-new-threads",
       "name": "ViperGirls — additional threads",
-      "origin": "https://vipergirls.to/",
+      "origin": "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/",
       "host": "vipergirls.to",
       "status": "approved",
-      "enabled": false,
+      "enabled": true,
       "note": "User-approved ViperGirls source for private TokyoDoll catalog expansion. Only threads in forum sections whose published rules exclude under-18 material are eligible. No crawling of Celebrity Content, YouTube music, Memes, or any uncertain section. Live robots and access checks remain mandatory.",
       "userApproved": true,
       "userApprovalDate": "2026-11-26",
       "userApprovedAt": "2026-12-06T00:00:00.000Z",
-      "userApprovalNote": "Owner-approved TokyoDoll source for the private gallery; source media is linked from its original host and not copied or rehosted."
+      "userApprovalNote": "Previously owner-approved TokyoDoll thread; the current owner instruction authorizes expansion of its existing source-only set references."
     },
     {
       "id": "teensbay-tokyodoll",
