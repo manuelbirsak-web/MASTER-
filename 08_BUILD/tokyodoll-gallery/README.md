@@ -20,11 +20,11 @@ npm run build
 
 Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-Configure one Cloudflare Access application/policy to cover every hostname used by this project, including the active `*.pages.dev` preview hostname and any production/custom hostname. Permit only the intended email identity. Do not expose an unprotected Pages alias.
+Configure the existing Cloudflare Access application/policy for the stable Production hostname `tokyodoll-gallery.pages.dev`. Permit only the intended email identity. Do not expose an unprotected Pages alias. This project is Production-only; do not use or configure Preview.
 
 The Pages middleware also verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
-Set these Cloudflare Pages environment variables for **both Preview and Production**:
+Set these Cloudflare Pages environment variables for **Production only**:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: the application's AUD tag from Zero Trust → Access controls → Applications → your app → Additional settings
@@ -65,9 +65,9 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted only when the owner has explicitly approved it, adult-material classification is recorded (independently verified or covered by the owner's explicit TokyoDoll 18+ assumption), robots.txt has been checked, access is public without bypass, and technical source validation confirms HTTPS, registered host and exact post/model/set scope where applicable. These are separate controls. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates. The TokyoDoll 18+ assumption is recorded as `user-assumed`, never as independent verification, and does not extend to other brands or sources.
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. No separate robots.txt, maturity-classification, terms-review, indexing-policy or embedding-policy admission gates are applied. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
 
-Record each check in `crawler/source-registry.json`. A missing robots.txt (404/410) is not an invented prohibition; explicit disallow rules, authentication failures, paywalls, CAPTCHA, rate limits and anti-bot challenges remain respected. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
+Record the owner's approval and exact source/post identity in `crawler/source-registry.json`. Do not bypass authentication, paywalls, CAPTCHA, rate limits or anti-bot controls. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
 
 
 ## Official sample previews and source links
@@ -87,4 +87,4 @@ The gallery provides one in-site favorites view and a personal list of saved sou
 
 ## Current integration candidate
 
-The integration candidate normalizes model/set identity across official updates and archive records, opens matching photo sets directly in the internal viewer, labels complete, partial and preview-only sets, migrates existing favorites, indexes 432 public image references from five exact ViperGirls posts, and removes exact duplicate original-image URLs within each model/set while retaining duplicate provenance. The current source audit identifies 40 unique official sets: 37 complete, one with 96/100 images, and two preview-only sets (7/100 and 4/200). Premium archive links are not imported. Release approval remains subject to automated tests, live preview validation and the production release gates; a successful build is not production authorization.
+The integration candidate normalizes model/set identity across official updates and archive records, opens matching photo sets directly in the internal viewer, labels complete, partial and preview-only sets, migrates existing favorites, indexes 432 public image references from five exact ViperGirls posts, and removes exact duplicate original-image URLs within each model/set while retaining duplicate provenance. The current source audit identifies 40 unique official sets: 37 complete, one with 96/100 images, and two preview-only sets (7/100 and 4/200). Premium archive links are not imported. Release approval is subject to automated tests, independent CRITIC, GUARDIAN and direct Production verification. Preview is not used for this project.
