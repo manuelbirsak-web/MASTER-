@@ -42,6 +42,9 @@ if (approvedSource.targetPostId && requestedUrl.searchParams.get("p") !== String
 if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
   throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
 }
+if (approvedSource.threadPath && requestedUrl.pathname.replace(/\\/+$/, "") !== String(approvedSource.threadPath).replace(/\\/+$/, "")) {
+  throw new Error("Requested URL path does not match the exact owner-approved thread path.");
+}
 if (!args["public-output"] || !args.output) {
   throw new Error("Provide the shared catalog paths with --output and --public-output.");
 }
