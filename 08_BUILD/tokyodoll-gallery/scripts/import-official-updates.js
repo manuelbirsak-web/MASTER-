@@ -80,9 +80,11 @@ export function extractItems(html, sourceUrl) {
     }) || "";
     const { model, set } = parseLabel(label);
     const date = parseDate(cardText);
-    const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
-
-    console.log("CARD_DEBUG", match[1], JSON.stringify({ cardText, label, model, set, date, contentType }));
+    const contentType = /VIP\s*PHOTOS/i.test(cardText) ? "VIP PHOTOS"
+      : /PHOTOS/i.test(cardText) ? "PHOTOS"
+      : /VIP\s*MOVIES/i.test(cardText) ? "VIP MOVIES"
+      : /MOVIES/i.test(cardText) ? "MOVIES"
+      : "UNSPECIFIED";
     // Only photo sets belong in this gallery. Movie sample pages are not photo-set records.
     if (!contentType.includes("PHOTOS") || !model || !set || !date) return;
 
