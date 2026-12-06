@@ -11,8 +11,8 @@ test("build creates every manifest chunk from the canonical catalog", async () =
     const sourceFile = path.join(temp, "catalog.json");
     const publicDataDir = path.join(temp, "public/data");
     const items = [
-      { id: "a", sourcePage: 1, model: "Model A", set: "01", originalKind: "direct-image", sourceThread: "https://source.example/thread" },
-      { id: "b", sourcePage: 1, model: "Model A", set: "01", originalKind: "image-viewer" },
+      { id: "a", sourcePage: 1, model: "Model A", set: "01", originalKind: "direct-image", thumbnailUrl: "https://image.example/a-thumb.jpg", originalUrl: "https://image.example/a.jpg", sourceThread: "https://source.example/thread" },
+      { id: "b", sourcePage: 1, model: "Model A", set: "01", originalKind: "image-viewer", thumbnailUrl: "https://image.example/b-thumb.jpg", originalUrl: "https://image.example/viewer/b" },
       { id: "c", sourcePage: 90001, catalogKind: "official-source-link", model: "Model B", set: "02" }
     ];
     await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
@@ -97,8 +97,79 @@ test("build adds ViperGirls metadata-only source-post references without merging
     assert.equal(result.writtenItems, 2);
     assert.equal(result.manifest.viperGirlsSourcePostCount, 1);
     const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
-    assert.equal(index.groups.length, 2);
-    assert.ok(index.groups.some(group => group.sourceLinkKind === "source-post-link"));
+    assert.equal(index.groups.length, 1);
+    assert.ok(index.groups.some(group => group.sourceLinkKind === "source-post-link" && group.sourceOnly));
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test("official updates attach to matching date-prefixed archive photos", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-set-merge-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const officialUpdatesFile = path.join(temp, "official-updates.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const archive = [1, 2].map(n => ({
+      id: "archive-" + n, sourcePage: 21, model: "(02-04-2019) Glasha A", set: "003",
+      originalKind: "direct-image", thumbnailUrl: `https://image.example/${n}-thumb.jpg`,
+      originalUrl: `https://image.example/${n}.jpg`, label: "Glasha A - Set 003"
+    }));
+    const official = {
+      id: "tokyodoll-official-04209", sourcePage: 90001, model: "Glasha A", set: "003",
+      catalogKind: "official-source-link", originalKind: "official-sample-page",
+      sourceId: "tokyodoll-official-updates", thumbnailUrl: null,
+      originalUrl: "https://www.tokyodoll.tv/sample_04209.html"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: archive }));
+    await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [official] }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null });
+    assert.equal(result.writtenItems, 3);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 1);
+    assert.equal(index.groups[0].collectionType, "new");
+    assert.equal(index.groups[0].count, 2);
+    assert.equal(index.groups[0].sourceOnly, false);
+    assert.equal(index.groups[0].model, "Glasha A");
+    assert.match(index.groups[0].firstItem.thumbnailUrl, /1-thumb/);
+    assert.deepEqual(index.groups[0].pageFiles, ["pages/page-00021.json"]);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("full ViperGirls image records are validated and published as direct thumbnails", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-vg-fullset-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const fullViperGirlsFile = path.join(temp, "vipergirls-fullsets.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const archive = {
+      id: "archive", sourcePage: 1, model: "Archive Model", set: "01",
+      originalKind: "direct-image", thumbnailUrl: "https://image.example/a-thumb.jpg",
+      originalUrl: "https://image.example/a.jpg"
+    };
+    const fullImage = {
+      id: "vipergirls-ziliya-c-002-46774230-001", sourceId: "vipergirls-ziliya-c-002",
+      sourceThread: "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002",
+      sourcePage: 1002, sourcePost: "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002?p=46774230#post46774230",
+      sourcePageUrl: "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002",
+      postId: "46774230", model: "Ziliya C", set: "002",
+      thumbnailUrl: "https://t29.pixhost.cc/thumbs/306/100887937_ziliy c_001.jpg".replace(" ", ""),
+      originalUrl: "https://pixhost.cc/show/306/100887937_ziliyac_001.jpg",
+      originalKind: "direct-image", resolutionStatus: "direct-link-confirmed",
+      sourceHost: "pixhost.cc", extractionStatus: "parsed", catalogKind: "fullset-image"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
+    await fs.writeFile(fullViperGirlsFile, JSON.stringify({ schemaVersion: 1, kind: "vipergirls-fullsets", items: [fullImage] }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile });
+    assert.equal(result.addedFullViperGirlsItems, 1);
+    assert.equal(result.manifest.fullViperGirlsImageCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    const group = index.groups.find(item => item.model === "Ziliya C" && item.set === "002");
+    assert.equal(group.count, 1);
+    assert.deepEqual(group.pageFiles, ["pages/page-01002.json"]);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
