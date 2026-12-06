@@ -65,8 +65,8 @@ def main():
       keys=("unresolvedReviewCount","metadataConflictCount","exactDuplicateCount","ambiguousSameUrlCount","sourcePostMetadataMissingCount")
       add("dedupe-and-conflict-integrity","all exception counters zero",{k:report.get(k) for k in keys},all(report.get(k)==0 for k in keys),("dedupe-report",))
       missing_ids={"tokyodoll-official-04277","tokyodoll-official-04275","tokyodoll-official-04272","tokyodoll-official-04271"}
-      add("official-updates-and-missing-records","45 official references including four previously missing",len(official_items),
-        len(official_items)==45 and missing_ids.issubset({x.get("id") for x in official_items}),("official-updates","catalog-manifest"))
+      add("official-updates-and-missing-records","45 official references including four previously missing and no maturity-classification metadata",len(official_items),
+        len(official_items)==45 and missing_ids.issubset({x.get("id") for x in official_items}) and all("ageProvenanceStatus" not in x and "ageProvenanceUrl" not in x for x in official_items),("official-updates","catalog-manifest"))
       expected={"vipergirls-glasha-a-002":100,"vipergirls-ziliya-c-002":200,"vipergirls-mila-a-002":121,"vipergirls-aksana-k-007":7,"vipergirls-adriana-c-012":4}
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==5,("viper-girls-index","viper-girls-fullsets","source-registry"))
