@@ -2,7 +2,7 @@ name: MASTER Copilot Gate
 
 on:
   push:
-    branches: [Main, main, feat/copilot-master-integration]
+    branches: [Main, main, feat/copilot-master-integration, fix/tokyodoll-official-metadata-parser-20261206]
   pull_request:
     branches: [Main, main]
 
