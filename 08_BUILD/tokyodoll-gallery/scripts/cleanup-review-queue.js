@@ -112,7 +112,8 @@ const normalizedItems = raw.items.map(originalItem => {
   const sourceInference = sourcePost ? parseSourceTitle(sourceMetadataTitle) : null;
   const normalizedLabel = String(item.label || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
   const normalizedSourceTitle = String(sourceMetadataTitle || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
-  const sameSourceLabel = Boolean(sourcePost && normalizedLabel && normalizedLabel === normalizedSourceTitle);
+  const normalizedPostTitle = String(sourcePost?.title || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const sameSourceLabel = Boolean(sourcePost && normalizedLabel && (normalizedLabel === normalizedSourceTitle || normalizedLabel === normalizedPostTitle));
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
 
@@ -178,7 +179,8 @@ const normalizedItems = raw.items.map(originalItem => {
       sourceCollectionLabel: collectionLabel,
       extractionStatus: "classified-model-only",
       classificationMethod: sourceInference ? "source-post-title-model-only-v1" : "source-label-model-only-v1",
-      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
+      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null,
+      sourcePostContentTitle: sourcePost?.contentTitle || item.sourcePostContentTitle || null
     };
   }
 
