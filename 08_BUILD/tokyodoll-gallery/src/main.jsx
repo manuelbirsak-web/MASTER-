@@ -4,6 +4,7 @@ import "./styles.css";
 import ReviewQueue from "./ReviewQueue.jsx";
 import { SOURCE_DIRECTORY } from "./source-directory.js";
 import { collectionTypeFor } from "./collection-classification.js";
+import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "./set-identity.js";
 import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
@@ -25,14 +26,10 @@ function uniqueSorted(values) {
 function itemMatches(item, query) {
   const needle = query.trim().toLocaleLowerCase("nl-NL");
   if (!needle) return true;
-  return [item.model, item.set, item.sourceCollectionLabel, item.label, item.id, item.postId, item.sourcePost].join(" ").toLocaleLowerCase("nl-NL").includes(needle);
+  return [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].join(" ").toLocaleLowerCase("nl-NL").includes(needle);
 }
-function groupKey(model, setName, item) {
-  if (item.collectionOnly || item.sourceClassification === "model-only-collection") {
-    return JSON.stringify([model, null, "model-only-collection", item.sourceCollectionLabel || ""]);
-  }
-  const collection = ["official-source-link", "source-post-link"].includes(item.catalogKind) ? (item.sourceId || "source") : "archive";
-  return JSON.stringify([model, setName, collection]);
+function groupKey(model, setName) {
+  return setIdentityKey({ model, set: setName });
 }
 
 // Build a compact set index. Image records are not retained in memory: each set
@@ -47,9 +44,9 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     if (safeIndex.includes("..") || !safeIndex.endsWith(".json")) throw new Error("Ongeldig set-indexpad.");
     const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
     if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
-    const classified = index.groups.map(group => ({ ...group, collectionType: group.collectionType || collectionTypeFor(group.firstItem || group) }));
+    const classified = index.groups.map(group => ({ ...group, model: cleanModelName(group.model), collectionType: group.collectionType || collectionTypeFor(group.firstItem || group) }));
     const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
-    const modelGroups = collectionGroups.filter(group => model === "all" || group.model === model);
+    const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
     const filtered = modelGroups.filter(group =>
       (setName === "all" || group.set === setName) &&
       (!query.trim() || String(group.searchText || "").includes(query.trim().toLocaleLowerCase("nl-NL")))
@@ -59,16 +56,14 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       groups: filtered,
       totalGroups: filtered.length,
       models: uniqueSorted(collectionGroups.map(group => group.model)),
-      setOptions: uniqueSorted(modelGroups.filter(group => !group.collectionOnly).map(group => group.set)),
-      oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old" && !group.collectionOnly).map(group => group.set)),
-      newSets: uniqueSorted(classified.filter(group => group.collectionType === "new" && !group.collectionOnly).map(group => group.set)),
+      setOptions: uniqueSorted(modelGroups.map(group => group.set)),
+      oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
+      newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
       unclassifiedCount: Number(index.unclassifiedCount) || 0
     };
   }
   const groups = new Map();
   const models = new Set();
-  const oldSets = new Set();
-  const newSets = new Set();
   let unclassifiedCount = 0;
 
   for (const file of manifest.pageFiles) {
@@ -79,54 +74,61 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     if (!Array.isArray(chunk.items)) throw new Error("Cataloguspagina bevat geen items: " + file);
 
     for (const item of chunk.items) {
-      if (item.sourceClassification === "non-target") continue;
-      if (item.sourceClassification === "model-only-collection" && item.model && item.sourceCollectionLabel) {
-        const collectionType = collectionTypeFor(item);
-        models.add(item.model);
-        if (collection !== "all" && collectionType !== collection) continue;
-        if (model !== "all" && item.model !== model) continue;
-        const key = groupKey(item.model, null, item);
-        let group = groups.get(key);
-        if (!group) {
-          group = { key, model: item.model, set: null, collectionOnly: true, collectionLabel: item.sourceCollectionLabel, collectionType, count: 0, firstItem: item, sourceOnly: false, sourceLinkKind: null, pageFiles: [], queryMatch: false };
-          groups.set(key, group);
-        }
-        group.count++;
-        if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
-        if (itemMatches(item, query)) group.queryMatch = true;
-        continue;
-      }
       if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") { unclassifiedCount++; continue; }
-      models.add(item.model);
-      const collectionType = collectionTypeFor(item);
-      if (collection !== "all" && collectionType !== collection) continue;
-      if (model !== "all" && item.model !== model) continue;
-      (collectionType === "new" ? newSets : oldSets).add(item.set);
-      if (setName !== "all" && item.set !== setName) continue;
-
-      const key = groupKey(item.model, item.set, item);
+      const cleanModel = cleanModelName(item.model);
+      models.add(cleanModel);
+      const key = groupKey(item.model, item.set);
+      if (!key) { unclassifiedCount++; continue; }
       let group = groups.get(key);
       if (!group) {
-        group = { key, model: item.model, set: item.set, collectionType, count: 0, firstItem: item, sourceOnly: ["official-source-link", "source-post-link"].includes(item.catalogKind), sourceLinkKind: item.catalogKind, pageFiles: [], queryMatch: false };
+        group = { key, model: cleanModel, set: item.set, collectionType: "old", count: 0, firstItem: item, sourceOnly: true, sourceLinkKind: null, sourceUrl: null, expectedPhotoCount: expectedPhotoCount(item), completeSet: false, previewOnly: false, completeness: "missing", pageFiles: [], searchText: "", queryMatch: false };
         groups.set(key, group);
       }
-      group.count++;
-      if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
+      const expected = expectedPhotoCount(item);
+      if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
+      if (item.completeSet === true) group.completeSet = true;
+      if (item.previewOnly === true) group.previewOnly = true;
+      if (isPhotoItem(item)) {
+        group.count++;
+        group.sourceOnly = false;
+        if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+        if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
+      }
+      if (item.catalogKind === "official-source-link") {
+        group.collectionType = "new";
+        group.sourceLinkKind = "official-source-link";
+        group.sourceUrl = item.originalUrl;
+        if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+      } else if (item.catalogKind === "source-post-link" && !group.sourceLinkKind) {
+        group.sourceLinkKind = "source-post-link";
+        if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+      }
+      group.searchText += " " + [cleanModel, item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
       if (itemMatches(item, query)) group.queryMatch = true;
     }
   }
 
-  const filtered = [...groups.values()]
-    .filter(group => !query.trim() || group.queryMatch)
-    .sort((a,b) => a.model.localeCompare(b.model, "nl") || String(a.set || a.collectionLabel).localeCompare(String(b.set || b.collectionLabel), "nl"));
+  const classified = [...groups.values()].map(group => ({
+    ...group,
+    completeness: group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount)
+      ? "complete"
+      : group.count === 0 ? "missing"
+      : group.previewOnly ? "preview"
+      : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available"
+  }));
+  const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
+  const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
+  const filtered = modelGroups
+    .filter(group => (setName === "all" || group.set === setName) && (!query.trim() || group.queryMatch))
+    .sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
   return {
     manifest,
     groups: filtered,
     totalGroups: filtered.length,
-    models: uniqueSorted(models),
-    setOptions: uniqueSorted([...groups.values()].filter(group => !group.collectionOnly).map(group => group.set)),
-    oldSets: uniqueSorted(oldSets),
-    newSets: uniqueSorted(newSets),
+    models: uniqueSorted(collectionGroups.map(group => group.model)),
+    setOptions: uniqueSorted(modelGroups.map(group => group.set)),
+    oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
+    newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
     unclassifiedCount
   };
 }
@@ -137,7 +139,7 @@ async function loadGroupPhotos(group, signal) {
     if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
     const chunk = await fetchJson(new URL("/data/" + file, window.location.origin), "Fotopagina " + file, signal);
     for (const item of chunk.items) {
-      if (group.collectionOnly ? (item.model === group.model && item.sourceClassification === "model-only-collection" && item.sourceCollectionLabel === group.collectionLabel) : (item.model === group.model && item.set === group.set && groupKey(item.model, item.set, item) === group.key)) photos.push(item);
+      if (isPhotoItem(item) && setIdentityKey(item) === group.key) photos.push(item);
     }
   }
   return photos;
@@ -202,9 +204,18 @@ function App() {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
   };
   const openGroup = async group => {
-    setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE); setDetailNotice(group.collectionOnly ? "Bron vermeldt een modelcollectie zonder afzonderlijk setnummer." : group.sourceLinkKind === "source-post-link" ? "Bronpostverwijzing. Open de oorspronkelijke ViperGirls-post voor de set." : group.sourceOnly ? "Officiële bronvermelding. Media blijven op de website van de uitgever." : "Foto's laden…");
-    try { const photos = await loadGroupPhotos(group); setGroupPhotos(photos); setDetailNotice(photos.length ? "" : "Geen foto's gevonden voor deze set."); }
-    catch (error) { setDetailNotice("Foto's konden niet worden geladen: " + error.message); }
+    const previewNotice = group.completeness === "preview"
+      ? `Alleen ${group.count} openbare voorbeeldfoto's beschikbaar${group.expectedPhotoCount ? `; de volledige set bevat ${group.expectedPhotoCount} foto's` : ""}.`
+      : group.completeness === "partial"
+        ? `${group.count} van de ${group.expectedPhotoCount} foto's beschikbaar; ${group.expectedPhotoCount - group.count} ontbreken in de geïndexeerde bron.`
+        : "";
+    setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE);
+    setDetailNotice(group.sourceOnly ? (group.sourceLinkKind === "source-post-link" ? "Bronpostverwijzing. Er is geen volledige fotoreeks gekoppeld." : "Geen volledige fotoreeks gevonden in het bestaande archief.") : (previewNotice || "Foto's laden…"));
+    try {
+      const photos = await loadGroupPhotos(group);
+      setGroupPhotos(photos);
+      setDetailNotice(photos.length ? previewNotice : (group.sourceOnly ? "Geen volledige fotoreeks beschikbaar in de gekoppelde bronnen." : "Geen foto's gevonden voor deze set."));
+    } catch (error) { setDetailNotice("Foto's konden niet worden geladen: " + error.message); }
   };
   const closeGroup = () => { setActiveGroup(null); setGroupPhotos([]); setDetailNotice(""); };
   useEffect(() => {
@@ -228,10 +239,10 @@ function App() {
     <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
     <button className="set-lead" onClick={() => openGroup(group)}>
       <span className="set-preview">
-        {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + (group.collectionOnly ? " collectie " + group.collectionLabel : " set " + group.set)} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.collectionOnly ? "Modelcollectie zonder setnummer" : group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
-        <span className="photo-count">{group.collectionOnly ? "Collectie · " + group.count + " foto's" : group.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.count + " foto's"}</span>
+        {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
+        <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
       </span>
-      <span className="set-title"><strong>{group.model}</strong><span>{group.collectionOnly ? "Collectie zonder setnummer · " + group.collectionLabel : "Set " + group.set}</span><small>{group.collectionType === "new" ? "Open officiële bron ↗" : "Bekijk set ↗"}</small></span>
+      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
@@ -243,11 +254,11 @@ function App() {
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
       <h1>TokyoDoll <em>Gallery</em></h1>
-      <p>Bekijk eerst één voorvertoning per model en set. Open een set of collectie om de overige foto's te bekijken.</p>
+      <p>Bekijk eerst één voorvertoning per model en set. Open een set om de overige foto's te bekijken.</p>
       <div className="stats">
         <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde links</span></div>
         <div><strong>{catalog.models.length.toLocaleString("nl-NL")}</strong><span>modellen</span></div>
-        <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets & collecties in selectie</span></div>
+        <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets in selectie</span></div>
       </div>
     </section>
     <section className="filters" aria-label="Filters">
@@ -292,7 +303,7 @@ function App() {
     </section>}
     {(collection === "new" || collection === "all") && <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
       <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      <p className="collection-note">Nieuwe officiële setvermeldingen. Open de bronpagina bij TOKYODOLL; deze vermeldingen bevatten geen lokaal gehoste foto's.</p>
+      <p className="collection-note">Nieuwe officiële updates. Complete fotoreeksen openen rechtstreeks in de galerij. Gedeeltelijke reeksen en sets met uitsluitend openbare voorbeeldfoto's worden met aantallen en status gemarkeerd.</p>
       {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
         {visibleNewGroups.map(group => renderSetCard(group))}
       </section>}
@@ -314,7 +325,7 @@ function App() {
       </form>
       {libraryNotice && <div className="library-notice" role="status">{libraryNotice}</div>}
       {personalLibrary.savedSources.length > 0 && <div className="saved-source-list"><strong>Opgeslagen bronlinks</strong>{personalLibrary.savedSources.map(item => <article className="saved-source-item" key={item.id}><div><strong>{item.label}</strong><span>{[item.model,item.set ? "Set " + item.set : ""].filter(Boolean).join(" · ") || item.host}</span><small>{item.url}</small></div><div className="saved-source-actions"><a href={item.url} target="_blank" rel="noopener noreferrer">Open ↗</a><button type="button" onClick={() => removeSavedSource(item.id)}>Verwijder</button></div></article>)}</div>}
-      {personalLibrary.favorites.length > 0 && <div className="favorite-summary"><strong>{personalLibrary.favorites.length} favoriete sets opgeslagen.</strong><span>Gebruik de favorietknop op een set of collectie om deze toe te voegen of te verwijderen.</span></div>}
+      {personalLibrary.favorites.length > 0 && <div className="favorite-summary"><strong>{personalLibrary.favorites.length} favoriete sets opgeslagen.</strong><span>Gebruik de favorietknop op een set om deze toe te voegen of te verwijderen.</span></div>}
     </section>
     <section className="source-directory" aria-label="Externe bronnen">
       <div className="source-directory-heading">
@@ -329,13 +340,14 @@ function App() {
         </article>)}
       </div>
     </section>
-    {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + (activeGroup.collectionOnly ? " " + activeGroup.collectionLabel : " " + activeGroup.set)}>
+    {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
       <div className="set-dialog">
-        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.collectionOnly ? "Collectie zonder setnummer · " + activeGroup.collectionLabel : activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
+        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" && activeGroup.sourceOnly ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.completeness === "preview" ? activeGroup.count + " voorbeeldfoto's" : activeGroup.completeness === "partial" ? activeGroup.count + "/" + activeGroup.expectedPhotoCount + " foto's" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
+        {activeGroup.sourceOnly && activeGroup.sourceUrl && <div className="source-only-detail"><strong>Geen volledige fotoreeks gekoppeld</strong><span>De officiële bronvermelding blijft beschikbaar.</span><a href={activeGroup.sourceUrl} target="_blank" rel="noreferrer">Open officiële bronpagina ↗</a></div>}
         <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
           {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>{item.sourceId === "vipergirls-additional" ? "ViperGirls · post #" + item.postId : (item.contentType || "Bronvermelding")}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">{item.sourceId === "vipergirls-additional" ? "Open oorspronkelijke bronpost ↗" : "Open officiële setpagina ↗"}</a></div>}
-          {item.thumbnailUrl && <div><span>Foto {index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>}
+          {item.thumbnailUrl && <div><span>{activeGroup.completeness === "preview" ? "Voorbeeld " : "Foto "}{index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>}
         </article>)}</div>
         {groupPhotos.length > photoLimit && <button className="load-more" onClick={() => setPhotoLimit(n => n + PHOTO_PAGE_SIZE)}>Toon volgende fotos</button>}
       </div>

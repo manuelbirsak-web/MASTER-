@@ -3,27 +3,60 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import registry from "../crawler/source-registry.json" with { type: "json" };
-import { getApprovedSource, sourceApproval, readSourceRegistry } from "../crawler/source-registry.js";
+import { getApprovedSource, sourceApproval, validateSourceRegistry } from "../crawler/source-registry.js";
 import { compareSetIdentity, exactImageKey, normalizeImageUrl, setFingerprint } from "../crawler/dedupe.js";
 
-test("source registry loads without technical admission validation", async () => {
-  const loaded = await readSourceRegistry(new URL("../crawler/source-registry.json", import.meta.url));
-  assert.equal(loaded.sources.length, registry.sources.length);
+test("source registry is valid and unique", () => {
+  assert.equal(validateSourceRegistry(registry), true);
 });
 
-test("source selection retains only minimum safety and operational checks", () => {
+test("unverified ViperGirls additions fail closed", () => {
+  assert.throws(() => getApprovedSource(registry, "vipergirls-new-threads"), /blocked by fail-closed policy/);
+  assert.equal(sourceApproval(registry.sources[0]).approved, false);
+});
+
+
+test("source approval requires dated policy evidence on the registered host", () => {
+  const currentEvidenceDate = new Date().toISOString();
   const source = {
-    id: "ordinary-source", enabled: true, status: "approved",
-    ageVerification: "verified", accessMode: "public-no-bypass"
+    id: "evidence-source",
+    origin: "https://source.example/",
+    host: "source.example",
+    status: "approved",
+    enabled: true,
+    ageVerification: "verified",
+    termsReview: "reviewed",
+    termsEvidenceUrl: "https://source.example/terms",
+    termsReviewedAt: currentEvidenceDate,
+    termsReviewer: "reviewer-1",
+    indexingPolicy: "allowed",
+    robotsPolicy: "allow",
+    robotsEvidenceUrl: "https://source.example/robots.txt",
+    robotsCheckedAt: currentEvidenceDate,
+    embedPolicy: "allowed",
+    embedEvidenceUrl: "https://source.example/terms#media",
+    embedReviewedAt: currentEvidenceDate,
+    accessMode: "public-no-bypass"
   };
   assert.equal(sourceApproval(source).approved, true);
-  assert.equal(sourceApproval({ ...source, ageVerification: "unknown" }).approved, false);
-  assert.equal(sourceApproval({ ...source, accessMode: "unknown" }).approved, false);
-  assert.equal(sourceApproval({ ...source, enabled: false }).approved, false);
-  assert.equal(getApprovedSource({ sources: [source] }, source.id), source);
+  assert.equal(sourceApproval({ ...source, robotsEvidenceUrl: "https://other.example/robots.txt" }).approved, false);
+  assert.equal(sourceApproval({ ...source, termsReviewer: "" }).approved, false);
+  assert.equal(sourceApproval({ ...source, robotsCheckedAt: "2020-01-01T00:00:00Z" }).approved, false);
 });
 
-test("legacy thread cannot be crawled while its source remains disabled", () => {
+
+test("legacy thread has no crawler approval bypass", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /every source, including the legacy thread/);
+});
+
+test("disabled legacy source cannot be crawled even with its source ID", () => {
   const packageRoot = fileURLToPath(new URL("..", import.meta.url));
   const result = spawnSync(process.execPath, [
     "crawler/cli.js",
@@ -34,12 +67,12 @@ test("legacy thread cannot be crawled while its source remains disabled", () => 
     "--dry-run"
   ], { cwd: packageRoot, encoding: "utf8" });
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Source unavailable/);
+  assert.match(result.stderr, /blocked by fail-closed policy/);
 });
 
-test("unregistered sources are unavailable", () => {
+test("unregistered sources are never approved", () => {
   assert.equal(sourceApproval(null).approved, false);
-  assert.throws(() => getApprovedSource(registry, "not-registered"), /Source unavailable/);
+  assert.throws(() => getApprovedSource(registry, "not-registered"), /blocked by fail-closed policy/);
 });
 
 test("image URLs normalize tracking parameters and fragments", () => {
@@ -58,4 +91,39 @@ test("cross-source set deduplication requires complete identity evidence", () =>
   assert.deepEqual(compareSetIdentity(a,b), { duplicate:true, confidence:"exact-metadata-fingerprint", autoMerge:true });
   assert.equal(compareSetIdentity(a,{...b,filenames:[]}).autoMerge,false);
   assert.equal(compareSetIdentity(a,{...b,releaseDate:""}).confidence,"insufficient-evidence");
+});
+
+
+test("explicitly user-approved ViperGirls full-set sources are admitted", () => {
+  for (const id of ["vipergirls-glasha-a-002", "vipergirls-ziliya-c-002", "vipergirls-aksana-k-007", "vipergirls-mila-a-002", "vipergirls-adriana-c-012"]) {
+    const source = getApprovedSource(registry, id);
+    assert.equal(source.ageVerification, "user-assumed");
+    assert.equal(source.robotsPolicy, "not-found");
+    assert.equal(source.robotsHttpStatus, 404);
+    assert.ok(source.targetPostId);
+    assert.ok(source.targetModel);
+    assert.ok(source.targetSet);
+  }
+});
+
+
+test("user-assumed age provenance requires explicit user approval", () => {
+  const approved = registry.sources.find(source => source.id === "vipergirls-mila-a-002");
+  assert.equal(sourceApproval({ ...approved, userApproved: false }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "" }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "User approved public images but gave no age assumption." }).approved, false);
+});
+
+test("post-scoped ViperGirls source cannot run without its exact post ID", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/8222657-Mila-Azul-Ekaterina-Volkova?p=135734089",
+    "--source-id", "vipergirls-mila-a-002",
+    "--output", "./staging/vipergirls-mila-a-002/data",
+    "--public-output", "./staging/vipergirls-mila-a-002/public/data",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /scoped to post 135734089/);
 });

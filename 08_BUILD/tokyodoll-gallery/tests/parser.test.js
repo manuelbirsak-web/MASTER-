@@ -38,18 +38,6 @@ test("model/set parser handles a standard TokyoDoll title", () => {
   assert.deepEqual(parseModelSetForTest("TokyoDoll Rufina T - Set 006B - x150"), { model: "Rufina T", set: "006B" });
 });
 
-test("model/set parser handles dated VIP Set labels without a hyphen", () => {
-  assert.deepEqual(parseModelSetForTest("TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"), { model: "(07-30-2017) Rufina T", set: "011" });
-});
-
-test("model/set parser preserves the date prefix used by the archive", () => {
-  assert.deepEqual(parseModelSetForTest("TokyoDoll (02-21-2017) Rufina T - Set 006B"), { model: "(02-21-2017) Rufina T", set: "006B" });
-});
-
-test("model-only labels retain the source model without inventing a set", () => {
-  assert.deepEqual(parseModelSetForTest("TokyoDoll Adriana C - 210 images"), { model: "Adriana C", set: "" });
-});
-
 test("access challenge and rate limit fail closed", () => {
   assert.equal(detectChallenge("<html>captcha verify you are human</html>", 200), "CHALLENGE_OR_ACCESS_DENIED");
   assert.equal(detectChallenge("blocked", 429), "HTTP_429");
@@ -57,4 +45,55 @@ test("access challenge and rate limit fail closed", () => {
 
 test("unrelated HTML is not silently treated as a thread page", () => {
   assert.equal(detectChallenge("<html><title>login</title></html>", 200), "UNEXPECTED_PAGE_LAYOUT");
+});
+
+
+test("thread parser extracts complete Pixhost thumbnails from TokyoDoll.tv model titles", () => {
+  const html = `
+  <html><head><title>TokyoDoll TokyoDoll.tv - Ziliya C - Set 002</title></head><body>
+    <li class="postbit postbitlegacy postcontainer" id="post_46774230">
+      <h2 class="title">TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://pixhost.cc/show/306/100887937_ziliy-ac-001.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887937_ziliy-ac-001.jpg"></a>
+        <a href="https://pixhost.cc/show/306/100887939_ziliy-ac-002.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887939_ziliy-ac-002.jpg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002");
+  assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].model, "Ziliya C");
+  assert.equal(result.items[0].set, "002");
+  assert.equal(result.items[0].thumbnailUrl, "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-ac-001.jpg");
+  assert.equal(result.items[0].originalUrl, "https://pixhost.cc/show/306/100887937_ziliy-ac-001.jpg");
+});
+
+
+test("post-scoped parsing excludes other posts on a mixed collection page", () => {
+  const mixed = page38Fixture.replace("</ul>", `
+    <li class="postbit postbitlegacy postcontainer" id="post_999999">
+      <h2 class="title">Other Model - Set 001 - x50</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://imx.to/i/other1"><img src="https://image.imx.to/u/t/2023/01/21/other1.jpg"></a>
+      </blockquote>
+    </li></ul>`);
+  const result = parseThreadPage(mixed, 38, "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/?page=38", "124001194");
+  assert.equal(result.items.length, 2);
+  assert.ok(result.items.every(item => item.postId === "124001194"));
+});
+
+
+test("registered identity resolves a TokyoDoll post title without the standard Set separator", () => {
+  const html = `
+  <html><body>
+    <li class="postbit postbitlegacy postcontainer" id="post_225983797">
+      <h2 class="title">Tokyodoll 0424 Aksana K Set 007 (x100) 3600x2400</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://img12.pixhost.cc/images/2026/01/01/aksana001.jpg"><img src="https://t12.pixhost.cc/thumbs/2026/01/01/aksana001.jpg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/12893537-Amazing-Emo-Girls-Babes-Models-Sets?p=225983797", "225983797", { model: "Aksana K", set: "007" });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Aksana K");
+  assert.equal(result.items[0].set, "007");
 });

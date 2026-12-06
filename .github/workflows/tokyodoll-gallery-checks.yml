@@ -11,6 +11,7 @@ on:
     branches:
       - Main
       - feature/tokyodoll-gallery-index
+      - fix/tokyodoll-set-photo-linking
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
@@ -38,4 +39,4 @@ jobs:
       - name: Build production bundle
         run: npm run build
       - name: Check crawler syntax
-        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
+        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/robots-policy.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
