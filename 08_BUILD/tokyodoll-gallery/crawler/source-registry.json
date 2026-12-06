@@ -14,7 +14,8 @@
       "userApprovalDate": "2026-11-26",
       "userApprovedAt": "2026-12-06T00:00:00.000Z",
       "userApprovalNote": "Explicit owner instruction on 2026-12-06 to locate missing TokyoDoll sets and expand incomplete sets; TinyFish independently confirmed this exact thread is publicly readable.",
-      "threadPath": "/threads/1467435-TokyoDoll-Special-Collection/"
+      "threadPath": "/threads/1467435-TokyoDoll-Special-Collection/",
+      "requireIdentity": true
     },
     {
       "id": "vipergirls-new-threads",
@@ -28,7 +29,8 @@
       "userApprovalDate": "2026-11-26",
       "userApprovedAt": "2026-12-06T00:00:00.000Z",
       "userApprovalNote": "Explicit owner instruction on 2026-12-06 to locate missing TokyoDoll sets and expand incomplete sets; TinyFish independently confirmed this exact thread is publicly readable.",
-      "threadPath": "/threads/2186897-Tokyo-Doll-Collection/"
+      "threadPath": "/threads/2186897-Tokyo-Doll-Collection/",
+      "requireIdentity": true
     },
     {
       "id": "teensbay-tokyodoll",
