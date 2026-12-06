@@ -2,6 +2,8 @@ export function cleanModelName(value) {
   return String(value ?? "")
     .normalize("NFKC")
     .replace(/^\s*\(\d{2}-\d{2}-\d{4}\)\s*/, "")
+    .replace(/^\s*\d{4}-\d{2}-\d{2}\s*/, "")
+    .replace(/^\s*\d{2}-\d{2}-\d{4}\s*/, "")
     .replace(/^\s*TokyoDoll\.tv\s*-\s*/i, "")
     .replace(/^\s*TokyoDoll\s+/i, "")
     .replace(/\s+/g, " ")
