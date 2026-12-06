@@ -29,7 +29,8 @@ export function sourceApproval(source) {
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
   if (source.userApproved !== true) reasons.push("Source has not been explicitly user-approved.");
-  if (source.targetPostId && (!/^\\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) {
+  const hasPostScope = source.targetPostId !== undefined || source.targetModel !== undefined || source.targetSet !== undefined;
+  if (hasPostScope && (!/^[0-9]+$/.test(String(source.targetPostId || "")) || !source.targetModel || !source.targetSet)) {
     reasons.push("Post-scoped source requires a numeric post ID and exact model/set identity.");
   }
   return { approved: reasons.length === 0, reasons };
