@@ -1,14 +1,29 @@
 # TokyoDoll Gallery — release status
 
+## Current release candidate — 2026-12-06
+
+- Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109) — draft, based directly on current canonical `Main`.
+- Candidate branch: `integration/tokyodoll-gallery-current-main-20261206`.
+- Exact validated head: `292c9e9696e56247d484a918d3eb317750409ce6`.
+- TokyoDoll Gallery Checks: **PASS** — [run 47688634735](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735); 87/87 tests, production bundle build and crawler syntax checks passed.
+- MASTER Validation: **PASS** — [run 47688634778](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
+- MASTER Copilot Gate: **PASS** — [run 47688634794](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
+- Official sample thumbnails are accepted only from the exact HTTPS `www.tokyodoll.tv/sample/` path; the gallery links to the source page and does not copy or rehost media.
+- Robots preflight is restored for both the ViperGirls crawler and official metadata importer. Explicit disallow rules block; 401/403 and server errors fail closed; 404/410 is treated as an absent robots policy, not as a prohibition.
+- Source admission now enforces the owner's separate controls: explicit user approval, adult-material classification (verified or the explicitly scoped TokyoDoll 18+ assumption), robots policy, public access without bypass, and technical HTTPS/host/post identity validation. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates.
+
+**Release decision: NO-GO for production.** This candidate has not been merged or deployed. No Preview deployment or preview acceptance was used. Production deployment was not executed. Independent CRITIC and GUARDIAN have **NOT RUN**; the connected GitHub integration exposes no execution endpoint for those independent agents. Cloudflare account configuration, Access environment variables, authenticated-session E2E and iPhone Safari QA are also not verified for this exact candidate. These remain release blockers; do not claim production publication.
+
+
 **Verified:** 2026-12-06  
 **Canonical repository:** `manuelbirsak-web/MASTER-`  
 **Application root:** `08_BUILD/tokyodoll-gallery/`  
 **Canonical integration branch:** `Main` (case-sensitive; repository default branch)  
-**Verified application code commit (PR #93):** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
+**Last merged application code commit (PR #93):** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
 
 ## Release decision
 
-**NO-GO — do not enable or deploy production.** Repository CI is green on the current Main commit. This does not satisfy the external security, authenticated-session, device QA, independent CRITIC or GUARDIAN gates.
+**NO-GO — do not enable or deploy production.** The current integration candidate has passing repository CI; the external security, authenticated-session, device QA, independent CRITIC and GUARDIAN gates remain outstanding.
 
 ## Current integration state
 
