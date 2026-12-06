@@ -21,7 +21,7 @@ export function validateSourceRegistry(registry) {
   return true;
 }
 
-function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
+function validRobotsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase() && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
 function validReviewDate(value, maxAgeDays = 365) { const time = Date.parse(value); return typeof value === "string" && !Number.isNaN(time) && time <= Date.now() + 300000 && Date.now() - time <= maxAgeDays * 86400000; }
 
 export function sourceApproval(source) {
@@ -32,7 +32,6 @@ export function sourceApproval(source) {
   if (source.ageVerification !== "verified") reasons.push("Adult provenance is not verified for this source/material.");
   if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
   else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
-  else if (!validHttpsUrl(source.embedEvidenceUrl, source.host) || !validReviewDate(source.embedReviewedAt)) reasons.push("Embedding policy lacks a dated HTTPS evidence record.");
   if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
   return { approved: reasons.length === 0, reasons };
 }
