@@ -1,8 +1,15 @@
 name: TokyoDoll Gallery Checks
 
 on:
+  pull_request:
+    branches:
+      - Main
+    paths:
+      - "08_BUILD/tokyodoll-gallery/**"
+      - ".github/workflows/tokyodoll-gallery-checks.yml"
   push:
     branches:
+      - Main
       - feature/tokyodoll-gallery-index
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
