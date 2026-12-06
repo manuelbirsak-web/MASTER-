@@ -209,3 +209,32 @@ PR #104 (`fix/tokyodoll-live-official-photo-updates`) is a separate, unmerged ch
 7. Review PR #104 separately; any accepted changes must pass the same MASTER pipeline and must not deploy outside GUARDIAN authorization.
 
 **Production remains NO-GO until these environment and device gates have evidence-backed PASS results.** The artifact-level CRITIC and GUARDIAN gates have passed; they do not imply that the production environment has been tested or released.
+
+
+## Production Access incident and binding user constraints — 2026-12-06
+
+### User instruction (binding)
+The user explicitly stated that no further work is wanted in the Preview environment and had already authorized definitive release without a preview. This instruction supersedes any older release checklist text that describes a current preview as mandatory. Do not use Preview as a gate, fallback, deployment target, test target, or user action request unless the user explicitly reverses this instruction.
+
+All follow-up work is Production-only. Do not ask the user to repeat configuration values already provided in project history. Preserve Cloudflare Access; never disable or bypass authentication to clear the error.
+
+### Observed production failure
+The user supplied an iPhone Safari screenshot showing the production Pages URL returning:
+
+`Cloudflare Access verification is not configured.`
+
+The Pages middleware emits this exact message with HTTP 503 when `CF_ACCESS_TEAM_DOMAIN` or `CF_ACCESS_AUD` is absent/invalid in the runtime environment. This proves that the application did not receive usable Access verification configuration for that request. It does **not** prove which variable is missing, whether a dashboard value is saved in the wrong environment scope, or whether the active production deployment has the latest environment bindings.
+
+### Remediation and evidence required
+1. Inspect and correct the active **Production** Pages environment bindings for `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` using the existing team domain and production application AUD already supplied in project history.
+2. Confirm the production Access application covers the exact production hostname and allows the intended identity.
+3. Trigger a new deployment of the canonical production branch after configuration changes.
+4. Verify from the public production URL that anonymous access is denied by Cloudflare Access (not by the Pages middleware's missing-config 503).
+5. Verify an authenticated session reaches the gallery and can load catalog data.
+6. Record provider-side evidence, deployment ID, timestamp, and HTTP/E2E outcomes before changing this release status to resolved.
+
+### Capability boundary
+The connected GitHub integration can inspect and modify repository files and GitHub workflows but cannot inspect Cloudflare Pages environment-variable values or mutate Cloudflare Zero Trust/Pages account settings. No Cloudflare connector is currently available in the connected tool set. Therefore repository-side documentation and tests can be updated here, but the live Production binding correction cannot honestly be claimed complete from GitHub access alone. Do not infer success from green CI or a Cloudflare deployment check alone.
+
+### Current incident status
+**OPEN — Production runtime Access configuration not verified.** Repository build success and deployment completion are not equivalent to an operationally accessible authenticated production gallery.
