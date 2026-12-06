@@ -22,8 +22,9 @@ export function validateSourceRegistry(registry) {
 }
 
 // Public-link indexing and external embedding are evaluated separately.
-// Explicit permission is not assumed where the source terms do not prohibit
-// public indexing/linking; all source-specific checks must be recorded.
+// A separate written permission letter is not a universal admission gate.
+// Explicit user approval, source rules, robots behavior and public access are
+// recorded independently; user assumptions are never labelled as verification.
 function validHttpsUrl(value, host) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname.toLowerCase() === String(host || "").toLowerCase(); } catch { return false; } }
 function validRobotsUrl(value, host) { try { const url = new URL(value); return validHttpsUrl(value, host) && url.pathname.replace(/\/$/, "") === "/robots.txt"; } catch { return false; } }
 function validReviewDate(value, maxAgeDays = 365) { const time = Date.parse(value); return typeof value === "string" && !Number.isNaN(time) && time <= Date.now() + 300000 && Date.now() - time <= maxAgeDays * 86400000; }
