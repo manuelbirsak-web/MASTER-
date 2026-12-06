@@ -33,11 +33,13 @@ export function sourceApproval(source) {
   const reasons = [];
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
-  if (source.ageVerification !== "verified") reasons.push("Adult provenance is not verified for this source/material.");
+  const userAgeAssumption = source.ageVerification === "user-assumed" && source.userApproved === true && validReviewDate(source.userApprovedAt, 3650) && typeof source.userApprovalScope === "string" && source.userApprovalScope.trim().length >= 20;
+  if (source.ageVerification !== "verified" && !userAgeAssumption) reasons.push("Adult provenance is neither verified nor covered by an explicit user-approved assumption.");
   if (source.termsReview !== "reviewed") reasons.push("Source terms have not been reviewed.");
   else if (!validHttpsUrl(source.termsEvidenceUrl, source.host) || !validReviewDate(source.termsReviewedAt) || typeof source.termsReviewer !== "string" || source.termsReviewer.trim().length < 2) reasons.push("Source terms review lacks a dated, attributed HTTPS evidence record.");
   if (source.indexingPolicy !== "allowed") reasons.push("Public metadata/link indexing is not confirmed as allowed.");
-  if (source.robotsPolicy !== "allow") reasons.push("Robots policy has not been confirmed to allow crawling.");
+  const robotsNotFound = source.robotsPolicy === "not-found" && [404, 410].includes(Number(source.robotsHttpStatus));
+  if (source.robotsPolicy !== "allow" && !robotsNotFound) reasons.push("Robots policy has not been confirmed to allow crawling.");
   else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
   if (source.embedPolicy !== "allowed") reasons.push("External embedding/hotlinking is not confirmed as allowed.");
   else if (!validHttpsUrl(source.embedEvidenceUrl, source.host) || !validReviewDate(source.embedReviewedAt)) reasons.push("Embedding policy lacks a dated HTTPS evidence record.");
