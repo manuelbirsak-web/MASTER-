@@ -19,7 +19,7 @@ function normalizeUrl(value) {
 
 function inferModelSet(label) {
   const cleaned = String(label || "").replace(/^TokyoDoll\s*/i, "").replace(/\s+/g, " ").trim();
-  const match = cleaned.match(/^(?:\(\d{2}-\d{2}-\d{4}\)\s*)?(.+?)\s+-?\s+(?:VIP\s+)?Set\s+([A-Za-z0-9-]+)(?:\s+\d+)?(?:\s+-\s+x\d+)?$/i);
+  const match = cleaned.match(/^(.+?)\s*(?:-\s*|\s+)(?:VIP\s+)?Set\s+([A-Za-z0-9-]+)(?:\s+\d+)?(?:\s+-\s+x\d+)?$/i);
   if (!match) return null;
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
@@ -45,13 +45,23 @@ const normalizedItems = raw.items.map(item => {
   if (item.model && item.set) return item;
   const inferred = inferModelSet(item.label);
   if (!inferred) return item;
+  const modelConflict = Boolean(item.model && item.model !== inferred.model);
+  const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== inferred.set);
+  if (modelConflict || setConflict) {
+    return {
+      ...item,
+      metadataConflict: true,
+      classificationConflict: { existingModel: item.model || null, inferredModel: inferred.model, existingSet: item.set || null, inferredSet: inferred.set },
+      extractionStatus: "needs-review"
+    };
+  }
   recoveredModelSetCount++;
   return {
     ...item,
     model: item.model || inferred.model,
     set: item.set || inferred.set,
-    extractionStatus: item.extractionStatus === "needs-review" ? "parsed" : item.extractionStatus,
-    classificationMethod: "source-label-v1"
+    extractionStatus: item.metadataConflict ? "needs-review" : (item.extractionStatus === "needs-review" ? "parsed" : item.extractionStatus),
+    classificationMethod: "source-label-v2"
   };
 });
 
@@ -113,7 +123,7 @@ for (const item of normalizedItems) {
 }
 
 const approvals = kept
-  .filter(item => item.id && reviewQueueIds.has(item.id) && item.model && item.set)
+  .filter(item => item.id && reviewQueueIds.has(item.id) && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review")
   .map(item => item.id);
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
