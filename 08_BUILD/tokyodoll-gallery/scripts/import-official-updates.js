@@ -26,7 +26,7 @@ export function parseLabel(text) {
 
 export function pageUrl(page) {
   if (!Number.isInteger(page) || page < 1) throw new Error("Page number must be a positive integer.");
-  return page === 1 ? START_URL : new URL(\`update_${String(page - 1).padStart(2, "0")}.html\`, START_URL).href;
+  return page === 1 ? START_URL : new URL(`update_${String(page - 1).padStart(2, "0")}.html`, START_URL).href;
 }
 
 async function fetchHtml(url) {
@@ -35,9 +35,9 @@ async function fetchHtml(url) {
     redirect: "error",
     signal: AbortSignal.timeout(25000)
   });
-  if (!response.ok) throw new Error(\`Official updates fetch failed: HTTP ${response.status} at ${url}\`);
+  if (!response.ok) throw new Error(`Official updates fetch failed: HTTP ${response.status} at ${url}`);
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("text/html")) throw new Error(\`Unexpected content type at ${url}: ${type}\`);
+  if (!type.includes("text/html")) throw new Error(`Unexpected content type at ${url}: ${type}`);
   return response.text();
 }
 
@@ -125,7 +125,7 @@ export function extractItems(html, sourceUrl) {
     // Only public photo-set references belong in this gallery; movie products are excluded.
     if (!contentType.includes("PHOTOS") || !model || !set || !date) return;
 
-    const id = \`tokyodoll-official-${match[1]}\`;
+    const id = `tokyodoll-official-${match[1]}`;
     itemsById.set(id, {
       id, model, set, label, thumbnailUrl: extractUpdateThumbnail(card, sourceUrl), originalUrl: url.href,
       originalKind: "official-sample-page", resolutionStatus: "official-source-link",
@@ -162,7 +162,7 @@ export async function importOfficialUpdates({ outputFile = path.join(ROOT, "data
     // Continue through every populated page, including movie-only pages, then stop on the first empty page.
     if (sampleLinkCount === 0) break;
   }
-  if (all.size === 0) throw new Error(\`No valid official photo metadata found; existing data was not overwritten. Diagnostics: ${JSON.stringify(lastPageDiagnostics)}.\`);
+  if (all.size === 0) throw new Error(`No valid official photo metadata found; existing data was not overwritten. Diagnostics: ${JSON.stringify(lastPageDiagnostics)}.`);
 
   const sorted = [...all.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id.localeCompare(a.id));
   const sampleImagesFetched = sorted.filter(item => item.thumbnailUrl).length;
