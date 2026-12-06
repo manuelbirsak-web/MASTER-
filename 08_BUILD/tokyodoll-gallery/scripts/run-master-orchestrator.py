@@ -327,7 +327,16 @@ def main() -> None:
         "provenance": state.provenance,
         "note": "CRITIC is a separate subprocess that independently audits the raw catalog, approval register, source metadata, build manifest, set index and generated page chunks. GUARDIAN is executed by the MASTER Orchestrator after CRITIC passes. The artifact-level gate does not authorize production deployment; external production gates remain NO_GO.",
     }
-    OUTPUT.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "orchestrator_status": state.status.value,
+        "validations": [asdict(v) for v in state.validations],
+        "critic": asdict(state.critic) if state.critic else None,
+        "guardian": asdict(state.guardian) if state.guardian else None,
+        "guardian_contract_status": guardian_contract_status,
+        "guardian_contract_reason": guardian_contract_reason,
+        "events": state.events,
+    }, indent=2, ensure_ascii=False))
+    OUTPUT.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
 
     if state.status is not Status.RELEASED:
         raise SystemExit(f"MASTER artifact gate did not release: {state.status.value}")
