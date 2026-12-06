@@ -15,7 +15,8 @@ export async function buildCatalog({
   sourceFile = path.join(ROOT, "data/catalog.json"),
   publicDataDir = path.join(ROOT, "public/data"),
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
-  viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json")
+  viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
+  approvalsFile = path.join(ROOT, "data/review-approvals.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -32,6 +33,14 @@ export async function buildCatalog({
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
+  }
+  let approvedIds = new Set();
+  try {
+    const approvals = JSON.parse(await fs.readFile(approvalsFile, "utf8"));
+    if (!Array.isArray(approvals.approvedIds)) throw new Error("Review approvals file must contain approvedIds.");
+    approvedIds = new Set(approvals.approvedIds);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
   }
   const existingIds = new Set(raw.items.map(item => item.id));
   const additions = officialItems.filter(item => {
@@ -66,10 +75,13 @@ export async function buildCatalog({
       if (error.code !== "ENOENT") throw error;
     }
   }
-  const items = [...raw.items, ...additions, ...viperGirlsItems];
+  const allItems = [...raw.items, ...additions, ...viperGirlsItems];
+  const excludedSourceItems = allItems.filter(item => item.sourceClassification === "non-target");
+  const items = allItems.filter(item => item.sourceClassification !== "non-target");
 
   const grouped = new Map();
   const setGroups = new Map();
+  const collectionGroups = new Map();
   let unclassifiedCount = 0;
   for (const item of items) {
     const page = Number(item.sourcePage);
@@ -78,7 +90,21 @@ export async function buildCatalog({
     }
     if (!grouped.has(page)) grouped.set(page, []);
     grouped.get(page).push(item);
-    if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") {
+    if (item.sourceClassification === "model-only-collection" && item.model && item.sourceCollectionLabel) {
+      const key = JSON.stringify([item.model, null, "model-only-collection", item.sourceCollectionLabel]);
+      let group = collectionGroups.get(key);
+      if (!group) {
+        group = { key, model: item.model, set: null, collectionOnly: true, collectionLabel: item.sourceCollectionLabel, count: 0, firstItem: item, sourceOnly: false, sourceLinkKind: null, pageFiles: [], searchText: "" };
+        collectionGroups.set(key, group);
+      }
+      group.count++;
+      const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
+      if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
+      group.searchText += " " + [item.model, item.sourceCollectionLabel, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
+      continue;
+    }
+    const approvedBySample = Boolean(item.id && approvedIds.has(item.id) && item.model && item.set);
+    if (!item.model || !item.set || (!approvedBySample && (item.metadataConflict || item.extractionStatus === "needs-review"))) {
       unclassifiedCount++;
       continue;
     }
@@ -94,12 +120,14 @@ export async function buildCatalog({
     if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
     group.searchText += " " + [item.model, item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
+  const allGroups = [...setGroups.values(), ...collectionGroups.values()];
   const setIndex = {
     schemaVersion: 1,
     unclassifiedCount,
-    models: [...new Set([...setGroups.values()].map(group => group.model))].sort((a,b) => a.localeCompare(b, "nl")),
-    groups: [...setGroups.values()].map(group => ({ ...group, searchText: group.searchText.toLocaleLowerCase("nl-NL") }))
-      .sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"))
+    collectionOnlyCount: [...collectionGroups.values()].reduce((sum, group) => sum + group.count, 0),
+    models: [...new Set(allGroups.map(group => group.model))].sort((a,b) => a.localeCompare(b, "nl")),
+    groups: allGroups.map(group => ({ ...group, searchText: group.searchText.toLocaleLowerCase("nl-NL") }))
+      .sort((a,b) => a.model.localeCompare(b.model, "nl") || String(a.set || a.collectionLabel).localeCompare(String(b.set || b.collectionLabel), "nl"))
   };
 
   const pagesDir = path.join(publicDataDir, "pages");
@@ -122,6 +150,7 @@ export async function buildCatalog({
   }
 
   await atomicJson(path.join(publicDataDir, "set-index.json"), setIndex);
+  if (approvedIds.size) await atomicJson(path.join(publicDataDir, "review-approvals.json"), { schemaVersion: 1, approvedIds: [...approvedIds] });
   const manifest = {
     schemaVersion: 1,
     indexFile: "set-index.json",
@@ -129,13 +158,17 @@ export async function buildCatalog({
     sourceThreads: [...new Set([...(raw.sourceThreads || []), ...items.map(item => item.sourceThread).filter(Boolean)])],
     generatedAt: raw.updatedAt || raw.generatedAt || new Date().toISOString(),
     itemCount: items.length,
+    excludedNonTargetItemCount: excludedSourceItems.length,
+    collectionOnlyItemCount: [...collectionGroups.values()].reduce((sum, group) => sum + group.count, 0),
+    collectionCount: collectionGroups.size,
     directImageCount: items.filter(item => item.originalKind === "direct-image").length,
     viewerLinkCount: items.filter(item => item.originalKind === "image-viewer").length,
-    modelCount: new Set(items.map(item => item.model).filter(Boolean)).size,
-    setCount: new Set(items.map(item => item.set).filter(Boolean)).size,
+    modelCount: new Set(allGroups.map(group => group.model).filter(Boolean)).size,
+    setCount: new Set([...setGroups.values()].map(group => group.set).filter(Boolean)).size,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
-    pageFiles
+    pageFiles,
+    approvalFile: approvedIds.size ? "review-approvals.json" : null
   };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);
 
@@ -146,7 +179,7 @@ export async function buildCatalog({
       throw new Error(`Generated catalog chunk is invalid: ${relative}`);
     }
   }
-  return { manifest, writtenItems, pageCount: pageFiles.length, addedOfficialItems: additions.length };
+  return { manifest, writtenItems, pageCount: pageFiles.length, addedOfficialItems: additions.length, excludedNonTargetItems: excludedSourceItems.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -155,6 +188,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     itemCount: result.writtenItems,
     pageCount: result.pageCount,
     addedOfficialItems: result.addedOfficialItems,
+    excludedNonTargetItems: result.excludedNonTargetItems,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
   }, null, 2));

@@ -1,0 +1,175 @@
+{
+  "schema": "MASTER-CRITIC-RECEIPT-v1",
+  "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
+  "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence.",
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "canonical-record-count",
+      "status": "PASS",
+      "expected": 81826,
+      "actual": 81826
+    },
+    {
+      "check": "canonical-identifiers-present-and-unique",
+      "status": "PASS",
+      "expected": "every canonical record has one unique non-empty ID",
+      "actual": "81826 unique IDs for 81826 records"
+    },
+    {
+      "check": "classification-accounting",
+      "status": "PASS",
+      "expected": {
+        "model_set": 80475,
+        "model_only": 210,
+        "non_target": 1141,
+        "total": 81826
+      },
+      "actual": {
+        "model_set": 80475,
+        "model_only": 210,
+        "non_target": 1141,
+        "total": 81826
+      }
+    },
+    {
+      "check": "no-unclassified-target-records",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "check": "model-only-collection-is-explicit",
+      "status": "PASS",
+      "expected": "210 model-only records have model and source collection label",
+      "actual": 210
+    },
+    {
+      "check": "non-target-records-are-explicit",
+      "status": "PASS",
+      "expected": "all 1,141 excluded records retain explicit exclusion provenance",
+      "actual": 1141
+    },
+    {
+      "check": "approval-register-unique",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "check": "approval-register-exactly-matches-classified-records",
+      "status": "PASS",
+      "expected": "80,475 approvals and exact ID-set equality",
+      "actual": {
+        "approvals": 80475,
+        "classified": 80475,
+        "missing": 0,
+        "extra": 0
+      }
+    },
+    {
+      "check": "dedupe-report-has-no-open-exceptions",
+      "status": "PASS",
+      "expected": "all five exception counts are zero",
+      "actual": {
+        "unresolvedReviewCount": 0,
+        "metadataConflictCount": 0,
+        "exactDuplicateCount": 0,
+        "ambiguousSameUrlCount": 0,
+        "sourcePostMetadataMissingCount": 0
+      }
+    },
+    {
+      "check": "source-post-metadata-coverage",
+      "status": "PASS",
+      "expected": "4 metadata-only files, 585 unique posts, 0 missing",
+      "actual": {
+        "files": 4,
+        "posts": 585,
+        "unique_post_ids": 585,
+        "report_posts": 585,
+        "missing": 0
+      }
+    },
+    {
+      "check": "official-new-collection-is-metadata-only",
+      "status": "PASS",
+      "expected": "41 valid official sample-page references; no copied thumbnails",
+      "actual": {
+        "count": 41,
+        "valid_references": 41
+      }
+    },
+    {
+      "check": "vipergirls-source-index-is-metadata-only",
+      "status": "PASS",
+      "expected": "metadataOnly=true and 124 valid source references",
+      "actual": {
+        "metadataOnly": true,
+        "items": 124
+      }
+    },
+    {
+      "check": "set-index-group-integrity",
+      "status": "PASS",
+      "expected": "663 uniquely keyed groups and 0 unclassified",
+      "actual": {
+        "groups": 663,
+        "unique_keys": 663,
+        "unclassified": 0
+      }
+    },
+    {
+      "check": "old-new-source-groups-remain-separated",
+      "status": "PASS",
+      "expected": "514 archive groups, 40 official groups/41 items, 108 ViperGirls groups/124 items",
+      "actual": {
+        "archive_groups": 514,
+        "official_groups": 40,
+        "official_items": 41,
+        "viper_groups": 108,
+        "viper_items": 124
+      }
+    },
+    {
+      "check": "model-only-collection-group",
+      "status": "PASS",
+      "expected": "one model-only group containing 210 items",
+      "actual": {
+        "groups": 1,
+        "items": 210,
+        "index_count": 210
+      }
+    },
+    {
+      "check": "build-manifest-reconciles-to-index",
+      "status": "PASS",
+      "expected": "manifest and grouped items both equal 80,850 with 210/41/124 source breakdown",
+      "actual": {
+        "manifest_items": 80850,
+        "group_items": 80850,
+        "collection_items": 210,
+        "official_refs": 41,
+        "viper_refs": 124
+      }
+    },
+    {
+      "check": "built-page-chunks-match-manifest",
+      "status": "PASS",
+      "expected": "all manifest chunks exist and sum to 80850 items",
+      "actual": {
+        "page_files": 56,
+        "built_items": 80850,
+        "errors": []
+      }
+    }
+  ],
+  "findings": [],
+  "evidence": {
+    "raw_catalog_sha256": "9f94becadc9992e7717c2693ec87db264167a6664225a4d443b9037e6520c2c4",
+    "dedupe_report_sha256": "79e05f16de852d86f9296e5f4e6072d1122a056e13b850a428d75c33f423f889",
+    "approval_register_sha256": "04722626549984a1500802c6e0f5976ff83e9ce53acf6acaedf6ddbe3add4e4a",
+    "build_manifest_sha256": "f71ebdb8a5e068f399062ed011009d6b5c62121caea3eb69847722f4bd5b2322",
+    "set_index_sha256": "12ab9498868b92b6be17f1c3817a927aead6e3fbadf279d7f5e131bd74c89c58"
+  }
+}
