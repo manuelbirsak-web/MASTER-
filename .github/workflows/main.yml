@@ -5,6 +5,7 @@ on:
     branches:
       - Main
       - main
+      - fix/tokyodoll-official-metadata-parser-20261206
       - master-v1.5-host-integration
       - vnext-0.2-refresh
   pull_request:
