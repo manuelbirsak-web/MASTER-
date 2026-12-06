@@ -113,7 +113,8 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     completeness: group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount)
       ? "complete"
       : group.count === 0 ? "missing"
-      : (group.previewOnly || (group.expectedPhotoCount && group.count < group.expectedPhotoCount)) ? "preview" : "available"
+      : group.previewOnly ? "preview"
+      : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available"
   }));
   const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
   const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
@@ -205,7 +206,9 @@ function App() {
   const openGroup = async group => {
     const previewNotice = group.completeness === "preview"
       ? `Alleen ${group.count} openbare voorbeeldfoto's beschikbaar${group.expectedPhotoCount ? `; de volledige set bevat ${group.expectedPhotoCount} foto's` : ""}.`
-      : "";
+      : group.completeness === "partial"
+        ? `${group.count} van de ${group.expectedPhotoCount} foto's beschikbaar; ${group.expectedPhotoCount - group.count} ontbreken in de geïndexeerde bron.`
+        : "";
     setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE);
     setDetailNotice(group.sourceOnly ? (group.sourceLinkKind === "source-post-link" ? "Bronpostverwijzing. Er is geen volledige fotoreeks gekoppeld." : "Geen volledige fotoreeks gevonden in het bestaande archief.") : (previewNotice || "Foto's laden…"));
     try {
@@ -300,7 +303,7 @@ function App() {
     </section>}
     {(collection === "new" || collection === "all") && <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
       <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      <p className="collection-note">Nieuwe officiële updates. Complete fotoreeksen openen rechtstreeks in de galerij. Sets waarvoor alleen openbare voorbeeldfoto's beschikbaar zijn, worden nadrukkelijk als previews gemarkeerd.</p>
+      <p className="collection-note">Nieuwe officiële updates. Complete fotoreeksen openen rechtstreeks in de galerij. Gedeeltelijke reeksen en sets met uitsluitend openbare voorbeeldfoto's worden met aantallen en status gemarkeerd.</p>
       {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
         {visibleNewGroups.map(group => renderSetCard(group))}
       </section>}
