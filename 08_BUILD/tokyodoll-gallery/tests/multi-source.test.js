@@ -92,3 +92,43 @@ test("cross-source set deduplication requires complete identity evidence", () =>
   assert.equal(compareSetIdentity(a,{...b,filenames:[]}).autoMerge,false);
   assert.equal(compareSetIdentity(a,{...b,releaseDate:""}).confidence,"insufficient-evidence");
 });
+
+
+test("all five approved ViperGirls sources are pinned to exact model/set posts", () => {
+  const ids = [
+    "vipergirls-glasha-a-002",
+    "vipergirls-ziliya-c-002",
+    "vipergirls-aksana-k-007",
+    "vipergirls-mila-a-002",
+    "vipergirls-adriana-c-012"
+  ];
+  for (const id of ids) {
+    const source = getApprovedSource(registry, id);
+    assert.equal(sourceApproval(source).approved, true, id);
+    assert.ok(/^\\d+$/.test(String(source.targetPostId)), id);
+    assert.ok(source.targetModel, id);
+    assert.ok(source.targetSet, id);
+    assert.equal(source.ageVerification, "user-assumed");
+  }
+});
+
+test("user-assumed age provenance requires explicit TokyoDoll 18-plus approval", () => {
+  const approved = registry.sources.find(source => source.id === "vipergirls-mila-a-002");
+  assert.equal(sourceApproval({ ...approved, userApproved: false }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "" }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "User approved public images but gave no age assumption." }).approved, false);
+});
+
+test("post-scoped ViperGirls source cannot run without its exact post ID", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/8222657-Mila-Azul-Ekaterina-Volkova?p=135734089",
+    "--source-id", "vipergirls-mila-a-002",
+    "--output", "./staging/vipergirls-mila-a-002/data",
+    "--public-output", "./staging/vipergirls-mila-a-002/public/data",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /scoped to post 135734089/);
+});
