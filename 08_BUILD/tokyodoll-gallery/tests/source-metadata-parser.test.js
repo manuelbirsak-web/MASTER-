@@ -25,6 +25,12 @@ test("parses named collection sets", () => {
   assert.equal(parseSourceTitle("TokyoDoll Svetlana K - Christmas 2019B").set, "Christmas 2019B");
 });
 
+test("parses bare set code before image-count metadata", () => {
+  const result = parseSourceTitle("TokyoDoll Anna C - 006 - 130 Pics 3600x2400 - 20200205");
+  assert.equal(result.model, "Anna C");
+  assert.equal(result.set, "006");
+});
+
 test("parses legacy shorthand set codes", () => {
   assert.equal(parseSourceTitle("TokyoDoll Glasha A S017 x120").set, "S017");
   assert.equal(parseSourceTitle("TokyoDoll Beghe B 004").set, "004");
