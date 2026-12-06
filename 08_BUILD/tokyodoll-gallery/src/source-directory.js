@@ -9,9 +9,9 @@ export const SOURCE_DIRECTORY = Object.freeze([
   Object.freeze({
     id: "vipergirls-additional",
     name: "ViperGirls — aanvullende threads",
-    description: "Open ViperGirls om aanvullende TokyoDoll-threads te vinden. Deze bron is nog niet in de galerij geïndexeerd.",
+    description: "Twee aanvullende TokyoDoll-threads zijn opgenomen als model-, set- en bronpostverwijzingen.",
     href: "https://vipergirls.to/",
-    status: "Externe bron · niet geïndexeerd"
+    status: "126 setverwijzingen geïndexeerd"
   }),
   Object.freeze({
     id: "tokyodoll-official-updates",

@@ -14,7 +14,8 @@ async function atomicJson(file, value) {
 export async function buildCatalog({
   sourceFile = path.join(ROOT, "data/catalog.json"),
   publicDataDir = path.join(ROOT, "public/data"),
-  officialUpdatesFile = path.join(ROOT, "data/official-updates.json")
+  officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
+  viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -41,14 +42,38 @@ export async function buildCatalog({
     existingIds.add(item.id);
     return true;
   });
-  const items = [...raw.items, ...additions];
+  let viperGirlsItems = [];
+  if (viperGirlsFile) {
+    try {
+      const viper = JSON.parse(await fs.readFile(viperGirlsFile, "utf8"));
+      if (viper.metadataOnly !== true || viper.sourceId !== "vipergirls-additional" || !Array.isArray(viper.items)) {
+        throw new Error("ViperGirls import must be a metadata-only item list for the registered source.");
+      }
+      viperGirlsItems = viper.items.filter(item => {
+        if (!item.id || existingIds.has(item.id)) return false;
+        const post = new URL(item.sourcePost);
+        if (post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
+            item.sourceId !== "vipergirls-additional" || item.catalogKind !== "source-post-link" ||
+            item.originalKind !== "source-post" || item.thumbnailUrl !== null ||
+            item.originalUrl !== item.sourcePost || !item.model || !item.set ||
+            !item.id.startsWith("vg-2186897-") && !item.id.startsWith("vg-1467435-")) {
+          throw new Error("ViperGirls set reference failed metadata-only provenance validation.");
+        }
+        existingIds.add(item.id);
+        return true;
+      });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+  const items = [...raw.items, ...additions, ...viperGirlsItems];
 
   const grouped = new Map();
   const setGroups = new Map();
   let unclassifiedCount = 0;
   for (const item of items) {
     const page = Number(item.sourcePage);
-    if (!Number.isInteger(page) || page < 1 || page > 100000) {
+    if (!Number.isInteger(page) || page < 1 || page > 999999) {
       throw new Error(`Catalog item ${item.id || "(without id)"} has an invalid sourcePage.`);
     }
     if (!grouped.has(page)) grouped.set(page, []);
@@ -57,11 +82,11 @@ export async function buildCatalog({
       unclassifiedCount++;
       continue;
     }
-    const collection = item.catalogKind === "official-source-link" ? (item.sourceId || "official") : "archive";
+    const collection = ["official-source-link", "source-post-link"].includes(item.catalogKind) ? (item.sourceId || "source") : "archive";
     const key = JSON.stringify([item.model, item.set, collection]);
     let group = setGroups.get(key);
     if (!group) {
-      group = { key, model: item.model, set: item.set, count: 0, firstItem: item, sourceOnly: item.catalogKind === "official-source-link", pageFiles: [], searchText: "" };
+      group = { key, model: item.model, set: item.set, count: 0, firstItem: item, sourceOnly: ["official-source-link", "source-post-link"].includes(item.catalogKind), sourceLinkKind: item.catalogKind, pageFiles: [], searchText: "" };
       setGroups.set(key, group);
     }
     group.count++;
@@ -109,6 +134,7 @@ export async function buildCatalog({
     modelCount: new Set(items.map(item => item.model).filter(Boolean)).size,
     setCount: new Set(items.map(item => item.set).filter(Boolean)).size,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
+    viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
     pageFiles
   };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);

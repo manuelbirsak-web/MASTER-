@@ -16,7 +16,7 @@ test("build creates every manifest chunk from the canonical catalog", async () =
       { id: "c", sourcePage: 90001, catalogKind: "official-source-link", model: "Model B", set: "02" }
     ];
     await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
-    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null });
     assert.equal(result.writtenItems, 3);
     assert.equal(result.pageCount, 2);
     const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
@@ -44,7 +44,7 @@ test("build refuses to overwrite output from an empty catalog", async () => {
   try {
     const sourceFile = path.join(temp, "catalog.json");
     await fs.writeFile(sourceFile, JSON.stringify({ items: [] }));
-    await assert.rejects(buildCatalog({ sourceFile, publicDataDir: path.join(temp, "public/data"), officialUpdatesFile: null }), /refusing to publish an empty gallery/);
+    await assert.rejects(buildCatalog({ sourceFile, publicDataDir: path.join(temp, "public/data"), officialUpdatesFile: null, viperGirlsFile: null }), /refusing to publish an empty gallery/);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
@@ -65,11 +65,40 @@ test("build appends unique official metadata-only updates without changing the a
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [existing] }));
     await fs.writeFile(officialUpdatesFile, JSON.stringify({ items: [existing, addition] }));
-    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile });
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null });
     assert.equal(result.addedOfficialItems, 1);
     assert.equal(result.writtenItems, 2);
     const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-90001.json"), "utf8"));
     assert.deepEqual(chunk.items.map(item => item.id), ["tokyodoll-official-04267", "tokyodoll-official-04276"]);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("build adds ViperGirls metadata-only source-post references without merging them into archive sets", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-viper-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const viperGirlsFile = path.join(temp, "vipergirls-sets.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const reference = {
+      id: "vg-2186897-1", sourceId: "vipergirls-additional",
+      sourceThread: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection",
+      sourcePage: 200001, sourcePost: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection?p=18449708#post18449708",
+      sourcePageUrl: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection",
+      postId: "1", model: "Milana R", set: "1A", label: "Milana R - Set 1A",
+      thumbnailUrl: null, originalUrl: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection?p=18449708#post18449708",
+      originalKind: "source-post", resolutionStatus: "forum-post-link",
+      catalogKind: "source-post-link", extractionStatus: "parsed"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive", sourcePage: 1, model: "Milana R", set: "1A" }] }));
+    await fs.writeFile(viperGirlsFile, JSON.stringify({ metadataOnly: true, sourceId: "vipergirls-additional", items: [reference] }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile });
+    assert.equal(result.writtenItems, 2);
+    assert.equal(result.manifest.viperGirlsSourcePostCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 2);
+    assert.ok(index.groups.some(group => group.sourceLinkKind === "source-post-link"));
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
