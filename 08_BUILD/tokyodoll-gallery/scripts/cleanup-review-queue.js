@@ -108,8 +108,8 @@ const normalizedItems = raw.items.map(originalItem => {
   }
 
   const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
-  const normalizedLabel = String(item.label || "").replace(/^Re:\\s*/i, "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-US");
-  const normalizedSourceTitle = String(sourcePost?.title || "").replace(/^Re:\\s*/i, "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const normalizedLabel = String(item.label || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const normalizedSourceTitle = String(sourcePost?.title || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
   const sameSourceLabel = Boolean(sourcePost && normalizedLabel && normalizedLabel === normalizedSourceTitle);
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
