@@ -91,14 +91,14 @@ export async function buildCatalog({
         const page = new URL(item.sourcePageUrl);
         const thumbnail = new URL(item.thumbnailUrl);
         const original = new URL(item.originalUrl);
-        const pixhostThumbnail = /^t\\d+\\.pixhost\\.cc$/i.test(thumbnail.hostname) && /^\\/thumbs\\//i.test(thumbnail.pathname);
-        const imxThumbnail = thumbnail.hostname === "image.imx.to" && /^\\/u\\/[ti]\\//i.test(thumbnail.pathname);
-        const pixhostOriginal = (original.hostname === "pixhost.cc" && /^\\/show\\/.+\\.(?:jpe?g|png|webp)$/i.test(original.pathname)) ||
-          (/^img\\d+\\.pixhost\\.cc$/i.test(original.hostname) && /^\\/images\\/.+\\.(?:jpe?g|png|webp)$/i.test(original.pathname));
-        const imxViewer = original.hostname === "imx.to" && /^\\/i\\/[a-z0-9]+$/i.test(original.pathname);
+        const pixhostThumbnail = /^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) && /^\/thumbs\//i.test(thumbnail.pathname);
+        const imxThumbnail = thumbnail.hostname === "image.imx.to" && /^\/u\/[ti]\//i.test(thumbnail.pathname);
+        const pixhostOriginal = (original.hostname === "pixhost.cc" && /^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname)) ||
+          (/^img\d+\.pixhost\.cc$/i.test(original.hostname) && /^\/images\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname));
+        const imxViewer = original.hostname === "imx.to" && /^\/i\/[a-z0-9]+$/i.test(original.pathname);
         const kindValid = (pixhostOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
           (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
-        const postId = post.searchParams.get("p") || post.hash.match(/post(\\d+)/)?.[1] || "";
+        const postId = post.searchParams.get("p") || post.hash.match(/post(\d+)/)?.[1] || "";
         if (thread.protocol !== "https:" || thread.hostname !== "vipergirls.to" ||
             post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
             page.protocol !== "https:" || page.hostname !== "vipergirls.to" ||
