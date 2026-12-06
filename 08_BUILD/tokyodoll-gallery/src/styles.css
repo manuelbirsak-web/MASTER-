@@ -131,3 +131,30 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .new-collection .photo-count{background:#382b36;color:#f0d9e5}
 @media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters .search-label{grid-column:1/-1}.collection-heading{align-items:flex-start}}
 @media(max-width:420px){.filters{grid-template-columns:1fr}.filters .search-label{grid-column:auto}.collection-section{margin:24px 0 28px}}
+
+
+/* Release UI: official update cards are clearly distinguished from photo-backed archive sets. */
+.official-set-card{border-color:#70566a;background:linear-gradient(180deg,#211b23,#191a1f)}
+.official-set-preview{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;width:100%;height:100%;padding:22px;background:radial-gradient(ellipse at 85% 15%,#62465a 0%,transparent 55%),linear-gradient(145deg,#30232e,#17181d 72%);text-align:left}
+.official-set-preview>span{font-size:9px;letter-spacing:.2em;color:#e3b9d0;font-weight:800}
+.official-set-preview strong{font-family:Georgia,serif;font-size:clamp(20px,2.4vw,30px);line-height:1.05;color:#fff;overflow-wrap:anywhere}
+.official-set-preview b{font-size:12px;letter-spacing:.12em;color:#e3c9d8}
+.official-set-preview small{font-size:11px;color:#c4aab9}
+.official-set-card .set-title small{color:#e2bfd2}
+.official-source-panel{max-width:760px;margin:22px auto 10px;padding:24px;border:1px solid #55404e;border-radius:14px;background:linear-gradient(145deg,#211b23,#17181d)}
+.official-source-panel h3{margin:10px 0;font-size:24px;letter-spacing:-.04em}
+.official-source-panel>p{margin:0 0 18px;color:#aaa5ae;font-size:13px;line-height:1.65}
+.official-source-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #3c333d}
+.official-source-row>div{display:grid;gap:5px;min-width:0}
+.official-source-row strong{font-size:13px}
+.official-source-row span{font-size:11px;color:#aaa1ac}
+.official-source-row a{flex-shrink:0;color:#e5bfd2;font-size:12px;text-decoration:none}
+.official-source-row a:hover{text-decoration:underline}
+.filters select:disabled{opacity:.45;cursor:not-allowed}
+.set-lead:focus-visible,.close-set:focus-visible,.load-more:focus-visible,.official-source-row a:focus-visible{outline:2px solid #e4a9c5;outline-offset:3px}
+@media(max-width:600px){
+  .official-set-preview{gap:9px;padding:16px}
+  .official-source-panel{padding:16px;margin:14px 0}
+  .official-source-panel h3{font-size:20px}
+  .official-source-row{align-items:flex-start;flex-direction:column;gap:9px}
+}
