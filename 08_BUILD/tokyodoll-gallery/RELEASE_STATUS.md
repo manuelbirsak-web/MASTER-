@@ -132,3 +132,43 @@ The repository's executable `MasterOrchestrator` was run on the built maintenanc
 - Durable state: `08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json`
 
 The GitHub workflow's success means the expected fail-closed state was recorded successfully. It is not a release approval. Production remains NO-GO.
+
+
+## Corrected MASTER gate and clean integration result — 2026-12-06
+
+This section supersedes the earlier maintenance-branch statements above that CRITIC and GUARDIAN had not run. Those statements describe an earlier execution and are no longer current.
+
+### Executed evidence on the clean integration branch
+
+- Clean integration branch: `integration/tokyodoll-clean-20261206`, created directly from canonical `Main`.
+- Integration build workflow: [run 47660870888](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47660870888) — **PASS**.
+- Catalog reconciliation, regression tests and production bundle build — **PASS**.
+- MASTER Orchestrator — **RELEASED** for the maintenance artifact.
+- CRITIC — **EXECUTED** as a separate Python subprocess with independently implemented checks; **17/17 PASS**, zero findings. Receipt: `data/critic-review.json`; SHA-256-bound source/build evidence is included in the receipt.
+- GUARDIAN — **EXECUTED** by the MASTER Orchestrator after CRITIC passed; result **RELEASE**.
+- Guardian release contract — **PASS**.
+- Durable state: `data/master-orchestrator-state.json`.
+
+The earlier CRITIC block was caused by an implementation stub that unconditionally returned BLOCKED. That stub has been replaced by the separate audit process. This was an implementation defect, not an unavoidable ChatGPT limitation.
+
+### Catalog evidence
+
+The clean integration build retains the verified classification totals: 81,826 canonical records; 80,475 model/set records; 210 model-only collection records; 1,141 unrelated source records retained in the archive but excluded from the active gallery. The run reports zero unresolved records, metadata conflicts, exact duplicates or ambiguous URL collisions. The build manifest contains 80,850 records across 663 groups, including 41 official source references and 124 ViperGirls metadata references.
+
+### Branch integration
+
+The former maintenance branch diverged from `Main` and its draft PR #103 was not mergeable. A new clean branch was created directly from the current canonical `Main`, then only the reconciled TokyoDoll application/data changes were overlaid and rebuilt. The clean branch is now 2 commits ahead and 0 behind `Main`; it does not carry the former 93-commit divergent history.
+
+### Production decision remains separate
+
+**Production remains NO-GO.** The artifact-level MASTER Orchestrator and GUARDIAN release passed; this does not equal authorization to deploy the production website. The following environment/device gates remain unverified for this exact candidate:
+
+1. Cloudflare Access application and policy coverage, including production and preview hostnames
+2. Preview and production Access environment variables and application audience
+3. Anonymous denial on all active hostnames
+4. Authorized-session end-to-end testing of catalog, set opening, original-source navigation, review queue, favorites and pagination
+5. Current preview deployment for this exact integration commit
+6. iPhone Safari responsive and persistence QA
+7. Final review of separate PR #104, which adds four more official metadata references and an automatic scheduled production-deploy workflow. That workflow must not bypass MASTER release gates.
+
+No production deployment was run by this integration workflow. No changes were pushed to `Main`.
