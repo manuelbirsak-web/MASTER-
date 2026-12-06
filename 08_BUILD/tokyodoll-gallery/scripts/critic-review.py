@@ -91,9 +91,9 @@ def main():
         published.extend(chunk["items"])
     pids={x.get("id") for x in published if x.get("id")}
     groups=index.get("groups",[])
-    check("catalog-build",manifest.get("itemCount")==82427 and len(published)==82427 and len(page_files)==61 and not errors and len(groups)==617 and len(index.get("models",[]))==97 and index.get("unclassifiedCount")==0 and index.get("collectionOnlyCount")==210,
+    check("catalog-build",manifest.get("itemCount")==82427 and len(published)==82427 and len(page_files)==61 and not errors and len(groups)==617 and len(index.get("models",[]))==97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
-          "82,427 records, 61 chunks, 617 groups, 97 models, 210 collection-only, zero unclassified")
+          "82,427 records, 61 chunks, 617 groups, 97 models; 210 collection-only and 1,141 non-target records are explicitly counted outside the 97-model gallery")
     required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING
     check("all-source-additions-published",required.issubset(pids),{"required":len(required),"published":len(required&pids),"missing":sorted(required-pids)[:20]},"all official, metadata and fullset records present in public chunks")
     og=[x for x in groups if x.get("hasOfficialUpdate")]
