@@ -46,3 +46,23 @@ test("access challenge and rate limit fail closed", () => {
 test("unrelated HTML is not silently treated as a thread page", () => {
   assert.equal(detectChallenge("<html><title>login</title></html>", 200), "UNEXPECTED_PAGE_LAYOUT");
 });
+
+
+test("thread parser extracts complete Pixhost thumbnails from TokyoDoll.tv model titles", () => {
+  const html = `
+  <html><head><title>TokyoDoll TokyoDoll.tv - Ziliya C - Set 002</title></head><body>
+    <li class="postbit postbitlegacy postcontainer" id="post_46774230">
+      <h2 class="title">TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://pixhost.cc/show/306/100887937_ziliy ac_001.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887937_ziliy ac_001.jpg"></a>
+        <a href="https://pixhost.cc/show/306/100887939_ziliy ac_002.jpg"><img src="https://t29.pixhost.cc/thumbs/306/100887939_ziliy ac_002.jpg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/4513943-TokyoDoll-tv-Ziliya-C-Set-002");
+  assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].model, "Ziliya C");
+  assert.equal(result.items[0].set, "002");
+  assert.equal(result.items[0].thumbnailUrl, "https://t29.pixhost.cc/thumbs/306/100887937_ziliy ac_001.jpg");
+  assert.equal(result.items[0].originalUrl, "https://pixhost.cc/show/306/100887937_ziliy ac_001.jpg");
+});
