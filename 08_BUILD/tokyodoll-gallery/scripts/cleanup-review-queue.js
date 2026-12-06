@@ -103,7 +103,7 @@ const normalizedItems = raw.items.map(item => {
       return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null, sourcePostTitle: sourcePost?.title || null }, extractionStatus: "needs-review" };
     }
     modelOnlyClassifiedCount++;
-    const collectionLabel = sourcePost?.title?.match(/-\\s*(\\d+\\s*(?:pics|images))\\s*$/i)?.[1] || null;
+    const collectionLabel = sourcePost?.title?.match(/-\s*(\d+\s*(?:pics|images))\s*$/i)?.[1] || null;
     return {
       ...item,
       model: item.model || modelOnly,
