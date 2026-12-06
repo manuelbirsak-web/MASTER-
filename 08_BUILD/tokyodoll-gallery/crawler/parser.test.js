@@ -83,6 +83,21 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("extracts model/set from body when thread title is generic", () => {
+  const html = `<!doctype html><html><head><title>TokyoDoll Special Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll Special Collection</a></heading>
+      <div id="post_message_18449708">Alisa L - Set 1A
+        <a href="https://imx.to/img-5702f84e37c06.html"><img src="https://image.imx.to/u/t/2026/12/06/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Alisa L");
+  assert.equal(result.items[0].set, "1A");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+});
+
 test("retains HTTPS image-anchor links as unresolved viewers without fetching them", () => {
   const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
     <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
