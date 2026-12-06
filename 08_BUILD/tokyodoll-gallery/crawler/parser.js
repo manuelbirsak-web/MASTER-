@@ -41,12 +41,12 @@ function isDirectImageUrl(value) {
 function isKnownImageViewerUrl(value) {
   try {
     const url = new URL(value);
-    return url.hostname.toLowerCase() === "imx.to" && /^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname);
+    return url.hostname.toLowerCase() === "imx.to" && (/^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname) || /^\/img-[a-z0-9_-]+\.html$/i.test(url.pathname));
   } catch { return false; }
 }
 
 function parseModelSet(text) {
-  const cleaned = String(text || "").replace(/^TokyoDoll\s+TokyoDoll\.tv\s*-\s*/i, "").replace(/^TokyoDoll\.tv\s*-\s*/i, "").replace(/^TokyoDoll\s*-\s*/i, "").replace(/^TokyoDoll\s+/i, "").replace(/\s+/g, " ").trim();
+  const cleaned = String(text || "").replace(/^TokyoDoll\s+TokyoDoll\.tv\s*-\s*/i, "").replace(/^\[TokyoDoll(?:\.tv)?\]\s*/i, "").replace(/^TokyoDoll\.tv\s*-\s*/i, "").replace(/^TokyoDoll\s*-\s*/i, "").replace(/^TokyoDoll\s+/i, "").replace(/\s+/g, " ").trim();
   const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
   if (!match) return { model: "", set: "" };
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
@@ -107,11 +107,13 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
       diagnostics.hostCounts[host] = (diagnostics.hostCounts[host] || 0) + 1;
 
       const direct = isDirectImageUrl(originalUrl);
-      const viewer = isKnownImageViewerUrl(originalUrl);
+      let viewer = isKnownImageViewerUrl(originalUrl);
       if (!direct && !viewer) {
         diagnostics.unsupportedLinkCount++;
         if (diagnostics.unsupportedSamples.length < 8) diagnostics.unsupportedSamples.push({ host, path: parsedOriginal.pathname.slice(0, 100) });
-        return;
+        if (parsedOriginal.protocol !== "https:") return;
+        // An HTTPS anchor wrapping an actual thumbnail is retained as an unresolved viewer link; do not resolve or download it.
+        viewer = true;
       }
       diagnostics.acceptedLinkCount++;
 
