@@ -83,6 +83,24 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("parses actual ViperGirls postbitlegacy DOM and post_message body", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <div class="postbody"><div class="postrow"><div class="content">
+        <heading class="title icon"><a href="https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/?p=18449708#post18449708">TokyoDoll - Milana R - Set 1A - x170</a></heading>
+        <div id="post_message_18449708">
+          <a href="https://imx.to/i/abc123"><img src="https://image.imx.to/u/t/2026/12/06/thumb.jpg"></a>
+        </div>
+      </div></div></div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Milana R");
+  assert.equal(result.items[0].set, "1A");
+  assert.equal(result.items[0].postId, "18449708");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+});
+
 test("skips non-set posts when a collection source requires exact model/set identity", () => {
   const unrelated = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
     <li class="postbit" id="post_123"><h2 class="title">General discussion</h2>
