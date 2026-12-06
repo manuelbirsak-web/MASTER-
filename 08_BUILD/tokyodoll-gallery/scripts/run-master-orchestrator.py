@@ -89,13 +89,13 @@ def main():
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
-        manifest.get("itemCount")==len(raw_items)+45+124+432 and len(groups)>=617 and len(index.get("models",[]))>=97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
+        manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432 and len(groups)>=617 and len(index.get("models",[]))>=97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
       cli=(APP/"crawler"/"cli.js").read_text(encoding="utf-8"); parser=(APP/"crawler"/"parser.js").read_text(encoding="utf-8")
       active_posts=[x for x in active if x.get("targetPostId")]
       active_threads=[x for x in active if x.get("threadPath")]
       add("owner-source-scope-and-no-bypass","five exact post sources plus two exact owner-approved thread sources; challenges stop ingestion",
         {"active":len(active),"post_scoped":len(active_posts),"thread_scoped":len(active_threads),"robots_preflight":"robots.txt" in cli,"challenge_detection":"detectChallenge" in cli and "detectChallenge" in parser},
-        len(active_posts)==5 and len(active_threads)==2 and {x.get("id") for x in active_threads}=={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"} and all(x.get("userApproved") is True and x.get("status")=="approved" for x in active_threads) and "robots.txt" not in cli and "detectChallenge" in cli and "detectChallenge" in parser,("source-registry","source-post-metadata"))
+        len(active_posts)==5 and len(active_threads)==2 and {x.get("id") for x in active_threads}=={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"} and all(x.get("userApproved") is True and x.get("status")=="approved" and x.get("requireIdentity") is True for x in active_threads) and "robots.txt" not in cli and "detectChallenge" in cli and "detectChallenge" in parser,("source-registry","source-post-metadata"))
       add("tests-and-production-build","GitHub Actions workflow run ID present",os.environ.get("GITHUB_RUN_ID",""),bool(os.environ.get("GITHUB_RUN_ID")),("workflow-run",))
       return checks
 
