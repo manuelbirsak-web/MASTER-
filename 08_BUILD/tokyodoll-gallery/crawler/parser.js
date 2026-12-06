@@ -100,6 +100,7 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
       const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("data-full") || image.attr("src");
       const thumbnailUrl = normaliseUrl(thumbnailRaw, pageUrl);
       if (!originalUrl || !thumbnailUrl) return;
+      if (new URL(originalUrl).protocol !== "https:" || new URL(thumbnailUrl).protocol !== "https:") return;
       diagnostics.candidateLinkCount++;
       const parsedOriginal = new URL(originalUrl);
       const host = parsedOriginal.hostname.toLowerCase();
