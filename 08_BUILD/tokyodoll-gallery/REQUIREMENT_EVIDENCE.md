@@ -15,7 +15,7 @@
 | Deduplication | Exact original-image URLs deduplicated within normalized model/set; duplicate provenance retained | Candidate build reports zero duplicate photo records |
 | Catalog build | 82,427 records, 617 groups, 97 models, 61 chunks, zero unclassified | Candidate build |
 | Media handling | Public image URLs are referenced at their source; no image files copied or rehosted | Code and source-data review |
-| Source admission | Explicit owner approval and exact enabled source entries | Implemented |
+| Source admission | Explicit owner approval and exact enabled source entries; five post-scoped sources plus two exact thread paths | Implemented; collection-thread ingestion pending |
 | Removed project gates | robots.txt preflight, per-item maturity classification, terms-review, indexing-policy and embedding-policy gates removed | Implemented on current candidate branch |
 | Access-control safety | Authentication, CAPTCHA, paywall, rate-limit and anti-bot challenges stop ingestion; no bypass | Retained and regression-tested |
 | Production environment | Cloudflare Pages production branch is Main; automatic deployments enabled; stable hostname covered by Access | Read-only Cloudflare inspection |
