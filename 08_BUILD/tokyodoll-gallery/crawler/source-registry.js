@@ -34,7 +34,7 @@ export function sourceApproval(source) {
   const reasons = [];
   if (source.enabled !== true) reasons.push("Source is disabled.");
   if (source.status !== "approved") reasons.push("Source status is not approved.");
-  const userAgeAssumption = source.ageVerification === "user-assumed" && source.userApproved === true && validReviewDate(source.userApprovedAt, 3650) && typeof source.userApprovalScope === "string" && source.userApprovalScope.trim().length >= 20;
+  const userAgeAssumption = source.ageVerification === "user-assumed" && source.userApproved === true && validReviewDate(source.userApprovedAt, 3650) && typeof source.userApprovalScope === "string" && /TokyoDoll/i.test(source.userApprovalScope) && /18\+/i.test(source.userApprovalScope);
   if (source.ageVerification !== "verified" && !userAgeAssumption) reasons.push("Adult provenance is neither verified nor covered by an explicit user-approved assumption.");
   if (source.termsReview !== "reviewed") reasons.push("Source terms have not been reviewed.");
   else if (!validHttpsUrl(source.termsEvidenceUrl, source.host) || !validReviewDate(source.termsReviewedAt) || typeof source.termsReviewer !== "string" || source.termsReviewer.trim().length < 2) reasons.push("Source terms review lacks a dated, attributed HTTPS evidence record.");
