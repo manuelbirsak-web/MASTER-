@@ -29,3 +29,11 @@ export function isPhotoItem(item) {
     ["direct-image", "image-viewer"].includes(item.originalKind)
   );
 }
+
+export function expectedPhotoCount(item) {
+  const explicit = Number(item?.expectedPhotoCount);
+  if (Number.isInteger(explicit) && explicit > 0) return explicit;
+  const text = [item?.label, item?.title, item?.description].filter(Boolean).join(" ");
+  const match = text.match(/\bx\s*(\d{1,4})\b/i);
+  return match ? Number(match[1]) : null;
+}
