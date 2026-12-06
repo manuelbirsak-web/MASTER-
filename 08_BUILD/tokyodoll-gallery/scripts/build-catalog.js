@@ -87,7 +87,7 @@ export async function buildCatalog({
         } catch { throw new Error("ViperGirls full-set record contains an invalid URL."); }
         if (thread.protocol !== "https:" || thread.hostname !== "vipergirls.to" ||
             post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
-            thumbnail.protocol !== "https:" || !/^t\d+\.pixhost\.to$/i.test(thumbnail.hostname) ||
+            thumbnail.protocol !== "https:" || !/^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) ||
             original.protocol !== "https:" || original.hostname !== "pixhost.cc" ||
             !/^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname) ||
             !/^vipergirls-[a-z0-9-]+$/.test(item.sourceId || "") ||
