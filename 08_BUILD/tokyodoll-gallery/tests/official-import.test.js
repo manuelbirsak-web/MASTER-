@@ -11,15 +11,14 @@ test("official update parser extracts only sample-page metadata, never media", (
     <img src="/images/preview.jpg">
   </body></html>`;
   const items = extractItems(html,"https://www.tokyodoll.tv/update.html");
-  assert.equal(items.length,2);
+  assert.equal(items.length,1);
   assert.equal(items[0].model,"Glafira E");
   assert.equal(items[0].set,"014A");
   assert.equal(items[0].publishedAt,"2026-11-19");
   assert.equal(items[0].thumbnailUrl,null);
   assert.equal(items[0].originalKind,"official-sample-page");
   assert.equal(items[0].originalUrl,"https://www.tokyodoll.tv/sample_04260.html");
-  assert.equal(items[1].model,"Renata L");
-  assert.equal(items[1].set,"001A");
+  assert.equal(items.some(item => item.model === "Renata L"),false); // movie sample pages are excluded
 });
 test("date and label parsing reject ambiguous metadata",()=>{
   assert.equal(parseDate("NEW Nov 19th 2026 PHOTOS JPG"),"2026-11-19");
