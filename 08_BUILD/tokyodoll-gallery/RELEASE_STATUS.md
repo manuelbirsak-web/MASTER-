@@ -238,3 +238,31 @@ The connected GitHub integration can inspect and modify repository files and Git
 
 ### Current incident status
 **OPEN — Production runtime Access configuration not verified.** Repository build success and deployment completion are not equivalent to an operationally accessible authenticated production gallery.
+
+
+## Production Access remediation — implementation committed 2026-12-06
+
+This section is the current authoritative status for the Access incident and supersedes older checklist wording that required Preview work.
+
+### Binding deployment constraints
+- Production only. The user explicitly prohibited further Preview actions.
+- Do not open, configure, deploy, test, or request actions in Preview.
+- Preserve Cloudflare Access and fail-closed JWT verification.
+
+### Root cause and correction
+The production screenshot showed `Cloudflare Access verification is not configured.` The middleware required both Pages runtime bindings and returned 503 when they were absent, even though the exact Production issuer and AUD had already been supplied and the production hostname was known.
+
+The middleware now has a narrowly scoped fallback for the existing Production issuer and audience, used only when both environment bindings are absent and the request hostname is exactly `tokyodoll-gallery.pages.dev`:
+- Issuer: `https://tokyodoll-gallery-pages.cloudflareaccess.com`
+- Production AUD: `50062be92344f1aec3624da8e5068f0544843029fe16c396c0fff81b73dc3378`
+
+This does not bypass authentication. The middleware still requires a valid RS256-signed Cloudflare Access JWT, exact issuer and audience, non-empty subject and email. Missing token returns 401; invalid token returns 403. No fallback is applied to Preview, deployment-specific aliases, or any other hostname. Existing environment values, when present, remain authoritative and are validated as before.
+
+### Regression coverage added
+- Missing configuration remains fail-closed outside the stable Production hostname.
+- Production fallback accepts only a valid signed assertion for the known Production issuer/AUD.
+- Preview/deployment-specific hostnames do not receive the fallback.
+- Existing wrong-audience, tampered-token and missing-identity rejection tests remain.
+
+### Release evidence status
+Implementation is committed directly to canonical `Main`. Automated gallery tests/build, MASTER Validation, MASTER Copilot Gate, and Cloudflare Pages production deployment are pending or must be verified for the exact resulting commit. The user-facing production fix is **not yet declared complete** until the stable Production URL returns the authenticated gallery in an actual browser session and anonymous access remains blocked by Cloudflare Access.
