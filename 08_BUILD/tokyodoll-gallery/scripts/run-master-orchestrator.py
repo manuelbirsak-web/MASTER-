@@ -29,14 +29,14 @@ def main():
       "workflow-run":os.environ.get("GITHUB_RUN_ID","local")}
     evidence=tuple(EvidenceRecord(k,v,"VERIFIED",v) for k,v in evidence_map.items())
     summary={"branch":os.environ.get("GITHUB_REF_NAME","unknown"),"commit":os.environ.get("GITHUB_SHA","unknown"),
-      "workflow_run_id":os.environ.get("GITHUB_RUN_ID","unknown"),"raw_records":len(raw_items),
+      "workflow_run_id":os.environ.get("GITHUB_RUN_ID","unknown"),"raw_records":len(raw_items),"collection_thread_items":{sid:sum(1 for x in raw_items if x.get("sourceId")==sid) for sid in ("vipergirls-tokyodoll-legacy","vipergirls-new-threads")},
       "official_updates":len(official_items),"viper_metadata_refs":len(viper_items),"fullset_images":len(full_items),
       "fullset_source_counts":source_counts,"active_owner_sources":len(active),"approvals":len(approvals.get("approvedIds",[])),
       "manifest_items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),
       "unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),
       "chunks":len(manifest.get("pageFiles",[]))}
     req=("canonical-record-preservation","classification-and-approval-integrity","source-post-metadata-coverage",
-      "dedupe-and-conflict-integrity","official-updates-and-missing-records","five-fullset-expansions",
+      "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","five-fullset-expansions",
       "catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
     spec=Specification("TOKYODOLL-GALLERY-PRODUCTION-RELEASE","1.0.0",req,(
       "Preserve all canonical records and provenance.","Publish all 45 official photo references, including the four missing public-chunk records.",
@@ -50,13 +50,16 @@ def main():
       checks=[]
       def add(name,expected,actual,ok,refs):
         checks.append(ValidationRecord(requirement=name,status="PASS" if ok else "FAIL",expected=str(expected),actual=str(actual),evidence=tuple(refs),validator="MASTER.VALIDATOR/TokyoDoll-Gallery"))
-      model_sets=[x for x in raw_items if x.get("sourceClassification") not in {"non-target","model-only-collection"}]
-      model_only=[x for x in raw_items if x.get("sourceClassification")=="model-only-collection"]
-      non=[x for x in raw_items if x.get("sourceClassification")=="non-target"]
+      thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
+      base_items=[x for x in raw_items if x.get("sourceId") not in thread_ids]
+      thread_items=[x for x in raw_items if x.get("sourceId") in thread_ids]
+      model_sets=[x for x in base_items if x.get("sourceClassification") not in {"non-target","model-only-collection"}]
+      model_only=[x for x in base_items if x.get("sourceClassification")=="model-only-collection"]
+      non=[x for x in base_items if x.get("sourceClassification")=="non-target"]
       approved=approvals.get("approvedIds",[])
-      add("canonical-record-preservation","81,826 unique records",{"records":len(raw_items),"retained":report.get("retainedItemCount")},
-        len(raw_items)==81826 and report.get("retainedItemCount")==81826 and len({x.get("id") for x in raw_items})==81826,("raw-catalog","dedupe-report"))
-      add("classification-and-approval-integrity","80,475 + 210 + 1,141; approval register exact",
+      add("canonical-record-preservation","81,826 original unique archive records retained alongside new thread items",{"original_records":len(base_items),"total_records":len(raw_items),"retained":report.get("retainedItemCount")},
+        len(base_items)==81826 and report.get("retainedItemCount")==81826 and len({x.get("id") for x in base_items})==81826,("raw-catalog","dedupe-report"))
+      add("classification-and-approval-integrity","80,475 + 210 + 1,141 original archive classifications; approval register exact",
         {"model_set":len(model_sets),"collection":len(model_only),"non_target":len(non),"approvals":len(approved)},
         len(model_sets)==80475 and len(model_only)==210 and len(non)==1141 and len(approved)==80475 and set(approved)=={x.get("id") for x in model_sets},("raw-catalog","approval-register"))
       files=list(DATA.glob("source-post-metadata-*.json")); posts=sum(len(load(p).get("posts",[])) for p in files)
@@ -68,11 +71,25 @@ def main():
       add("official-updates-and-missing-records","45 official references including four previously missing and no maturity-classification metadata",len(official_items),
         len(official_items)==45 and missing_ids.issubset({x.get("id") for x in official_items}) and all("ageProvenanceStatus" not in x and "ageProvenanceUrl" not in x for x in official_items),("official-updates","catalog-manifest"))
       expected={"vipergirls-glasha-a-002":100,"vipergirls-ziliya-c-002":200,"vipergirls-mila-a-002":121,"vipergirls-aksana-k-007":7,"vipergirls-adriana-c-012":4}
+      thread_source_map={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in {"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}}
+      expected_pages={"vipergirls-tokyodoll-legacy":13,"vipergirls-new-threads":5}
+      thread_evidence={}; thread_ok=True
+      for sid,page_count in expected_pages.items():
+        cp_path=DATA/"checkpoints"/(sid+".json")
+        cp=load(cp_path) if cp_path.exists() else {}
+        rows=[x for x in thread_items if x.get("sourceId")==sid]
+        pages=sorted({int(x.get("sourcePage",0)) for x in rows})
+        source=thread_source_map.get(sid,{})
+        expected_url=source.get("origin")
+        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and pages==list(range(1,page_count+1)) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and str(x.get("originalUrl","")).startswith("https://") for x in rows) and len({x.get("id") for x in rows})==len(rows))
+        thread_ok=thread_ok and ok
+        thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"passed":ok}
+      add("collection-thread-expansion","Both exact public threads fully crawled; each item has model/set identity",thread_evidence,thread_ok,("source-registry","raw-catalog","crawl-checkpoints"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
-      add("catalog-build-integrity","82,427 records; 617 groups; 97 models; 1,351 explicitly classified non-gallery records",
+      add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
-        manifest.get("itemCount")==82427 and len(groups)==617 and len(index.get("models",[]))==97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))==61,("catalog-manifest","set-index"))
+        manifest.get("itemCount")==len(raw_items)+45+124+432 and len(groups)>=617 and len(index.get("models",[]))>=97 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
       cli=(APP/"crawler"/"cli.js").read_text(encoding="utf-8"); parser=(APP/"crawler"/"parser.js").read_text(encoding="utf-8")
       active_posts=[x for x in active if x.get("targetPostId")]
       active_threads=[x for x in active if x.get("threadPath")]
