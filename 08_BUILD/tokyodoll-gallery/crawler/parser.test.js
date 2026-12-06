@@ -83,6 +83,25 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("retains HTTPS image-anchor links as unresolved viewers without fetching them", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll - Milana R - Set 1A - x170</a></heading>
+      <div id="post_message_18449708">
+        <a href="https://viper.click/example"><img src="https://image.imx.to/u/t/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
+  assert.equal(result.items[0].originalUrl, "https://viper.click/example");
+});
+
+test("normalizes bracketed TokyoDoll.tv model prefixes", () => {
+  assert.deepEqual(parseModelSetForTest("[TokyoDoll.tv] Kristina M - Set 006 - x240"), { model: "Kristina M", set: "006" });
+});
+
 test("parses actual ViperGirls postbitlegacy DOM and post_message body", () => {
   const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
     <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
