@@ -73,6 +73,7 @@ const reviewQueueIds = new Set(raw.items
 let recoveredModelSetCount = 0;
 let recoveredFromSourcePostCount = 0;
 let recoveredFromLabelCount = 0;
+let reclassifiedFromLabelCount = 0;
 let modelOnlyClassifiedCount = 0;
 let nonTargetSourcePostCount = 0;
 let sourcePostMetadataMissingCount = 0;
@@ -107,6 +108,9 @@ const normalizedItems = raw.items.map(originalItem => {
   }
 
   const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
+  const normalizedLabel = String(item.label || "").replace(/^Re:\\s*/i, "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const normalizedSourceTitle = String(sourcePost?.title || "").replace(/^Re:\\s*/i, "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const sameSourceLabel = Boolean(sourcePost && normalizedLabel && normalizedLabel === normalizedSourceTitle);
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
 
@@ -114,6 +118,21 @@ const normalizedItems = raw.items.map(originalItem => {
     const modelConflict = Boolean(item.model && item.model !== inferred.model);
     const setConflict = Boolean(item.set && String(item.set).toUpperCase() !== String(inferred.set).toUpperCase());
     if (modelConflict || setConflict) {
+      if (sourceInference?.set && sameSourceLabel) {
+        reclassifiedFromLabelCount++;
+        return {
+          ...item,
+          model: sourceInference.model,
+          set: sourceInference.set,
+          sourceClassification: "set",
+          metadataConflict: false,
+          classificationConflict: undefined,
+          previousClassification: { model: item.model || null, set: item.set || null, method: item.classificationMethod || null },
+          extractionStatus: "parsed",
+          classificationMethod: "source-post-title-v2",
+          sourcePostTitle: sourcePost.title
+        };
+      }
       return {
         ...item,
         metadataConflict: true,
@@ -235,6 +254,16 @@ for (const item of unresolvedItems) {
 }
 const unresolvedGroups = [...unresolvedGroupsMap.values()].sort((a,b) => b.count-a.count).slice(0,100);
 
+const nonTargetGroupsMap = new Map();
+for (const item of kept.filter(item => item.sourceClassification === "non-target")) {
+  const key = JSON.stringify([item.sourcePostTitle || "", item.sourcePost || ""]);
+  const group = nonTargetGroupsMap.get(key) || { sourcePostTitle: item.sourcePostTitle || null, sourcePost: item.sourcePost || null, count: 0, sampleIds: [] };
+  group.count++;
+  if (group.sampleIds.length < 5 && item.id) group.sampleIds.push(item.id);
+  nonTargetGroupsMap.set(key, group);
+}
+const nonTargetGroups = [...nonTargetGroupsMap.values()].sort((a,b) => b.count-a.count);
+
 const approvals = [...new Set(kept
   .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id) || item.classificationMethod === "source-label-v2" || item.sourceClassification === "set") && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
   .map(item => item.id))];
@@ -255,10 +284,12 @@ const report = {
   activeCatalogItemCount: activeTargetItems.length,
   recoveredFromSourcePostCount,
   recoveredFromLabelCount,
+  reclassifiedFromLabelCount,
   classifiedModelSetCount: kept.filter(item => item.sourceClassification === "set").length,
   sourcePostMetadataCount: sourcePostMetadata.size,
   sourcePostMetadataMissingCount,
   nonTargetSourcePostCount,
+  nonTargetGroups,
   unresolvedReviewCount: unresolvedItems.length,
   metadataConflictCount: kept.filter(item => item.metadataConflict).length,
   unresolvedGroups,
@@ -278,6 +309,7 @@ console.log(JSON.stringify({
   sourcePostMetadataCount: report.sourcePostMetadataCount,
   recoveredFromSourcePostCount: report.recoveredFromSourcePostCount,
   recoveredFromLabelCount: report.recoveredFromLabelCount,
+  reclassifiedFromLabelCount: report.reclassifiedFromLabelCount,
   modelOnlyClassifiedCount: report.modelOnlyClassifiedCount,
   classifiedModelSetCount: report.classifiedModelSetCount,
   modelOnlyCollectionCount: report.modelOnlyCollectionCount,
