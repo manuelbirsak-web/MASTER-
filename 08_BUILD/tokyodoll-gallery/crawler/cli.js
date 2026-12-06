@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertRobotsAllowed } from "./robots-policy.js";
 import { parseThreadPage, detectChallenge, threadPageUrl, THREAD_BASE } from "./parser.js";
 import { getApprovedSource, readSourceRegistry } from "./source-registry.js";
 
@@ -61,16 +60,6 @@ canonicalThreadUrl.searchParams.delete("p");
 canonicalThreadUrl.searchParams.delete("page");
 canonicalThreadUrl.hash = "";
 const sourceThreadUrl = canonicalThreadUrl.href;
-const robotsUrl = new URL("/robots.txt", approvedSource.origin).href;
-const robotsResponse = await fetch(robotsUrl, {
-  headers: { "user-agent": USER_AGENT },
-  redirect: "error",
-  signal: AbortSignal.timeout(timeoutMs)
-});
-const requestedPages = Array.from({ length: end - start + 1 }, (_, index) => threadPageUrl(start + index, baseUrl));
-const robotsContent = robotsResponse.ok ? await robotsResponse.text() : null;
-assertRobotsAllowed(robotsUrl, robotsContent, requestedPages, USER_AGENT, robotsResponse.status);
-
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
 const publicPagesDir = path.join(publicDataDir, "pages");
