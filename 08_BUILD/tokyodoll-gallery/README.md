@@ -24,12 +24,12 @@ Configure one Cloudflare Access application/policy to cover every hostname used 
 
 The Pages middleware also verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
-Set these Cloudflare Pages environment variables for **both Preview and Production**:
+Set these Cloudflare Pages environment variables for **Production only** (the active production deployment):
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: the application's AUD tag from Zero Trust → Access controls → Applications → your app → Additional settings
 
-Use the same Access application/policy for the hostnames that should share the same identity and audience. The deployment remains unavailable (HTTP 503) until the verification variables are configured.
+Use the existing production Access application/policy and its production hostname. The deployment remains unavailable (HTTP 503) until the verification variables are configured. **TokyoDoll Gallery is production-only by explicit user instruction: do not configure, deploy, test, or request actions in Preview. Preview is not a release prerequisite or fallback.**
 
 Use these Pages build settings:
 
@@ -90,3 +90,21 @@ The gallery provides one in-site favorites view and a personal list of saved sou
 ## Current integration candidate
 
 The consolidated in-site favorites and personal source library implementation is included in this integration candidate. Release approval remains subject to the gates in this document; a successful preview is not production authorization.
+
+
+## Production-only incident handling — 2026-12-06
+
+The user explicitly rejected any further work in the Preview environment and authorized direct final production release. This instruction is binding for all subsequent TokyoDoll Gallery work unless the user explicitly changes it.
+
+A production request returned HTTP 503 with the exact body `Cloudflare Access verification is not configured.`. The Pages middleware returns this response when the runtime does not receive `CF_ACCESS_TEAM_DOMAIN` and/or `CF_ACCESS_AUD`. This is a production runtime configuration/binding issue; a successful GitHub build or deployment status does not prove that the Access environment variables are present at runtime or that the authenticated gallery works.
+
+Operational requirements:
+1. Work only against the active Cloudflare Pages **Production** environment and its configured production hostname.
+2. Do not open, configure, deploy, test, or request user action in Preview.
+3. Preserve Cloudflare Access as the sole authentication layer. Never remove or bypass JWT verification, disable Access, expose an unprotected Pages alias, or weaken fail-closed behavior.
+4. Verify the exact production values for `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` in the active Production runtime configuration. Do not assume values are bound merely because they were previously entered or discussed.
+5. Redeploy the production branch after any Production environment-variable change, then verify both anonymous denial and an authorized authenticated session against the production URL.
+6. GitHub repository access cannot read Cloudflare Pages environment variables or change Cloudflare Zero Trust/Pages account settings unless an explicitly connected Cloudflare capability is available. Record this as an external capability boundary; never claim it was changed without provider-side evidence.
+7. Do not mark the incident resolved on the basis of CI, a deployment status, or a build artifact alone. Require a successful production HTTP response and authenticated gallery E2E evidence.
+
+Known incident evidence: on 2026-12-06 the user's iPhone Safari screenshot showed the HTTP response body `Cloudflare Access verification is not configured.` at the Pages hostname. The user had previously supplied the Cloudflare team domain and production AUD in project history; do not ask for those values again without first searching the canonical records. Do not copy credential-like values into public documentation.
