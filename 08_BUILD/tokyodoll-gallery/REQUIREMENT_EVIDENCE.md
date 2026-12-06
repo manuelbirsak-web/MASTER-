@@ -10,7 +10,7 @@ This section supersedes earlier source-admission and set-linking assumptions bel
 | Match date-prefixed model names | Date prefix and TokyoDoll title-prefix normalization | IMPLEMENTED; unit test added |
 | Direct in-gallery photo viewing | `src/main.jsx` loads all group page chunks into existing set viewer | IMPLEMENTED; browser test pending |
 | Complete/partial/preview classification | Expected photo counts parsed from labels; explicit completeness metadata for curated sources | IMPLEMENTED; source audit: 37 complete, 1 partial, 2 preview-only |
-| Five additional ViperGirls posts | `data/vipergirls-fullsets.json`, 432 public image references with exact source post IDs | IMPLEMENTED; build validation pending |
+| Seven exact ViperGirls posts | `data/vipergirls-fullsets.json`, 712 public image references with exact source post IDs | IMPLEMENTED; build validation pending |
 | Premium-download exclusion | No archive/filehost download URLs imported; only public image URLs are used | PASS by source-file inspection |
 | Exact duplicate image removal | Exact original URL deduplication within normalized model/set; duplicate provenance retained | IMPLEMENTED; regression test added; full-catalog duplicate count pending build |
 | Preserve existing favorites | `src/personal-library.js` migrates old three-part favorite keys to normalized identity | IMPLEMENTED; regression tests added |
@@ -21,7 +21,7 @@ This section supersedes earlier source-admission and set-linking assumptions bel
 | Production deployment and authenticated QA | Cloudflare preview, authorized session and iPhone Safari validation | NOT RUN |
 | Independent CRITIC and GUARDIAN | No independent receipts available in this session | NOT RUN |
 
-Source coverage arithmetic: 41 official update records collapse to 40 unique model/set identities. Thirty-five match existing archive sets (34 complete and one 96/100); three additional posts provide complete sets; two posts provide previews only. Therefore 37 complete, one partial and two preview-only sets.
+Source coverage arithmetic: 45 official update records collapse to 44 unique model/set identities. The current Main archive has 37 official-set groups with photos. Seven exact ViperGirls posts add 712 public image references. Complete curated posts supersede older archive photos for the same set; Mila A Set 002 uses the 121-image curated post instead of its 119-image legacy copy. Final coverage: 40 complete sets, one partial (Sofya G Set 017, 96/100), two preview-only (Aksana K Set 007, 7/100; Adriana C Set 012, 4/200), and one source-only (Glafira E Set 014B).
 
 
 | Requirement | Evidence | Status |
