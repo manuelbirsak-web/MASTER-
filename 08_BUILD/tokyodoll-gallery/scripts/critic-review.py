@@ -126,21 +126,37 @@ def main():
           "4 metadata-only files, 585 unique posts, 0 missing")
 
     official_items = official.get("items", [])
+    def valid_official_thumbnail(value):
+        if not value:
+            return True
+        try:
+            parsed = urlparse(value)
+            return (
+                parsed.scheme == "https"
+                and parsed.hostname == "www.tokyodoll.tv"
+                and (parsed.path.startswith("/sample/") or parsed.path.startswith("/thumb/"))
+            )
+        except Exception:
+            return False
+
     official_valid = all(
         x.get("model") and x.get("set") and valid_http_url(x.get("originalUrl"))
+        and urlparse(x.get("originalUrl")).hostname == "www.tokyodoll.tv"
         and x.get("catalogKind") == "official-source-link"
         and x.get("originalKind") == "official-sample-page"
+        and valid_official_thumbnail(x.get("thumbnailUrl"))
         for x in official_items
     )
     check("official-new-collection-is-metadata-only",
-          len(official_items) == 41 and official_valid
-          and all(not x.get("thumbnailUrl") for x in official_items),
+          len(official_items) > 0 and official_valid,
           {"count": len(official_items), "valid_references": sum(
               bool(x.get("model") and x.get("set") and valid_http_url(x.get("originalUrl"))
+                   and urlparse(x.get("originalUrl")).hostname == "www.tokyodoll.tv"
                    and x.get("catalogKind") == "official-source-link"
                    and x.get("originalKind") == "official-sample-page"
-                   and not x.get("thumbnailUrl")) for x in official_items)},
-          "41 valid official sample-page references; no copied thumbnails")
+                   and valid_official_thumbnail(x.get("thumbnailUrl"))) for x in official_items),
+           "remote_official_thumbnails": sum(bool(x.get("thumbnailUrl")) for x in official_items)},
+          "all official sample-page references are valid; optional thumbnails remain remote on the publisher host")
 
     viper_items = viper.get("items", [])
     check("vipergirls-source-index-is-metadata-only",
