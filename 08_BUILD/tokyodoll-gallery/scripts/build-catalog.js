@@ -274,7 +274,7 @@ export async function buildCatalog({
     directImageCount: items.filter(item => item.originalKind === "direct-image").length,
     viewerLinkCount: items.filter(item => item.originalKind === "image-viewer").length,
     modelCount: new Set(allGroups.map(group => group.model).filter(Boolean)).size,
-    setCount: new Set([...setGroups.values()].map(group => group.set).filter(Boolean)).size,
+    setCount: setGroups.size,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
     fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image").length,
