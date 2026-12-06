@@ -167,11 +167,12 @@ test("build imports validated public IMX full-set images and marks completeness"
       completeSet: true,
       previewOnly: false
     };
-    await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive-mila", sourcePage: 1, model: "Mila A", set: "002" }] }));
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive-mila", sourcePage: 1, model: "Mila A", set: "002", originalKind: "direct-image", thumbnailUrl: "https://image.imx.to/u/t/archive-mila.jpg", originalUrl: "https://imx.to/u/i/archive-mila.jpg" }] }));
     await fs.writeFile(fullViperGirlsFile, JSON.stringify({ items: [item] }));
     const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile, approvalsFile: null });
     assert.equal(result.addedFullViperGirlsItems, 1);
     assert.equal(result.manifest.fullViperGirlsImageCount, 1);
+    assert.equal(result.supersededPhotoRecordCount, 1);
     const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
     assert.equal(index.groups.length, 1);
     assert.equal(index.groups[0].count, 1);
