@@ -92,6 +92,17 @@ def main():
         thread_ok=thread_ok and ok
         thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
     check("collection-thread-expansion",thread_ok,thread_checks,"Both exact public collection threads fully crawled with model/set identity and completed page checkpoints")
+    baseline=load(DATA/"baseline-set-index.json")
+    expansion_report=load(DATA/"collection-expansion-report.json")
+    before_groups={x.get("key"):x for x in baseline.get("groups",[])}
+    after_groups={x.get("key"):x for x in index.get("groups",[])}
+    before_one=[x for x in before_groups.values() if x.get("count")==1]
+    expanded_one=[x for x in before_one if after_groups.get(x.get("key"),{}).get("count",0)>1]
+    new_groups=[x for key,x in after_groups.items() if key not in before_groups]
+    added_photos=sum(x.get("count",0) for x in after_groups.values())-sum(x.get("count",0) for x in before_groups.values())
+    thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
+    expansion_ok=(len(before_groups)==617 and len(expanded_one)>0 and len(new_groups)>=5 and len({x.get("model") for x in new_groups}-set(baseline.get("models",[])))>=4 and added_photos>=19000 and thread_total>=19000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len({x.get("model") for x in new_groups}-set(baseline.get("models",[]))),"added_photos":added_photos,"thread_items":thread_total},"Independent before/after evidence proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath")]
