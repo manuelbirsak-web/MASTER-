@@ -3,13 +3,14 @@ name: TokyoDoll Gallery Checks
 on:
   pull_request:
     branches:
-      - main
+      - Main
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
   push:
     branches:
-      - main
+      - Main
+      - feature/all-sources-manual-import-favorites
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
