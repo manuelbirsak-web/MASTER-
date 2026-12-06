@@ -69,9 +69,8 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
 
     const heading = post.find("heading.title.icon a, heading.title a, heading.title, h2.title, .posttitle h2, h2").first().text().trim();
     const postText = body.text().replace(/\s+/g, " ").trim();
-    const label = heading.match(/TokyoDoll|Set\s+/i)
-      ? heading
-      : (postText.match(/TokyoDoll[^]{0,180}?Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "");
+    const bodySetLabel = postText.match(/^.{0,180}?\s+-\s+Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "";
+    const label = /Set\s+[A-Za-z0-9-]+/i.test(heading) ? heading : (bodySetLabel || heading);
     const parsedIdentity = parseModelSet(label);
     const model = parsedIdentity.model || expectedIdentity?.model || "";
     const set = parsedIdentity.set || expectedIdentity?.set || "";
