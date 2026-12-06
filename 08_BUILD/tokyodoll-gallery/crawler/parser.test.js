@@ -81,3 +81,8 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
   assert.equal(detectChallenge("<title>TokyoDoll Special Collection</title><li class='postbit'></li>", 200), null);
   assert.equal(detectChallenge("<title>Unrelated collection</title><li class='postbit'></li>", 200), "UNEXPECTED_PAGE_LAYOUT");
 });
+
+
+test("model/set parser handles ViperGirls TokyoDoll.tv title prefix", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200 - 3600px"), { model: "Ziliya C", set: "002" });
+});
