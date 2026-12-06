@@ -64,17 +64,6 @@ export function extractSampleImageUrl(html, pageUrl) {
   return image.href;
 }
 
-export function extractSampleImageUrl(html, pageUrl) {
-  const $ = cheerio.load(html);
-  const raw = $(".single_full_image img[src]").first().attr("src");
-  if (!raw) return null;
-  let image;
-  try { image = new URL(raw, pageUrl); } catch { return null; }
-  if (image.protocol !== "https:" || image.hostname !== "www.tokyodoll.tv" ||
-      !/^\/sample\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(image.pathname)) return null;
-  return image.href;
-}
-
 export function extractItems(html, sourceUrl) {
   const $ = cheerio.load(html);
   const itemsById = new Map();
