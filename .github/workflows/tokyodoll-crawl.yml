@@ -13,9 +13,14 @@ on:
         required: true
         type: string
       url:
-        description: "Public thread URL on the registered source host"
+        description: "Public thread URL on the registered source host; include ?p=POST_ID for post-scoped sources"
         required: true
         type: string
+      post_id:
+        description: "Exact numeric post ID for a source registered to one post"
+        required: false
+        type: string
+        default: ""
       start_page:
         description: "First page"
         required: true
@@ -46,7 +51,7 @@ jobs:
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
-          ref: feature/tokyodoll-gallery-index
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -62,11 +67,14 @@ jobs:
           SOURCE_URL: ${{ inputs.url }}
           START_PAGE: ${{ inputs.start_page }}
           END_PAGE: ${{ inputs.end_page }}
+          POST_ID: ${{ inputs.post_id }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_ID" =~ ^[a-z0-9][a-z0-9-]{1,63}$ ]] || { echo "Invalid source ID"; exit 1; }
           [[ "$START_PAGE" =~ ^[0-9]+$ && "$END_PAGE" =~ ^[0-9]+$ ]] || { echo "Invalid page range"; exit 1; }
-          node crawler/cli.js --url "$SOURCE_URL" --source-id "$SOURCE_ID" --start "$START_PAGE" --end "$END_PAGE" --delay-ms 2500 --timeout-ms 30000 --retries 2 --output "./staging/$SOURCE_ID/data" --public-output "./staging/$SOURCE_ID/public/data"
+          POST_ARGS=()
+          if [ -n "$POST_ID" ]; then POST_ARGS+=(--post-id "$POST_ID"); fi
+          node crawler/cli.js --url "$SOURCE_URL" --source-id "$SOURCE_ID" "${POST_ARGS[@]}" --start "$START_PAGE" --end "$END_PAGE" --delay-ms 2500 --timeout-ms 30000 --retries 2 --output "./staging/$SOURCE_ID/data" --public-output "./staging/$SOURCE_ID/public/data"
       - name: Upload isolated staging result
         if: always()
         uses: actions/upload-artifact@v4
