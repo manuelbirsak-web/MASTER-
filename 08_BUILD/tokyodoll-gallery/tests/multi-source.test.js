@@ -95,7 +95,7 @@ test("cross-source set deduplication requires complete identity evidence", () =>
 
 
 test("explicitly user-approved ViperGirls full-set sources are admitted", () => {
-  for (const id of ["vipergirls-glasha-a-002", "vipergirls-ziliya-c-002"]) {
+  for (const id of ["vipergirls-glasha-a-002", "vipergirls-ziliya-c-002", "vipergirls-aksana-k-007", "vipergirls-mila-a-002", "vipergirls-adriana-c-012"]) {
     const source = getApprovedSource(registry, id);
     assert.equal(source.ageVerification, "user-assumed");
     assert.equal(source.robotsPolicy, "not-found");
