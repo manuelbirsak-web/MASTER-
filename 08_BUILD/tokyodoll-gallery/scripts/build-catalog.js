@@ -184,7 +184,7 @@ export async function buildCatalog({
     const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
     return {
       ...group,
-      completeness: complete ? "complete" : group.count > 0 ? "preview" : "missing",
+      completeness: complete ? "complete" : group.count === 0 ? "missing" : (group.previewOnly || (group.expectedPhotoCount && group.count < group.expectedPhotoCount)) ? "preview" : "available",
       searchText: group.searchText.toLocaleLowerCase("nl-NL")
     };
   }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
