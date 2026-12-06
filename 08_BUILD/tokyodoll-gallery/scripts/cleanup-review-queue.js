@@ -81,12 +81,12 @@ const normalizedItems = raw.items.map(originalItem => {
   const sourcePost = originalItem.postId ? sourcePostMetadata.get(String(originalItem.postId)) : null;
   if (originalItem.postId && !sourcePost) sourcePostMetadataMissingCount++;
 
-  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourcePost.title));
+  const sourceMetadataTitle = sourcePost?.contentTitle || sourcePost?.title || "";\n  const isTargetTitle = Boolean(sourcePost && /^(?:Re:\s*)?TokyoDoll\b/i.test(sourceMetadataTitle));
   if (sourcePost && !isTargetTitle) {
     nonTargetSourcePostCount++;
     return {
       ...originalItem,
-      sourcePostTitle: sourcePost.title,
+      sourcePostTitle: sourcePost.title,\n      sourcePostContentTitle: sourcePost.contentTitle || null,
       sourceClassification: "non-target",
       sourceExclusionReason: "Source post is not part of the TokyoDoll collection",
       catalogKind: "non-tokyodoll-source",
@@ -107,9 +107,9 @@ const normalizedItems = raw.items.map(originalItem => {
     };
   }
 
-  const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
+  const sourceInference = sourcePost ? parseSourceTitle(sourceMetadataTitle) : null;
   const normalizedLabel = String(item.label || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
-  const normalizedSourceTitle = String(sourcePost?.title || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
+  const normalizedSourceTitle = String(sourceMetadataTitle || "").replace(/^Re:\s*/i, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
   const sameSourceLabel = Boolean(sourcePost && normalizedLabel && normalizedLabel === normalizedSourceTitle);
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
@@ -151,7 +151,7 @@ const normalizedItems = raw.items.map(originalItem => {
       sourceClassification: "set",
       extractionStatus: item.metadataConflict ? "needs-review" : "parsed",
       classificationMethod: sourceInference?.set ? "source-post-title-v1" : (item.classificationMethod || "source-label-v2"),
-      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
+      sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null,\n      sourcePostContentTitle: sourcePost?.contentTitle || item.sourcePostContentTitle || null
     };
   }
 
@@ -166,7 +166,7 @@ const normalizedItems = raw.items.map(originalItem => {
       };
     }
     modelOnlyClassifiedCount++;
-    const collectionLabel = sourcePost?.title?.match(/-\s*(\d+\s*(?:pics|images))\s*$/i)?.[1] || null;
+    const collectionLabel = sourceMetadataTitle.match(/-\s*(\d+\s*(?:pics|images))\s*$/i)?.[1] || null;
     return {
       ...item,
       model: item.model || modelOnly,
