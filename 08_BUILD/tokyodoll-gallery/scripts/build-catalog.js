@@ -5,7 +5,20 @@ import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from 
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-async function atomicJson(file, value) {
+async function isValidOfficialSampleThumbnail(value) {
+  if (value === null) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname === "www.tokyodoll.tv" &&
+      /^\\/sample\\/[A-Za-z0-9_-]+\\.(?:jpg|jpeg|png|webp)$/i.test(url.pathname) &&
+      !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
+function atomicJson(file, value) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   const temp = `${file}.${process.pid}.tmp`;
   await fs.writeFile(temp, JSON.stringify(value) + "\n", "utf8");
@@ -37,7 +50,7 @@ export async function buildCatalog({
   const existingIds = new Set(raw.items.map(item => item.id));
   const additions = officialItems.filter(item => {
     if (!item.id || existingIds.has(item.id)) return false;
-    if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || item.thumbnailUrl !== null || !/^https:\/\/www\.tokyodoll\.tv\/sample_\d+\.html$/.test(item.originalUrl || "")) {
+    if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || !isValidOfficialSampleThumbnail(item.thumbnailUrl) || !/^https:\/\/www\.tokyodoll\.tv\/sample_\d+\.html$/.test(item.originalUrl || "")) {
       throw new Error("Official update entry failed metadata-only source validation.");
     }
     existingIds.add(item.id);
