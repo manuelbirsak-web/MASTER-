@@ -105,3 +105,24 @@ test("explicitly user-approved ViperGirls full-set sources are admitted", () => 
     assert.ok(source.targetSet);
   }
 });
+
+
+test("user-assumed age provenance requires explicit user approval", () => {
+  const approved = registry.sources.find(source => source.id === "vipergirls-mila-a-002");
+  assert.equal(sourceApproval({ ...approved, userApproved: false }).approved, false);
+  assert.equal(sourceApproval({ ...approved, userApprovalScope: "" }).approved, false);
+});
+
+test("post-scoped ViperGirls source cannot run without its exact post ID", () => {
+  const packageRoot = fileURLToPath(new URL("..", import.meta.url));
+  const result = spawnSync(process.execPath, [
+    "crawler/cli.js",
+    "--url", "https://vipergirls.to/threads/8222657-Mila-Azul-Ekaterina-Volkova?p=135734089",
+    "--source-id", "vipergirls-mila-a-002",
+    "--output", "./staging/vipergirls-mila-a-002/data",
+    "--public-output", "./staging/vipergirls-mila-a-002/public/data",
+    "--dry-run"
+  ], { cwd: packageRoot, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /scoped to post 135734089/);
+});
