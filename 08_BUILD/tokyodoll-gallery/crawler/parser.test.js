@@ -83,6 +83,14 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
 });
 
 
+test("skips non-set posts when a collection source requires exact model/set identity", () => {
+  const unrelated = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbit" id="post_123"><h2 class="title">General discussion</h2>
+      <blockquote class="postcontent"><a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a></blockquote>
+    </li></body></html>`;
+  assert.equal(parseThreadPage(unrelated, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true }).items.length, 0);
+});
+
 test("model/set parser handles dash-separated TokyoDoll labels", () => {
   assert.deepEqual(parseModelSetForTest("Tokyodoll - Milana R - Set 1A - x170"), { model: "Milana R", set: "1A" });
   assert.deepEqual(parseModelSetForTest("TokyoDoll - Pasha T - Set 3 - x210"), { model: "Pasha T", set: "3" });
