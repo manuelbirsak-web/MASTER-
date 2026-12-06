@@ -82,3 +82,7 @@ The public manifest may include a separate chunk of metadata-only references to 
 The gallery UI includes a private source directory for the existing ViperGirls archive thread, additional ViperGirls discovery, the direct Models Heaven TokyoDoll forum category, and official TOKYODOLL.tv updates. These are outbound source links, not imported media or indexed records. The Models Heaven link points directly into its **Adult Content — 18+ Models Only → Softcore → TokyoDoll** category, not the site's mixed top-level forum index.
 
 No thumbnails or media are copied, cached, embedded, proxied or hosted by this directory. Sources whose operational admission gates remain incomplete are clearly labelled as external and not yet indexed. The TeensBay source remains excluded.
+
+## Personal collection — favorites and saved source links
+
+The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
