@@ -1,5 +1,29 @@
 # Requirement Evidence — TOKYODOLL-GALLERY-2026-11-24
 
+# Current implementation evidence — 2026-12-06
+
+This section supersedes earlier source-admission and set-linking assumptions below where they conflict. Historical check results remain historical and are not evidence for the current candidate.
+
+| Requirement | Implementation evidence | Current status |
+|---|---|---|
+| Link official updates to existing photos | `src/set-identity.js`, `scripts/build-catalog.js`, normalized model/set identity | IMPLEMENTED; build/test pending |
+| Match date-prefixed model names | Date prefix and TokyoDoll title-prefix normalization | IMPLEMENTED; unit test added |
+| Direct in-gallery photo viewing | `src/main.jsx` loads all group page chunks into existing set viewer | IMPLEMENTED; browser test pending |
+| Complete/partial/preview classification | Expected photo counts parsed from labels; explicit completeness metadata for curated sources | IMPLEMENTED; source audit: 37 complete, 1 partial, 2 preview-only |
+| Five additional ViperGirls posts | `data/vipergirls-fullsets.json`, 432 public image references with exact source post IDs | IMPLEMENTED; build validation pending |
+| Premium-download exclusion | No archive/filehost download URLs imported; only public image URLs are used | PASS by source-file inspection |
+| Exact duplicate image removal | Exact original URL deduplication within normalized model/set; duplicate provenance retained | IMPLEMENTED; regression test added; full-catalog duplicate count pending build |
+| Preserve existing favorites | `src/personal-library.js` migrates old three-part favorite keys to normalized identity | IMPLEMENTED; regression tests added |
+| User age assumption | Source registry records user approval and `user-assumed`; does not claim independent verification | IMPLEMENTED |
+| Robots 404 handling | 404/410 means absent robots file; 401/403/5xx remain fail-closed | IMPLEMENTED; regression tests added |
+| Mixed-thread isolation | Exact target post ID, model and set are registered; crawler requires matching `--post-id` and URL `?p=` | IMPLEMENTED; parser/CLI tests added |
+| Isolated staging crawl | CLI accepts exact per-source staging paths used by manual workflow | IMPLEMENTED; automated workflow test pending |
+| Production deployment and authenticated QA | Cloudflare preview, authorized session and iPhone Safari validation | NOT RUN |
+| Independent CRITIC and GUARDIAN | No independent receipts available in this session | NOT RUN |
+
+Source coverage arithmetic: 41 official update records collapse to 40 unique model/set identities. Thirty-five match existing archive sets (34 complete and one 96/100); three additional posts provide complete sets; two posts provide previews only. Therefore 37 complete, one partial and two preview-only sets.
+
+
 | Requirement | Evidence | Status |
 |---|---|---|
 | Thread page 38 parser fixture | `crawler/parser.test.js`; synthetic fixture shaped from previously inspected page-38 sample | PASS on fixture; live source not re-fetched |
