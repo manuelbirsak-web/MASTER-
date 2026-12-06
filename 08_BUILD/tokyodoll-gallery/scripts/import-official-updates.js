@@ -42,12 +42,10 @@ export function extractItems(html, sourceUrl) {
     const url = new URL(href, sourceUrl);
     if (url.hostname !== "www.tokyodoll.tv" || !/^\/sample_\d+\.html$/.test(url.pathname)) return;
     const idNumber = match[1];
-    let card = $(node);
-    for (let i=0; i<8 && card.parent().length; i++) {
-      const text = card.text().replace(/\s+/g," ").trim();
-      if (/20\d{2}/.test(text) && text.length < 1000 && card.find("h3 a,h4 a,h3,h4").length) break;
-      card = card.parent();
-    }
+    // The title and publication date are sibling elements inside the same update-card <li>.
+    // Resolve the card container directly instead of stopping at the date-bearing anchor.
+    const card = $(node).closest("li");
+    if (!card.length) return;
     const cardText = card.text().replace(/\s+/g," ").trim();
     const candidates = [
       $(node).text(),
