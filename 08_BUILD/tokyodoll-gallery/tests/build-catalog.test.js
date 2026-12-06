@@ -39,6 +39,38 @@ test("build creates every manifest chunk from the canonical catalog", async () =
   }
 });
 
+test("build excludes non-target source posts and indexes model-only collections separately", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-classification-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const items = [
+      { id: "set-1", sourcePage: 1, model: "Model A", set: "01", originalKind: "direct-image" },
+      { id: "collection-1", sourcePage: 1, model: "Adriana C", set: null, sourceClassification: "model-only-collection", sourceCollectionLabel: "210 images", extractionStatus: "classified-model-only", originalKind: "image-viewer" },
+      { id: "excluded-1", sourcePage: 1, sourceClassification: "non-target", catalogKind: "non-tokyodoll-source", extractionStatus: "excluded", originalKind: "image-viewer" }
+    ];
+    await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null });
+    assert.equal(result.writtenItems, 2);
+    assert.equal(result.excludedNonTargetItems, 1);
+    const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
+    assert.equal(manifest.itemCount, 2);
+    assert.equal(manifest.excludedNonTargetItemCount, 1);
+    assert.equal(manifest.collectionOnlyItemCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.unclassifiedCount, 0);
+    assert.equal(index.collectionOnlyCount, 1);
+    const collection = index.groups.find(group => group.collectionOnly);
+    assert.equal(collection.model, "Adriana C");
+    assert.equal(collection.set, null);
+    assert.equal(collection.collectionLabel, "210 images");
+    const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-00001.json"), "utf8"));
+    assert.deepEqual(chunk.items.map(item => item.id), ["set-1", "collection-1"]);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
 test("build refuses to overwrite output from an empty catalog", async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-empty-"));
   try {
