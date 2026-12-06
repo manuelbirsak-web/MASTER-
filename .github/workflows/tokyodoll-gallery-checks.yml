@@ -11,6 +11,7 @@ on:
     branches:
       - Main
       - feature/tokyodoll-gallery-index
+      - fix/tokyodoll-set-photo-linking
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
