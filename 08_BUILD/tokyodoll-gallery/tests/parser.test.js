@@ -80,3 +80,20 @@ test("post-scoped parsing excludes other posts on a mixed collection page", () =
   assert.equal(result.items.length, 2);
   assert.ok(result.items.every(item => item.postId === "124001194"));
 });
+
+
+test("registered identity resolves a TokyoDoll post title without the standard Set separator", () => {
+  const html = `
+  <html><body>
+    <li class="postbit postbitlegacy postcontainer" id="post_225983797">
+      <h2 class="title">Tokyodoll 0424 Aksana K Set 007 (x100) 3600x2400</h2>
+      <blockquote class="postcontent restore">
+        <a href="https://img12.pixhost.cc/images/2026/01/01/aksana001.jpg"><img src="https://t12.pixhost.cc/thumbs/2026/01/01/aksana001.jpg"></a>
+      </blockquote>
+    </li>
+  </body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/12893537-Amazing-Emo-Girls-Babes-Models-Sets?p=225983797", "225983797", { model: "Aksana K", set: "007" });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Aksana K");
+  assert.equal(result.items[0].set, "007");
+});
