@@ -52,6 +52,7 @@ def main():
     official_ok=len(oi)==45 and len(oids)==45 and all(
         x.get("model") and x.get("set") and x.get("catalogKind")=="official-source-link"
         and x.get("originalKind")=="official-sample-page"
+        and "ageProvenanceStatus" not in x and "ageProvenanceUrl" not in x
         and valid_https(x.get("originalUrl"),"www.tokyodoll.tv","/sample_")
         and (x.get("thumbnailUrl") is None or valid_https(x.get("thumbnailUrl"),"www.tokyodoll.tv","/sample/"))
         and str(x.get("publishedAt",""))<="2026-12-06" for x in oi)
