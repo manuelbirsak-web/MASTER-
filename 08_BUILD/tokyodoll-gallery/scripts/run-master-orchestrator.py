@@ -50,11 +50,11 @@ def main() -> None:
     collection_groups = [g for g in set_index.get("groups", []) if g.get("collectionOnly")]
     viper_count = sum(g.get("count", 0) for g in viper_groups)
     official_group_count = sum(g.get("count", 0) for g in official_groups)
-    viper_metadata_count = sum(len(thread.get("sets", [])) for thread in viper.get("threads", []))
 
     evidence_values = {
         "raw-catalog": str(DATA / "catalog.json"),
         "dedupe-report": str(DATA / "dedupe-report.json"),
+    "source-post-metadata": "data/source-post-metadata-01-10.json + 11-20 + 21-30 + 31-39",
         "approval-register": str(DATA / "review-approvals.json"),
         "catalog-manifest": str(PUBLIC_DATA / "catalog.json"),
         "set-index": str(PUBLIC_DATA / "set-index.json"),
@@ -88,7 +88,6 @@ def main() -> None:
         "official_group_count": len(official_groups),
         "official_group_item_count": official_group_count,
         "viper_group_count": len(viper_groups),
-        "viper_metadata_file_count": viper_metadata_count,
         "collection_group_count": len(collection_groups),
     }
 
