@@ -62,3 +62,22 @@ test("retains exact IMX viewer destinations without mislabeling them as direct f
   assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
   assert.equal(result.items[0].thumbnailUrl, "https://image.imx.to/u/t/2021/10/11/2p9oe6.jpeg");
 });
+
+
+test("accepts other TokyoDoll thread titles while rejecting unrelated pages", () => {
+  assert.equal(detectChallenge("<title>Tokyo Doll Collection - Page 1</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>TokyoDoll Special Collection</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>Unrelated collection</title><li class='postbit'></li>", 200), "UNEXPECTED_PAGE_LAYOUT");
+});
+
+test("supports ViperGirls path-style pagination for additional TokyoDoll threads", () => {
+  const base = "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection";
+  assert.equal(threadPageUrl(1, base), base);
+  assert.equal(threadPageUrl(2, base), base + "/page2");
+  assert.equal(threadPageUrl(13, "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection"), "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/page13");
+});
+test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => {
+  assert.equal(detectChallenge("<title>Tokyo Doll Collection</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>TokyoDoll Special Collection</title><li class='postbit'></li>", 200), null);
+  assert.equal(detectChallenge("<title>Unrelated collection</title><li class='postbit'></li>", 200), "UNEXPECTED_PAGE_LAYOUT");
+});

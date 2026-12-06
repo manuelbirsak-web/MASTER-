@@ -44,7 +44,7 @@ Do not merge or enable production until anonymous requests to every hostname are
 
 ## Additive multi-source ingestion
 
-Both approved sources use the same crawler and append to the **same catalog**. There is no separate per-source catalog and no mandatory merge step. Run sources sequentially so each run can safely update the shared manifest and chunks.
+ViperGirls sources use the same crawler and append to the **same catalog**. There is no separate per-source catalog and no mandatory merge step. Run sources sequentially so each run can safely update the shared manifest and chunks.
 
 ```bash
 npm run crawl -- \
@@ -57,7 +57,7 @@ npm run crawl -- \
 
 The crawler stores a separate checkpoint per source ID, appends every extracted record (including duplicates), and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. Duplicate cleanup is deliberately deferred to a later catalog-wide maintenance step. Do not run two crawlers simultaneously against the shared catalog.
 
-The crawler refuses unregistered or disabled sources, mismatched hosts, inaccessible/disallowing robots policies, login/CAPTCHA/anti-bot challenges and unexpected page layouts. It does not bypass access controls or download image files. The current ViperGirls and Models Heaven registry entries remain disabled until the source's public access and applicable rules can be verified. This is an access/safety gate, not a separate merge workflow.
+The crawler refuses unregistered or disabled sources, mismatched hosts, inaccessible/disallowing robots policies, login/CAPTCHA/anti-bot challenges and unexpected page layouts. It does not bypass access controls or download image files. ViperGirls ingestion remains disabled until its applicable source rules and access policy are fully verified. This is an access/safety gate, not a separate merge workflow.
 
 The historical 81,826-record catalog is loaded from its existing chunk manifest before appending. Do not use `--force` unless intentionally resetting that source's checkpoint; it does not reset the shared catalog.
 
@@ -79,6 +79,14 @@ The public manifest may include a separate chunk of metadata-only references to 
 
 ## Website source directory — 2026-12-05
 
-The gallery UI includes a private source directory for the existing ViperGirls archive thread, additional ViperGirls discovery, the direct Models Heaven TokyoDoll forum category, and official TOKYODOLL.tv updates. These are outbound source links, not imported media or indexed records. The Models Heaven link points directly into its **Adult Content — 18+ Models Only → Softcore → TokyoDoll** category, not the site's mixed top-level forum index.
+The gallery UI includes a private source directory for the existing ViperGirls archive thread, additional ViperGirls discovery, and official TOKYODOLL.tv updates. These are outbound source links, not imported media or indexed records.
 
 No thumbnails or media are copied, cached, embedded, proxied or hosted by this directory. Sources whose operational admission gates remain incomplete are clearly labelled as external and not yet indexed. The TeensBay source remains excluded.
+
+## Personal collection — favorites and saved source links
+
+The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
+
+## Current integration candidate
+
+The consolidated in-site favorites and personal source library implementation is included in this integration candidate. Release approval remains subject to the gates in this document; a successful preview is not production authorization.

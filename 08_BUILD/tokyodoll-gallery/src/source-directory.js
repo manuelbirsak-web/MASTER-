@@ -14,13 +14,6 @@ export const SOURCE_DIRECTORY = Object.freeze([
     status: "Externe bron · niet geïndexeerd"
   }),
   Object.freeze({
-    id: "models-heaven-tokyodoll",
-    name: "Models Heaven — TokyoDoll",
-    description: "Directe link naar de TokyoDoll-categorie binnen de sectie voor 18+-modellen.",
-    href: "https://models-heaven.club/forums/tokyodoll.57/",
-    status: "Externe bron · niet geïndexeerd"
-  }),
-  Object.freeze({
     id: "tokyodoll-official-updates",
     name: "TOKYODOLL.tv — officiële updates",
     description: "Officiële updatepagina's. De galerij bevat hiervoor al metadata- en bronvermeldingen.",

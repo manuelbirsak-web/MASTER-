@@ -3,11 +3,20 @@ import crypto from "node:crypto";
 
 export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 
-export function threadPageUrl(page, baseUrl = THREAD_BASE) {
+export function threadPageUrl(page, baseUrl = THREAD_BASE, pagination = "auto") {
   if (!Number.isInteger(page) || page < 1) throw new Error("Page number must be a positive integer");
   const url = new URL(baseUrl);
-  if (page === 1) url.searchParams.delete("page");
-  else url.searchParams.set("page", String(page));
+  const mode = pagination === "auto"
+    ? (/\/threads\/\d+-[^/]+\/?$/i.test(url.pathname) && !/6853166/i.test(url.pathname) ? "path" : "query")
+    : pagination;
+  if (!["path", "query"].includes(mode)) throw new Error("Pagination must be path or query");
+  url.searchParams.delete("page");
+  if (mode === "path") {
+    url.pathname = url.pathname.replace(/\/+$/, "");
+    if (page > 1) url.pathname += `/page${page}`;
+  } else if (page > 1) {
+    url.searchParams.set("page", String(page));
+  }
   return url.href;
 }
 
@@ -105,11 +114,12 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
   return { items, title: $("title").text().trim(), pageNumber };
 }
 
-export function detectChallenge(html, statusCode) {
+export function detectChallenge(html, statusCode, expectedTitle = /Tokyo\s*Doll/i) {
   const body = String(html || "").slice(0, 200000).toLowerCase();
   if ([401, 403, 429].includes(statusCode)) return `HTTP_${statusCode}`;
   if (/captcha|cloudflare ray id|checking your browser|verify you are human|access denied|security challenge/.test(body)) return "CHALLENGE_OR_ACCESS_DENIED";
-  if (!/Tokyo Doll my collection|TokyoDoll/i.test(body)) return "UNEXPECTED_PAGE_LAYOUT";
+  const titlePattern = expectedTitle instanceof RegExp ? expectedTitle : new RegExp(String(expectedTitle), "i");
+  if (!titlePattern.test(body) || !/<title|postbit|postcontainer/i.test(body)) return "UNEXPECTED_PAGE_LAYOUT";
   return null;
 }
 

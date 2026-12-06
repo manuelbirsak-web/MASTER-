@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { SOURCE_DIRECTORY } from "./source-directory.js";
 
-test("source directory contains the requested adult source entry points", () => {
+test("source directory contains the requested ViperGirls and official source entry points", () => {
   const ids = SOURCE_DIRECTORY.map(source => source.id);
   assert.ok(ids.includes("vipergirls-additional"));
-  assert.ok(ids.includes("models-heaven-tokyodoll"));
   assert.ok(ids.includes("tokyodoll-official-updates"));
+  assert.equal(ids.some(id => /models-heaven/i.test(id)), false);
 });
 
 test("source directory contains only HTTPS links and valid labels", () => {

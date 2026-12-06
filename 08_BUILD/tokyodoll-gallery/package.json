@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "node scripts/build-catalog.js && vite build",
     "test": "node --test",
     "crawl": "node crawler/cli.js",
-    "prebuild": "npm test"
+    "prebuild": "npm test",
+    "import:official": "node scripts/import-official-updates.js"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
