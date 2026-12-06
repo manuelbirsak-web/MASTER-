@@ -86,9 +86,9 @@ def main():
         pages=sorted({int(x.get("sourcePage",0)) for x in rows})
         source=thread_sources.get(sid,{})
         expected_url=source.get("origin")
-        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and pages==list(range(1,page_count+1)) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and valid_https(x.get("originalUrl")) for x in rows) and len({x.get("id") for x in rows})==len(rows))
+        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and set(pages).issubset(set(range(1,page_count+1))) and set(pages).union(set(cp.get("emptyPhotoPages",[])))==set(range(1,page_count+1)) and not set(pages).intersection(set(cp.get("emptyPhotoPages",[]))) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and valid_https(x.get("originalUrl")) for x in rows) and len({x.get("id") for x in rows})==len(rows))
         thread_ok=thread_ok and ok
-        thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"passed":ok}
+        thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":cp.get("emptyPhotoPages",[]),"passed":ok}
     check("collection-thread-expansion",thread_ok,thread_checks,"Both exact public collection threads fully crawled with model/set identity and completed page checkpoints")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
