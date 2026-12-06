@@ -44,6 +44,7 @@ export function sourceApproval(source) {
   else if (!validRobotsUrl(source.robotsEvidenceUrl, source.host) || !validReviewDate(source.robotsCheckedAt, 7)) reasons.push("Robots policy lacks a dated HTTPS evidence record.");
   if (source.embedPolicy !== "allowed") reasons.push("External embedding/hotlinking is not confirmed as allowed.");
   else if (!validHttpsUrl(source.embedEvidenceUrl, source.host) || !validReviewDate(source.embedReviewedAt)) reasons.push("Embedding policy lacks a dated HTTPS evidence record.");
+  if (source.targetPostId && (!/^\d+$/.test(String(source.targetPostId)) || !source.targetModel || !source.targetSet)) reasons.push("Post-scoped source requires a numeric post ID and exact model/set identity.");
   if (source.accessMode !== "public-no-bypass") reasons.push("Source is not confirmed publicly accessible without bypass.");
   return { approved: reasons.length === 0, reasons };
 }
