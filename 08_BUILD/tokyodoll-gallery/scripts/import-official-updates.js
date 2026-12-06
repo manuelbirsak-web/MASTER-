@@ -82,6 +82,7 @@ export function extractItems(html, sourceUrl) {
     const date = parseDate(cardText);
     const contentType = (cardText.match(/\b(VIP\s+MOVIES|VIP\s+PHOTOS|MOVIES|PHOTOS)\b/i) || [])[1]?.toUpperCase() || "UNSPECIFIED";
 
+    console.log("CARD_DEBUG", match[1], JSON.stringify({ cardText, label, model, set, date, contentType }));
     // Only photo sets belong in this gallery. Movie sample pages are not photo-set records.
     if (!contentType.includes("PHOTOS") || !model || !set || !date) return;
 
