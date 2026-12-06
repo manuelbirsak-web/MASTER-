@@ -15,7 +15,8 @@ export async function buildCatalog({
   sourceFile = path.join(ROOT, "data/catalog.json"),
   publicDataDir = path.join(ROOT, "public/data"),
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
-  viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json")
+  viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
+  approvalsFile = path.join(ROOT, "data/review-approvals.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -32,6 +33,14 @@ export async function buildCatalog({
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
+  }
+  let approvedIds = new Set();
+  try {
+    const approvals = JSON.parse(await fs.readFile(approvalsFile, "utf8"));
+    if (!Array.isArray(approvals.approvedIds)) throw new Error("Review approvals file must contain approvedIds.");
+    approvedIds = new Set(approvals.approvedIds);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
   }
   const existingIds = new Set(raw.items.map(item => item.id));
   const additions = officialItems.filter(item => {
@@ -78,7 +87,8 @@ export async function buildCatalog({
     }
     if (!grouped.has(page)) grouped.set(page, []);
     grouped.get(page).push(item);
-    if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") {
+    const approvedBySample = Boolean(item.id && approvedIds.has(item.id) && item.model && item.set);
+    if (!item.model || !item.set || (!approvedBySample && (item.metadataConflict || item.extractionStatus === "needs-review"))) {
       unclassifiedCount++;
       continue;
     }
@@ -122,6 +132,7 @@ export async function buildCatalog({
   }
 
   await atomicJson(path.join(publicDataDir, "set-index.json"), setIndex);
+  if (approvedIds.size) await atomicJson(path.join(publicDataDir, "review-approvals.json"), { schemaVersion: 1, approvedIds: [...approvedIds] });
   const manifest = {
     schemaVersion: 1,
     indexFile: "set-index.json",
@@ -135,7 +146,8 @@ export async function buildCatalog({
     setCount: new Set(items.map(item => item.set).filter(Boolean)).size,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
-    pageFiles
+    pageFiles,
+    approvalFile: approvedIds.size ? "review-approvals.json" : null
   };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);
 
