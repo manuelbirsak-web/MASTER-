@@ -8,7 +8,7 @@ import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from ".
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
-const PHOTO_PAGE_SIZE = 60;
+const PHOTO_PAGE_SIZE = 10000;
 
 async function fetchJson(url, label, signal) {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal });
@@ -200,20 +200,29 @@ function App() {
   const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
   const newPageCount = Math.max(1, Math.ceil(newGroups.length / GROUP_PAGE_SIZE));
   const visibleOldGroups = oldGroups.slice(oldPage * GROUP_PAGE_SIZE, (oldPage + 1) * GROUP_PAGE_SIZE);
-  const visibleNewGroups = newGroups.slice(newPage * GROUP_PAGE_SIZE, (newPage + 1) * GROUP_PAGE_SIZE);
+  const newestFirstGroups = [...newGroups].sort((a, b) => String(b.firstItem?.publishedAt || "").localeCompare(String(a.firstItem?.publishedAt || "")));
+  const visibleNewGroups = newestFirstGroups.slice(newPage * GROUP_PAGE_SIZE, (newPage + 1) * GROUP_PAGE_SIZE);
   useEffect(() => { if (oldPage >= oldPageCount && oldPage > 0) setOldPage(oldPageCount - 1); }, [oldPage, oldPageCount]);
   useEffect(() => { if (newPage >= newPageCount && newPage > 0) setNewPage(newPageCount - 1); }, [newPage, newPageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
-  const renderSetCard = group => <article className="set-card" key={group.key}>
-    <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
-    <button className="set-lead" onClick={() => openGroup(group)}>
-      <span className="set-preview">
-        {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
-        <span className="photo-count">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.count + " foto's"}</span>
-      </span>
-      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.collectionType === "new" ? "Open officiële bron ↗" : "Bekijk set ↗"}</small></span>
-    </button>
-  </article>;
+  const renderSetCard = group => {
+    const official = group.collectionType === "new";
+    const published = group.firstItem?.publishedAt
+      ? new Date(group.firstItem.publishedAt + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
+      : "";
+    return <article className={"set-card" + (official ? " official-set-card" : "")} key={group.key}>
+      <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
+      <button className="set-lead" onClick={() => openGroup(group)}>
+        <span className="set-preview">
+          {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> :
+            official ? <span className="official-set-preview"><span>OFFICIAL UPDATE</span><strong>{group.model}</strong><b>SET {group.set}</b><small>{published || "Officiële vermelding"}</small></span> :
+            <span className="source-only-preview">ViperGirls-set · bronpost</span>}
+          <span className="photo-count">{official ? (group.firstItem.contentType || "Officiële update") : group.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : group.count + " foto's"}</span>
+        </span>
+        <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{official ? "Bekijk updategegevens" : "Open volledige galerij"}</small></span>
+      </button>
+    </article>;
+  };
 
   return <main className="shell">
     <header className="topbar">
@@ -223,9 +232,9 @@ function App() {
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
       <h1>TokyoDoll <em>Gallery</em></h1>
-      <p>Bekijk eerst één voorvertoning per model en set. Open een set om de overige foto's te bekijken.</p>
+      <p>Filter op collectie, model en set. Open een archiefset om de beschikbare fotoreeks direct in de galerij te bekijken.</p>
       <div className="stats">
-        <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde links</span></div>
+        <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde items</span></div>
         <div><strong>{catalog.models.length.toLocaleString("nl-NL")}</strong><span>modellen</span></div>
         <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets in selectie</span></div>
       </div>
@@ -272,7 +281,7 @@ function App() {
     </section>}
     {(collection === "new" || collection === "all") && <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
       <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      <p className="collection-note">Nieuwe officiële setvermeldingen. Open de bronpagina bij TOKYODOLL; deze vermeldingen bevatten geen lokaal gehoste foto's.</p>
+      <p className="collection-note">Officiële updates op publicatiedatum. De beschikbare bronrecords bevatten model-, set- en datumgegevens; fotoreeksen zijn niet als directe afbeeldingslinks aangeleverd.</p>
       {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
         {visibleNewGroups.map(group => renderSetCard(group))}
       </section>}
@@ -313,10 +322,19 @@ function App() {
       <div className="set-dialog">
         <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
-        <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
-          {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>{item.sourceId === "vipergirls-additional" ? "ViperGirls · post #" + item.postId : (item.contentType || "Bronvermelding")}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">{item.sourceId === "vipergirls-additional" ? "Open oorspronkelijke bronpost ↗" : "Open officiële setpagina ↗"}</a></div>}
+        {activeGroup.collectionType === "new" && <div className="official-source-panel">
+          <span className="eyebrow">OFFICIËLE UPDATE</span>
+          <h3>{activeGroup.model} · Set {activeGroup.set}</h3>
+          <p>Deze bronvermelding bevat geen directe fotobestanden. De officiële samplepagina is de oorspronkelijke bron voor deze set.</p>
+          {groupPhotos.map(item => <div className="official-source-row" key={item.id}>
+            <div><strong>{item.label || activeGroup.model}</strong><span>{item.contentType || "Officiële set"}{item.publishedAt ? " · " + new Date(item.publishedAt + "T12:00:00").toLocaleDateString("nl-NL") : ""}</span></div>
+            <a href={item.originalUrl} target="_blank" rel="noreferrer">Open officiële samplepagina ↗</a>
+          </div>)}
+        </div>}
+        {activeGroup.collectionType !== "new" && <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
+          {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>ViperGirls · post #{item.postId}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open oorspronkelijke bronpost ↗</a></div>}
           {item.thumbnailUrl && <div><span>Foto {index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>}
-        </article>)}</div>
+        </article>)}</div>}
         {groupPhotos.length > photoLimit && <button className="load-more" onClick={() => setPhotoLimit(n => n + PHOTO_PAGE_SIZE)}>Toon volgende fotos</button>}
       </div>
     </div>}
