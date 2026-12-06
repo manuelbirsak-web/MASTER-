@@ -3,56 +3,63 @@
 **Verified:** 2026-12-06  
 **Canonical repository:** `manuelbirsak-web/MASTER-`  
 **Application root:** `08_BUILD/tokyodoll-gallery/`  
-**Canonical integration branch:** `Main` (case-sensitive)
+**Canonical integration branch:** `Main` (case-sensitive; repository default branch)  
+**Current verified Main commit:** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
 
 ## Release decision
 
-**NO-GO — production remains disabled.** The current integration candidate has passing repository CI and a successful Cloudflare preview, but the security, authorized-session, iPhone/mobile and independent CRITIC/GUARDIAN gates are not all evidenced.
+**NO-GO — do not enable or deploy production.** Repository CI is green on the current Main commit. This does not satisfy the external security, authenticated-session, device QA, independent CRITIC or GUARDIAN gates.
 
-## Current integration candidate
+## Current integration state
 
-[PR #86 — consolidated favorites and personal source library](https://github.com/manuelbirsak-web/MASTER-/pull/86)  
-Branch: `feature/tokyodoll-personal-library-consolidated`  
-Verified candidate commit: `08c4fb51a80dae95718d0c17f678ca5cfc591390`
+PR #88 is merged into Main. It contains the consolidated favorites/personal source library and the compact set-index/performance work.
 
-| Check | Result | Evidence |
+PR #93 is also merged into Main. It corrects the ViperGirls source-directory count from 126 to 124 and adds a regression test that reads `data/vipergirls-sets.json` and verifies the displayed count against the actual number of records.
+
+PR #93 merge commit: `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`.
+
+| Check on exact current Main commit | Result | Evidence |
 |---|---|---|
-| TokyoDoll tests | PASS | [Run 47625967003](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967003): test step completed successfully |
-| Production bundle build | PASS | Same run: Vite build completed successfully |
-| Crawler syntax | PASS | Same run: all configured `node --check` checks passed |
-| MASTER Validation | PASS | [Run 47625967043](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967043), exact candidate commit |
-| MASTER Copilot Gate | PASS | [Run 47625967007](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47625967007), exact candidate commit |
-| Cloudflare Pages preview | PASS | [Preview](https://c21bf32c.tokyodoll-gallery.pages.dev), latest candidate commit |
-| PR mergeability | PASS | GitHub reports mergeable; PR remains open and unmerged |
+| TokyoDoll Gallery Checks | PASS | [Run 47647758038](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758038): tests, production bundle build and crawler syntax all succeeded |
+| MASTER Validation | PASS | [Run 47647758100](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647758100) |
+| MASTER Copilot Gate | PASS | [Run 47647757996](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47647757996) |
 
-The candidate consolidates favorites into one Safari-local store, provides an in-site favorites view, and adds a personal saved-source-link list with HTTPS and registered-host validation. It also includes catalog build integrity checks and an official metadata-only import adapter. No source media is copied, hosted, cached or proxied.
+PR #86 was closed unmerged and superseded. PR #88 is the merged integration path. PR #92 was closed without merging; no production change was made by that PR. PR #93 was merged successfully.
 
-## Other repository corrections completed
+## Branch reconciliation
 
-- Gallery checks now run for pull requests and pushes to canonical `Main`; the previous workflow only covered a legacy feature branch.
-- MASTER Validation and MASTER Copilot Gate now include canonical `Main` in their push and pull-request branch filters. Their exact-PR checks now run on PR #86.
-- The manual Cloudflare production workflow now checks out and deploys branch `Main`, not lowercase `main`.
-- An earlier integration branch had duplicate `toggleFavorite` declarations, which caused a real Vite compile failure despite 41 passing unit tests. The duplicate state and duplicate card control were removed in the consolidated candidate. The fixed candidate now passes the complete Gallery CI pipeline.
-- PR #84 (favorites-only) and PR #85 (older unrebased source-library candidate) have been closed as superseded by PR #86. Both were closed unmerged; PR #86 is the single active integration path.
+The repository metadata identifies case-sensitive `Main` as the default branch. Lowercase `main` is a separate, divergent branch.
 
-## Open deliverables and release gates
+The latest comparison after PR #93 reports:
+- `Main` is 25 commits ahead of `main`.
+- `main` is 16 commits ahead of `Main`.
+- They share merge base `8480efcf14d69d1288d0ac875f2d9952c3d64710`.
 
-1. **Cloudflare Access coverage:** Not independently verified for every active `*.pages.dev` preview alias and the production hostname. The web inspection channel could not access the Pages URLs. Cloudflare account settings are not directly available through the connected GitHub integration.
-2. **Access environment variables:** Verify `CF_ACCESS_TEAM_DOMAIN` and the correct application-specific `CF_ACCESS_AUD` independently in both Preview and Production. Do not assume one environment's value is valid for the other.
-3. **Anonymous denial:** Execute an unauthenticated request against each hostname and prove that no gallery content is returned before Access authentication.
-4. **Authorized-session E2E:** Not run. With a valid Access session, verify full catalog loading, set opening, original-source navigation, review queue, favorites, saved links and pagination.
-5. **iPhone Safari QA:** Not run on the current candidate. Verify responsive layout, filters, favorites persistence after browser restart, reopening a favorite and saved-source actions on the user's iPhone.
-6. **Independent CRITIC:** NOT RUN — no independent review receipt for the exact release candidate is recorded.
-7. **GUARDIAN:** NOT RUN — no release authorization receipt for the exact release candidate is recorded.
-8. **Production configuration/deploy:** Keep the Pages production branch disabled. The manual production deployment workflow must not be dispatched until all gates above are evidence-backed PASS.
+Do not merge, reset, force-push, or automatically rebase these branches. Their histories contain distinct changes. `Main` is the canonical integration branch. The Cloudflare Pages production-branch setting must be checked directly before deciding whether lowercase `main` is still configured as the Pages production branch. GitHub's default-branch setting alone does not establish Cloudflare's configuration.
+
+The manual Cloudflare workflow checks out `Main` and passes `--branch=Main` to Wrangler. Confirm in Cloudflare Pages whether `Main` is the configured production branch; otherwise this workflow may create a preview deployment rather than a production deployment. Do not dispatch it until the release gates pass.
 
 ## Source and provenance status
 
-- Existing ViperGirls thread, ViperGirls discovery and Models Heaven TokyoDoll category are present as outbound source-directory links.
-- ViperGirls (existing and additional threads) and Models Heaven are user-approved but remain operationally disabled for crawling. Current source terms, robots policy, access/embedding policy and item-bound adult provenance are not all evidenced. No new crawl or merge was performed.
-- TeensBay remains excluded and is not exposed in the gallery navigation.
-- Official TOKYODOLL.tv integration remains metadata-only. The import adapter is fail-closed pending written metadata permission; the checked-in official updates data file is empty. No official media is copied or embedded.
-- The historical archive remains preserved. The last successful catalog build reported 81,826 records, 39 chunks, 92 models and 80 sets.
+The additional ViperGirls metadata file contains 124 metadata-only records from two threads (57 + 67) across 18 source pages. This is a separate source-data file; it must not be described as 124 new records imported into the active gallery catalog.
+
+Both ViperGirls source registry entries remain `enabled: false`. Terms, current robots policy, access/embedding policy and item-bound adult provenance are not all evidenced. No new crawl or active-catalog merge is authorized by this release status.
+
+TOKYODOLL.tv remains metadata-only. Its crawler entry remains disabled; the import adapter is fail-closed pending the required permission evidence. No official media is copied, hosted, cached, proxied or embedded.
+
+TeensBay remains excluded. Do not crawl, index, preview or embed material from that source.
+
+## Open release gates
+
+1. **Cloudflare Access coverage:** Independently verify the Access application and policy cover every active Pages preview hostname and the production/custom hostname.
+2. **Access environment variables:** Verify `CF_ACCESS_TEAM_DOMAIN` and the correct application-specific `CF_ACCESS_AUD` separately in Preview and Production. GitHub integration cannot inspect Cloudflare account settings or reveal secret values.
+3. **Anonymous denial:** Test every active hostname without an Access session and prove no gallery content is returned.
+4. **Authorized-session E2E:** With a valid Access session, test full catalog loading, set opening, original-source navigation, review queue, favorites, saved links and pagination.
+5. **Current preview:** Deploy/verify a preview for the exact current Main commit. The previously documented successful preview belongs to an earlier candidate and is not evidence for the current commit.
+6. **iPhone Safari QA:** Verify responsive layout, filters, favorites persistence after browser restart, reopening favorites and saved-source actions on the user's iPhone.
+7. **Independent CRITIC:** NOT RUN — no independent review receipt for the exact current release candidate is recorded.
+8. **GUARDIAN:** NOT RUN — no release authorization receipt for the exact current release candidate is recorded.
+9. **Production configuration/deploy:** Confirm Cloudflare's configured production branch and Access configuration. Keep production disabled until every preceding gate is evidence-backed PASS.
 
 ## Scope exclusions
 
