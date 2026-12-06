@@ -215,7 +215,7 @@ function App() {
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
       <h1>TokyoDoll <em>Gallery</em></h1>
-      <p>Bekijk eerst één voorvertoning per model en set. Open een set om de overige foto's te bekijken.</p>
+      <p>Bekijk eerst één voorvertoning per model en set. Open een set of collectie om de overige foto's te bekijken.</p>
       <div className="stats">
         <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde links</span></div>
         <div><strong>{catalog.models.length.toLocaleString("nl-NL")}</strong><span>modellen</span></div>
@@ -268,8 +268,8 @@ function App() {
     <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
     <div className="result-bar"><span>{favoritesOnly ? "Opgeslagen favorieten" : "Alle sets en collecties"} · {totalGroups.toLocaleString("nl-NL")} groepen</span><span>{totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
-    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : favoritesOnly ? "Nog geen favorieten" : "Geen sets gevonden"}</strong><span>{notice || (favoritesOnly ? "Tik op het hartje bij een set om deze hier op te slaan." : "Pas de filters aan of wis je zoekopdracht.")}</span></div> :
-      <section className="set-grid" aria-label="Sets">
+    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : favoritesOnly ? "Nog geen favorieten" : "Geen sets of collecties gevonden"}</strong><span>{notice || (favoritesOnly ? "Tik op het hartje bij een set om deze hier op te slaan." : "Pas de filters aan of wis je zoekopdracht.")}</span></div> :
+      <section className="set-grid" aria-label="Sets en collecties">
         {groups.map(group => <article className="set-card" key={group.key}>
           <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
           <button className="set-lead" onClick={() => openGroup(group)}>
@@ -289,9 +289,9 @@ function App() {
       <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); closeGroup(); window.scrollTo(0,0); }}>Volgende</button>
       <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(groupPageCount - 1); closeGroup(); window.scrollTo(0,0); }}>Laatste</button>
     </nav>}
-    {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
+    {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + (activeGroup.collectionOnly ? " " + activeGroup.collectionLabel : " " + activeGroup.set)}>
       <div className="set-dialog">
-        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
+        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.collectionOnly ? "Collectie zonder setnummer · " + activeGroup.collectionLabel : activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
         <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
           {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>{item.sourceId === "vipergirls-additional" ? "ViperGirls · post #" + item.postId : (item.contentType || "Bronvermelding")}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">{item.sourceId === "vipergirls-additional" ? "Open oorspronkelijke bronpost ↗" : "Open officiële setpagina ↗"}</a></div>}
