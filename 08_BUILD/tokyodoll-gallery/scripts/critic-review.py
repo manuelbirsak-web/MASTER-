@@ -72,7 +72,7 @@ def main():
         thumb=(tn.scheme=="https" and ((re.fullmatch(r"t\d+\.pixhost\.cc",tn.hostname or "",re.I) and tn.path.startswith("/thumbs/")) or (tn.hostname=="image.imx.to" and tn.path.startswith("/u/"))))
         orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (re.fullmatch(r"img\d+\.pixhost\.cc",im.hostname or "",re.I) and im.path.startswith("/images/")) or (im.hostname=="imx.to" and im.path.startswith("/i/"))))
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
-    check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"valid public image links"})
+    check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"expected":"432 image references from five exact owner-approved posts"})
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath")]
