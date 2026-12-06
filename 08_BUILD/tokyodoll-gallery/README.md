@@ -67,7 +67,7 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-The gallery indexes public source links and displays linked images without copying or hosting source files. Source admission is not conditioned on a separate terms-review, copyright-review or embedding-permission flag. Runtime controls still require public access without bypass, a robots.txt allowance, and adult provenance for the specific material.
+The gallery indexes public source links and displays linked images without copying or hosting source files. Source admission uses technical availability and safety checks: public access without bypass, a robots.txt allowance, and adult provenance for the specific material.
 
 Record each check in `crawler/source-registry.json`. A public category or an 18+ site banner alone is not proof that every item is adult. Sources with mixed or unclear age contexts are excluded. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls. Never download, mirror, rehost or proxy image files.
 
