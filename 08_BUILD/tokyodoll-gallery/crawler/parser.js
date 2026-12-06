@@ -52,7 +52,7 @@ function parseModelSet(text) {
   return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
 
-export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null) {
+export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, expectedIdentity = null) {
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
@@ -69,7 +69,9 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null) 
     const label = heading.match(/TokyoDoll|Set\s+/i)
       ? heading
       : (postText.match(/TokyoDoll[^]{0,180}?Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "");
-    const { model, set } = parseModelSet(label);
+    const parsedIdentity = parseModelSet(label);
+    const model = parsedIdentity.model || expectedIdentity?.model || "";
+    const set = parsedIdentity.set || expectedIdentity?.set || "";
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
