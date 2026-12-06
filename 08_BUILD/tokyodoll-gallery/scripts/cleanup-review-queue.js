@@ -46,6 +46,13 @@ function quality(item) {
 }
 
 const raw = JSON.parse(await fs.readFile(catalogPath, "utf8"));
+let existingApprovedIds = new Set();
+try {
+  const existingApprovals = JSON.parse(await fs.readFile(approvalsPath, "utf8"));
+  if (Array.isArray(existingApprovals.approvedIds)) existingApprovedIds = new Set(existingApprovals.approvedIds);
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
   throw new Error("Canonical catalog missing or empty; no changes made.");
 }
@@ -70,9 +77,21 @@ let modelOnlyClassifiedCount = 0;
 let nonTargetSourcePostCount = 0;
 let sourcePostMetadataMissingCount = 0;
 const normalizedItems = raw.items.map(item => {
-  if (item.model && item.set) return item;
   const sourcePost = item.postId ? sourcePostMetadata.get(String(item.postId)) : null;
   if (item.postId && !sourcePost) sourcePostMetadataMissingCount++;
+  if (sourcePost && !/^Re:\\s*TokyoDoll\\b|^TokyoDoll\\b/i.test(sourcePost.title)) {
+    nonTargetSourcePostCount++;
+    return {
+      ...item,
+      sourcePostTitle: sourcePost.title,
+      sourceClassification: "non-target",
+      sourceExclusionReason: "Source post is not part of the TokyoDoll collection",
+      catalogKind: "non-tokyodoll-source",
+      extractionStatus: "excluded",
+      classificationMethod: "source-post-title-non-target-v1"
+    };
+  }
+  if (item.model && item.set) return item;
   const sourceInference = sourcePost ? parseSourceTitle(sourcePost.title) : null;
   const labelInference = inferModelSet(item.label);
   const inferred = sourceInference?.set ? sourceInference : labelInference;
@@ -84,10 +103,14 @@ const normalizedItems = raw.items.map(item => {
       return { ...item, metadataConflict: true, classificationConflict: { existingModel: item.model, inferredModel: modelOnly, existingSet: item.set || null, sourcePostTitle: sourcePost?.title || null }, extractionStatus: "needs-review" };
     }
     modelOnlyClassifiedCount++;
+    const collectionLabel = sourcePost?.title?.match(/-\\s*(\\d+\\s*(?:pics|images))\\s*$/i)?.[1] || null;
     return {
       ...item,
       model: item.model || modelOnly,
-      extractionStatus: "needs-review",
+      set: null,
+      sourceClassification: "model-only-collection",
+      sourceCollectionLabel: collectionLabel,
+      extractionStatus: "classified-model-only",
       classificationMethod: sourceInference ? "source-post-title-model-only-v1" : "source-label-model-only-v1",
       sourcePostTitle: sourcePost?.title || item.sourcePostTitle || null
     };
@@ -172,7 +195,8 @@ for (const item of normalizedItems) {
   });
 }
 
-const unresolvedItems = kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review");
+const activeTargetItems = kept.filter(item => item.sourceClassification !== "non-target");
+const unresolvedItems = activeTargetItems.filter(item => item.sourceClassification !== "model-only-collection" && (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review"));
 const unresolvedGroupsMap = new Map();
 for (const item of unresolvedItems) {
   const key = JSON.stringify([item.label || "", item.sourcePost || ""]);
@@ -183,9 +207,9 @@ for (const item of unresolvedItems) {
 }
 const unresolvedGroups = [...unresolvedGroupsMap.values()].sort((a,b) => b.count-a.count).slice(0,100);
 
-const approvals = kept
-  .filter(item => item.id && reviewQueueIds.has(item.id) && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review")
-  .map(item => item.id);
+const approvals = [...new Set(kept
+  .filter(item => item.id && (reviewQueueIds.has(item.id) || existingApprovedIds.has(item.id)) && item.model && item.set && !item.metadataConflict && item.extractionStatus !== "needs-review" && item.sourceClassification !== "non-target")
+  .map(item => item.id))];
 
 const updated = { ...raw, items: kept, updatedAt: new Date().toISOString() };
 const report = {
@@ -198,6 +222,9 @@ const report = {
   reviewApprovalCount: approvals.length,
   recoveredModelSetCount,
   modelOnlyClassifiedCount,
+  modelOnlyCollectionCount: kept.filter(item => item.sourceClassification === "model-only-collection").length,
+  excludedNonTargetItemCount: kept.filter(item => item.sourceClassification === "non-target").length,
+  activeCatalogItemCount: activeTargetItems.length,
   recoveredFromSourcePostCount,
   recoveredFromLabelCount,
   sourcePostMetadataCount: sourcePostMetadata.size,
@@ -206,11 +233,11 @@ const report = {
   unresolvedReviewCount: unresolvedItems.length,
   metadataConflictCount: kept.filter(item => item.metadataConflict).length,
   unresolvedGroups,
-  unresolvedMissingModelOrSetCount: kept.filter(item => !item.model || !item.set).length,
-  missingModelCount: kept.filter(item => !item.model).length,
-  missingSetCount: kept.filter(item => !item.set).length,
-  unparsedReviewQueueSamples: kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review").slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null })),
-  reviewQueueSamples: kept.filter(item => !item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review").slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, originalKind: item.originalKind || null, originalUrl: item.originalUrl || null, thumbnailUrl: item.thumbnailUrl || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null, postId: item.postId || null, extractionStatus: item.extractionStatus || null, metadataConflict: Boolean(item.metadataConflict) })),
+  unresolvedMissingModelOrSetCount: unresolvedItems.filter(item => !item.model || !item.set).length,
+  missingModelCount: unresolvedItems.filter(item => !item.model).length,
+  missingSetCount: unresolvedItems.filter(item => !item.set).length,
+  unparsedReviewQueueSamples: unresolvedItems.slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null })),
+  reviewQueueSamples: unresolvedItems.slice(0, 30).map(item => ({ id: item.id || null, label: item.label || null, model: item.model || null, set: item.set || null, originalKind: item.originalKind || null, originalUrl: item.originalUrl || null, thumbnailUrl: item.thumbnailUrl || null, sourcePage: item.sourcePage || null, sourcePost: item.sourcePost || null, postId: item.postId || null, extractionStatus: item.extractionStatus || null, metadataConflict: Boolean(item.metadataConflict) })),
   duplicateDecisions: duplicates,
   ambiguousCollisions: ambiguous
 };
@@ -223,6 +250,9 @@ console.log(JSON.stringify({
   recoveredFromSourcePostCount: report.recoveredFromSourcePostCount,
   recoveredFromLabelCount: report.recoveredFromLabelCount,
   modelOnlyClassifiedCount: report.modelOnlyClassifiedCount,
+  modelOnlyCollectionCount: report.modelOnlyCollectionCount,
+  excludedNonTargetItemCount: report.excludedNonTargetItemCount,
+  activeCatalogItemCount: report.activeCatalogItemCount,
   nonTargetSourcePostCount: report.nonTargetSourcePostCount,
   sourceItemCount: report.sourceItemCount,
   retainedItemCount: report.retainedItemCount,
