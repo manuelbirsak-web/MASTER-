@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import ReviewQueue from "./ReviewQueue.jsx";
 import { SOURCE_DIRECTORY } from "./source-directory.js";
+import { collectionTypeFor } from "./collection-classification.js";
 import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
@@ -33,7 +34,7 @@ function groupKey(model, setName, item) {
 
 // Build a compact set index. Image records are not retained in memory: each set
 // keeps one lead image plus the source chunks needed to load its remaining photos on demand.
-async function loadSetIndex({ model, setName, query, signal }) {
+async function loadSetIndex({ model, oldSetName, newSetName, query, signal }) {
   const manifest = await fetchJson(new URL("/data/catalog.json", window.location.origin), "Catalogusmanifest", signal);
   if (!Array.isArray(manifest.pageFiles) || manifest.pageFiles.length === 0) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
@@ -44,8 +45,9 @@ async function loadSetIndex({ model, setName, query, signal }) {
     const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
     if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
     const modelGroups = index.groups.filter(group => model === "all" || group.model === model);
-    const filtered = modelGroups.filter(group =>
-      (setName === "all" || group.set === setName) &&
+    const classified = modelGroups.map(group => ({ ...group, collectionType: group.collectionType || collectionTypeFor(group.firstItem || group) }));
+    const filtered = classified.filter(group =>
+      (group.collectionType === "new" ? (newSetName === "all" || group.set === newSetName) : (oldSetName === "all" || group.set === oldSetName)) &&
       (!query.trim() || String(group.searchText || "").includes(query.trim().toLocaleLowerCase("nl-NL")))
     );
     return {
@@ -53,13 +55,15 @@ async function loadSetIndex({ model, setName, query, signal }) {
       groups: filtered,
       totalGroups: filtered.length,
       models: index.models,
-      sets: uniqueSorted(modelGroups.map(group => group.set)),
+      oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
+      newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
       unclassifiedCount: Number(index.unclassifiedCount) || 0
     };
   }
   const groups = new Map();
   const models = new Set();
-  const sets = new Set();
+  const oldSets = new Set();
+  const newSets = new Set();
   let unclassifiedCount = 0;
 
   for (const file of manifest.pageFiles) {
@@ -73,13 +77,14 @@ async function loadSetIndex({ model, setName, query, signal }) {
       if (!item.model || !item.set || item.metadataConflict || item.extractionStatus === "needs-review") { unclassifiedCount++; continue; }
       models.add(item.model);
       if (model !== "all" && item.model !== model) continue;
-      sets.add(item.set);
-      if (setName !== "all" && item.set !== setName) continue;
+      const collectionType = collectionTypeFor(item);
+      (collectionType === "new" ? newSets : oldSets).add(item.set);
+      if (collectionType === "new" ? (newSetName !== "all" && item.set !== newSetName) : (oldSetName !== "all" && item.set !== oldSetName)) continue;
 
       const key = groupKey(item.model, item.set, item);
       let group = groups.get(key);
       if (!group) {
-        group = { key, model: item.model, set: item.set, count: 0, firstItem: item, sourceOnly: ["official-source-link", "source-post-link"].includes(item.catalogKind), sourceLinkKind: item.catalogKind, pageFiles: [], queryMatch: false };
+        group = { key, model: item.model, set: item.set, collectionType, count: 0, firstItem: item, sourceOnly: ["official-source-link", "source-post-link"].includes(item.catalogKind), sourceLinkKind: item.catalogKind, pageFiles: [], queryMatch: false };
         groups.set(key, group);
       }
       group.count++;
@@ -96,7 +101,8 @@ async function loadSetIndex({ model, setName, query, signal }) {
     groups: filtered,
     totalGroups: filtered.length,
     models: uniqueSorted(models),
-    sets: uniqueSorted(sets),
+    oldSets: uniqueSorted(oldSets),
+    newSets: uniqueSorted(newSets),
     unclassifiedCount
   };
 }
@@ -107,19 +113,21 @@ async function loadGroupPhotos(group, signal) {
     if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
     const chunk = await fetchJson(new URL("/data/" + file, window.location.origin), "Fotopagina " + file, signal);
     for (const item of chunk.items) {
-      if (item.model === group.model && item.set === group.set) photos.push(item);
+      if (item.model === group.model && item.set === group.set && groupKey(item.model, item.set, item) === group.key) photos.push(item);
     }
   }
   return photos;
 }
 
 function App() {
-  const [catalog, setCatalog] = useState({ groups: [], models: [], sets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
+  const [catalog, setCatalog] = useState({ groups: [], models: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
   const [model, setModel] = useState("all");
-  const [setName, setSetName] = useState("all");
+  const [oldSetName, setOldSetName] = useState("all");
+  const [newSetName, setNewSetName] = useState("all");
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("Sets laden…");
-  const [page, setPage] = useState(0);
+  const [oldPage, setOldPage] = useState(0);
+  const [newPage, setNewPage] = useState(0);
   const [activeGroup, setActiveGroup] = useState(null);
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
@@ -154,7 +162,7 @@ function App() {
     const controller = new AbortController();
     const delay = window.setTimeout(() => {
       setNotice("Sets en modellen indexeren…");
-      loadSetIndex({ model, setName, query, signal: controller.signal }).then(data => {
+      loadSetIndex({ model, oldSetName, newSetName, query, signal: controller.signal }).then(data => {
         if (!controller.signal.aborted) {
           setCatalog(data);
           setNotice("");
@@ -164,7 +172,7 @@ function App() {
       });
     }, query ? 300 : 0);
     return () => { window.clearTimeout(delay); controller.abort(); };
-  }, [model, setName, query]);
+  }, [model, oldSetName, newSetName, query]);
 
   const openOriginal = url => {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
@@ -183,16 +191,30 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
   const matchingGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
-  const totalGroups = matchingGroups.length;
-  const groups = matchingGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
-  const groupPageCount = Math.max(1, Math.ceil(totalGroups / GROUP_PAGE_SIZE));
-  useEffect(() => { if (page >= groupPageCount && page > 0) setPage(groupPageCount - 1); }, [page, groupPageCount]);
+  const oldGroups = matchingGroups.filter(group => group.collectionType !== "new");
+  const newGroups = matchingGroups.filter(group => group.collectionType === "new");
+  const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
+  const newPageCount = Math.max(1, Math.ceil(newGroups.length / GROUP_PAGE_SIZE));
+  const visibleOldGroups = oldGroups.slice(oldPage * GROUP_PAGE_SIZE, (oldPage + 1) * GROUP_PAGE_SIZE);
+  const visibleNewGroups = newGroups.slice(newPage * GROUP_PAGE_SIZE, (newPage + 1) * GROUP_PAGE_SIZE);
+  useEffect(() => { if (oldPage >= oldPageCount && oldPage > 0) setOldPage(oldPageCount - 1); }, [oldPage, oldPageCount]);
+  useEffect(() => { if (newPage >= newPageCount && newPage > 0) setNewPage(newPageCount - 1); }, [newPage, newPageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
+  const renderSetCard = group => <article className="set-card" key={group.key}>
+    <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
+    <button className="set-lead" onClick={() => openGroup(group)}>
+      <span className="set-preview">
+        {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
+        <span className="photo-count">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.count + " foto's"}</span>
+      </span>
+      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.collectionType === "new" ? "Open officiële bron ↗" : "Bekijk set ↗"}</small></span>
+    </button>
+  </article>;
 
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{personalLibrary.favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
+      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setOldPage(0); setNewPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{personalLibrary.favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
     </header>
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
@@ -206,46 +228,57 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setOldSetName("all"); setNewSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
-      <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setPage(0); closeGroup(); }}>
-          <option value="all">Alle sets</option>
-          {catalog.sets.map(x => <option key={x} value={x}>Set {x}</option>)}
+      <label>BESTAANDE SETS
+        <select value={oldSetName} onChange={e => { setOldSetName(e.target.value); setOldPage(0); closeGroup(); }}>
+          <option value="all">Alle bestaande sets</option>
+          {catalog.oldSets.map(x => <option key={x} value={x}>Set {x}</option>)}
+        </select>
+      </label>
+      <label>NIEUWE SETS · OFFICIËLE UPDATES
+        <select value={newSetName} onChange={e => { setNewSetName(e.target.value); setNewPage(0); closeGroup(); }}>
+          <option value="all">Alle nieuwe sets</option>
+          {catalog.newSets.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); closeGroup(); }} placeholder="Model, set of post…" />
+        <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
     <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
-    <div className="result-bar"><span>{favoritesOnly ? "Opgeslagen favorieten" : "Alle sets"} · {totalGroups.toLocaleString("nl-NL")} sets</span><span>{totalGroups ? "Pagina " + (page + 1) + " van " + groupPageCount : "Geen sets"}</span></div>
-    {groups.length === 0 ? <div className="empty"><strong>{notice ? "Sets worden geladen" : favoritesOnly ? "Nog geen favorieten" : "Geen sets gevonden"}</strong><span>{notice || (favoritesOnly ? "Tik op het hartje bij een set om deze hier op te slaan." : "Pas de filters aan of wis je zoekopdracht.")}</span></div> :
-      <section className="set-grid" aria-label="Sets">
-        {groups.map(group => <article className="set-card" key={group.key}>
-          <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
-          <button className="set-lead" onClick={() => openGroup(group)}>
-            <span className="set-preview">
-              {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
-              <span className="photo-count">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.count + " foto's"}</span>
-            </span>
-            <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>Bekijk set ↗</small></span>
-          </button>
-
-        </article>)}
+    <section className="collection-section" aria-label="Bestaande collectie">
+      <div className="collection-heading"><div><div className="eyebrow">BESTAANDE COLLECTIE</div><h2>Oude sets</h2></div><span>{oldGroups.length.toLocaleString("nl-NL")} sets</span></div>
+      {visibleOldGroups.length === 0 ? <div className="empty"><strong>Geen bestaande sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Bestaande sets">
+        {visibleOldGroups.map(group => renderSetCard(group))}
       </section>}
-    {totalGroups > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Setpaginering">
-      <button disabled={page === 0 || !!notice} onClick={() => { setPage(0); closeGroup(); window.scrollTo(0,0); }}>Eerste</button>
-      <button disabled={page === 0 || !!notice} onClick={() => { setPage(p => p - 1); closeGroup(); window.scrollTo(0,0); }}>Vorige</button>
-      <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, totalGroups).toLocaleString("nl-NL")} van {totalGroups.toLocaleString("nl-NL")}</span>
-      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(p => p + 1); closeGroup(); window.scrollTo(0,0); }}>Volgende</button>
-      <button disabled={page + 1 >= groupPageCount || !!notice} onClick={() => { setPage(groupPageCount - 1); closeGroup(); window.scrollTo(0,0); }}>Laatste</button>
-    </nav>}
+      {oldGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering bestaande sets">
+        <button disabled={oldPage === 0 || !!notice} onClick={() => { setOldPage(0); closeGroup(); }}>Eerste</button>
+        <button disabled={oldPage === 0 || !!notice} onClick={() => { setOldPage(p => p - 1); closeGroup(); }}>Vorige</button>
+        <span>Sets {(oldPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((oldPage + 1) * GROUP_PAGE_SIZE, oldGroups.length).toLocaleString("nl-NL")} van {oldGroups.length.toLocaleString("nl-NL")}</span>
+        <button disabled={oldPage + 1 >= oldPageCount || !!notice} onClick={() => { setOldPage(p => p + 1); closeGroup(); }}>Volgende</button>
+        <button disabled={oldPage + 1 >= oldPageCount || !!notice} onClick={() => { setOldPage(oldPageCount - 1); closeGroup(); }}>Laatste</button>
+      </nav>}
+    </section>
+    <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
+      <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
+      <p className="collection-note">Nieuwe officiële setvermeldingen. Open de bronpagina bij TOKYODOLL; deze vermeldingen bevatten geen lokaal gehoste foto's.</p>
+      {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
+        {visibleNewGroups.map(group => renderSetCard(group))}
+      </section>}
+      {newGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering nieuwe sets">
+        <button disabled={newPage === 0 || !!notice} onClick={() => { setNewPage(0); closeGroup(); }}>Eerste</button>
+        <button disabled={newPage === 0 || !!notice} onClick={() => { setNewPage(p => p - 1); closeGroup(); }}>Vorige</button>
+        <span>Sets {(newPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((newPage + 1) * GROUP_PAGE_SIZE, newGroups.length).toLocaleString("nl-NL")} van {newGroups.length.toLocaleString("nl-NL")}</span>
+        <button disabled={newPage + 1 >= newPageCount || !!notice} onClick={() => { setNewPage(p => p + 1); closeGroup(); }}>Volgende</button>
+        <button disabled={newPage + 1 >= newPageCount || !!notice} onClick={() => { setNewPage(newPageCount - 1); closeGroup(); }}>Laatste</button>
+      </nav>}
+    </section>
     <section className="personal-library" aria-label="Persoonlijke collectie">
       <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
       <p className="library-explainer">Bewaar sets als favoriet en voeg links uit geregistreerde bronnen toe. Dit gebeurt lokaal in Safari op dit apparaat; er wordt niets van bronwebsites opgehaald, gekopieerd of ingesloten.</p>
