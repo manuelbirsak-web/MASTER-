@@ -4,10 +4,10 @@
 
 - Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109) — draft, based directly on current canonical `Main`.
 - Candidate branch: `integration/tokyodoll-gallery-current-main-20261206`.
-- Exact validated head: `292c9e9696e56247d484a918d3eb317750409ce6`.
-- TokyoDoll Gallery Checks: **PASS** — [run 47688634735](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735); 87/87 tests, production bundle build and crawler syntax checks passed.
-- MASTER Validation: **PASS** — [run 47688634778](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
-- MASTER Copilot Gate: **PASS** — [run 47688634794](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
+- Exact validated head: `d5863b712db8a6c2dc30d8332be585f91fcaf33b`.
+- TokyoDoll Gallery Checks: **PASS** — [run 47688771700](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634735); 87/87 tests, production bundle build and crawler syntax checks passed.
+- MASTER Validation: **PASS** — [run 47688771701](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634778).
+- MASTER Copilot Gate: **PASS** — [run 47688771711](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47688634794).
 - Official sample thumbnails are accepted only from the exact HTTPS `www.tokyodoll.tv/sample/` path; the gallery links to the source page and does not copy or rehost media.
 - Robots preflight is restored for both the ViperGirls crawler and official metadata importer. Explicit disallow rules block; 401/403 and server errors fail closed; 404/410 is treated as an absent robots policy, not as a prohibition.
 - Source admission now enforces the owner's separate controls: explicit user approval, adult-material classification (verified or the explicitly scoped TokyoDoll 18+ assumption), robots policy, public access without bypass, and technical HTTPS/host/post identity validation. Terms-review, indexing-policy and embedding-policy metadata are not additional admission gates.
