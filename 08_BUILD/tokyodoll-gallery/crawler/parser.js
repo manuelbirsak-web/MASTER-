@@ -61,10 +61,10 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
   // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
   $(postSelector).each((_, postEl) => {
     const post = $(postEl);
-    const body = post.find("blockquote.postcontent, .postcontent, .post_message").first();
+    const body = post.find("div[id^='post_message_'], [id^='post_message_'], blockquote.postcontent, .postcontent, .post_message").first();
     if (!body.length) return;
 
-    const heading = post.find("h2.title, .posttitle h2, h2").first().text().trim();
+    const heading = post.find("heading.title.icon a, heading.title a, heading.title, h2.title, .posttitle h2, h2").first().text().trim();
     const postText = body.text().replace(/\s+/g, " ").trim();
     const label = heading.match(/TokyoDoll|Set\s+/i)
       ? heading
