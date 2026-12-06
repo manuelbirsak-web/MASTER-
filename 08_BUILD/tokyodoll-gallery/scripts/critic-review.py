@@ -86,9 +86,11 @@ def main():
         pages=sorted({int(x.get("sourcePage",0)) for x in rows})
         source=thread_sources.get(sid,{})
         expected_url=source.get("origin")
-        ok=(cp.get("sourceId")==sid and cp.get("sourceThread")==expected_url and cp.get("completedPages")==list(range(1,page_count+1)) and cp.get("stopped") is False and len(rows)>0 and set(pages).issubset(set(range(1,page_count+1))) and set(pages).union(set(cp.get("emptyPhotoPages",[])))==set(range(1,page_count+1)) and not set(pages).intersection(set(cp.get("emptyPhotoPages",[]))) and all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and valid_https(x.get("originalUrl")) for x in rows) and len({x.get("id") for x in rows})==len(rows))
+        empty_pages=cp.get("emptyPhotoPages",[])
+        conditions={"checkpoint_source_id":cp.get("sourceId")==sid,"checkpoint_thread":cp.get("sourceThread")==expected_url,"checkpoint_pages":cp.get("completedPages")==list(range(1,page_count+1)),"not_stopped":cp.get("stopped") is False,"has_items":len(rows)>0,"item_pages_in_range":set(pages).issubset(set(range(1,page_count+1))),"all_pages_accounted":set(pages).union(set(empty_pages))==set(range(1,page_count+1)),"no_page_overlap":not set(pages).intersection(set(empty_pages)),"item_identity_and_urls":all(x.get("model") and x.get("set") and x.get("sourceThread")==expected_url and valid_https(x.get("originalUrl")) for x in rows),"unique_ids":len({x.get("id") for x in rows})==len(rows)}
+        ok=all(conditions.values())
         thread_ok=thread_ok and ok
-        thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":cp.get("emptyPhotoPages",[]),"passed":ok}
+        thread_checks[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
     check("collection-thread-expansion",thread_ok,thread_checks,"Both exact public collection threads fully crawled with model/set identity and completed page checkpoints")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
