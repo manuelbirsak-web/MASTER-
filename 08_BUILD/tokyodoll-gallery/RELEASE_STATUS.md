@@ -266,3 +266,18 @@ This does not bypass authentication. The middleware still requires a valid RS256
 
 ### Release evidence status
 Implementation is committed directly to canonical `Main`. Automated gallery tests/build, MASTER Validation, MASTER Copilot Gate, and Cloudflare Pages production deployment are pending or must be verified for the exact resulting commit. The user-facing production fix is **not yet declared complete** until the stable Production URL returns the authenticated gallery in an actual browser session and anonymous access remains blocked by Cloudflare Access.
+
+
+### Deployment and live Production verification — 2026-12-06
+
+- Final remediation commit on canonical `Main`: `fd6e8f1913223c5aa4a57387d9057887880dbe57`.
+- TokyoDoll Gallery Checks: **PASS** — run [47668039829](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47668039829), including tests, production bundle build and crawler syntax.
+- MASTER Validation: **PASS** — run [47668039818](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47668039818).
+- MASTER Copilot Gate: **PASS** — run [47668039777](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47668039777).
+- Cloudflare Pages deployment check: **PASS** — completed 2026-12-06 15:38:08 UTC.
+- Live anonymous request to `https://tokyodoll-gallery.pages.dev/` returned the Cloudflare Access login page and redirected to the existing Access team domain. The redirect carried the expected Production application AUD and exact Production hostname. This verifies that the stable Production hostname is covered by Cloudflare Access and does not anonymously serve gallery content.
+- Do not use the deployment-specific `<hash>.tokyodoll-gallery.pages.dev` URL as the user's production entry point. The canonical stable Production URL is `https://tokyodoll-gallery.pages.dev/`.
+
+### Remaining verification boundary
+
+The live anonymous Access redirect is verified. An authenticated user session has not been exercised by the available tools because they do not have the user's Cloudflare Access session or login code. Therefore the production runtime's successful post-login gallery response remains unverified. Do not mark the entire user-facing incident fully closed until the authorized session loads the gallery successfully. Preview remains out of scope.
