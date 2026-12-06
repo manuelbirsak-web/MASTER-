@@ -43,6 +43,8 @@ jobs:
           path: |
             08_BUILD/tokyodoll-gallery/data/dedupe-report.json
             08_BUILD/tokyodoll-gallery/data/review-approvals.json
+            08_BUILD/tokyodoll-gallery/public/data/catalog.json
+            08_BUILD/tokyodoll-gallery/public/data/set-index.json
           if-no-files-found: error
           retention-days: 30
       - name: Commit cleaned catalog and approval register
