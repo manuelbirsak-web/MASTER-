@@ -4,8 +4,7 @@
 **Canonical repository:** `manuelbirsak-web/MASTER-`  
 **Application root:** `08_BUILD/tokyodoll-gallery/`  
 **Canonical integration branch:** `Main` (case-sensitive; repository default branch)  
-**Current Main HEAD (documentation-only PR #94):** `e99e64e06cb43e80d72ac61c26594662129b80e9`  
-**Verified application commit:** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
+**Verified application code commit (PR #93):** `2e157d3742a8e36b9fa81b9cee21feb07e3a1746`
 
 ## Release decision
 
