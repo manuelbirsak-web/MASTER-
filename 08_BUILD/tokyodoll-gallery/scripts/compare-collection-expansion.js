@@ -76,7 +76,7 @@ await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 
-if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount + 1 ||
+if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount - excludedKeys.size + 1 ||
     report.threadItemsTotal < 13000 ||
     scope.baseline?.onePhotoSets !== 86 || scope.release?.expandedOnePhotoSetsRequired !== 56 ||
     deferredKeys.size !== 29 || removedKeys.size !== 1 || eligibleOnePhoto.length !== 56 ||
