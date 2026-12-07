@@ -185,7 +185,8 @@ def main():
     scope_ok=(release_scope.get("schemaVersion")==1 and release_scope.get("kind")=="gallery-release-scope"
       and release_scope.get("baseline",{}).get("onePhotoSets")==86 and release_scope.get("release",{}).get("mode")=="partial"
       and release_scope.get("release",{}).get("expandedOnePhotoSetsRequired")==56 and len(deferred)==29 and len(removed_sets)==1
-      and len(excluded_keys)==30 and (norm_model(removed_sets[0].get("model")),str(removed_sets[0].get("set") or "").strip().upper())==("adriana c","VIP 014A"))
+      and len(excluded_keys)==30 and not any((x.get("model"),str(x.get("set") or "").strip().upper()) in excluded_keys for x in after_groups.values())
+      and (norm_model(removed_sets[0].get("model")),str(removed_sets[0].get("set") or "").strip().upper())==("adriana c","VIP 014A"))
     expansion_ok=(scope_ok and before_group_count==613 and len(eligible_one)==56 and len(expanded_one)==56
       and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one)
       and expansion_report.get("deferredOnePhotoSetCount")==29 and expansion_report.get("removedOnePhotoSetCount")==1
