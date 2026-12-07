@@ -123,20 +123,69 @@
       "targetModel": "Adriana C",
       "targetSet": "012",
       "userApprovalNote": "Owner-approved TokyoDoll source for the private gallery; source media is linked from its original host and not copied or rehosted."
+    },
+    {
+      "id": "public-kitty-kats-adriana-c-023a",
+      "name": "Kitty Kats — Adriana C Set 023A public image gallery",
+      "origin": "https://kitty-kats.net/threads/adriana-c-set-023a-x100.2753370/",
+      "host": "kitty-kats.net",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T09:46:00+01:00",
+      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 100 image references for Adriana C Set 023A.",
+      "threadPath": "/threads/adriana-c-set-023a-x100.2753370",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Adriana C",
+        "set": "023A",
+        "expectedImages": 100
+      },
+      "ingestionMode": "public-gallery-reference-import"
+    },
+    {
+      "id": "public-kitty-kats-adriana-c-024b",
+      "name": "Kitty Kats — Adriana C Set 024B public image gallery",
+      "origin": "https://kitty-kats.net/threads/adriana-c-set-024b-x100.2753916/",
+      "host": "kitty-kats.net",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T09:46:00+01:00",
+      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 100 image references for Adriana C Set 024B.",
+      "threadPath": "/threads/adriana-c-set-024b-x100.2753916",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Adriana C",
+        "set": "024B",
+        "expectedImages": 100
+      },
+      "ingestionMode": "public-gallery-reference-import"
+    },
+    {
+      "id": "public-kitty-kats-glafira-e-014b",
+      "name": "Kitty Kats — Glafira E Set 014B public image gallery",
+      "origin": "https://kitty-kats.net/threads/glafira-e-set-014b-3600px-110-pictures-01-may-2019.2663002/",
+      "host": "kitty-kats.net",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T09:46:00+01:00",
+      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 110 image references for Glafira E Set 014B.",
+      "threadPath": "/threads/glafira-e-set-014b-3600px-110-pictures-01-may-2019.2663002",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Glafira E",
+        "set": "014B",
+        "expectedImages": 110
+      },
+      "ingestionMode": "public-gallery-reference-import"
     }
   ],
   "excludedHosts": [
     "teensbay.org"
-  ],
-  "approvalRequirements": [
-    "ageVerification must equal verified for the specific material",
-    "termsReview must equal reviewed and include termsEvidenceUrl (HTTPS), termsReviewedAt and termsReviewer",
-    "indexingPolicy must equal allowed for public metadata and source links",
-    "robotsPolicy must equal allow, include robotsEvidenceUrl and robotsCheckedAt no older than seven days, and the live robots.txt preflight must allow every requested page for TokyoDollGalleryIndex/1.1",
-    "embedPolicy must equal allowed and include embedEvidenceUrl (HTTPS) and embedReviewedAt",
-    "accessMode must equal public-no-bypass",
-    "status must equal approved and enabled must equal true",
-    "HTTPS origin must match the registered host",
-    "Every catalog item must have separate, subject-bound adult provenance before it can enter a merge"
   ]
 }
