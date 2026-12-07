@@ -93,7 +93,7 @@ def main():
     public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==110 and public_counts==public_expected
       and set(public_sources)==set(public_expected) and all(public_sources[sid].get("enabled") is True and public_sources[sid].get("status")=="approved" and public_sources[sid].get("userApproved") is True for sid in public_expected)
       and all(len(public_indices[sid])==count and public_indices[sid]==set(range(1,count+1)) for sid,count in public_expected.items()) and public_valid)
-    check("three-public-fullset-expansions",public_ok,{"images":len(public_items),"by_source":public_counts,"valid":public_valid},"110 complete image references for missing Glafira E Set 014B")
+    check("public-fullset-expansion",public_ok,{"images":len(public_items),"by_source":public_counts,"valid":public_valid},"110 complete image references for missing Glafira E Set 014B")
     replacement_expected={"public-girlsreleased-yana-k-003":140,"public-girlsreleased-yana-k-004":150}
     replacement_counts={}
     for x in replacement_items: replacement_counts[x.get("sourceId","")]=replacement_counts.get(x.get("sourceId",""),0)+1
