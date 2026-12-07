@@ -86,8 +86,8 @@ def main():
     for x in public_items:
         th=urlparse(x.get("sourceThread","")); po=urlparse(x.get("sourcePost",""))
         im=urlparse(x.get("originalUrl","")); tn=urlparse(x.get("thumbnailUrl",""))
-        thumb=(tn.scheme=="https" and ((re.fullmatch(r"t\\d+\\.pixhost\\.cc",tn.hostname or "",re.I) and tn.path.startswith("/thumbs/")) or (re.fullmatch(r"img\\d+\\.imagetwist\\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))))
-        orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\\.(?:jpe?g|png|webp)",im.path,re.I))))
+        thumb=(tn.scheme=="https" and ((re.fullmatch(r"t\d+\.pixhost\.cc",tn.hostname or "",re.I) and tn.path.startswith("/thumbs/")) or (re.fullmatch(r"img\d+\.imagetwist\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))))
+        orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\.(?:jpe?g|png|webp)",im.path,re.I))))
         public_valid=public_valid and th.scheme=="https" and th.hostname=="kitty-kats.net" and po.scheme=="https" and po.hostname=="kitty-kats.net" and po.path==th.path and po.fragment=="post-"+str(x.get("postId")) and thumb and orig and x.get("sourceHost")==im.hostname and x.get("completeSet") is True and x.get("catalogKind")=="fullset-image"
     public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==310 and public_counts==public_expected
       and set(public_sources)==set(public_expected) and all(public_sources[sid].get("enabled") is True and public_sources[sid].get("status")=="approved" and public_sources[sid].get("userApproved") is True for sid in public_expected)
