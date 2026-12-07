@@ -551,7 +551,6 @@ export async function buildCatalog({
     pageFiles,
     imageLinkValidation
   };
-  };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);
 
   for (const relative of pageFiles) {
