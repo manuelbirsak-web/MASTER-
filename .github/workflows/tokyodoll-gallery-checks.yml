@@ -40,16 +40,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run tests
         run: npm test
+      - name: Check crawler and image-audit syntax
+        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js && node --check scripts/image-link-validation-core.js && node --check scripts/validate-image-links.js
+      - name: Check MASTER and CRITIC Python syntax
+        run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
       - name: Build catalog for live image-link validation
         run: node scripts/build-catalog.js
       - name: Validate every public image and source URL (no media downloads)
         run: npm run validate:images -- --resume --concurrency 12 --per-host 4 --timeout-ms 12000
       - name: Build production bundle with validated availability
         run: npm run build
-      - name: Check crawler and image-audit syntax
-        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js && node --check scripts/image-link-validation-core.js && node --check scripts/validate-image-links.js
-      - name: Check MASTER and CRITIC Python syntax
-        run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
       - name: Require committed collection and live-validation evidence
         run: test -s data/baseline-set-index.json && test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json && test -s data/image-link-validation.json
       - name: Clear stale release receipts
