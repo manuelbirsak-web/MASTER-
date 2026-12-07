@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "kind": "gallery-release-scope",
+  "baseline": {
+    "onePhotoSets": 86
+  },
+  "release": {
+    "mode": "partial",
+    "expandedOnePhotoSetsRequired": 56
+  },
+  "deferredSets": [
+    {
+      "model": "anfisa k",
+      "set": "1B",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "anzhela d",
+      "set": "003",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "anzhela d",
+      "set": "004",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "emiliya s",
+      "set": "006",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "kristina m",
+      "set": "005",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "kristina m",
+      "set": "006",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "kristina m",
+      "set": "2B",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "liliya p",
+      "set": "001A",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "liliya p",
+      "set": "004A",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "lyubov s",
+      "set": "1",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "lyubov s",
+      "set": "2",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "margarita e",
+      "set": "003",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "margarita e",
+      "set": "2",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "maria o",
+      "set": "1",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "marina n",
+      "set": "002",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "milana r",
+      "set": "1B",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "milana r",
+      "set": "2",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "milana r",
+      "set": "3B",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "pasha t",
+      "set": "2",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sofya g",
+      "set": "003",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sofya g",
+      "set": "3",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sophia k",
+      "set": "002",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sophia k",
+      "set": "004",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sophia k",
+      "set": "1",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sophia k",
+      "set": "3",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "sophia k",
+      "set": "4",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "tatyana y",
+      "set": "003",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "tatyana y",
+      "set": "1",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    },
+    {
+      "model": "tatyana y",
+      "set": "2",
+      "reason": "owner-directed deferral; retain in baseline and source archive"
+    }
+  ],
+  "removedSets": [
+    {
+      "model": "adriana c",
+      "set": "VIP 014A",
+      "reason": "owner-directed removal; no corresponding source reference"
+    }
+  ]
+}
