@@ -37,7 +37,7 @@ def main():
       "chunks":len(manifest.get("pageFiles",[])),"active_public_sources":sum(1 for x in active if x.get("ingestionMode") in {"public-gallery-reference-import","public-gallery-replacement"})}
     req=("canonical-record-preservation","classification-and-approval-integrity","source-post-metadata-coverage",
       "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","one-photo-set-expansion","five-fullset-expansions",
-      "three-public-fullset-expansions","source-replacement-integrity","catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
+      "public-fullset-expansion","source-replacement-integrity","catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
     spec=Specification("TOKYODOLL-GALLERY-PRODUCTION-RELEASE","1.0.0",req,(
       "Preserve all canonical records and provenance.","Publish all 45 official photo references, including the four missing public-chunk records.",
       "Include 432 public image references from five exact owner-approved posts with accurate completeness labels.",
@@ -109,7 +109,7 @@ def main():
           and x.get("model")=="Glafira E" and x.get("set")=="014B" and x.get("sourceHost")=="imagetwist.com"
           and x.get("thumbnailUrl","").startswith("https://") and x.get("originalUrl","").startswith("https://")
           for x in public_full_items))
-      add("three-public-fullset-expansions","110 image references for missing Glafira E Set 014B",
+      add("public-fullset-expansion","110 image references for missing Glafira E Set 014B",
         {"images":len(public_full_items),"by_source":public_counts,"registered_sources":sorted(public_registry),"valid":public_ok},
         public_ok,("public-fullsets","source-registry"))
       replacement_expected={"public-girlsreleased-yana-k-003":140,"public-girlsreleased-yana-k-004":150}
