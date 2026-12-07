@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "rawGroups": 663,
+    "groups": 614,
+    "models": 96,
+    "photoCount": 80640,
+    "onePhotoSets": 87
+  },
+  "current": {
+    "rawGroups": 617,
+    "groups": 617,
+    "models": 96,
+    "photoCount": 94181,
+    "onePhotoSets": 2
+  },
+  "expandedOnePhotoSetCount": 57,
+  "expandedOnePhotoSets": [
+    {
+      "model": "Adriana C",
+      "set": "012",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 4
+    },
+    {
+      "model": "Aksana",
+      "set": "001A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 191
+    },
+    {
+      "model": "Aksana K",
+      "set": "003A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 121
+    },
+    {
+      "model": "Aksana K",
+      "set": "007",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 7
+    },
+    {
+      "model": "Alisa L",
+      "set": "004B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 201
+    },
+    {
+      "model": "Alisa L",
+      "set": "005B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 137
+    },
+    {
+      "model": "Alisa L",
+      "set": "006A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 146
+    },
+    {
+      "model": "Alisa L",
+      "set": "007A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 196
+    },
+    {
+      "model": "Alisa L",
+      "set": "008A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 139
+    },
+    {
+      "model": "Alisa L",
+      "set": "008B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 141
+    },
+    {
+      "model": "Alisa L",
+      "set": "1B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 230
+    },
+    {
+      "model": "Alisa L",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 230
+    },
+    {
+      "model": "Anfisa K",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 160
+    },
+    {
+      "model": "Anzhela D",
+      "set": "007A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 121
+    },
+    {
+      "model": "Anzhela D",
+      "set": "007B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 140
+    },
+    {
+      "model": "Asya N",
+      "set": "001A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 120
+    },
+    {
+      "model": "Asya N",
+      "set": "002",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 180
+    },
+    {
+      "model": "Emiliya S",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 210
+    },
+    {
+      "model": "Emiliya S",
+      "set": "1",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    },
+    {
+      "model": "Emiliya S",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 210
+    },
+    {
+      "model": "Glafira E",
+      "set": "003",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 250
+    },
+    {
+      "model": "Glafira E",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 201
+    },
+    {
+      "model": "Glasha A",
+      "set": "002",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 100
+    },
+    {
+      "model": "Katerina A",
+      "set": "003",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 201
+    },
+    {
+      "model": "Kristina M",
+      "set": "2A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 120
+    },
+    {
+      "model": "Kristina M",
+      "set": "3",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 150
+    },
+    {
+      "model": "Kristina M",
+      "set": "4A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 140
+    },
+    {
+      "model": "Leonida C",
+      "set": "002",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 231
+    },
+    {
+      "model": "Leonida C",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    },
+    {
+      "model": "Liliya P",
+      "set": "003A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 125
+    },
+    {
+      "model": "Margarita E",
+      "set": "001",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 140
+    },
+    {
+      "model": "Maria O",
+      "set": "3",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 110
+    },
+    {
+      "model": "Marina N",
+      "set": "003",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    },
+    {
+      "model": "Marina N",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    },
+    {
+      "model": "Matryona V",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 201
+    },
+    {
+      "model": "Matryona V",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 130
+    },
+    {
+      "model": "Milana R",
+      "set": "3A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 125
+    },
+    {
+      "model": "Nelli J",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 121
+    },
+    {
+      "model": "Pasha T",
+      "set": "009",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 160
+    },
+    {
+      "model": "Raisa O",
+      "set": "002A",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 151
+    },
+    {
+      "model": "Rufina T",
+      "set": "003B",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 151
+    },
+    {
+      "model": "Sofya G",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 191
+    },
+    {
+      "model": "Sofya G",
+      "set": "005",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 161
+    },
+    {
+      "model": "Sofya G",
+      "set": "006",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 161
+    },
+    {
+      "model": "Sofya G",
+      "set": "007",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 141
+    },
+    {
+      "model": "Sofya G",
+      "set": "009",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 201
+    },
+    {
+      "model": "Sofya G",
+      "set": "1",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 100
+    },
+    {
+      "model": "Sofya G",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 110
+    },
+    {
+      "model": "Sophia K",
+      "set": "2",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    },
+    {
+      "model": "Varvara E",
+      "set": "002",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 101
+    },
+    {
+      "model": "Varvara E",
+      "set": "003",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 111
+    },
+    {
+      "model": "Varvara E",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 121
+    },
+    {
+      "model": "VIP Sophia K",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 230
+    },
+    {
+      "model": "Yana K",
+      "set": "003",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 140
+    },
+    {
+      "model": "Yana K",
+      "set": "004",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 151
+    },
+    {
+      "model": "Yana K",
+      "set": "1",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 100
+    },
+    {
+      "model": "Ziliya C",
+      "set": "002",
+      "beforePhotoCount": 1,
+      "afterPhotoCount": 200
+    }
+  ],
+  "newSetGroupCount": 0,
+  "newSetGroups": [],
+  "newModelCount": 0,
+  "newModels": [],
+  "addedPhotoCount": 13541,
+  "threadItemsBySource": {
+    "vipergirls-new-threads": 7402,
+    "vipergirls-tokyodoll-legacy": 5872
+  },
+  "threadItemsTotal": 13274
+}
