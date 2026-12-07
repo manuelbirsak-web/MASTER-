@@ -15,9 +15,9 @@ def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); approvals=load(DATA/"review-approvals.json")
     manifest=load(PUB/"catalog.json"); index=load(PUB/"set-index.json")
     official=load(DATA/"official-updates.json"); viper=load(DATA/"vipergirls-sets.json")
-    full=load(DATA/"vipergirls-fullsets.json"); registry=load(APP/"crawler"/"source-registry.json")
+    full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json"); registry=load(APP/"crawler"/"source-registry.json")
     raw_items=raw.get("items",[]); official_items=official.get("items",[]); viper_items=viper.get("items",[])
-    full_items=full.get("items",[]); groups=index.get("groups",[])
+    full_items=full.get("items",[]); public_full_items=public_full.get("items",[]); groups=index.get("groups",[])
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     source_counts={}
     for x in full_items: source_counts[x.get("sourceId","")]=source_counts.get(x.get("sourceId",""),0)+1
@@ -25,22 +25,23 @@ def main():
       "source-post-metadata":"four source-post metadata files","approval-register":str(DATA/"review-approvals.json"),
       "catalog-manifest":str(PUB/"catalog.json"),"set-index":str(PUB/"set-index.json"),
       "official-updates":str(DATA/"official-updates.json"),"viper-girls-index":str(DATA/"vipergirls-sets.json"),
-      "viper-girls-fullsets":str(DATA/"vipergirls-fullsets.json"),"source-registry":str(APP/"crawler"/"source-registry.json"),
+      "viper-girls-fullsets":str(DATA/"vipergirls-fullsets.json"),"public-fullsets":str(DATA/"public-fullsets.json"),"source-registry":str(APP/"crawler"/"source-registry.json"),
       "workflow-run":os.environ.get("GITHUB_RUN_ID","local")}
     evidence=tuple(EvidenceRecord(k,v,"VERIFIED",v) for k,v in evidence_map.items())
     summary={"branch":os.environ.get("GITHUB_REF_NAME","unknown"),"commit":os.environ.get("GITHUB_SHA","unknown"),
       "workflow_run_id":os.environ.get("GITHUB_RUN_ID","unknown"),"raw_records":len(raw_items),"collection_thread_items":{sid:sum(1 for x in raw_items if x.get("sourceId")==sid) for sid in ("vipergirls-tokyodoll-legacy","vipergirls-new-threads")},
-      "official_updates":len(official_items),"viper_metadata_refs":len(viper_items),"fullset_images":len(full_items),
+      "official_updates":len(official_items),"viper_metadata_refs":len(viper_items),"fullset_images":len(full_items),"public_fullset_images":len(public_full_items),
       "fullset_source_counts":source_counts,"active_owner_sources":len(active),"approvals":len(approvals.get("approvedIds",[])),
       "manifest_items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),
       "unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),
       "chunks":len(manifest.get("pageFiles",[]))}
     req=("canonical-record-preservation","classification-and-approval-integrity","source-post-metadata-coverage",
       "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","one-photo-set-expansion","five-fullset-expansions",
-      "catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
+      "three-public-fullset-expansions","catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
     spec=Specification("TOKYODOLL-GALLERY-PRODUCTION-RELEASE","1.0.0",req,(
       "Preserve all canonical records and provenance.","Publish all 45 official photo references, including the four missing public-chunk records.",
       "Include 432 public image references from five exact owner-approved posts with accurate completeness labels.",
+      "Include 310 image references from three exact owner-approved public source galleries.",
       "Retain exact set identity and deduplicate image URLs within each normalized model/set.",
       "Do not copy or rehost media or import premium-download links.","Do not use Preview or modify Cloudflare production settings.",
       "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.","Run MASTER validation, independent CRITIC and GUARDIAN before release."),locked=True)
@@ -92,16 +93,34 @@ def main():
         {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"expanded_one_photo":expansion.get("expandedOnePhotoSetCount"),"new_groups":expansion.get("newSetGroupCount"),"new_models":expansion.get("newModelCount"),"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
         expansion.get("baseline",{}).get("groups")==613 and expansion.get("expandedOnePhotoSetCount",0)>=55 and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
-        len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
+        len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==10,("viper-girls-index","viper-girls-fullsets","source-registry"))
+      public_expected={"public-kitty-kats-adriana-c-023a":100,"public-kitty-kats-adriana-c-024b":100,"public-kitty-kats-glafira-e-014b":110}
+      public_counts={}
+      for x in public_full_items: public_counts[x.get("sourceId","")]=public_counts.get(x.get("sourceId",""),0)+1
+      public_registry={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in public_expected}
+      public_indices={sid:{x.get("imageIndex") for x in public_full_items if x.get("sourceId")==sid} for sid in public_expected}
+      public_ok=(len(public_full_items)==310 and public_counts==public_expected and set(public_registry)==set(public_expected)
+        and all(public_registry[sid].get("enabled") is True and public_registry[sid].get("status")=="approved"
+          and public_registry[sid].get("userApproved") is True and public_registry[sid].get("ingestionMode")=="public-gallery-reference-import"
+          and len(public_indices[sid])==count and public_indices[sid]==set(range(1,count+1))
+          for sid,count in public_expected.items())
+        and all(x.get("completeSet") is True and x.get("expectedPhotoCount")==public_expected.get(x.get("sourceId"))
+          and x.get("model") and x.get("set") and x.get("sourceHost") in {"pixhost.cc","imagetwist.com"}
+          and x.get("thumbnailUrl","").startswith("https://") and x.get("originalUrl","").startswith("https://")
+          for x in public_full_items))
+      add("three-public-fullset-expansions","310 image references from three exact public galleries",
+        {"images":len(public_full_items),"by_source":public_counts,"registered_sources":sorted(public_registry),"valid":public_ok},
+        public_ok,("public-fullsets","source-registry"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
         manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432 and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
       cli=(APP/"crawler"/"cli.js").read_text(encoding="utf-8"); parser=(APP/"crawler"/"parser.js").read_text(encoding="utf-8")
       active_posts=[x for x in active if x.get("targetPostId")]
-      active_threads=[x for x in active if x.get("threadPath")]
+      active_threads=[x for x in active if x.get("threadPath") and x.get("id") in {"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}]
+      active_public_sources=[x for x in active if x.get("ingestionMode")=="public-gallery-reference-import"]
       add("owner-source-scope-and-no-bypass","five exact post sources plus two exact owner-approved thread sources; challenges stop ingestion",
-        {"active":len(active),"post_scoped":len(active_posts),"thread_scoped":len(active_threads),"robots_preflight":"robots.txt" in cli,"challenge_detection":"detectChallenge" in cli and "detectChallenge" in parser},
-        len(active_posts)==5 and len(active_threads)==2 and {x.get("id") for x in active_threads}=={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"} and all(x.get("userApproved") is True and x.get("status")=="approved" and x.get("requireIdentity") is True for x in active_threads) and "robots.txt" not in cli and "detectChallenge" in cli and "detectChallenge" in parser,("source-registry","source-post-metadata"))
+        {"active":len(active),"post_scoped":len(active_posts),"thread_scoped":len(active_threads),"public_gallery_sources":len(active_public_sources),"robots_preflight":"robots.txt" in cli,"challenge_detection":"detectChallenge" in cli and "detectChallenge" in parser},
+        len(active_posts)==5 and len(active_threads)==2 and len(active_public_sources)==3 and {x.get("id") for x in active_threads}=={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"} and {x.get("id") for x in active_public_sources}=={"public-kitty-kats-adriana-c-023a","public-kitty-kats-adriana-c-024b","public-kitty-kats-glafira-e-014b"} and all(x.get("userApproved") is True and x.get("status")=="approved" and x.get("requireIdentity") is True for x in active_threads) and "robots.txt" not in cli and "detectChallenge" in cli and "detectChallenge" in parser,("source-registry","source-post-metadata"))
       add("tests-and-production-build","GitHub Actions workflow run ID present",os.environ.get("GITHUB_RUN_ID",""),bool(os.environ.get("GITHUB_RUN_ID")),("workflow-run",))
       return checks
 
