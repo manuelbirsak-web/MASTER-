@@ -14,6 +14,7 @@ def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); approvals=load(DATA/"review-approvals.json")
     manifest=load(PUB/"catalog.json"); index=load(PUB/"set-index.json")
+     image_validation=load(DATA/"image-link-validation.json")
     official=load(DATA/"official-updates.json"); viper=load(DATA/"vipergirls-sets.json")
     full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json"); replacements=load(DATA/"source-replacements.json"); registry=load(APP/"crawler"/"source-registry.json")
     raw_items=raw.get("items",[]); official_items=official.get("items",[]); viper_items=viper.get("items",[])
@@ -25,7 +26,7 @@ def main():
       "source-post-metadata":"four source-post metadata files","approval-register":str(DATA/"review-approvals.json"),
       "catalog-manifest":str(PUB/"catalog.json"),"set-index":str(PUB/"set-index.json"),
       "official-updates":str(DATA/"official-updates.json"),"viper-girls-index":str(DATA/"vipergirls-sets.json"),
-      "viper-girls-fullsets":str(DATA/"vipergirls-fullsets.json"),"public-fullsets":str(DATA/"public-fullsets.json"),"source-replacements":str(DATA/"source-replacements.json"),"source-registry":str(APP/"crawler"/"source-registry.json"),
+      "viper-girls-fullsets":str(DATA/"vipergirls-fullsets.json"),"public-fullsets":str(DATA/"public-fullsets.json"),"source-replacements":str(DATA/"source-replacements.json"),"image-link-validation":str(DATA/"image-link-validation.json"),"source-registry":str(APP/"crawler"/"source-registry.json"),
       "workflow-run":os.environ.get("GITHUB_RUN_ID","local")}
     evidence=tuple(EvidenceRecord(k,v,"VERIFIED",v) for k,v in evidence_map.items())
     summary={"branch":os.environ.get("GITHUB_REF_NAME","unknown"),"commit":os.environ.get("GITHUB_SHA","unknown"),
@@ -34,7 +35,7 @@ def main():
       "fullset_source_counts":source_counts,"active_owner_sources":len(active),"approvals":len(approvals.get("approvedIds",[])),
       "manifest_items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),
       "unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),
-      "chunks":len(manifest.get("pageFiles",[])),"active_public_sources":sum(1 for x in active if x.get("ingestionMode") in {"public-gallery-reference-import","public-gallery-replacement"})}
+      "chunks":len(manifest.get("pageFiles",[])),"active_public_sources":sum(1 for x in active if x.get("ingestionMode") in {"public-gallery-reference-import","public-gallery-replacement"}), "image_link_validation":manifest.get("imageLinkValidation",{})}
     req=("canonical-record-preservation","classification-and-approval-integrity","source-post-metadata-coverage",
       "dedupe-and-conflict-integrity","official-updates-and-missing-records","collection-thread-expansion","one-photo-set-expansion","five-fullset-expansions",
       "public-fullset-expansion","source-replacement-integrity","catalog-build-integrity","owner-source-scope-and-no-bypass","tests-and-production-build")
@@ -45,6 +46,7 @@ def main():
       "Repair 290 expired Yana K Set 003/004 image references and supersede 101 duplicate Set 005 source records using exact public mirror evidence.",
       "Retain exact set identity and deduplicate image URLs within each normalized model/set.",
       "Do not copy or rehost media or import premium-download links.","Do not use Preview or modify Cloudflare production settings.",
+       "Complete a fresh live HTTP audit of every unique public thumbnail, original image and official source page before release; no media downloads or access-control bypass.",
       "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.","Run MASTER validation, independent CRITIC and GUARDIAN before release."),locked=True)
 
     def executor(_state): return summary
@@ -131,7 +133,7 @@ def main():
         and set_evidence[0].get("targetPostId")=="24746065")
       expected_gallery={("Yana K","003"):140,("Yana K","004"):150,("Yana K","005"):100,("Glafira E","014B"):110}
       group_map={(x.get("model"),x.get("set")):x for x in groups}
-      gallery_ok=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
+       gallery_ok=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("availableCount")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
       source_registry_ok=set(replacement_sources)=={"public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"} and all(
         replacement_sources[sid].get("enabled") is True and replacement_sources[sid].get("status")=="approved" and replacement_sources[sid].get("userApproved") is True
         and replacement_sources[sid].get("ingestionMode")=="public-gallery-replacement" for sid in replacement_sources)
@@ -139,6 +141,11 @@ def main():
       add("source-replacement-integrity","290 verified image replacements, 101 superseded duplicate-source records, and four complete sets",
         {"replacements":len(replacement_items),"replacement_sources":replacement_counts,"superseded":len(superseded_items),"gallery_counts":{str(k):v for k,v in expected_gallery.items()},"valid":replacement_ok},
         replacement_ok,("source-replacements","source-registry","catalog-manifest","set-index","raw-catalog"))
+       image_validation_summary=manifest.get("imageLinkValidation",{})
+       image_validation_ok=(image_validation_summary.get("status")=="PASS" and image_validation.get("coverageComplete") is True
+         and image_validation.get("failureCount")==0 and image_validation.get("checkedUrlCount")==image_validation.get("uniqueUrlCount"))
+       add("live-image-link-validation","All unique public image and source URLs freshly checked; zero broken, blocked or unverified links",
+         image_validation_summary,image_validation_ok,("image-link-validation","catalog-manifest","set-index"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
         manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432+110 and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
