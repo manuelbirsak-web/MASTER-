@@ -24,7 +24,7 @@ def model_key(value):
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
     approvals=load(DATA/"review-approvals.json"); official=load(DATA/"official-updates.json")
-    viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json")
+    viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json")
     registry=load(APP/"crawler"/"source-registry.json")
     manifest=load(PUBLIC/"catalog.json"); index=load(PUBLIC/"set-index.json")
     findings=[]; checks=[]
@@ -67,7 +67,7 @@ def main():
         x.get("thumbnailUrl") is None and valid_https(x.get("sourcePost") or x.get("url") or x.get("sourceUrl"),"vipergirls.to") for x in vi)
     check("viper-metadata",viper_ok,{"count":len(vi),"metadataOnly":viper.get("metadataOnly")},"124 metadata-only source references")
 
-    fi=full.get("items",[]); counts={}
+    fi=full.get("items",[]); public_items=public_full.get("items",[]); counts={}
     for x in fi: counts[x.get("sourceId","")]=counts.get(x.get("sourceId",""),0)+1
     full_ok=full.get("schemaVersion")==1 and full.get("kind")=="vipergirls-fullsets" and len(fi)==432 and counts==EXPECTED
     for x in fi:
@@ -77,6 +77,22 @@ def main():
         orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (re.fullmatch(r"img\d+\.pixhost\.cc",im.hostname or "",re.I) and im.path.startswith("/images/")) or (im.hostname=="imx.to" and im.path.startswith("/i/"))))
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
     check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"expected":"432 image references from five exact owner-approved posts"})
+    public_expected={"public-kitty-kats-adriana-c-023a":100,"public-kitty-kats-adriana-c-024b":100,"public-kitty-kats-glafira-e-014b":110}
+    public_counts={}
+    for x in public_items: public_counts[x.get("sourceId","")]=public_counts.get(x.get("sourceId",""),0)+1
+    public_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in public_expected}
+    public_indices={sid:{x.get("imageIndex") for x in public_items if x.get("sourceId")==sid} for sid in public_expected}
+    public_valid=True
+    for x in public_items:
+        th=urlparse(x.get("sourceThread","")); po=urlparse(x.get("sourcePost",""))
+        im=urlparse(x.get("originalUrl","")); tn=urlparse(x.get("thumbnailUrl",""))
+        thumb=(tn.scheme=="https" and ((re.fullmatch(r"t\\d+\\.pixhost\\.cc",tn.hostname or "",re.I) and tn.path.startswith("/thumbs/")) or (re.fullmatch(r"img\\d+\\.imagetwist\\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))))
+        orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\\.(?:jpe?g|png|webp)",im.path,re.I))))
+        public_valid=public_valid and th.scheme=="https" and th.hostname=="kitty-kats.net" and po.scheme=="https" and po.hostname=="kitty-kats.net" and po.path==th.path and po.fragment=="post-"+str(x.get("postId")) and thumb and orig and x.get("sourceHost")==im.hostname and x.get("completeSet") is True and x.get("catalogKind")=="fullset-image"
+    public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==310 and public_counts==public_expected
+      and set(public_sources)==set(public_expected) and all(public_sources[sid].get("enabled") is True and public_sources[sid].get("status")=="approved" and public_sources[sid].get("userApproved") is True for sid in public_expected)
+      and all(len(public_indices[sid])==count and public_indices[sid]==set(range(1,count+1)) for sid,count in public_expected.items()) and public_valid)
+    check("three-public-fullset-expansions",public_ok,{"images":len(public_items),"by_source":public_counts,"valid":public_valid},"310 complete image references from three exact owner-approved public galleries")
     thread_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in thread_ids}
     expected_pages={"vipergirls-tokyodoll-legacy":13,"vipergirls-new-threads":5}
     thread_checks={}; thread_ok=True
@@ -133,11 +149,12 @@ def main():
     check("one-photo-set-expansion",expansion_ok,{"baseline_groups":before_group_count,"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
-    active_threads=[x for x in active if x.get("threadPath")]
+    active_threads=[x for x in active if x.get("threadPath") and x.get("id") in thread_ids]
+    active_public=[x for x in active if x.get("ingestionMode")=="public-gallery-reference-import"]
     active_ids={x.get("id") for x in active_posts}
     removed={"ageVerification","robotsPolicy","accessMode","termsReview","indexingPolicy","embedPolicy"}
     thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
-    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and x.get("requireIdentity") is True and not (removed & set(x)) for x in active_threads)
+    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and len(active_public)==3 and {x.get("id") for x in active_public}==set(public_expected) and "approvalRequirements" not in registry and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and x.get("requireIdentity") is True and not (removed & set(x)) for x in active_threads)
     check("owner-source-scope",registry_ok,{"post_sources":sorted(active_ids),"thread_sources":sorted(x.get("id") for x in active_threads)},"five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent")
 
     page_files=manifest.get("pageFiles",[]); published=[]; errors=[]
@@ -152,7 +169,7 @@ def main():
     check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
           "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery")
-    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING|{x.get("id") for x in thread_items}
+    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|{x.get("id") for x in public_items}|MISSING|{x.get("id") for x in thread_items}
     check("all-source-additions-published",required.issubset(pids),{"required":len(required),"published":len(required&pids),"missing":sorted(required-pids)[:20]},"all official, metadata and fullset records present in public chunks")
     og=[x for x in groups if x.get("hasOfficialUpdate")]
     complete=sum(x.get("completeness")=="complete" for x in og)
@@ -182,6 +199,7 @@ def main():
       "evidence":{"raw_catalog_sha256":hashlib.sha256((DATA/"catalog.json").read_bytes()).hexdigest(),
       "official_updates_sha256":hashlib.sha256((DATA/"official-updates.json").read_bytes()).hexdigest(),
       "fullsets_sha256":hashlib.sha256((DATA/"vipergirls-fullsets.json").read_bytes()).hexdigest(),
+      "public_fullsets_sha256":hashlib.sha256((DATA/"public-fullsets.json").read_bytes()).hexdigest(),
       "manifest_sha256":hashlib.sha256((PUBLIC/"catalog.json").read_bytes()).hexdigest(),
       "set_index_sha256":hashlib.sha256((PUBLIC/"set-index.json").read_bytes()).hexdigest()}}
     OUT.write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
