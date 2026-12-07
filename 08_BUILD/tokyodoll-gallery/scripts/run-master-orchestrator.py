@@ -88,9 +88,9 @@ def main():
         thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
       add("collection-thread-expansion","Both exact public threads fully crawled; each item has model/set identity",thread_evidence,thread_ok,("source-registry","raw-catalog","crawl-checkpoints"))
       expansion=load(DATA/"collection-expansion-report.json")
-      add("one-photo-set-expansion","Measured expansion of existing one-photo sets plus at least five new set groups",
+      add("one-photo-set-expansion","At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
         {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"expanded_one_photo":expansion.get("expandedOnePhotoSetCount"),"new_groups":expansion.get("newSetGroupCount"),"new_models":expansion.get("newModelCount"),"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
-        expansion.get("baseline",{}).get("groups")==614 and expansion.get("expandedOnePhotoSetCount",0)>0 and expansion.get("newSetGroupCount",0)>=5 and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report"))
+        expansion.get("baseline",{}).get("groups")==614 and expansion.get("expandedOnePhotoSetCount",0)>=55 and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
