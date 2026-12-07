@@ -22,3 +22,12 @@ test("direct image and image-viewer records are renderable photos", () => {
   assert.equal(isPhotoItem({ originalKind: "image-viewer", originalUrl: "https://imx.to/i/abc", thumbnailUrl: "https://image.imx.to/u/t/a.jpg" }), true);
   assert.equal(isPhotoItem({ originalKind: "official-sample-page", originalUrl: "https://www.tokyodoll.tv/sample_1.html", thumbnailUrl: null }), false);
 });
+
+test("forum navigation links and UI icons are not counted as photo records", () => {
+  assert.equal(isPhotoItem({
+    originalKind: "image-viewer",
+    originalUrl: "https://vipergirls.to/threads/1467435/showthread.php?p=14341783",
+    thumbnailUrl: "https://vipergirls.to/threads/1467435/images/viper-red/buttons/viewpost-right.png"
+  }), false);
+});
+
