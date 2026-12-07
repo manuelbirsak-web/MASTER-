@@ -125,46 +125,6 @@
       "userApprovalNote": "Owner-approved TokyoDoll source for the private gallery; source media is linked from its original host and not copied or rehosted."
     },
     {
-      "id": "public-kitty-kats-adriana-c-023a",
-      "name": "Kitty Kats — Adriana C Set 023A public image gallery",
-      "origin": "https://kitty-kats.net/threads/adriana-c-set-023a-x100.2753370/",
-      "host": "kitty-kats.net",
-      "status": "approved",
-      "enabled": true,
-      "userApproved": true,
-      "userApprovalDate": "2026-12-07",
-      "userApprovedAt": "2026-12-07T09:46:00+01:00",
-      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 100 image references for Adriana C Set 023A.",
-      "threadPath": "/threads/adriana-c-set-023a-x100.2753370",
-      "requireIdentity": true,
-      "sourceScope": {
-        "model": "Adriana C",
-        "set": "023A",
-        "expectedImages": 100
-      },
-      "ingestionMode": "public-gallery-reference-import"
-    },
-    {
-      "id": "public-kitty-kats-adriana-c-024b",
-      "name": "Kitty Kats — Adriana C Set 024B public image gallery",
-      "origin": "https://kitty-kats.net/threads/adriana-c-set-024b-x100.2753916/",
-      "host": "kitty-kats.net",
-      "status": "approved",
-      "enabled": true,
-      "userApproved": true,
-      "userApprovalDate": "2026-12-07",
-      "userApprovedAt": "2026-12-07T09:46:00+01:00",
-      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 100 image references for Adriana C Set 024B.",
-      "threadPath": "/threads/adriana-c-set-024b-x100.2753916",
-      "requireIdentity": true,
-      "sourceScope": {
-        "model": "Adriana C",
-        "set": "024B",
-        "expectedImages": 100
-      },
-      "ingestionMode": "public-gallery-reference-import"
-    },
-    {
       "id": "public-kitty-kats-glafira-e-014b",
       "name": "Kitty Kats — Glafira E Set 014B public image gallery",
       "origin": "https://kitty-kats.net/threads/glafira-e-set-014b-3600px-110-pictures-01-may-2019.2663002/",
@@ -183,6 +143,66 @@
         "expectedImages": 110
       },
       "ingestionMode": "public-gallery-reference-import"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-003",
+      "name": "GirlsReleased — Yana K Set 003 mirror",
+      "origin": "https://girlsreleased.com/set/80505",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page contains 140 Pixhost image references used to replace expired ViperGirls host links.",
+      "threadPath": "/set/80505",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "003",
+        "expectedImages": 140
+      },
+      "ingestionMode": "public-gallery-replacement"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-004",
+      "name": "GirlsReleased — Yana K Set 004 mirror",
+      "origin": "https://girlsreleased.com/set/146598",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page contains 150 Pixhost image references used to replace expired ViperGirls host links.",
+      "threadPath": "/set/146598",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "004",
+        "expectedImages": 150
+      },
+      "ingestionMode": "public-gallery-replacement"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-005",
+      "name": "GirlsReleased — Yana K Set 005 completeness source",
+      "origin": "https://girlsreleased.com/set/78561",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page confirms the 100-image count used to deduplicate the repeated Set 005 source post.",
+      "threadPath": "/set/78561",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "005",
+        "expectedImages": 100
+      },
+      "ingestionMode": "public-gallery-replacement"
     }
   ],
   "excludedHosts": [
