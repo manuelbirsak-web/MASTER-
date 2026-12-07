@@ -12,7 +12,7 @@ OUT=DATA/"master-orchestrator-state.json"
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
 
 def main():
-    raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); approvals=load(DATA/"review-approvals.json")
+    raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); approvals=load(DATA/"review-approvals.json"); release_scope=load(DATA/"release-scope.json")
     manifest=load(PUB/"catalog.json"); index=load(PUB/"set-index.json")
     image_validation=load(DATA/"image-link-validation.json")
     official=load(DATA/"official-updates.json"); viper=load(DATA/"vipergirls-sets.json")
@@ -92,9 +92,18 @@ def main():
         thread_evidence[sid]={"items":len(rows),"pages":pages,"expected_pages":page_count,"checkpoint":cp.get("completedPages"),"empty_photo_pages":empty_pages,"conditions":conditions,"passed":ok}
       add("collection-thread-expansion","Both exact public threads fully crawled; each item has model/set identity",thread_evidence,thread_ok,("source-registry","raw-catalog","crawl-checkpoints"))
       expansion=load(DATA/"collection-expansion-report.json")
-      add("one-photo-set-expansion","All 86 baseline one-photo sets expanded with at least 13,000 new photo references",
-        {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"expanded_one_photo":expansion.get("expandedOnePhotoSetCount"),"new_groups":expansion.get("newSetGroupCount"),"new_models":expansion.get("newModelCount"),"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
-        expansion.get("baseline",{}).get("groups")==613 and expansion.get("expandedOnePhotoSetCount",0)>=86 and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report"))
+      deferred=release_scope.get("deferredSets",[]); removed_sets=release_scope.get("removedSets",[])
+      scope_keys={(str(x.get("model","")).strip().casefold(),str(x.get("set","")).strip().upper()) for x in deferred+removed_sets}
+      scope_ok=(release_scope.get("schemaVersion")==1 and release_scope.get("kind")=="gallery-release-scope"
+        and release_scope.get("baseline",{}).get("onePhotoSets")==86 and release_scope.get("release",{}).get("mode")=="partial"
+        and release_scope.get("release",{}).get("expandedOnePhotoSetsRequired")==56
+        and len(deferred)==29 and len(removed_sets)==1 and len(scope_keys)==30
+        and (str(removed_sets[0].get("model","")).strip().casefold(),str(removed_sets[0].get("set","")).strip().upper())==("adriana c","VIP 014A"))
+      add("one-photo-set-expansion","56 eligible baseline sets expanded; 29 deferred and Adriana C VIP 014A explicitly removed; at least 13,000 new photo references",
+        {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"eligible_expanded":expansion.get("expandedOnePhotoSetCount"),"deferred":expansion.get("deferredOnePhotoSetCount"),"removed":expansion.get("removedOnePhotoSetCount"),"scope_valid":scope_ok,"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
+        scope_ok and expansion.get("baseline",{}).get("onePhotoSets")==86 and expansion.get("expandedOnePhotoSetCount")==56
+        and expansion.get("deferredOnePhotoSetCount")==29 and expansion.get("removedOnePhotoSetCount")==1
+        and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report","release-scope"))
       add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
         len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==11,("viper-girls-index","viper-girls-fullsets","source-registry"))
       public_expected={"public-kitty-kats-glafira-e-014b":110}
