@@ -14,6 +14,7 @@ on:
       - feature/tokyodoll-gallery-index
       - fix/tokyodoll-set-photo-linking
       - integration/tokyodoll-gallery-current-main-20261206
+      - fix/tokyodoll-public-fullsets-20261207
     paths:
       - "08_BUILD/tokyodoll-gallery/**"
       - ".github/workflows/tokyodoll-gallery-checks.yml"
@@ -24,6 +25,7 @@ permissions:
 jobs:
   gallery-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: 08_BUILD/tokyodoll-gallery
@@ -38,19 +40,23 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run tests
         run: npm test
-      - name: Build production bundle
+      - name: Build catalog for live image-link validation
+        run: node scripts/build-catalog.js
+      - name: Validate every public image and source URL (no media downloads)
+        run: npm run validate:images -- --resume --concurrency 12 --per-host 4 --timeout-ms 12000
+      - name: Build production bundle with validated availability
         run: npm run build
-      - name: Check crawler syntax
-        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
+      - name: Check crawler and image-audit syntax
+        run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js && node --check scripts/image-link-validation-core.js && node --check scripts/validate-image-links.js
       - name: Check MASTER and CRITIC Python syntax
         run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
-      - name: Require committed collection expansion evidence
-        run: test -s data/baseline-set-index.json && test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json
+      - name: Require committed collection and live-validation evidence
+        run: test -s data/baseline-set-index.json && test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json && test -s data/image-link-validation.json
       - name: Clear stale release receipts
         run: rm -f data/critic-review.json data/master-orchestrator-state.json
       - name: Run MASTER Validator, independent CRITIC and GUARDIAN
         run: python scripts/run-master-orchestrator.py
-      - name: Upload MASTER release receipts
+      - name: Upload MASTER release receipts and link audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -58,4 +64,8 @@ jobs:
           path: |
             08_BUILD/tokyodoll-gallery/data/critic-review.json
             08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json
+            08_BUILD/tokyodoll-gallery/data/image-link-validation.json
+            08_BUILD/tokyodoll-gallery/data/image-link-validation-details.json
+            08_BUILD/tokyodoll-gallery/public/data/catalog.json
+            08_BUILD/tokyodoll-gallery/public/data/set-index.json
           if-no-files-found: warn
