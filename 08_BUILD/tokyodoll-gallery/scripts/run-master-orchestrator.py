@@ -133,7 +133,7 @@ def main():
         and set_evidence[0].get("targetPostId")=="24746065")
       expected_gallery={("Yana K","003"):140,("Yana K","004"):150,("Yana K","005"):100,("Glafira E","014B"):110}
       group_map={(x.get("model"),x.get("set")):x for x in groups}
-       gallery_ok=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("availableCount")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
+      gallery_ok=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("availableCount")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
       source_registry_ok=set(replacement_sources)=={"public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"} and all(
         replacement_sources[sid].get("enabled") is True and replacement_sources[sid].get("status")=="approved" and replacement_sources[sid].get("userApproved") is True
         and replacement_sources[sid].get("ingestionMode")=="public-gallery-replacement" for sid in replacement_sources)
@@ -141,10 +141,10 @@ def main():
       add("source-replacement-integrity","290 verified image replacements, 101 superseded duplicate-source records, and four complete sets",
         {"replacements":len(replacement_items),"replacement_sources":replacement_counts,"superseded":len(superseded_items),"gallery_counts":{str(k):v for k,v in expected_gallery.items()},"valid":replacement_ok},
         replacement_ok,("source-replacements","source-registry","catalog-manifest","set-index","raw-catalog"))
-       image_validation_summary=manifest.get("imageLinkValidation",{})
-       image_validation_ok=(image_validation_summary.get("status")=="PASS" and image_validation.get("coverageComplete") is True
+      image_validation_summary=manifest.get("imageLinkValidation",{})
+      image_validation_ok=(image_validation_summary.get("status")=="PASS" and image_validation.get("coverageComplete") is True
          and image_validation.get("failureCount")==0 and image_validation.get("checkedUrlCount")==image_validation.get("uniqueUrlCount"))
-       add("live-image-link-validation","All unique public image and source URLs freshly checked; zero broken, blocked or unverified links",
+      add("live-image-link-validation","All unique public image and source URLs freshly checked; zero broken, blocked or unverified links",
          image_validation_summary,image_validation_ok,("image-link-validation","catalog-manifest","set-index"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
