@@ -25,9 +25,14 @@ export function setIdentityKey(item) {
 }
 
 export function isPhotoItem(item) {
+  const thumbnailUrl = String(item?.thumbnailUrl ?? "");
+  const originalUrl = String(item?.originalUrl ?? "");
+  const forumUiAsset = /\/viewpost-(?:right|left)\.png(?:[?#]|$)/i.test(thumbnailUrl) ||
+    /\/showthread\.php(?:[?#]|$)/i.test(originalUrl);
   return Boolean(
-    item?.thumbnailUrl &&
-    item?.originalUrl &&
+    thumbnailUrl &&
+    originalUrl &&
+    !forumUiAsset &&
     ["direct-image", "image-viewer"].includes(item.originalKind)
   );
 }
