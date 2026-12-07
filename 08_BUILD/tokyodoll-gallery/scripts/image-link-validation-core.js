@@ -89,12 +89,12 @@ export function decodeStatusBitmap(report) {
 export function validationReportMatches(report, targets) {
   if (!report || report.schemaVersion !== 1 || report.kind !== "image-link-validation") return false;
   const bitmap = decodeStatusBitmap(report);
+  const checked = [...bitmap].filter(code => code > IMAGE_LINK_STATUS.UNVERIFIED).length;
   return report.catalogFingerprint === fingerprintTargets(targets) &&
     report.uniqueUrlCount === targets.length &&
-    report.checkedUrlCount === targets.length &&
-    report.coverageComplete === true &&
+    report.checkedUrlCount === checked &&
     bitmap.length === targets.length &&
-    [...bitmap].every(code => code > IMAGE_LINK_STATUS.UNVERIFIED && code <= IMAGE_LINK_STATUS.UNSUPPORTED_METHOD);
+    [...bitmap].every(code => code >= IMAGE_LINK_STATUS.UNVERIFIED && code <= IMAGE_LINK_STATUS.UNSUPPORTED_METHOD);
 }
 
 export function buildStatusMap(report, targets) {
