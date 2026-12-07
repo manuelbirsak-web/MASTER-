@@ -62,7 +62,8 @@ export async function buildCatalog({
     if (deferredKeys.size !== 29 || [...deferredKeys].some(key => removed.has(key))) {
       throw new Error("Release scope contains duplicate or overlapping exclusions.");
     }
-    baseItems = baseItems.filter(item => !removed.has(JSON.stringify([
+    const excluded = new Set([...removed, ...deferredKeys]);
+    baseItems = baseItems.filter(item => !excluded.has(JSON.stringify([
       cleanModelName(item.model).toLowerCase(), String(item.set || "").trim().toUpperCase()
     ])));
   }
