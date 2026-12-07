@@ -34,23 +34,48 @@
 
 The 7-image Aksana K and 4-image Adriana C records are explicitly labelled preview-only, not complete sets.
 
-## Automated evidence
+## Exact collection expansion evidence
 
-- Previous exact candidate head: TokyoDoll Gallery Checks run 47689211076 — 87/87 tests, production build and crawler syntax checks passed.
-- Subsequent changes removed the robots preflight, simplified source admission, removed the unused dependency and added mandatory MASTER CRITIC/GUARDIAN execution to the workflow.
-- Current-head checks must be rerun after these changes; the previous green run is not reused as evidence for the new head.
-- The current workflow uploads `critic-review.json` and `master-orchestrator-state.json` as release receipts.
+| Measurement | Verified result |
+|---|---:|
+| Approved source threads | 2 |
+| TokyoDoll Collection pages | 5 |
+| TokyoDoll Special Collection pages | 13 |
+| Source items ingested | 13,274 |
+| Added photo references | 13,541 |
+| Baseline normalized groups | 613 |
+| Baseline normalized models | 95 |
+| Baseline photo references | 80,640 |
+| Baseline one-photo sets | 86 |
+| Existing one-photo sets expanded | 56 |
+| Current normalized groups | 616 |
+| Current normalized models | 95 |
+| Current photo references | 94,181 |
+| Current one-photo sets | 2 |
+
+The expansion report independently compares normalized model/set identities. It excludes empty groups and metadata-only forum links from photo counts. Both source checkpoints account for all requested pages, including explicitly recorded pages with no photo posts.
+
+## Automated release evidence
+
+- Collection expansion workflow run [47765119044](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765119044): PASS.
+- Regression tests in that run: 91/91 passed.
+- Production bundle build: PASS.
+- Crawler and Python syntax validation: PASS.
+- MASTER Validator: PASS for canonical-record preservation, classifications, source metadata, deduplication, official updates, exact source scope, thread coverage, expansion and catalog integrity.
+- Independent CRITIC: PASS, 16/16 checks, no findings; SHA-256-bound receipt preserved in `data/critic-review.json`.
+- MASTER GUARDIAN: RELEASE; Guardian contract: PASS; artifact release decision: RELEASED.
+- The workflow artifact contains the collection report, checkpoints, rebuilt public catalog, CRITIC receipt and MASTER/Guardian receipt.
+- These results establish the expansion artifact's release gates. They do not replace fresh PR-head checks or confirm Production deployment.
 
 ## Production evidence
 
 - Production branch: `Main`.
-- Latest deployed commit observed: `5115f141f9c21baf45c40e874826e88d4017c5fe`; deployment status successful.
+- Latest deployed Main commit observed before this candidate: `5115f141f9c21baf45c40e874826e88d4017c5fe`; deployment status successful.
 - Stable production URL: `https://tokyodoll-gallery.pages.dev`.
-- Anonymous request redirects to Cloudflare Access login; the gallery is not publicly exposed.
-- Access allowlist and relevant Pages secret names were inspected read-only. Secret values were not read.
-- No Cloudflare settings were changed.
-- An authenticated owner session and iPhone Safari end-to-end have not been independently exercised by this automation.
+- Anonymous request to the stable hostname returned `login_required`, consistent with Cloudflare Access protection. Owner email-OTP was not exercised.
+- A Cloudflare check on the PR head reported a successful automatic branch Preview deployment. Its Preview URLs were not used for acceptance testing; this automatic Preview conflicts with the owner's no-Preview instruction and should not be used further.
+- No Cloudflare Access or Pages settings were changed. Secret values were not read.
 
 ## Release gate
 
-Production merge is authorized by the owner and will trigger Cloudflare's automatic deployment from `Main`. The current candidate remains blocked until current-head CI, independent CRITIC and MASTER GUARDIAN produce passing evidence. No Preview deployment is part of this workflow.
+Production merge is authorized by the owner and will trigger Cloudflare's automatic deployment from `Main`. The current candidate must still pass fresh PR-head Gallery Checks and MASTER/Copilot validation. The PR-head workflow records on the previous head reported `action_required` without jobs; no approval action was available in the signed-in GitHub UI. The PR has not been merged, and this candidate has not yet been deployed to Production. No Preview URL is to be used.
