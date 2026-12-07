@@ -50,8 +50,10 @@ jobs:
         run: npm run validate:images -- --resume --concurrency 32 --per-host 4 --timeout-ms 12000 --checkpoint-every 50
       - name: Build production bundle with validated availability
         run: npm run build
-      - name: Require committed collection and live-validation evidence
-        run: test -s data/baseline-set-index.json && test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json && test -s data/image-link-validation.json
+      - name: Recompute partial-release expansion evidence from the built catalog
+        run: node scripts/compare-collection-expansion.js
+      - name: Require committed collection, release-scope and live-validation evidence
+        run: test -s data/baseline-set-index.json && test -s data/release-scope.json && test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json && test -s data/image-link-validation.json
       - name: Clear stale release receipts
         run: rm -f data/critic-review.json data/master-orchestrator-state.json
       - name: Run MASTER Validator, independent CRITIC and GUARDIAN
