@@ -205,7 +205,7 @@ def main():
     for item in published:
         thumb=item.get("thumbnailUrl"); original=item.get("originalUrl")
         kind=item.get("originalKind"); catalog_kind=item.get("catalogKind")
-        forum_ui=bool(re.search(r"(?:^|/)(?:viewpost-right\\.png|showthread\\.php)(?:[?#].*)?$",str(thumb or ""),re.I) or re.search(r"showthread\\.php",str(original or ""),re.I))
+        forum_ui=bool(re.search(r"(?:^|/)(?:viewpost-right\.png|showthread\.php)(?:[?#].*)?$",str(thumb or ""),re.I) or re.search(r"showthread\.php",str(original or ""),re.I))
         photo=(kind in {"direct-image","image-viewer"} and thumb and original and not forum_ui)
         official_preview=(catalog_kind=="official-source-link" and thumb and original)
         if not photo and not official_preview: continue
@@ -214,7 +214,7 @@ def main():
             if normalized: validation_urls.add(normalized)
             else: invalid_image_urls.append(str(value))
     sorted_validation_urls=sorted(validation_urls)
-    validation_fingerprint=hashlib.sha256("\\n".join(sorted_validation_urls).encode("utf-8")).hexdigest()
+    validation_fingerprint=hashlib.sha256("\n".join(sorted_validation_urls).encode("utf-8")).hexdigest()
     try: validation_bitmap=base64.b64decode(image_validation.get("statusBitmap",""),validate=True)
     except Exception: validation_bitmap=b""
     validation_checked=sum(1 for code in validation_bitmap if code>0)
