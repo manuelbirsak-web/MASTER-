@@ -70,6 +70,6 @@ console.log(JSON.stringify(report, null, 2));
 
 if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount + 1 ||
     report.threadItemsTotal < 13000 ||
-    expandedOnePhoto.length < 55 || report.addedPhotoCount < 13000) {
+    expandedOnePhoto.length < 86 || report.addedPhotoCount < 13000) {
   throw new Error("Collection expansion did not meet the minimum one-photo expansion and catalog growth requirements.");
 }
