@@ -5,12 +5,13 @@ surface a business result unless the vNext control plane reaches RELEASE.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 from .vnext_runtime import (
     CriticRecord, EvidenceRecord, MasterOrchestrator, Specification, Status, Task, ValidationRecord,
 )
+from .source_truth import SourceRecord, ClaimRecord, ExecutionEvent
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,11 @@ class HostInvocation:
     required_tools: Sequence[str] = ()
     required_tool_capabilities: Sequence[str] = ()
     provider_id: str | None = None
+    multimodal_required: bool = False
+    source_records: Sequence[SourceRecord] = ()
+    source_bytes: Mapping[str, bytes] = field(default_factory=dict)
+    claims: Sequence[ClaimRecord] = ()
+    execution_events: Sequence[ExecutionEvent] = ()
 
 
 class MasterHostAdapter:
@@ -78,6 +84,11 @@ class MasterHostAdapter:
             required_tools=tuple(request.required_tools),
             required_tool_capabilities=tuple(request.required_tool_capabilities),
             provider_id=request.provider_id,
+            multimodal_required=request.multimodal_required,
+            source_records=tuple(request.source_records),
+            source_bytes=dict(request.source_bytes or {}),
+            claims=tuple(request.claims),
+            execution_events=tuple(request.execution_events),
         )
         state = self._runtime.run(task)
         if state.status is not Status.RELEASED:

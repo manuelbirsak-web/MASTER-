@@ -39,6 +39,9 @@ class GuardianReleaseContract:
             "guardian_release",
             "provenance_complete",
         }
+        if getattr(task, "multimodal_required", False):
+            if not any(e.get("stage") == "SOURCE_TRUTH" and e.get("status") == "PASS" for e in state.events):
+                raise GuardianContractBlocked("source_truth_gate_not_pass")
         if set(route.release_conditions) != required:
             raise GuardianContractBlocked("release_conditions_incomplete_or_modified")
         if not state.validations or any(v.status != "PASS" for v in state.validations):
