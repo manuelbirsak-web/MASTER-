@@ -79,7 +79,7 @@ console.log(JSON.stringify(report, null, 2));
 if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount - excludedKeys.size + 1 ||
     report.threadItemsTotal < 13000 ||
     scope.baseline?.onePhotoSets !== 86 || scope.release?.expandedOnePhotoSetsRequired !== 56 ||
-    deferredKeys.size !== 29 || removedKeys.size !== 1 || eligibleOnePhoto.length !== 56 ||
+    deferredKeys.size !== 29 || removedKeys.size !== 1 || [...excludedKeys].some(key => afterGroups.has(key)) || eligibleOnePhoto.length !== 56 ||
     expandedOnePhoto.length < 56 || report.addedPhotoCount < 13000) {
   throw new Error("Collection expansion did not meet the minimum one-photo expansion and catalog growth requirements.");
 }
