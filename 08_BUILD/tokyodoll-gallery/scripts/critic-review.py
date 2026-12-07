@@ -1,5 +1,6 @@
 from __future__ import annotations
-import hashlib, json, re
+import base64, hashlib, json, re
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse, urlunparse
 
@@ -20,6 +21,14 @@ def model_key(value):
     s=re.sub(r"^Originally Posted by [^\s]+\s+","",s,flags=re.I)
     s=re.sub(r"^tokyodoll(?:\.?tv)?\s*-?\s*","",s,flags=re.I)
     return re.sub(r"\s+"," ",s).casefold().strip()
+
+def normalized_http_url(value):
+    try:
+        u=urlparse(str(value or ""))
+        if u.scheme.lower() not in {"https","http"} or not u.netloc: return None
+        path=u.path or "/"
+        return urlunparse((u.scheme.lower(),u.netloc.lower(),path,u.params,u.query,""))
+    except Exception: return None
 
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
@@ -112,7 +121,7 @@ def main():
       and set_evidence[0].get("declaredPhotoCount")==100 and set_evidence[0].get("targetImageCount")==100 and set_evidence[0].get("targetPostId")=="24746065")
     expected_gallery={("Yana K","003"):140,("Yana K","004"):150,("Yana K","005"):100,("Glafira E","014B"):110}
     group_map={(x.get("model"),x.get("set")):x for x in groups}
-    gallery_valid=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
+     gallery_valid=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("availableCount")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
     replacement_registry_valid=set(replacement_sources)=={"public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"} and all(
       replacement_sources[sid].get("enabled") is True and replacement_sources[sid].get("status")=="approved" and replacement_sources[sid].get("userApproved") is True
       and replacement_sources[sid].get("ingestionMode")=="public-gallery-replacement" for sid in replacement_sources)
@@ -190,6 +199,49 @@ def main():
         if not isinstance(chunk.get("items"),list) or not chunk["items"]: errors.append(str(rel)); continue
         published.extend(chunk["items"])
     pids={x.get("id") for x in published if x.get("id")}|{d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")}
+     image_validation_path=DATA/"image-link-validation.json"
+     image_validation=load(image_validation_path) if image_validation_path.exists() else {}
+     validation_urls=set(); invalid_image_urls=[]
+     for item in published:
+         thumb=item.get("thumbnailUrl"); original=item.get("originalUrl")
+         kind=item.get("originalKind"); catalog_kind=item.get("catalogKind")
+         forum_ui=bool(re.search(r"(?:^|/)(?:viewpost-right\\.png|showthread\\.php)(?:[?#].*)?$",str(thumb or ""),re.I) or re.search(r"showthread\\.php",str(original or ""),re.I))
+         photo=(kind in {"direct-image","image-viewer"} and thumb and original and not forum_ui)
+         official_preview=(catalog_kind=="official-source-link" and thumb and original)
+         if not photo and not official_preview: continue
+         for value in (thumb,original):
+             normalized=normalized_http_url(value)
+             if normalized: validation_urls.add(normalized)
+             else: invalid_image_urls.append(str(value))
+     sorted_validation_urls=sorted(validation_urls)
+     validation_fingerprint=hashlib.sha256("\\n".join(sorted_validation_urls).encode("utf-8")).hexdigest()
+     try: validation_bitmap=base64.b64decode(image_validation.get("statusBitmap",""),validate=True)
+     except Exception: validation_bitmap=b""
+     validation_checked=sum(1 for code in validation_bitmap if code>0)
+     validation_fresh=False
+     try:
+         checked_at=datetime.fromisoformat(str(image_validation.get("checkedAt","")).replace("Z","+00:00"))
+         if checked_at.tzinfo is None: checked_at=checked_at.replace(tzinfo=timezone.utc)
+         validation_age=(datetime.now(timezone.utc)-checked_at).total_seconds()/3600
+         validation_fresh=0<=validation_age<=24
+     except Exception: validation_age=None
+     validation_codes=["unverified","available","broken","blocked","wrong-content-type","network-error","unsupported-method"]
+     validation_counts={name:sum(1 for code in validation_bitmap if code==i) for i,name in enumerate(validation_codes)}
+     validation_failures=[{"url":sorted_validation_urls[i],"status":validation_codes[code] if code<len(validation_codes) else "unknown"} for i,code in enumerate(validation_bitmap) if code!=1 and i<len(sorted_validation_urls)][:20]
+     validation_ok=(image_validation.get("schemaVersion")==1 and image_validation.get("kind")=="image-link-validation"
+         and image_validation.get("catalogFingerprint")==validation_fingerprint
+         and image_validation.get("uniqueUrlCount")==len(sorted_validation_urls)
+         and image_validation.get("checkedUrlCount")==len(sorted_validation_urls)
+         and image_validation.get("coverageComplete") is True
+         and len(validation_bitmap)==len(sorted_validation_urls)
+         and all(code==1 for code in validation_bitmap)
+         and validation_fresh and not invalid_image_urls)
+     check("live-image-link-validation",validation_ok,
+         {"unique_urls":len(sorted_validation_urls),"checked_urls":validation_checked,"status_counts":validation_counts,
+          "coverage_complete":image_validation.get("coverageComplete"),"fresh_within_24h":validation_fresh,
+          "invalid_url_count":len(invalid_image_urls),"failure_examples":validation_failures},
+         "Complete, fresh (<24h) audit of every unique thumbnail, original image and official source page; all HTTPS and available; no broken, blocked, unverified or challenge responses")
+
     groups=index.get("groups",[])
     check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
@@ -227,6 +279,7 @@ def main():
       "public_fullsets_sha256":hashlib.sha256((DATA/"public-fullsets.json").read_bytes()).hexdigest(),
       "source_replacements_sha256":hashlib.sha256((DATA/"source-replacements.json").read_bytes()).hexdigest(),
       "public_fullsets_sha256":hashlib.sha256((DATA/"public-fullsets.json").read_bytes()).hexdigest(),
+       "image_link_validation_sha256":hashlib.sha256((DATA/"image-link-validation.json").read_bytes()).hexdigest(),
       "manifest_sha256":hashlib.sha256((PUBLIC/"catalog.json").read_bytes()).hexdigest(),
       "set_index_sha256":hashlib.sha256((PUBLIC/"set-index.json").read_bytes()).hexdigest()}}
     OUT.write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
