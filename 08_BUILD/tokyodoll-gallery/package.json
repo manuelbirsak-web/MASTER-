@@ -9,7 +9,8 @@
     "test": "node --test",
     "crawl": "node crawler/cli.js",
     "prebuild": "npm test",
-    "import:official": "node scripts/import-official-updates.js"
+    "import:official": "node scripts/import-official-updates.js",
+    "validate:images": "node scripts/validate-image-links.js"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
