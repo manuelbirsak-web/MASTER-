@@ -252,7 +252,6 @@ export async function buildCatalog({
         const imageKindValid = (pixhostShowOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved") ||
           (pixhostDirectOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
           (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
-          (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
         if (thread.protocol !== "https:" || thread.hostname !== "vipergirls.to" ||
             post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
             thumbnail.protocol !== "https:" || !(pixhostThumbnail || imxThumbnail) ||
@@ -294,7 +293,6 @@ export async function buildCatalog({
         const pixhostOriginal = original.hostname === "pixhost.cc" && /^\/show\/\d+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
         const imagetwistOriginal = original.hostname === "imagetwist.com" && /^\/[a-z0-9]+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
         const imageKindValid = (pixhostOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved") ||
-          (imagetwistOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
           (imagetwistOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
         const validPost = post.hostname === "kitty-kats.net" && post.pathname === thread.pathname && post.hash === "#post-" + String(item.postId);
         if (thread.protocol !== "https:" || thread.hostname !== "kitty-kats.net" || !/^\/threads\//i.test(thread.pathname) ||
@@ -476,8 +474,6 @@ export async function buildCatalog({
       const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
       if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
     }
-      if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
-    }
     if (item.catalogKind === "official-source-link") {
       group.hasOfficialUpdate = true;
       group.collectionType = "new";
@@ -504,9 +500,6 @@ export async function buildCatalog({
     else completeness = "available";
     const { firstAvailableItem, ...rest } = group;
     return { ...rest, firstItem, completeness, searchText: group.searchText.toLocaleLowerCase("nl-NL") };
-  }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
-      searchText: group.searchText.toLocaleLowerCase("nl-NL")
-    };
   }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
 
   const setIndex = {
