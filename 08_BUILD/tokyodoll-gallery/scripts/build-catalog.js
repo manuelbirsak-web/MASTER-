@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { IMAGE_LINK_STATUS, buildStatusMap, collectImageUrlTargets, normalizeImageUrl, statusName, validationReportMatches } from "./image-link-validation-core.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -34,7 +35,8 @@ export async function buildCatalog({
   viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
   fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
   publicFullsetsFile = null,
-  sourceReplacementsFile = null
+  sourceReplacementsFile = null,
+  imageValidationFile = null
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -132,8 +134,8 @@ export async function buildCatalog({
           replacedSourceHost: item.sourceHost,
           originalUrl: replacement.originalUrl,
           thumbnailUrl: replacement.thumbnailUrl,
-          originalKind: "direct-image",
-          resolutionStatus: "direct-link-confirmed",
+          originalKind: "image-viewer",
+          resolutionStatus: "viewer-link-unresolved",
           sourceHost: "pixhost.cc",
           expectedPhotoCount: replacement.expectedPhotoCount,
           completeSet: true,
@@ -244,10 +246,12 @@ export async function buildCatalog({
         } catch { throw new Error("ViperGirls full-set record contains an invalid URL."); }
         const pixhostThumbnail = /^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) && /^\/thumbs\//i.test(thumbnail.pathname);
         const imxThumbnail = thumbnail.hostname === "image.imx.to" && /^\/u\/[ti]\//i.test(thumbnail.pathname);
-        const pixhostOriginal = (original.hostname === "pixhost.cc" && /^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname)) ||
-          (/^img\d+\.pixhost\.cc$/i.test(original.hostname) && /^\/images\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname));
+        const pixhostShowOriginal = original.hostname === "pixhost.cc" && /^\/show\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
+        const pixhostDirectOriginal = /^img\d+\.pixhost\.cc$/i.test(original.hostname) && /^\/images\/.+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
         const imxViewer = original.hostname === "imx.to" && /^\/i\/[a-z0-9]+$/i.test(original.pathname);
-        const imageKindValid = (pixhostOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
+        const imageKindValid = (pixhostShowOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved") ||
+          (pixhostDirectOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
+          (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
           (imxViewer && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
         if (thread.protocol !== "https:" || thread.hostname !== "vipergirls.to" ||
             post.protocol !== "https:" || post.hostname !== "vipergirls.to" ||
@@ -289,7 +293,8 @@ export async function buildCatalog({
         const imagetwistThumbnail = /^img\d+\.imagetwist\.com$/i.test(thumbnail.hostname) && /^\/th\//i.test(thumbnail.pathname);
         const pixhostOriginal = original.hostname === "pixhost.cc" && /^\/show\/\d+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
         const imagetwistOriginal = original.hostname === "imagetwist.com" && /^\/[a-z0-9]+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
-        const imageKindValid = (pixhostOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
+        const imageKindValid = (pixhostOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved") ||
+          (imagetwistOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
           (imagetwistOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
         const validPost = post.hostname === "kitty-kats.net" && post.pathname === thread.pathname && post.hash === "#post-" + String(item.postId);
         if (thread.protocol !== "https:" || thread.hostname !== "kitty-kats.net" || !/^\/threads\//i.test(thread.pathname) ||
@@ -327,7 +332,7 @@ export async function buildCatalog({
 
   const sourceItems = [...baseItems, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...publicFullsetItems];
   const photoByIdentity = new Map();
-  const items = [];
+  let items = [];
   let duplicatePhotoRecordCount = supersededSourceRecordCount;
   for (const item of sourceItems) {
     if (!isPhotoItem(item) || item.metadataConflict || item.extractionStatus === "needs-review") {
@@ -362,6 +367,43 @@ export async function buildCatalog({
     items.push(retained);
   }
 
+  let imageValidationReport = null;
+  let imageValidationTargets = [];
+  let imageValidationMap = new Map();
+  let imageValidationValid = false;
+  if (imageValidationFile) {
+    try { imageValidationReport = JSON.parse(await fs.readFile(imageValidationFile, "utf8")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    imageValidationTargets = collectImageUrlTargets(items);
+    imageValidationValid = validationReportMatches(imageValidationReport, imageValidationTargets);
+    imageValidationMap = buildStatusMap(imageValidationReport, imageValidationTargets);
+    items = items.map(item => {
+      const photo = isPhotoItem(item);
+      const officialPreview = item.catalogKind === "official-source-link" && item.thumbnailUrl && item.originalUrl;
+      if (!photo && !officialPreview) return item;
+      const thumbUrl = normalizeImageUrl(item.thumbnailUrl);
+      const originalUrl = normalizeImageUrl(item.originalUrl);
+      const thumbCode = imageValidationMap.get(thumbUrl) ?? IMAGE_LINK_STATUS.UNVERIFIED;
+      const originalCode = imageValidationMap.get(originalUrl) ?? IMAGE_LINK_STATUS.UNVERIFIED;
+      return { ...item, thumbnailAvailability: statusName(thumbCode), originalAvailability: statusName(originalCode) };
+    });
+  } else {
+    items = items.map(item => {
+      if (!isPhotoItem(item) && !(item.catalogKind === "official-source-link" && item.thumbnailUrl)) return item;
+      return { ...item, thumbnailAvailability: "unverified", originalAvailability: "unverified" };
+    });
+  }
+  const imageLinkValidation = {
+    status: !imageValidationValid ? "MISSING_OR_STALE" : (imageValidationReport.failureCount === 0 && imageValidationReport.coverageComplete ? "PASS" : "FAIL"),
+    checkedAt: imageValidationReport?.checkedAt || null,
+    uniqueUrlCount: imageValidationReport?.uniqueUrlCount || imageValidationTargets.length,
+    checkedUrlCount: imageValidationReport?.checkedUrlCount || 0,
+    failureCount: imageValidationReport?.failureCount ?? null,
+    statusCounts: imageValidationReport?.statusCounts || {},
+    blockedHostCount: imageValidationReport?.blockedHosts?.length || 0,
+    catalogFingerprint: imageValidationReport?.catalogFingerprint || null
+  };
+
   const grouped = new Map();
   const setGroups = new Map();
   let unclassifiedCount = 0;
@@ -389,7 +431,14 @@ export async function buildCatalog({
         model: cleanModelName(item.model),
         set: String(item.set).trim(),
         count: 0,
+        availableCount: 0,
+        thumbnailAvailableCount: 0,
+        originalAvailableCount: 0,
+        brokenCount: 0,
+        blockedCount: 0,
+        unverifiedCount: 0,
         firstItem: item,
+        firstAvailableItem: null,
         sourceOnly: true,
         sourceLinkKind: null,
         sourceUrl: null,
@@ -414,7 +463,19 @@ export async function buildCatalog({
       group.count++;
       group.sourceOnly = false;
       if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+      if (item.thumbnailAvailability === "available") {
+        group.thumbnailAvailableCount++;
+        if (!group.firstAvailableItem) group.firstAvailableItem = item;
+      }
+      if (item.originalAvailability === "available") group.originalAvailableCount++;
+      if (item.thumbnailAvailability === "available" && item.originalAvailability === "available") group.availableCount++;
+      if ([ "broken", "blocked", "wrong-content-type", "network-error", "unsupported-method" ].includes(item.thumbnailAvailability) ||
+          [ "broken", "blocked", "wrong-content-type", "network-error", "unsupported-method" ].includes(item.originalAvailability)) group.brokenCount++;
+      if (item.thumbnailAvailability === "blocked" || item.originalAvailability === "blocked") group.blockedCount++;
+      if (item.thumbnailAvailability === "unverified" || item.originalAvailability === "unverified") group.unverifiedCount++;
       const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
+      if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
+    }
       if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
     }
     if (item.catalogKind === "official-source-link") {
@@ -432,10 +493,18 @@ export async function buildCatalog({
   }
 
   const groups = [...setGroups.values()].map(group => {
-    const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
-    return {
-      ...group,
-      completeness: complete ? "complete" : group.count === 0 ? "missing" : group.previewOnly ? "preview" : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available",
+    const firstItem = group.firstAvailableItem || group.firstItem;
+    let completeness;
+    if (group.count === 0) completeness = firstItem?.thumbnailAvailability === "available" ? "preview" : "missing";
+    else if (!imageValidationValid || group.unverifiedCount > 0) completeness = group.availableCount > 0 ? "partial" : "unverified";
+    else if (group.availableCount === 0) completeness = "unavailable";
+    else if (group.expectedPhotoCount && group.availableCount >= group.expectedPhotoCount && group.brokenCount === 0) completeness = "complete";
+    else if (group.previewOnly) completeness = "preview";
+    else if (group.brokenCount > 0 || (group.expectedPhotoCount && group.availableCount < group.expectedPhotoCount)) completeness = "partial";
+    else completeness = "available";
+    const { firstAvailableItem, ...rest } = group;
+    return { ...rest, firstItem, completeness, searchText: group.searchText.toLocaleLowerCase("nl-NL") };
+  }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
       searchText: group.searchText.toLocaleLowerCase("nl-NL")
     };
   }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
@@ -486,7 +555,9 @@ export async function buildCatalog({
     sourceReplacementCount,
     supersededSourceRecordCount,
     duplicatePhotoRecordCount,
-    pageFiles
+    pageFiles,
+    imageLinkValidation
+  };
   };
   await atomicJson(path.join(publicDataDir, "catalog.json"), manifest);
 
@@ -505,14 +576,16 @@ export async function buildCatalog({
     addedPublicFullsetItems: publicFullsetItems.length,
     sourceReplacementCount,
     supersededSourceRecordCount,
-    duplicatePhotoRecordCount
+    duplicatePhotoRecordCount,
+    imageLinkValidation
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await buildCatalog({
     publicFullsetsFile: path.join(ROOT, "data/public-fullsets.json"),
-    sourceReplacementsFile: path.join(ROOT, "data/source-replacements.json")
+    sourceReplacementsFile: path.join(ROOT, "data/source-replacements.json"),
+    imageValidationFile: path.join(ROOT, "data/image-link-validation.json")
   });
   console.log(JSON.stringify({
     itemCount: result.writtenItems,
@@ -524,6 +597,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     supersededSourceRecordCount: result.supersededSourceRecordCount,
     duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
     modelCount: result.manifest.modelCount,
-    setCount: result.manifest.setCount
+    setCount: result.manifest.setCount,
+    imageLinkValidation: result.imageLinkValidation
   }, null, 2));
 }
