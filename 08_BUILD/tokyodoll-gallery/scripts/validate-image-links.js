@@ -32,11 +32,11 @@ function contentType(response) {
   return String(response.headers?.get?.("content-type") || "").split(";")[0].trim().toLowerCase();
 }
 
-function classifyStatus(status) {
+function readHttpStatus(status) {
   if (status === 404 || status === 410) return STATUS.BROKEN;
   if ([401, 403, 429, 451].includes(status)) return STATUS.BLOCKED;
   if (status === 405 || status === 501) return STATUS.UNSUPPORTED_METHOD;
-  if (status >= 500) return STATUS.NETWORK_ERROR;
+  if (status >= 500 || status === 0) return STATUS.NETWORK_ERROR;
   return STATUS.UNVERIFIED;
 }
 
@@ -61,15 +61,8 @@ async function readLimitedText(body, limit = 4096) {
   return Buffer.concat(chunks.map(chunk => Buffer.from(chunk))).toString("utf8");
 }
 
-async function inspectHtml(url, headers, timeoutMs, fetchImpl) {
-  const response = await fetchImpl(url, {
-    method: "GET",
-    headers: { ...headers, "Range": "bytes=0-4095", "Accept": "text/html,application/xhtml+xml" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(timeoutMs)
-  });
+async function inspectHtmlResponse(response) {
   const type = contentType(response);
-  if (!response.ok) return { response, bodyText: "", type };
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) {
     try { await response.body?.cancel?.(); } catch {}
     return { response, bodyText: "", type };
@@ -91,6 +84,7 @@ export async function validateOneTarget(target, {
   const expectsImage = target.roles.includes("thumbnail") || target.roles.includes("original-direct");
   let response;
   let method = "HEAD";
+  let bodyText = "";
   try {
     response = await fetchImpl(target.url, {
       method,
@@ -103,25 +97,23 @@ export async function validateOneTarget(target, {
   }
 
   let type = contentType(response);
-  let bodyText = "";
   if (response.status === 405 || response.status === 501) {
     method = "GET_RANGE";
     try {
-      const ranged = await fetchImpl(target.url, {
+      response = await fetchImpl(target.url, {
         method: "GET",
-        headers: { ...headers, "Range": "bytes=0-0" },
+        headers: { ...headers, "Range": expectsImage ? "bytes=0-0" : "bytes=0-4095" },
         redirect: "follow",
         signal: AbortSignal.timeout(timeoutMs)
       });
-      response = ranged;
       type = contentType(response);
-      if (expectsImage) {
-        try { await response.body?.cancel?.(); } catch {}
-      } else {
-        const inspected = await inspectHtml(target.url, headers, timeoutMs, fetchImpl);
+      if (!expectsImage) {
+        const inspected = await inspectHtmlResponse(response);
         response = inspected.response;
         type = inspected.type;
         bodyText = inspected.bodyText;
+      } else {
+        try { await response.body?.cancel?.(); } catch {}
       }
     } catch (error) {
       return { status: STATUS.NETWORK_ERROR, method, error: String(error?.message || error) };
@@ -129,7 +121,13 @@ export async function validateOneTarget(target, {
   } else if (!expectsImage && response.ok && (type.includes("text/html") || type.includes("application/xhtml+xml"))) {
     method = "HEAD+HTML_RANGE";
     try {
-      const inspected = await inspectHtml(target.url, headers, timeoutMs, fetchImpl);
+      const ranged = await fetchImpl(target.url, {
+        method: "GET",
+        headers: { ...headers, "Range": "bytes=0-4095", "Accept": "text/html,application/xhtml+xml" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const inspected = await inspectHtmlResponse(ranged);
       response = inspected.response;
       type = inspected.type;
       bodyText = inspected.bodyText;
@@ -210,13 +208,19 @@ async function main() {
   const statusBytes = new Uint8Array(targets.length);
   const detailsByIndex = new Map();
   const redirectsByIndex = new Map();
+  const blockedHosts = new Map();
 
   if (resume && !force) {
     try {
       const previous = JSON.parse(await fs.readFile(REPORT_FILE, "utf8"));
       const previousBitmap = Buffer.from(String(previous.statusBitmap || ""), "base64");
-      if (previous.catalogFingerprint === fingerprint && previous.uniqueUrlCount === targets.length && previousBitmap.length === targets.length) {
+      const ageMs = Date.now() - Date.parse(previous.checkedAt || "");
+      if (previous.catalogFingerprint === fingerprint &&
+          previous.uniqueUrlCount === targets.length &&
+          previousBitmap.length === targets.length &&
+          Number.isFinite(ageMs) && ageMs >= 0 && ageMs < 24 * 60 * 60 * 1000) {
         previousBitmap.copy(statusBytes);
+        for (const entry of previous.blockedHosts || []) blockedHosts.set(entry.host, entry);
       }
       const previousDetails = JSON.parse(await fs.readFile(DETAILS_FILE, "utf8"));
       if (previous.catalogFingerprint === fingerprint) {
@@ -236,7 +240,6 @@ async function main() {
   }
   const hosts = [...queues.keys()].sort((a, b) => queues.get(b).length - queues.get(a).length);
   const activeByHost = new Map();
-  const blockedHosts = new Map();
   let cursor = 0;
   let remaining = [...queues.values()].reduce((sum, queue) => sum + queue.length, 0);
   let completed = targets.length - remaining;
@@ -259,7 +262,11 @@ async function main() {
       statusBitmap: Buffer.from(statusBytes).toString("base64"),
       statusCounts,
       failureCount: targets.length - (statusCounts.available || 0),
-      blockedHosts: [...blockedHosts.entries()].map(([host, value]) => ({ host, httpStatus: value.httpStatus, reason: value.error || value.reason })),
+      blockedHosts: [...blockedHosts.entries()].map(([host, value]) => ({
+        host,
+        httpStatus: value.httpStatus || null,
+        reason: value.error || value.reason || "Host blocked"
+      })),
       final
     };
     const details = {
