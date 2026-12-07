@@ -2,10 +2,10 @@
 
 ## Current release candidate — 7 December 2026
 
-- Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109), targeting canonical `Main`.
+- Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109), merged into canonical `Main` at 2026-12-07 06:44:41 UTC.
 - Candidate branch: `integration/tokyodoll-gallery-current-main-20261206`.
-- Canonical Main base: `5115f141f9c21baf45c40e874826e88d4017c5fe` (Main has not moved).
-- Current PR head at this status update: the latest commit on the integration branch; the repository workflow must validate that exact head before merge.
+- Production merge commit on `Main`: `d127eb90517ec451852c590e77654187d46e0e09`.
+- Validated PR head: `9d309a7ecf95715208d9372555c8429fd39cdeac`; merged as `d127eb90517ec451852c590e77654187d46e0e09`.
 - The Copilot-authored implementation and its commit history remain intact. Assistant changes are isolated in later commits; no force-push or rewrite of Copilot history was performed.
 - The candidate includes normalized model/set linking, favorite migration, 45 official photo-set references, 124 metadata-only source-post references, and 432 public image references from five exact owner-approved posts.
 - The four official references missing from the prior public chunks are included: 04277, 04275, 04272 and 04271.
@@ -24,7 +24,7 @@
 - Independent CRITIC: PASS, 16/16 checks, no findings. Its SHA-256-bound receipt is recorded in `data/critic-review.json`.
 - MASTER GUARDIAN: RELEASE; Guardian contract: PASS. Artifact release decision: RELEASED.
 - Regression tests in the expansion run: 91/91 passed. Production bundle build and crawler/Python syntax checks passed.
-- These receipts were produced by the successful collection expansion run and are preserved as workflow artifact evidence. The latest PR-head checks still need to complete on the current head before merge.
+- Current-head Gallery Checks [47765996300](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996300), MASTER Validation [47765996330](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996330) and MASTER Copilot Gate [47765996407](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996407): all PASS. The same three workflows on the Main merge commit [47766211579](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211579), [47766211585](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211585) and [47766211596](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211596): all PASS.
 
 ## Owner-defined project scope
 
@@ -39,20 +39,20 @@ The crawler retains exact registered source/post identity and basic HTTPS/host c
 - Build command/output: `npm run build` / `dist`.
 - Automatic production deployments: enabled.
 - Stable production hostname: `https://tokyodoll-gallery.pages.dev`.
-- Latest known production deployment before this release: Main commit `5115f141f9c21baf45c40e874826e88d4017c5fe`, reported successful.
+- Cloudflare Pages reported **Deployed successfully** for Main merge commit `d127eb90517ec451852c590e77654187d46e0e09` (Cloudflare check run `146452137340`, conclusion `success`).
 - Cloudflare Access covers the stable hostname. An unauthenticated verification attempt returned `login_required`; owner email-OTP access was not exercised.
-- A Cloudflare Pages check on the PR head reported a successful **branch Preview deployment**, with a commit-specific URL and an integration-branch Preview URL. This was created automatically by the Cloudflare Git integration when the PR was checked. It is not the Production deployment. The Preview URLs were not used for acceptance testing.
-- This automatic Preview deployment conflicts with the owner's instruction not to use Preview. No further Preview URL should be opened or used. The current repository evidence does not establish that automatic PR Preview deployments have been disabled.
+- The Cloudflare Git integration automatically generated a branch Preview deployment while the PR was open. No Preview URL was opened or used for acceptance testing. The Main merge commit subsequently received a separate successful Cloudflare Pages deployment check. The stable Production hostname remains Access-protected.
+- Automatic PR Preview generation conflicts with the owner's no-Preview instruction. It was not disabled because no Cloudflare project-settings write capability was available in this session. No Preview URL is to be opened or used; disabling future PR previews remains an external Cloudflare settings task.
 - No Cloudflare Access or Pages settings were changed. Secret values were not read or changed.
 
-## Remaining release gates
+## Remaining verification
 
-- PR #109 is open and marked ready for review; it is mergeable against the current Main base.
-- The PR-head workflow records for the previous head reported `action_required` without jobs. The signed-in browser inspection found no owner approval banner or available workflow approval action. These records are not treated as passing checks.
-- The current head must receive fresh Gallery Checks and MASTER/Copilot validation results. The successful push-side expansion run and its MASTER/CRITIC/GUARDIAN receipts are valid evidence for the collection build, but do not replace PR-head checks.
-- Stable-hostname authenticated owner email-OTP and iPhone Safari end-to-end verification remain unperformed.
-- Production has not yet been deployed from this candidate.
+- PR #109 is closed and merged; canonical `Main` points to merge commit `d127eb90517ec451852c590e77654187d46e0e09`.
+- PR-head Gallery Checks, MASTER Validation and MASTER Copilot Gate all passed. Main-branch versions of all three workflows also passed.
+- Collection expansion, independent CRITIC and MASTER GUARDIAN receipts all passed and are preserved as workflow artifacts.
+- Cloudflare Pages reported successful deployment for the Main merge commit. An unauthenticated fetch of the stable hostname returned `login_required`, consistent with Cloudflare Access. Owner email-OTP and iPhone Safari end-to-end verification remain unperformed.
+- Future automatic Cloudflare PR Preview deployment has not been disabled; no Preview URL was used for acceptance.
 
 ## Deployment decision
 
-The owner explicitly authorized Production release. Merge PR #109 to canonical `Main` is the production path because Cloudflare automatic deployments are enabled for `Main`. Do not use the manual workflow if it would create a Preview deployment. Do not claim release until the current PR-head checks pass, the PR is merged, and the resulting Main Production deployment is confirmed. After deployment, verify owner email-OTP access on the stable Production hostname.
+**Production deployment reported successful.** PR #109 was merged to canonical `Main`; Cloudflare Pages reported a successful deployment for the merge commit. The stable hostname is protected by Cloudflare Access. The remaining post-release verification is an authenticated owner email-OTP session and iPhone Safari end-to-end check. No Preview URL was used. Future automatic PR Preview generation still requires a Cloudflare project-settings change outside the available GitHub connector.

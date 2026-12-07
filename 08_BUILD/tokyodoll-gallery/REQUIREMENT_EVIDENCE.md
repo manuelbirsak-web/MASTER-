@@ -18,8 +18,8 @@
 | Source admission | Explicit owner approval and exact enabled source entries; five post-scoped sources plus two exact thread paths | Implemented; collection-thread ingestion pending |
 | Removed project gates | robots.txt preflight, per-item maturity classification, terms-review, indexing-policy and embedding-policy gates removed | Implemented on current candidate branch |
 | Access-control safety | Authentication, CAPTCHA, paywall, rate-limit and anti-bot challenges stop ingestion; no bypass | Retained and regression-tested |
-| Production environment | Cloudflare Pages production branch is Main; automatic deployments enabled; stable hostname covered by Access | Read-only Cloudflare inspection |
-| Preview prohibition | No Preview environment used or changed | Confirmed |
+| Production environment | Cloudflare Pages reported successful deployment for Main merge commit `d127eb90517ec451852c590e77654187d46e0e09`; stable hostname covered by Access | Cloudflare check run 146452137340: success |
+| Preview prohibition | No Preview URL used for acceptance; Cloudflare automatically generated PR branch Preview deployments | Automatic PR Preview disablement remains outstanding in Cloudflare project settings |
 
 ## Exact expansion inventory
 
@@ -65,17 +65,18 @@ The expansion report independently compares normalized model/set identities. It 
 - Independent CRITIC: PASS, 16/16 checks, no findings; SHA-256-bound receipt preserved in `data/critic-review.json`.
 - MASTER GUARDIAN: RELEASE; Guardian contract: PASS; artifact release decision: RELEASED.
 - The workflow artifact contains the collection report, checkpoints, rebuilt public catalog, CRITIC receipt and MASTER/Guardian receipt.
-- These results establish the expansion artifact's release gates. They do not replace fresh PR-head checks or confirm Production deployment.
+- Current PR-head checks all passed: Gallery Checks run 47765996300, MASTER Validation run 47765996330 and MASTER Copilot Gate run 47765996407. Main-branch runs 47766211579, 47766211585 and 47766211596 also passed.
+- Cloudflare Pages reported successful deployment for merge commit `d127eb90517ec451852c590e77654187d46e0e09` in check run 146452137340.
 
 ## Production evidence
 
 - Production branch: `Main`.
-- Latest deployed Main commit observed before this candidate: `5115f141f9c21baf45c40e874826e88d4017c5fe`; deployment status successful.
+- Main merge commit: `d127eb90517ec451852c590e77654187d46e0e09`; Cloudflare Pages check run 146452137340 reports `Deployed successfully`.
 - Stable production URL: `https://tokyodoll-gallery.pages.dev`.
 - Anonymous request to the stable hostname returned `login_required`, consistent with Cloudflare Access protection. Owner email-OTP was not exercised.
-- A Cloudflare check on the PR head reported a successful automatic branch Preview deployment. Its Preview URLs were not used for acceptance testing; this automatic Preview conflicts with the owner's no-Preview instruction and should not be used further.
+- Cloudflare automatically generated a PR branch Preview deployment. No Preview URL was opened or used for acceptance testing. The Main merge commit subsequently received a separate successful Cloudflare Pages deployment check. Automatic PR Preview disablement remains outstanding because no Cloudflare project-settings write capability was available.
 - No Cloudflare Access or Pages settings were changed. Secret values were not read.
 
-## Release gate
+## Release status
 
-Production merge is authorized by the owner and will trigger Cloudflare's automatic deployment from `Main`. The current candidate must still pass fresh PR-head Gallery Checks and MASTER/Copilot validation. The PR-head workflow records on the previous head reported `action_required` without jobs; no approval action was available in the signed-in GitHub UI. The PR has not been merged, and this candidate has not yet been deployed to Production. No Preview URL is to be used.
+PR #109 is merged into `Main`. PR-head Gallery Checks, MASTER Validation and MASTER Copilot Gate passed; Main-branch versions also passed. MASTER Validator, independent CRITIC (16/16) and GUARDIAN (`RELEASE`) passed. Cloudflare Pages reports successful deployment for the Main merge commit. The stable hostname remains protected by Cloudflare Access; owner email-OTP and iPhone Safari verification remain outstanding. No Preview URL was used for acceptance. Automatic PR Preview deployment still needs to be disabled in Cloudflare project settings.
