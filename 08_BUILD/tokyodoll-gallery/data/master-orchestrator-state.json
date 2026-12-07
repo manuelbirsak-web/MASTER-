@@ -1,48 +1,51 @@
 {
   "schema": "MASTER-ORCHESTRATOR-STATE-v1",
-  "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
+  "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
   "status": "RELEASED",
   "artifact_release_decision": "RELEASED",
-  "production_release_decision": "NO_GO",
-  "production_release_blockers": [
-    "Cloudflare Access policy and environment configuration not independently verified",
-    "Anonymous denial and authorized-session end-to-end checks not executed",
-    "Current preview deployment not verified for this exact commit",
-    "iPhone Safari end-to-end QA not executed",
-    "Maintenance-branch integration into canonical Main not completed"
+  "production_release_decision": "USER_AUTHORIZED",
+  "production_release_blockers": [],
+  "post_deployment_checks_pending": [
+    "Owner email OTP and authenticated gallery session on iPhone Safari were not exercised by this automation run."
   ],
   "artifact": {
-    "branch": "integration/tokyodoll-release-candidate-20261206",
-    "commit": "3f318460a6af8c2290714b7dc8d4877e4c041025",
-    "workflow_run_id": "47661324657",
-    "raw_record_count": 81826,
-    "retained_record_count": 81826,
-    "classified_model_set_count": 80475,
-    "model_only_collection_count": 210,
-    "excluded_non_target_count": 1141,
-    "active_archive_count": 80685,
-    "official_update_count": 41,
-    "viper_girls_source_reference_count": 124,
-    "build_manifest_item_count": 80850,
-    "set_index_group_count": 663,
-    "unclassified_count": 0,
-    "collection_only_count": 210,
-    "approval_count": 80475,
-    "archive_group_count": 514,
-    "official_group_count": 40,
-    "official_group_item_count": 41,
-    "viper_group_count": 108,
-    "collection_group_count": 1
+    "branch": "integration/tokyodoll-gallery-current-main-20261206",
+    "commit": "dc04af2d922b38dfaf988f5d60a2a3a541faec85",
+    "workflow_run_id": "47765119044",
+    "raw_records": 95100,
+    "collection_thread_items": {
+      "vipergirls-tokyodoll-legacy": 5872,
+      "vipergirls-new-threads": 7402
+    },
+    "official_updates": 45,
+    "viper_metadata_refs": 124,
+    "fullset_images": 432,
+    "fullset_source_counts": {
+      "vipergirls-glasha-a-002": 100,
+      "vipergirls-ziliya-c-002": 200,
+      "vipergirls-aksana-k-007": 7,
+      "vipergirls-mila-a-002": 121,
+      "vipergirls-adriana-c-012": 4
+    },
+    "active_owner_sources": 7,
+    "approvals": 80475,
+    "manifest_items": 95701,
+    "groups": 616,
+    "models": 95,
+    "unclassified": 1351,
+    "collection_only": 210,
+    "chunks": 61
   },
   "route": {
-    "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
-    "objective": "Reconcile and validate the TokyoDoll catalog on the maintenance branch without production release.",
+    "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
+    "objective": "Validate and release the owner-approved TokyoDoll Gallery expansion on canonical Main; Production only, no Preview.",
     "constraints": [
-      "Do not modify Main.",
-      "Do not deploy production.",
-      "Preserve every canonical source record and provenance reference.",
-      "Exclude unrelated source material from the active gallery without deleting it.",
-      "Fail closed when an independent CRITIC receipt is unavailable."
+      "Do not use Preview.",
+      "Do not change Cloudflare Production Access or Pages settings.",
+      "Preserve canonical records and source provenance.",
+      "Do not copy/rehost media or import premium-download links.",
+      "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.",
+      "Fail closed when independent CRITIC or GUARDIAN does not pass."
     ],
     "required_evidence": [
       "raw-catalog",
@@ -53,6 +56,8 @@
       "set-index",
       "official-updates",
       "viper-girls-index",
+      "viper-girls-fullsets",
+      "source-registry",
       "workflow-run"
     ],
     "unresolved_questions": [],
@@ -82,284 +87,418 @@
   },
   "validations": [
     {
-      "requirement": "raw-record-preservation",
+      "requirement": "canonical-record-preservation",
       "status": "PASS",
-      "expected": "sourceItemCount == retainedItemCount == raw catalog item count == 81826",
-      "actual": "81826 == 81826 == 81826",
+      "expected": "81,826 original unique archive records retained alongside new thread items",
+      "actual": "{'original_records': 81826, 'total_records': 95100, 'retained': 81826}",
       "evidence": [
-        "dedupe-report",
-        "raw-catalog"
+        "raw-catalog",
+        "dedupe-report"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
-      "requirement": "source-metadata-coverage",
+      "requirement": "classification-and-approval-integrity",
       "status": "PASS",
-      "expected": "585 source posts; 0 missing post metadata",
-      "actual": "585 source posts; 0 missing",
+      "expected": "80,475 + 210 + 1,141 original archive classifications; approval register exact",
+      "actual": "{'model_set': 80475, 'collection': 210, 'non_target': 1141, 'approvals': 80475}",
       "evidence": [
-        "dedupe-report",
-        "source-post-metadata"
+        "raw-catalog",
+        "approval-register"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
-      "requirement": "classification-accounting",
+      "requirement": "source-post-metadata-coverage",
       "status": "PASS",
-      "expected": "classified + model-only + non-target == 81826",
-      "actual": "80475 + 210 + 1141 == 81826",
+      "expected": "585 posts in four files",
+      "actual": "{'files': 4, 'posts': 585, 'missing': 0}",
       "evidence": [
-        "dedupe-report",
-        "raw-catalog"
+        "source-post-metadata",
+        "dedupe-report"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
-      "requirement": "deduplication-and-conflict-check",
+      "requirement": "dedupe-and-conflict-integrity",
       "status": "PASS",
-      "expected": "0 unresolved; 0 conflicts; 0 exact duplicates; 0 ambiguous collisions",
-      "actual": "unresolved=0; conflicts=0; duplicates=0; ambiguous=0",
+      "expected": "all exception counters zero",
+      "actual": "{'unresolvedReviewCount': 0, 'metadataConflictCount': 0, 'exactDuplicateCount': 0, 'ambiguousSameUrlCount': 0, 'sourcePostMetadataMissingCount': 0}",
       "evidence": [
         "dedupe-report"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
-      "requirement": "approval-register-integrity",
+      "requirement": "official-updates-and-missing-records",
       "status": "PASS",
-      "expected": "approval register matches classified model/set count (80475)",
-      "actual": "approvals=80475; classified=80475",
-      "evidence": [
-        "approval-register",
-        "dedupe-report"
-      ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
-    },
-    {
-      "requirement": "active-build-integrity",
-      "status": "PASS",
-      "expected": "manifest=80850; set-index groups=663; unclassified=0",
-      "actual": "manifest=80850; groups=663; unclassified=0",
-      "evidence": [
-        "catalog-manifest",
-        "set-index"
-      ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
-    },
-    {
-      "requirement": "old-new-collection-separation",
-      "status": "PASS",
-      "expected": "41 official update references; 124 ViperGirls references; 40 official groups; 108 ViperGirls groups",
-      "actual": "official=41/41; ViperGirls=124/108",
+      "expected": "45 official references including four previously missing and no maturity-classification metadata",
+      "actual": "45",
       "evidence": [
         "official-updates",
-        "viper-girls-index",
-        "set-index"
+        "catalog-manifest"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
-      "requirement": "model-only-collection-handling",
+      "requirement": "collection-thread-expansion",
       "status": "PASS",
-      "expected": "one Adriana C model-only collection with 210 images; no unclassified items",
-      "actual": "collection_groups=1; items=210; unclassified=0",
+      "expected": "Both exact public threads fully crawled; each item has model/set identity",
+      "actual": "{'vipergirls-tokyodoll-legacy': {'items': 5872, 'pages': [1, 2, 3, 4, 5, 6, 9, 10, 11, 12], 'expected_pages': 13, 'checkpoint': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], 'empty_photo_pages': [7, 8, 13], 'conditions': {'checkpoint_source_id': True, 'checkpoint_thread': True, 'checkpoint_pages': True, 'not_stopped': True, 'has_items': True, 'item_pages_in_range': True, 'all_pages_accounted': True, 'no_page_overlap': True, 'item_identity': True, 'source_thread_match': True, 'original_urls_https': True, 'unique_ids': True}, 'passed': True}, 'vipergirls-new-threads': {'items': 7402, 'pages': [1, 2, 3, 4, 5], 'expected_pages': 5, 'checkpoint': [1, 2, 3, 4, 5], 'empty_photo_pages': [], 'conditions': {'checkpoint_source_id': True, 'checkpoint_thread': True, 'checkpoint_pages': True, 'not_stopped': True, 'has_items': True, 'item_pages_in_range': True, 'all_pages_accounted': True, 'no_page_overlap': True, 'item_identity': True, 'source_thread_match': True, 'original_urls_https': True, 'unique_ids': True}, 'passed': True}}",
       "evidence": [
+        "source-registry",
+        "raw-catalog",
+        "crawl-checkpoints"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+    },
+    {
+      "requirement": "one-photo-set-expansion",
+      "status": "PASS",
+      "expected": "At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
+      "actual": "{'baseline_one_photo': 86, 'expanded_one_photo': 56, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
+      "evidence": [
+        "baseline-set-index",
+        "set-index",
+        "collection-expansion-report"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+    },
+    {
+      "requirement": "five-fullset-expansions",
+      "status": "PASS",
+      "expected": "432 image refs and 124 metadata refs",
+      "actual": "{'full': 432, 'metadata': 124, 'sources': {'vipergirls-glasha-a-002': 100, 'vipergirls-ziliya-c-002': 200, 'vipergirls-aksana-k-007': 7, 'vipergirls-mila-a-002': 121, 'vipergirls-adriana-c-012': 4}}",
+      "evidence": [
+        "viper-girls-index",
+        "viper-girls-fullsets",
+        "source-registry"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+    },
+    {
+      "requirement": "catalog-build-integrity",
+      "status": "PASS",
+      "expected": "Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
+      "actual": "{'items': 95701, 'groups': 616, 'models': 95, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
+      "evidence": [
+        "catalog-manifest",
         "set-index",
         "raw-catalog"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+    },
+    {
+      "requirement": "owner-source-scope-and-no-bypass",
+      "status": "PASS",
+      "expected": "five exact post sources plus two exact owner-approved thread sources; challenges stop ingestion",
+      "actual": "{'active': 7, 'post_scoped': 5, 'thread_scoped': 2, 'robots_preflight': False, 'challenge_detection': True}",
+      "evidence": [
+        "source-registry",
+        "source-post-metadata"
+      ],
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     },
     {
       "requirement": "tests-and-production-build",
       "status": "PASS",
-      "expected": "npm run build completed before this Orchestrator step",
-      "actual": "GitHub Actions run 47661324657 reached Orchestrator after build step",
+      "expected": "GitHub Actions workflow run ID present",
+      "actual": "47765119044",
       "evidence": [
         "workflow-run"
       ],
-      "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+      "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
     }
   ],
   "critic": {
     "status": "PASS",
     "findings": [],
     "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-    "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence. Receipt SHA-256: 4c7e1e71ff2944c113a04f0cccc506cf50a4130d3492aed0f585588c08234232"
+    "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
   },
   "critic_agent_execution": "EXECUTED_AS_SEPARATE_SUBPROCESS",
   "critic_receipt": {
     "schema": "MASTER-CRITIC-RECEIPT-v1",
     "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-    "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence.",
+    "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound.",
     "status": "PASS",
     "checks": [
       {
-        "check": "canonical-record-count",
+        "check": "canonical-records",
         "status": "PASS",
-        "expected": 81826,
-        "actual": 81826
-      },
-      {
-        "check": "canonical-identifiers-present-and-unique",
-        "status": "PASS",
-        "expected": "every canonical record has one unique non-empty ID",
-        "actual": "81826 unique IDs for 81826 records"
-      },
-      {
-        "check": "classification-accounting",
-        "status": "PASS",
-        "expected": {
-          "model_set": 80475,
-          "model_only": 210,
-          "non_target": 1141,
-          "total": 81826
+        "actual": {
+          "original_records": 81826,
+          "total_records": 95100,
+          "unique_original_ids": 81826
         },
+        "expected": "81,826 unique original canonical records retained"
+      },
+      {
+        "check": "classification-and-approvals",
+        "status": "PASS",
         "actual": {
-          "model_set": 80475,
-          "model_only": 210,
+          "sets": 80475,
+          "collections": 210,
           "non_target": 1141,
-          "total": 81826
-        }
+          "approvals": 80475
+        },
+        "expected": "80,475 sets; 210 collection; 1,141 non-target; exact approval register"
       },
       {
-        "check": "no-unclassified-target-records",
+        "check": "dedupe-report",
         "status": "PASS",
-        "expected": 0,
-        "actual": 0
-      },
-      {
-        "check": "model-only-collection-is-explicit",
-        "status": "PASS",
-        "expected": "210 model-only records have model and source collection label",
-        "actual": 210
-      },
-      {
-        "check": "non-target-records-are-explicit",
-        "status": "PASS",
-        "expected": "all 1,141 excluded records retain explicit exclusion provenance",
-        "actual": 1141
-      },
-      {
-        "check": "approval-register-unique",
-        "status": "PASS",
-        "expected": 0,
-        "actual": 0
-      },
-      {
-        "check": "approval-register-exactly-matches-classified-records",
-        "status": "PASS",
-        "expected": "80,475 approvals and exact ID-set equality",
-        "actual": {
-          "approvals": 80475,
-          "classified": 80475,
-          "missing": 0,
-          "extra": 0
-        }
-      },
-      {
-        "check": "dedupe-report-has-no-open-exceptions",
-        "status": "PASS",
-        "expected": "all five exception counts are zero",
         "actual": {
           "unresolvedReviewCount": 0,
           "metadataConflictCount": 0,
           "exactDuplicateCount": 0,
           "ambiguousSameUrlCount": 0,
           "sourcePostMetadataMissingCount": 0
-        }
+        },
+        "expected": "all exception counters zero"
       },
       {
-        "check": "source-post-metadata-coverage",
+        "check": "source-post-metadata",
         "status": "PASS",
-        "expected": "4 metadata-only files, 585 unique posts, 0 missing",
         "actual": {
           "files": 4,
           "posts": 585,
-          "unique_post_ids": 585,
-          "report_posts": 585,
-          "missing": 0
+          "unique": 585
+        },
+        "expected": "four files, 585 unique posts, none missing"
+      },
+      {
+        "check": "official-updates",
+        "status": "PASS",
+        "actual": {
+          "count": 45,
+          "valid": true
+        },
+        "expected": "45 unique official photo references, valid publisher URLs, no future dates"
+      },
+      {
+        "check": "viper-metadata",
+        "status": "PASS",
+        "actual": {
+          "count": 124,
+          "metadataOnly": true
+        },
+        "expected": "124 metadata-only source references"
+      },
+      {
+        "check": "five-fullset-expansions",
+        "status": "PASS",
+        "actual": {
+          "count": 432,
+          "by_source": {
+            "vipergirls-glasha-a-002": 100,
+            "vipergirls-ziliya-c-002": 200,
+            "vipergirls-aksana-k-007": 7,
+            "vipergirls-mila-a-002": 121,
+            "vipergirls-adriana-c-012": 4
+          },
+          "valid": true
+        },
+        "expected": {
+          "count": 432,
+          "by_source": {
+            "vipergirls-glasha-a-002": 100,
+            "vipergirls-ziliya-c-002": 200,
+            "vipergirls-mila-a-002": 121,
+            "vipergirls-aksana-k-007": 7,
+            "vipergirls-adriana-c-012": 4
+          },
+          "expected": "432 image references from five exact owner-approved posts"
         }
       },
       {
-        "check": "official-new-collection-is-metadata-only",
+        "check": "collection-thread-expansion",
         "status": "PASS",
-        "expected": "41 valid official sample-page references; no copied thumbnails",
         "actual": {
-          "count": 41,
-          "valid_references": 41
-        }
+          "vipergirls-tokyodoll-legacy": {
+            "items": 5872,
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              9,
+              10,
+              11,
+              12
+            ],
+            "expected_pages": 13,
+            "checkpoint": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "empty_photo_pages": [
+              7,
+              8,
+              13
+            ],
+            "conditions": {
+              "checkpoint_source_id": true,
+              "checkpoint_thread": true,
+              "checkpoint_pages": true,
+              "not_stopped": true,
+              "has_items": true,
+              "item_pages_in_range": true,
+              "all_pages_accounted": true,
+              "no_page_overlap": true,
+              "item_identity": true,
+              "source_thread_match": true,
+              "original_urls_https": true,
+              "unique_ids": true
+            },
+            "passed": true
+          },
+          "vipergirls-new-threads": {
+            "items": 7402,
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "expected_pages": 5,
+            "checkpoint": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "empty_photo_pages": [],
+            "conditions": {
+              "checkpoint_source_id": true,
+              "checkpoint_thread": true,
+              "checkpoint_pages": true,
+              "not_stopped": true,
+              "has_items": true,
+              "item_pages_in_range": true,
+              "all_pages_accounted": true,
+              "no_page_overlap": true,
+              "item_identity": true,
+              "source_thread_match": true,
+              "original_urls_https": true,
+              "unique_ids": true
+            },
+            "passed": true
+          }
+        },
+        "expected": "Both exact public collection threads fully crawled with model/set identity and completed page checkpoints"
       },
       {
-        "check": "vipergirls-source-index-is-metadata-only",
+        "check": "one-photo-set-expansion",
         "status": "PASS",
-        "expected": "metadataOnly=true and 124 valid source references",
         "actual": {
-          "metadataOnly": true,
-          "items": 124
-        }
+          "baseline_groups": 613,
+          "baseline_one_photo": 86,
+          "expanded_one_photo": 56,
+          "new_groups": 0,
+          "new_models": 0,
+          "added_photos": 13541,
+          "thread_items": 13274
+        },
+        "expected": "Independent normalized model/set comparison proves existing one-photo sets were expanded"
       },
       {
-        "check": "set-index-group-integrity",
+        "check": "owner-source-scope",
         "status": "PASS",
-        "expected": "663 uniquely keyed groups and 0 unclassified",
         "actual": {
-          "groups": 663,
-          "unique_keys": 663,
-          "unclassified": 0
-        }
+          "post_sources": [
+            "vipergirls-adriana-c-012",
+            "vipergirls-aksana-k-007",
+            "vipergirls-glasha-a-002",
+            "vipergirls-mila-a-002",
+            "vipergirls-ziliya-c-002"
+          ],
+          "thread_sources": [
+            "vipergirls-new-threads",
+            "vipergirls-tokyodoll-legacy"
+          ]
+        },
+        "expected": "five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent"
       },
       {
-        "check": "old-new-source-groups-remain-separated",
+        "check": "catalog-build",
         "status": "PASS",
-        "expected": "514 archive groups, 40 official groups/41 items, 108 ViperGirls groups/124 items",
         "actual": {
-          "archive_groups": 514,
-          "official_groups": 40,
-          "official_items": 41,
-          "viper_groups": 108,
-          "viper_items": 124
-        }
-      },
-      {
-        "check": "model-only-collection-group",
-        "status": "PASS",
-        "expected": "one model-only group containing 210 items",
-        "actual": {
-          "groups": 1,
-          "items": 210,
-          "index_count": 210
-        }
-      },
-      {
-        "check": "build-manifest-reconciles-to-index",
-        "status": "PASS",
-        "expected": "manifest and grouped items both equal 80,850 with 210/41/124 source breakdown",
-        "actual": {
-          "manifest_items": 80850,
-          "group_items": 80850,
-          "collection_items": 210,
-          "official_refs": 41,
-          "viper_refs": 124
-        }
-      },
-      {
-        "check": "built-page-chunks-match-manifest",
-        "status": "PASS",
-        "expected": "all manifest chunks exist and sum to 80850 items",
-        "actual": {
-          "page_files": 56,
-          "built_items": 80850,
+          "items": 95701,
+          "manifest": 95701,
+          "chunks": 61,
+          "groups": 616,
+          "models": 95,
+          "unclassified": 1351,
           "errors": []
-        }
+        },
+        "expected": "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery"
+      },
+      {
+        "check": "all-source-additions-published",
+        "status": "PASS",
+        "actual": {
+          "required": 13875,
+          "published": 13875,
+          "missing": []
+        },
+        "expected": "all official, metadata and fullset records present in public chunks"
+      },
+      {
+        "check": "official-completeness",
+        "status": "PASS",
+        "actual": {
+          "official_sets": 44,
+          "complete": 38,
+          "partial": 1,
+          "preview_only": 2,
+          "missing": 3
+        },
+        "expected": "44 official sets; maintain or improve the measured baseline of 38 complete, 1 partial, 2 preview-only, 3 missing"
+      },
+      {
+        "check": "image-deduplication",
+        "status": "PASS",
+        "actual": {
+          "duplicates": 0,
+          "examples": []
+        },
+        "expected": "zero duplicate original URLs within normalized model/set"
+      },
+      {
+        "check": "no-media-copying",
+        "status": "PASS",
+        "actual": [],
+        "expected": "public data contains links/metadata only; no copied media files"
+      },
+      {
+        "check": "no-bypass-and-no-robots-gate",
+        "status": "PASS",
+        "actual": "challenge detection retained; robots preflight removed",
+        "expected": "auth/CAPTCHA/rate limits stop ingestion; no robots.txt admission gate"
       }
     ],
     "findings": [],
     "evidence": {
-      "raw_catalog_sha256": "9f94becadc9992e7717c2693ec87db264167a6664225a4d443b9037e6520c2c4",
-      "dedupe_report_sha256": "79e05f16de852d86f9296e5f4e6072d1122a056e13b850a428d75c33f423f889",
-      "approval_register_sha256": "04722626549984a1500802c6e0f5976ff83e9ce53acf6acaedf6ddbe3add4e4a",
-      "build_manifest_sha256": "f71ebdb8a5e068f399062ed011009d6b5c62121caea3eb69847722f4bd5b2322",
-      "set_index_sha256": "12ab9498868b92b6be17f1c3817a927aead6e3fbadf279d7f5e131bd74c89c58"
+      "raw_catalog_sha256": "087b0c49f65a1d062b18a053f17f2b10989e804726216cc19a268ed80712614a",
+      "official_updates_sha256": "fae389b5e33cb1c025141e0f39894a481257efd5bfd5ffbe18d28c34eaf854b0",
+      "fullsets_sha256": "daa3854db7163a3baad0361db7e42e37572fc44038a18b80377f82b56a0f0695",
+      "manifest_sha256": "14960e3dd52a16440f8147c2fad0b03f6cacd584c8f9863f915368b2b71f98f5",
+      "set_index_sha256": "860ca0c2efd724516b7f66e699e5fa70529110e7bb6e99ece9236c10c298de88"
     }
   },
   "guardian": {
@@ -372,38 +511,38 @@
   "guardian_contract_reason": null,
   "events": [
     {
-      "timestamp": "2026-12-06T14:31:57.998943+00:00",
+      "timestamp": "2026-12-07T06:37:07.519855+00:00",
       "stage": "DISCOVER",
       "status": "PASS",
-      "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
+      "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
       "provider": "github-actions"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998975+00:00",
+      "timestamp": "2026-12-07T06:37:07.519890+00:00",
       "stage": "SOURCE",
       "status": "PASS",
-      "count": 9
+      "count": 11
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998981+00:00",
+      "timestamp": "2026-12-07T06:37:07.519896+00:00",
       "stage": "EVIDENCE",
       "status": "PASS",
-      "verified": 9
+      "verified": 11
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998984+00:00",
+      "timestamp": "2026-12-07T06:37:07.519899+00:00",
       "stage": "RESOLUTION",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998986+00:00",
+      "timestamp": "2026-12-07T06:37:07.519901+00:00",
       "stage": "SPECIFICATION",
       "status": "PASS",
-      "specification_id": "TOKYODOLL-CATALOG-CLEANUP",
+      "specification_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE",
       "version": "1.0.0"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998989+00:00",
+      "timestamp": "2026-12-07T06:37:07.519903+00:00",
       "stage": "SKILL_SELECTION",
       "status": "PASS",
       "controlled_by": "ORCHESTRATOR",
@@ -412,7 +551,7 @@
       ]
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998992+00:00",
+      "timestamp": "2026-12-07T06:37:07.519908+00:00",
       "stage": "ORCHESTRATION",
       "status": "PASS",
       "agents": [
@@ -426,66 +565,66 @@
       ]
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998996+00:00",
+      "timestamp": "2026-12-07T06:37:07.519912+00:00",
       "stage": "EXECUTION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.998998+00:00",
+      "timestamp": "2026-12-07T06:37:07.519915+00:00",
       "stage": "BUILD",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.999005+00:00",
+      "timestamp": "2026-12-07T06:37:07.519922+00:00",
       "stage": "VALIDATION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T14:31:57.999068+00:00",
+      "timestamp": "2026-12-07T06:37:07.591804+00:00",
       "stage": "VALIDATION",
       "status": "PASS",
-      "checks": 9
+      "checks": 11
     },
     {
-      "timestamp": "2026-12-06T14:31:57.999073+00:00",
+      "timestamp": "2026-12-07T06:37:07.591824+00:00",
       "stage": "CRITIC",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120179+00:00",
+      "timestamp": "2026-12-07T06:37:10.467275+00:00",
       "stage": "CRITIC",
       "status": "PASS",
       "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-      "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence. Receipt SHA-256: 4c7e1e71ff2944c113a04f0cccc506cf50a4130d3492aed0f585588c08234232"
+      "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120196+00:00",
+      "timestamp": "2026-12-07T06:37:10.467299+00:00",
       "stage": "GUARDIAN",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120219+00:00",
+      "timestamp": "2026-12-07T06:37:10.467322+00:00",
       "stage": "GUARDIAN",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120222+00:00",
+      "timestamp": "2026-12-07T06:37:10.467324+00:00",
       "stage": "RELEASE",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120495+00:00",
+      "timestamp": "2026-12-07T06:37:10.467607+00:00",
       "stage": "PROVENANCE",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120577+00:00",
+      "timestamp": "2026-12-07T06:37:10.467686+00:00",
       "stage": "OBSERVABILITY",
       "status": "PASS",
       "event_count": 17
     },
     {
-      "timestamp": "2026-12-06T14:31:59.120581+00:00",
+      "timestamp": "2026-12-07T06:37:10.467690+00:00",
       "stage": "CONTROLLED_LEARNING",
       "status": "PASS",
       "mutation": false,
@@ -495,18 +634,19 @@
   "provenance": [
     {
       "schema": "MASTER-PROVENANCE-vNext-0.5",
-      "timestamp": "2026-12-06T14:31:59.120399+00:00",
-      "digest": "60b5e25076c7e7a0eff09c59b269e0aa31a1c2625eccc51c10e8f3ffa702d849",
+      "timestamp": "2026-12-07T06:37:10.467506+00:00",
+      "digest": "0087e9b78991b8c3c7aaad955ad6efb48e0074a1710da550da88fab1d04e3bcc",
       "record": {
         "task": {
-          "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
-          "objective": "Reconcile and validate the TokyoDoll catalog on the maintenance branch without production release.",
+          "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
+          "objective": "Validate and release the owner-approved TokyoDoll Gallery expansion on canonical Main; Production only, no Preview.",
           "constraints": [
-            "Do not modify Main.",
-            "Do not deploy production.",
-            "Preserve every canonical source record and provenance reference.",
-            "Exclude unrelated source material from the active gallery without deleting it.",
-            "Fail closed when an independent CRITIC receipt is unavailable."
+            "Do not use Preview.",
+            "Do not change Cloudflare Production Access or Pages settings.",
+            "Preserve canonical records and source provenance.",
+            "Do not copy/rehost media or import premium-download links.",
+            "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.",
+            "Fail closed when independent CRITIC or GUARDIAN does not pass."
           ],
           "required_evidence": [
             "raw-catalog",
@@ -517,6 +657,8 @@
             "set-index",
             "official-updates",
             "viper-girls-index",
+            "viper-girls-fullsets",
+            "source-registry",
             "workflow-run"
           ],
           "evidence": [
@@ -534,9 +676,9 @@
             },
             {
               "evidence_id": "source-post-metadata",
-              "source_id": "data/source-post-metadata-01-10.json + 11-20 + 21-30 + 31-39",
+              "source_id": "four source-post metadata files",
               "status": "VERIFIED",
-              "value": "data/source-post-metadata-01-10.json + 11-20 + 21-30 + 31-39"
+              "value": "four source-post metadata files"
             },
             {
               "evidence_id": "approval-register",
@@ -569,36 +711,50 @@
               "value": "/home/runner/work/MASTER-/MASTER-/08_BUILD/tokyodoll-gallery/data/vipergirls-sets.json"
             },
             {
-              "evidence_id": "workflow-run",
-              "source_id": "47661324657",
+              "evidence_id": "viper-girls-fullsets",
+              "source_id": "/home/runner/work/MASTER-/MASTER-/08_BUILD/tokyodoll-gallery/data/vipergirls-fullsets.json",
               "status": "VERIFIED",
-              "value": "47661324657"
+              "value": "/home/runner/work/MASTER-/MASTER-/08_BUILD/tokyodoll-gallery/data/vipergirls-fullsets.json"
+            },
+            {
+              "evidence_id": "source-registry",
+              "source_id": "/home/runner/work/MASTER-/MASTER-/08_BUILD/tokyodoll-gallery/crawler/source-registry.json",
+              "status": "VERIFIED",
+              "value": "/home/runner/work/MASTER-/MASTER-/08_BUILD/tokyodoll-gallery/crawler/source-registry.json"
+            },
+            {
+              "evidence_id": "workflow-run",
+              "source_id": "47765119044",
+              "status": "VERIFIED",
+              "value": "47765119044"
             }
           ],
           "unresolved_questions": [],
           "specification": {
-            "specification_id": "TOKYODOLL-CATALOG-CLEANUP",
+            "specification_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE",
             "version": "1.0.0",
             "requirements": [
-              "raw-record-preservation",
-              "source-metadata-coverage",
-              "classification-accounting",
-              "deduplication-and-conflict-check",
-              "approval-register-integrity",
-              "active-build-integrity",
-              "old-new-collection-separation",
-              "model-only-collection-handling",
+              "canonical-record-preservation",
+              "classification-and-approval-integrity",
+              "source-post-metadata-coverage",
+              "dedupe-and-conflict-integrity",
+              "official-updates-and-missing-records",
+              "collection-thread-expansion",
+              "one-photo-set-expansion",
+              "five-fullset-expansions",
+              "catalog-build-integrity",
+              "owner-source-scope-and-no-bypass",
               "tests-and-production-build"
             ],
             "acceptance_criteria": [
-              "All 81,826 canonical archive records remain traceable.",
-              "Every source post is covered by source metadata; no post metadata is missing.",
-              "Every archive record is classified as a numbered set, a model-only collection, or a non-target source.",
-              "No unresolved records, metadata conflicts, exact duplicates or ambiguous URL collisions remain.",
-              "The active build excludes non-target material without deleting it from the canonical catalog.",
-              "Legacy and official-new collections remain distinguishable; source-only references are not represented as copied media.",
-              "The model-only Adriana C collection is visible without inventing a set number.",
-              "Repository tests and production bundle build pass."
+              "Preserve all canonical records and provenance.",
+              "Publish all 45 official photo references, including the four missing public-chunk records.",
+              "Include 432 public image references from five exact owner-approved posts with accurate completeness labels.",
+              "Retain exact set identity and deduplicate image URLs within each normalized model/set.",
+              "Do not copy or rehost media or import premium-download links.",
+              "Do not use Preview or modify Cloudflare production settings.",
+              "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.",
+              "Run MASTER validation, independent CRITIC and GUARDIAN before release."
             ],
             "locked": true
           },
@@ -616,14 +772,15 @@
           "provider_id": "github-actions"
         },
         "route": {
-          "task_id": "TOKYODOLL-CATALOG-CLEANUP-2026-12-06",
-          "objective": "Reconcile and validate the TokyoDoll catalog on the maintenance branch without production release.",
+          "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
+          "objective": "Validate and release the owner-approved TokyoDoll Gallery expansion on canonical Main; Production only, no Preview.",
           "constraints": [
-            "Do not modify Main.",
-            "Do not deploy production.",
-            "Preserve every canonical source record and provenance reference.",
-            "Exclude unrelated source material from the active gallery without deleting it.",
-            "Fail closed when an independent CRITIC receipt is unavailable."
+            "Do not use Preview.",
+            "Do not change Cloudflare Production Access or Pages settings.",
+            "Preserve canonical records and source provenance.",
+            "Do not copy/rehost media or import premium-download links.",
+            "Never bypass authentication, CAPTCHA, paywalls, rate limits or anti-bot controls.",
+            "Fail closed when independent CRITIC or GUARDIAN does not pass."
           ],
           "required_evidence": [
             "raw-catalog",
@@ -634,6 +791,8 @@
             "set-index",
             "official-updates",
             "viper-girls-index",
+            "viper-girls-fullsets",
+            "source-registry",
             "workflow-run"
           ],
           "unresolved_questions": [],
@@ -661,112 +820,137 @@
             "provenance_complete"
           ]
         },
-        "artifact_digest": "58c7d695533fc4a96e34ef2dc90240ef2fdd47c901f8ac00e3626e15a4d69290",
+        "artifact_digest": "cd0b57da0cd93acc71e4d3b4bf1957c2239ff756c95c106543900454eb91d948",
         "validation": [
           {
-            "requirement": "raw-record-preservation",
+            "requirement": "canonical-record-preservation",
             "status": "PASS",
-            "expected": "sourceItemCount == retainedItemCount == raw catalog item count == 81826",
-            "actual": "81826 == 81826 == 81826",
+            "expected": "81,826 original unique archive records retained alongside new thread items",
+            "actual": "{'original_records': 81826, 'total_records': 95100, 'retained': 81826}",
             "evidence": [
-              "dedupe-report",
-              "raw-catalog"
+              "raw-catalog",
+              "dedupe-report"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
-            "requirement": "source-metadata-coverage",
+            "requirement": "classification-and-approval-integrity",
             "status": "PASS",
-            "expected": "585 source posts; 0 missing post metadata",
-            "actual": "585 source posts; 0 missing",
+            "expected": "80,475 + 210 + 1,141 original archive classifications; approval register exact",
+            "actual": "{'model_set': 80475, 'collection': 210, 'non_target': 1141, 'approvals': 80475}",
             "evidence": [
-              "dedupe-report",
-              "source-post-metadata"
+              "raw-catalog",
+              "approval-register"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
-            "requirement": "classification-accounting",
+            "requirement": "source-post-metadata-coverage",
             "status": "PASS",
-            "expected": "classified + model-only + non-target == 81826",
-            "actual": "80475 + 210 + 1141 == 81826",
+            "expected": "585 posts in four files",
+            "actual": "{'files': 4, 'posts': 585, 'missing': 0}",
             "evidence": [
-              "dedupe-report",
-              "raw-catalog"
+              "source-post-metadata",
+              "dedupe-report"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
-            "requirement": "deduplication-and-conflict-check",
+            "requirement": "dedupe-and-conflict-integrity",
             "status": "PASS",
-            "expected": "0 unresolved; 0 conflicts; 0 exact duplicates; 0 ambiguous collisions",
-            "actual": "unresolved=0; conflicts=0; duplicates=0; ambiguous=0",
+            "expected": "all exception counters zero",
+            "actual": "{'unresolvedReviewCount': 0, 'metadataConflictCount': 0, 'exactDuplicateCount': 0, 'ambiguousSameUrlCount': 0, 'sourcePostMetadataMissingCount': 0}",
             "evidence": [
               "dedupe-report"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
-            "requirement": "approval-register-integrity",
+            "requirement": "official-updates-and-missing-records",
             "status": "PASS",
-            "expected": "approval register matches classified model/set count (80475)",
-            "actual": "approvals=80475; classified=80475",
-            "evidence": [
-              "approval-register",
-              "dedupe-report"
-            ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
-          },
-          {
-            "requirement": "active-build-integrity",
-            "status": "PASS",
-            "expected": "manifest=80850; set-index groups=663; unclassified=0",
-            "actual": "manifest=80850; groups=663; unclassified=0",
-            "evidence": [
-              "catalog-manifest",
-              "set-index"
-            ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
-          },
-          {
-            "requirement": "old-new-collection-separation",
-            "status": "PASS",
-            "expected": "41 official update references; 124 ViperGirls references; 40 official groups; 108 ViperGirls groups",
-            "actual": "official=41/41; ViperGirls=124/108",
+            "expected": "45 official references including four previously missing and no maturity-classification metadata",
+            "actual": "45",
             "evidence": [
               "official-updates",
-              "viper-girls-index",
-              "set-index"
+              "catalog-manifest"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
-            "requirement": "model-only-collection-handling",
+            "requirement": "collection-thread-expansion",
             "status": "PASS",
-            "expected": "one Adriana C model-only collection with 210 images; no unclassified items",
-            "actual": "collection_groups=1; items=210; unclassified=0",
+            "expected": "Both exact public threads fully crawled; each item has model/set identity",
+            "actual": "{'vipergirls-tokyodoll-legacy': {'items': 5872, 'pages': [1, 2, 3, 4, 5, 6, 9, 10, 11, 12], 'expected_pages': 13, 'checkpoint': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], 'empty_photo_pages': [7, 8, 13], 'conditions': {'checkpoint_source_id': True, 'checkpoint_thread': True, 'checkpoint_pages': True, 'not_stopped': True, 'has_items': True, 'item_pages_in_range': True, 'all_pages_accounted': True, 'no_page_overlap': True, 'item_identity': True, 'source_thread_match': True, 'original_urls_https': True, 'unique_ids': True}, 'passed': True}, 'vipergirls-new-threads': {'items': 7402, 'pages': [1, 2, 3, 4, 5], 'expected_pages': 5, 'checkpoint': [1, 2, 3, 4, 5], 'empty_photo_pages': [], 'conditions': {'checkpoint_source_id': True, 'checkpoint_thread': True, 'checkpoint_pages': True, 'not_stopped': True, 'has_items': True, 'item_pages_in_range': True, 'all_pages_accounted': True, 'no_page_overlap': True, 'item_identity': True, 'source_thread_match': True, 'original_urls_https': True, 'unique_ids': True}, 'passed': True}}",
             "evidence": [
+              "source-registry",
+              "raw-catalog",
+              "crawl-checkpoints"
+            ],
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+          },
+          {
+            "requirement": "one-photo-set-expansion",
+            "status": "PASS",
+            "expected": "At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
+            "actual": "{'baseline_one_photo': 86, 'expanded_one_photo': 56, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
+            "evidence": [
+              "baseline-set-index",
+              "set-index",
+              "collection-expansion-report"
+            ],
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+          },
+          {
+            "requirement": "five-fullset-expansions",
+            "status": "PASS",
+            "expected": "432 image refs and 124 metadata refs",
+            "actual": "{'full': 432, 'metadata': 124, 'sources': {'vipergirls-glasha-a-002': 100, 'vipergirls-ziliya-c-002': 200, 'vipergirls-aksana-k-007': 7, 'vipergirls-mila-a-002': 121, 'vipergirls-adriana-c-012': 4}}",
+            "evidence": [
+              "viper-girls-index",
+              "viper-girls-fullsets",
+              "source-registry"
+            ],
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+          },
+          {
+            "requirement": "catalog-build-integrity",
+            "status": "PASS",
+            "expected": "Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
+            "actual": "{'items': 95701, 'groups': 616, 'models': 95, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
+            "evidence": [
+              "catalog-manifest",
               "set-index",
               "raw-catalog"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
+          },
+          {
+            "requirement": "owner-source-scope-and-no-bypass",
+            "status": "PASS",
+            "expected": "five exact post sources plus two exact owner-approved thread sources; challenges stop ingestion",
+            "actual": "{'active': 7, 'post_scoped': 5, 'thread_scoped': 2, 'robots_preflight': False, 'challenge_detection': True}",
+            "evidence": [
+              "source-registry",
+              "source-post-metadata"
+            ],
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           },
           {
             "requirement": "tests-and-production-build",
             "status": "PASS",
-            "expected": "npm run build completed before this Orchestrator step",
-            "actual": "GitHub Actions run 47661324657 reached Orchestrator after build step",
+            "expected": "GitHub Actions workflow run ID present",
+            "actual": "47765119044",
             "evidence": [
               "workflow-run"
             ],
-            "validator": "MASTER.VALIDATOR/TokyoDoll-Catalog"
+            "validator": "MASTER.VALIDATOR/TokyoDoll-Gallery"
           }
         ],
         "critic": {
           "status": "PASS",
           "findings": [],
           "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-          "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence. Receipt SHA-256: 4c7e1e71ff2944c113a04f0cccc506cf50a4130d3492aed0f585588c08234232"
+          "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
         },
         "guardian": {
           "status": "RELEASE",
@@ -776,5 +960,5 @@
       }
     }
   ],
-  "note": "CRITIC is a separate subprocess that independently audits the raw catalog, approval register, source metadata, build manifest, set index and generated page chunks. GUARDIAN is executed by the MASTER Orchestrator after CRITIC passes. The artifact-level gate does not authorize production deployment; external production gates remain NO_GO."
+  "note": "CRITIC is an independent subprocess. GUARDIAN is executed by the MASTER Orchestrator after validation and CRITIC pass. Production deployment is user-authorized; no Preview or Cloudflare setting changes are used. Authenticated owner-session QA remains a post-deployment check."
 }

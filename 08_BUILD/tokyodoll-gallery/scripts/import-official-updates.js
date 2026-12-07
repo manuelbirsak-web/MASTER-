@@ -105,8 +105,7 @@ export function extractItems(html, sourceUrl) {
       catalogKind: "official-source-link", contentType, publishedAt: date,
       sourcePage: 90001, sourcePost: url.href, sourcePageUrl: sourceUrl,
       sourceHost: "www.tokyodoll.tv", sourceId: SOURCE_ID, sourceThread: START_URL,
-      extractionStatus: "parsed", ageProvenanceStatus: "source-2257-declaration",
-      ageProvenanceUrl: "https://www.tokyodoll.tv/legal.html"
+      extractionStatus: "parsed"
     });
   });
   return [...itemsById.values()];

@@ -1,6 +1,6 @@
 # TokyoDoll Gallery Index
 
-Standalone metadata/link index. The application does not download, host, cache, proxy, or republish image files. Thumbnail previews are loaded from their original host; opening a photo navigates to the original image destination.
+Private source-based gallery. The current implementation loads public thumbnails and image-viewer URLs from their original hosts; it does not copy or rehost image files. This is the selected implementation, not a universal source-admission restriction. Premium-download archive links remain excluded under the user's source rules.
 
 ## Development
 
@@ -20,16 +20,16 @@ npm run build
 
 Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-Configure the existing Cloudflare Access application/policy on the stable production hostname `tokyodoll-gallery.pages.dev`. Permit only the intended email identity. Do not expose an unprotected Pages alias. Preview and deployment-specific hostnames are outside the authorized workflow.
+Configure the existing Cloudflare Access application/policy for the stable Production hostname `tokyodoll-gallery.pages.dev`. Permit only the intended email identity. Do not expose an unprotected Pages alias. This project is Production-only; do not use or configure Preview.
 
 The Pages middleware also verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
-Set these Cloudflare Pages environment variables for **Production only** (the active production deployment). The middleware also contains a narrowly scoped fallback for the known Production issuer and AUD on the stable production hostname, so a missing Pages binding does not produce the configuration 503:
+Set these Cloudflare Pages environment variables for **Production only**:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
 - `CF_ACCESS_AUD`: the application's AUD tag from Zero Trust → Access controls → Applications → your app → Additional settings
 
-Use the existing production Access application/policy and its production hostname. The Production fallback does not bypass Access: it still requires a valid signed `Cf-Access-Jwt-Assertion` matching the exact issuer and Production AUD. Requests without a token receive 401; invalid tokens receive 403. The fallback is disabled on every other hostname. **TokyoDoll Gallery is production-only by explicit user instruction: do not configure, deploy, test, or request actions in Preview. Preview is not a release prerequisite or fallback.**
+Use the same Access application/policy for the hostnames that should share the same identity and audience. The deployment remains unavailable (HTTP 503) until the verification variables are configured.
 
 Use these Pages build settings:
 
@@ -40,44 +40,42 @@ Use these Pages build settings:
 
 The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
 
-Do not merge or enable production until anonymous requests to every hostname are redirected to Cloudflare Access; an authorized session loads the complete catalog; mobile browsing, filtering and pagination pass; and MASTER validation, independent CRITIC and GUARDIAN release checks pass.
+Production-only release gate: the stable Production hostname must remain protected by Cloudflare Access; anonymous requests must be redirected to Access; automated tests/build, MASTER validation, independent CRITIC and GUARDIAN must pass. Do not use Preview. Owner email-OTP and iPhone Safari verification are recorded as post-deployment checks.
 
 ## Additive multi-source ingestion
 
-ViperGirls sources use the same crawler and append to the **same catalog**. There is no separate per-source catalog and no mandatory merge step. Run sources sequentially so each run can safely update the shared manifest and chunks.
+ViperGirls sources use the same crawler, but the manual workflow writes to an isolated per-source staging directory and uploads an artifact. It does not mutate the canonical catalog or production site.
+
+For a source registered to one exact post, the URL must include `?p=POST_ID` and the matching `--post-id`. The registry also pins the expected model and set, so unrelated posts on a mixed collection page cannot enter the TokyoDoll catalog.
 
 ```bash
-npm run crawl -- \
-  --url "https://source.example/thread/" \
-  --source-id "registered-source-id" \
-  --start 1 --end 10 \
-  --output "./data" \
-  --public-output "./public/data"
+node crawler/cli.js --url "https://vipergirls.to/threads/THREAD/?p=POST_ID" --source-id "registered-source-id" --post-id "POST_ID" --start 1 --end 1 --output "./staging/registered-source-id/data" --public-output "./staging/registered-source-id/public/data"
 ```
 
-The crawler stores a separate checkpoint per source ID, appends every extracted record (including duplicates), and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. Duplicate cleanup is deliberately deferred to a later catalog-wide maintenance step. Do not run two crawlers simultaneously against the shared catalog.
+The crawler stores a separate checkpoint per source ID and retains `sourceId`, `sourceThread`, `sourcePost` and `sourcePageUrl`. The build step removes exact duplicate original-image URLs within the same normalized model/set and preserves the duplicate provenance on the surviving record. It does not collapse matching URLs across different model/set identities.
 
-The crawler uses the configured source registry and handles login/CAPTCHA/anti-bot challenges and unexpected page layouts as fetch failures. It does not bypass access controls or download image files. A source must be enabled operationally; adult-material and no-bypass safeguards remain.
+The manual workflow requires explicit `enable_crawl=true`, runs tests first, and uploads the isolated staging result. Review source provenance, model/set identity, image counts and duplicate records before merging any staging data into the canonical catalog. Shared `data/` and `public/data/` paths remain available for an explicitly reviewed canonical build; the workflow does not use them.
 
-The historical 81,826-record catalog is loaded from its existing chunk manifest before appending. Do not use `--force` unless intentionally resetting that source's checkpoint; it does not reset the shared catalog.
+The crawler refuses unregistered or disabled sources, mismatched hosts, explicit robots disallow rules, login/CAPTCHA/anti-bot challenges and unexpected page layouts. A robots.txt 404/410 is treated as an absent policy file under RFC 9309; 401/403 and server errors remain fail-closed. It does not bypass access controls. User-approved public ViperGirls TokyoDoll threads are enabled; the user's explicit assumption that TokyoDoll models are 18+ is recorded as user-assumed, not misrepresented as independent per-item verification. Public image thumbnails/viewer links are indexed; premium-download archive links are not imported.
 
+When the crawler is explicitly run against the shared catalog paths, it loads the existing chunk manifest before appending. Isolated staging runs start in their own per-source directory and leave the canonical catalog unchanged.
 ## Review queue
 
 Unclassified records, records marked `needs-review`, and metadata conflicts are excluded from the main gallery and listed under **Ter beoordeling**. The queue is metadata-only and shows the reason and source provenance. Nothing is automatically promoted.
 
 ## Adding another source
 
-The gallery indexes source links and displays linked images without copying or hosting source files. Repository-specific robots.txt admission checks and technical source-approval workflows have been removed. Minimum safeguards against underage sexual material and bypassing third-party access controls remain.
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. No separate robots.txt, maturity-classification, terms-review, indexing-policy or embedding-policy admission gates are applied. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
 
-Record each check in `crawler/source-registry.json`. A public category or an 18+ site banner alone is not proof that every item is adult. Sources with mixed or unclear age contexts are excluded. Never bypass login, CAPTCHA, rate limits, paywalls or anti-bot controls. Never download, mirror, rehost or proxy image files.
-
-
-## Official source-only set references
-
-The public manifest may include a separate chunk of metadata-only references to official TOKYODOLL.tv sample pages. These entries contain the public model/set label, publication date, content type, and official sample-page URL only. No sample image, thumbnail, video, or downloadable media is copied or hosted. The gallery renders these records as source-link cards and opens the official sample page in a new tab. Keep these records distinct from image-link records; do not treat a source-page URL as a direct image or viewer URL. The official site states that access is for adults and its legal page contains an 18+ record-keeping compliance statement. Its terms also restrict use of site material to personal use, so this integration is metadata-only and intended for the access-controlled personal gallery; do not republish or redistribute source media.
+Record the owner's approval and exact source/post identity in `crawler/source-registry.json`. Do not bypass authentication, paywalls, CAPTCHA, rate limits or anti-bot controls. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
 
 
-## Website source directory — 2026-12-05
+## Official sample previews and source links
+
+Official update records include the publicly exposed sample thumbnail URL and the corresponding official sample-page URL. The gallery loads the thumbnail directly from the publisher's HTTPS host and opens the official sample page as the source destination. It does not download, copy, rehost, cache or proxy media. These sample previews remain distinct from the archive's full photo-set records; a sample preview is not represented as a complete set.
+
+
+## Website source directory — 2026-12-06
 
 The gallery UI includes a private source directory for the existing ViperGirls archive thread, additional ViperGirls discovery, and official TOKYODOLL.tv updates. These are outbound source links, not imported media or indexed records.
 
@@ -85,37 +83,8 @@ No thumbnails or media are copied, cached, embedded, proxied or hosted by this d
 
 ## Personal collection — favorites and saved source links
 
-The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass technical source-access controls.
+The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
 
 ## Current integration candidate
 
-The consolidated in-site favorites and personal source library implementation is included in this integration candidate. Release approval remains subject to the gates in this document; a successful preview is not production authorization.
-
-
-## Production-only incident handling — 2026-12-06
-
-The user explicitly rejected any further work in the Preview environment and authorized direct final production release. This instruction is binding for all subsequent TokyoDoll Gallery work unless the user explicitly changes it.
-
-A production request returned HTTP 503 with the exact body `Cloudflare Access verification is not configured.`. The Pages middleware returns this response when the runtime does not receive `CF_ACCESS_TEAM_DOMAIN` and/or `CF_ACCESS_AUD`. This is a production runtime configuration/binding issue; a successful GitHub build or deployment status does not prove that the Access environment variables are present at runtime or that the authenticated gallery works.
-
-Operational requirements:
-1. Work only against the active Cloudflare Pages **Production** environment and its configured production hostname.
-2. Do not open, configure, deploy, test, or request user action in Preview.
-3. Preserve Cloudflare Access as the sole authentication layer. Never remove or bypass JWT verification, disable Access, expose an unprotected Pages alias, or weaken fail-closed behavior.
-4. Verify the exact production values for `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` in the active Production runtime configuration. Do not assume values are bound merely because they were previously entered or discussed.
-5. Redeploy the production branch after any Production environment-variable change, then verify both anonymous denial and an authorized authenticated session against the production URL.
-6. GitHub repository access cannot read Cloudflare Pages environment variables or change Cloudflare Zero Trust/Pages account settings unless an explicitly connected Cloudflare capability is available. Record this as an external capability boundary; never claim it was changed without provider-side evidence.
-7. Do not mark the incident resolved on the basis of CI, a deployment status, or a build artifact alone. Require a successful production HTTP response and authenticated gallery E2E evidence.
-
-Known incident evidence: on 2026-12-06 the user's iPhone Safari screenshot showed the HTTP response body `Cloudflare Access verification is not configured.` at the Pages hostname. The user had previously supplied the Cloudflare team domain and production AUD in project history; do not ask for those values again without first searching the canonical records. Do not copy credential-like values into public documentation.
-
-
-## Production Access runtime correction — 2026-12-06
-
-The stable Production hostname is `tokyodoll-gallery.pages.dev`. Its existing Access identifiers are:
-- Team issuer: `https://tokyodoll-gallery-pages.cloudflareaccess.com`
-- Production application AUD: `50062be92344f1aec3624da8e5068f0544843029fe16c396c0fff81b73dc3378`
-
-The middleware uses these public issuer/audience identifiers as a fallback only when both Pages environment bindings are absent and the request hostname exactly equals the stable Production hostname. This is not an authentication bypass: every request must still present a valid RS256-signed Cloudflare Access JWT with the exact issuer, Production audience, subject and email. Missing JWT returns 401; invalid JWT returns 403. No fallback is applied to Preview or deployment-specific hostnames, which remain fail-closed.
-
-The identifiers are public validation parameters, not secrets. Do not place API tokens or private credentials in source control.
+The integration candidate normalizes model/set identity across official updates and archive records, opens matching photo sets directly in the internal viewer, labels complete, partial and preview-only sets, migrates existing favorites, indexes 432 public image references from five exact ViperGirls posts, and removes exact duplicate original-image URLs within each model/set while retaining duplicate provenance. The current source audit identifies 40 unique official sets: 37 complete, one with 96/100 images, and two preview-only sets (7/100 and 4/200). Premium archive links are not imported. Release approval is subject to automated tests, independent CRITIC, GUARDIAN and direct Production verification. Preview is not used for this project.

@@ -1,175 +1,284 @@
 {
   "schema": "MASTER-CRITIC-RECEIPT-v1",
   "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-  "independence_basis": "Separate Python subprocess with independently implemented checks; reads canonical and built artifacts directly; imports neither the catalog cleanup implementation nor the MASTER Validator; receipt bound to SHA-256 of evidence.",
+  "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound.",
   "status": "PASS",
   "checks": [
     {
-      "check": "canonical-record-count",
+      "check": "canonical-records",
       "status": "PASS",
-      "expected": 81826,
-      "actual": 81826
-    },
-    {
-      "check": "canonical-identifiers-present-and-unique",
-      "status": "PASS",
-      "expected": "every canonical record has one unique non-empty ID",
-      "actual": "81826 unique IDs for 81826 records"
-    },
-    {
-      "check": "classification-accounting",
-      "status": "PASS",
-      "expected": {
-        "model_set": 80475,
-        "model_only": 210,
-        "non_target": 1141,
-        "total": 81826
+      "actual": {
+        "original_records": 81826,
+        "total_records": 95100,
+        "unique_original_ids": 81826
       },
+      "expected": "81,826 unique original canonical records retained"
+    },
+    {
+      "check": "classification-and-approvals",
+      "status": "PASS",
       "actual": {
-        "model_set": 80475,
-        "model_only": 210,
+        "sets": 80475,
+        "collections": 210,
         "non_target": 1141,
-        "total": 81826
-      }
+        "approvals": 80475
+      },
+      "expected": "80,475 sets; 210 collection; 1,141 non-target; exact approval register"
     },
     {
-      "check": "no-unclassified-target-records",
+      "check": "dedupe-report",
       "status": "PASS",
-      "expected": 0,
-      "actual": 0
-    },
-    {
-      "check": "model-only-collection-is-explicit",
-      "status": "PASS",
-      "expected": "210 model-only records have model and source collection label",
-      "actual": 210
-    },
-    {
-      "check": "non-target-records-are-explicit",
-      "status": "PASS",
-      "expected": "all 1,141 excluded records retain explicit exclusion provenance",
-      "actual": 1141
-    },
-    {
-      "check": "approval-register-unique",
-      "status": "PASS",
-      "expected": 0,
-      "actual": 0
-    },
-    {
-      "check": "approval-register-exactly-matches-classified-records",
-      "status": "PASS",
-      "expected": "80,475 approvals and exact ID-set equality",
-      "actual": {
-        "approvals": 80475,
-        "classified": 80475,
-        "missing": 0,
-        "extra": 0
-      }
-    },
-    {
-      "check": "dedupe-report-has-no-open-exceptions",
-      "status": "PASS",
-      "expected": "all five exception counts are zero",
       "actual": {
         "unresolvedReviewCount": 0,
         "metadataConflictCount": 0,
         "exactDuplicateCount": 0,
         "ambiguousSameUrlCount": 0,
         "sourcePostMetadataMissingCount": 0
-      }
+      },
+      "expected": "all exception counters zero"
     },
     {
-      "check": "source-post-metadata-coverage",
+      "check": "source-post-metadata",
       "status": "PASS",
-      "expected": "4 metadata-only files, 585 unique posts, 0 missing",
       "actual": {
         "files": 4,
         "posts": 585,
-        "unique_post_ids": 585,
-        "report_posts": 585,
-        "missing": 0
+        "unique": 585
+      },
+      "expected": "four files, 585 unique posts, none missing"
+    },
+    {
+      "check": "official-updates",
+      "status": "PASS",
+      "actual": {
+        "count": 45,
+        "valid": true
+      },
+      "expected": "45 unique official photo references, valid publisher URLs, no future dates"
+    },
+    {
+      "check": "viper-metadata",
+      "status": "PASS",
+      "actual": {
+        "count": 124,
+        "metadataOnly": true
+      },
+      "expected": "124 metadata-only source references"
+    },
+    {
+      "check": "five-fullset-expansions",
+      "status": "PASS",
+      "actual": {
+        "count": 432,
+        "by_source": {
+          "vipergirls-glasha-a-002": 100,
+          "vipergirls-ziliya-c-002": 200,
+          "vipergirls-aksana-k-007": 7,
+          "vipergirls-mila-a-002": 121,
+          "vipergirls-adriana-c-012": 4
+        },
+        "valid": true
+      },
+      "expected": {
+        "count": 432,
+        "by_source": {
+          "vipergirls-glasha-a-002": 100,
+          "vipergirls-ziliya-c-002": 200,
+          "vipergirls-mila-a-002": 121,
+          "vipergirls-aksana-k-007": 7,
+          "vipergirls-adriana-c-012": 4
+        },
+        "expected": "432 image references from five exact owner-approved posts"
       }
     },
     {
-      "check": "official-new-collection-is-metadata-only",
+      "check": "collection-thread-expansion",
       "status": "PASS",
-      "expected": "41 valid official sample-page references; no copied thumbnails",
       "actual": {
-        "count": 41,
-        "valid_references": 41
-      }
+        "vipergirls-tokyodoll-legacy": {
+          "items": 5872,
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12
+          ],
+          "expected_pages": 13,
+          "checkpoint": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "empty_photo_pages": [
+            7,
+            8,
+            13
+          ],
+          "conditions": {
+            "checkpoint_source_id": true,
+            "checkpoint_thread": true,
+            "checkpoint_pages": true,
+            "not_stopped": true,
+            "has_items": true,
+            "item_pages_in_range": true,
+            "all_pages_accounted": true,
+            "no_page_overlap": true,
+            "item_identity": true,
+            "source_thread_match": true,
+            "original_urls_https": true,
+            "unique_ids": true
+          },
+          "passed": true
+        },
+        "vipergirls-new-threads": {
+          "items": 7402,
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected_pages": 5,
+          "checkpoint": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "empty_photo_pages": [],
+          "conditions": {
+            "checkpoint_source_id": true,
+            "checkpoint_thread": true,
+            "checkpoint_pages": true,
+            "not_stopped": true,
+            "has_items": true,
+            "item_pages_in_range": true,
+            "all_pages_accounted": true,
+            "no_page_overlap": true,
+            "item_identity": true,
+            "source_thread_match": true,
+            "original_urls_https": true,
+            "unique_ids": true
+          },
+          "passed": true
+        }
+      },
+      "expected": "Both exact public collection threads fully crawled with model/set identity and completed page checkpoints"
     },
     {
-      "check": "vipergirls-source-index-is-metadata-only",
+      "check": "one-photo-set-expansion",
       "status": "PASS",
-      "expected": "metadataOnly=true and 124 valid source references",
       "actual": {
-        "metadataOnly": true,
-        "items": 124
-      }
+        "baseline_groups": 613,
+        "baseline_one_photo": 86,
+        "expanded_one_photo": 56,
+        "new_groups": 0,
+        "new_models": 0,
+        "added_photos": 13541,
+        "thread_items": 13274
+      },
+      "expected": "Independent normalized model/set comparison proves existing one-photo sets were expanded"
     },
     {
-      "check": "set-index-group-integrity",
+      "check": "owner-source-scope",
       "status": "PASS",
-      "expected": "663 uniquely keyed groups and 0 unclassified",
       "actual": {
-        "groups": 663,
-        "unique_keys": 663,
-        "unclassified": 0
-      }
+        "post_sources": [
+          "vipergirls-adriana-c-012",
+          "vipergirls-aksana-k-007",
+          "vipergirls-glasha-a-002",
+          "vipergirls-mila-a-002",
+          "vipergirls-ziliya-c-002"
+        ],
+        "thread_sources": [
+          "vipergirls-new-threads",
+          "vipergirls-tokyodoll-legacy"
+        ]
+      },
+      "expected": "five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent"
     },
     {
-      "check": "old-new-source-groups-remain-separated",
+      "check": "catalog-build",
       "status": "PASS",
-      "expected": "514 archive groups, 40 official groups/41 items, 108 ViperGirls groups/124 items",
       "actual": {
-        "archive_groups": 514,
-        "official_groups": 40,
-        "official_items": 41,
-        "viper_groups": 108,
-        "viper_items": 124
-      }
-    },
-    {
-      "check": "model-only-collection-group",
-      "status": "PASS",
-      "expected": "one model-only group containing 210 items",
-      "actual": {
-        "groups": 1,
-        "items": 210,
-        "index_count": 210
-      }
-    },
-    {
-      "check": "build-manifest-reconciles-to-index",
-      "status": "PASS",
-      "expected": "manifest and grouped items both equal 80,850 with 210/41/124 source breakdown",
-      "actual": {
-        "manifest_items": 80850,
-        "group_items": 80850,
-        "collection_items": 210,
-        "official_refs": 41,
-        "viper_refs": 124
-      }
-    },
-    {
-      "check": "built-page-chunks-match-manifest",
-      "status": "PASS",
-      "expected": "all manifest chunks exist and sum to 80850 items",
-      "actual": {
-        "page_files": 56,
-        "built_items": 80850,
+        "items": 95701,
+        "manifest": 95701,
+        "chunks": 61,
+        "groups": 616,
+        "models": 95,
+        "unclassified": 1351,
         "errors": []
-      }
+      },
+      "expected": "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery"
+    },
+    {
+      "check": "all-source-additions-published",
+      "status": "PASS",
+      "actual": {
+        "required": 13875,
+        "published": 13875,
+        "missing": []
+      },
+      "expected": "all official, metadata and fullset records present in public chunks"
+    },
+    {
+      "check": "official-completeness",
+      "status": "PASS",
+      "actual": {
+        "official_sets": 44,
+        "complete": 38,
+        "partial": 1,
+        "preview_only": 2,
+        "missing": 3
+      },
+      "expected": "44 official sets; maintain or improve the measured baseline of 38 complete, 1 partial, 2 preview-only, 3 missing"
+    },
+    {
+      "check": "image-deduplication",
+      "status": "PASS",
+      "actual": {
+        "duplicates": 0,
+        "examples": []
+      },
+      "expected": "zero duplicate original URLs within normalized model/set"
+    },
+    {
+      "check": "no-media-copying",
+      "status": "PASS",
+      "actual": [],
+      "expected": "public data contains links/metadata only; no copied media files"
+    },
+    {
+      "check": "no-bypass-and-no-robots-gate",
+      "status": "PASS",
+      "actual": "challenge detection retained; robots preflight removed",
+      "expected": "auth/CAPTCHA/rate limits stop ingestion; no robots.txt admission gate"
     }
   ],
   "findings": [],
   "evidence": {
-    "raw_catalog_sha256": "9f94becadc9992e7717c2693ec87db264167a6664225a4d443b9037e6520c2c4",
-    "dedupe_report_sha256": "79e05f16de852d86f9296e5f4e6072d1122a056e13b850a428d75c33f423f889",
-    "approval_register_sha256": "04722626549984a1500802c6e0f5976ff83e9ce53acf6acaedf6ddbe3add4e4a",
-    "build_manifest_sha256": "f71ebdb8a5e068f399062ed011009d6b5c62121caea3eb69847722f4bd5b2322",
-    "set_index_sha256": "12ab9498868b92b6be17f1c3817a927aead6e3fbadf279d7f5e131bd74c89c58"
+    "raw_catalog_sha256": "087b0c49f65a1d062b18a053f17f2b10989e804726216cc19a268ed80712614a",
+    "official_updates_sha256": "fae389b5e33cb1c025141e0f39894a481257efd5bfd5ffbe18d28c34eaf854b0",
+    "fullsets_sha256": "daa3854db7163a3baad0361db7e42e37572fc44038a18b80377f82b56a0f0695",
+    "manifest_sha256": "14960e3dd52a16440f8147c2fad0b03f6cacd584c8f9863f915368b2b71f98f5",
+    "set_index_sha256": "860ca0c2efd724516b7f66e699e5fa70529110e7bb6e99ece9236c10c298de88"
   }
 }

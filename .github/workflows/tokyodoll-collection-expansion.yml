@@ -1,0 +1,158 @@
+name: TokyoDoll Approved Collection Expansion
+
+on:
+  push:
+    branches:
+      - integration/tokyodoll-gallery-current-main-20261206
+    paths:
+      - .github/workflows/tokyodoll-collection-expansion.yml
+      - 08_BUILD/tokyodoll-gallery/crawler/parser.js
+      - 08_BUILD/tokyodoll-gallery/crawler/cli.js
+      - 08_BUILD/tokyodoll-gallery/crawler/source-registry.json
+      - 08_BUILD/tokyodoll-gallery/src/set-identity.js
+      - 08_BUILD/tokyodoll-gallery/src/set-identity.test.js
+      - 08_BUILD/tokyodoll-gallery/scripts/run-master-orchestrator.py
+      - 08_BUILD/tokyodoll-gallery/scripts/critic-review.py
+      - 08_BUILD/tokyodoll-gallery/scripts/compare-collection-expansion.js
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tokyodoll-collection-expansion
+  cancel-in-progress: false
+
+jobs:
+  expand:
+    name: Crawl exact approved collection threads
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 08_BUILD/tokyodoll-gallery
+    steps:
+      - name: Checkout integration candidate
+        uses: actions/checkout@v4
+        with:
+          ref: integration/tokyodoll-gallery-current-main-20261206
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Clear stale collection and release receipts
+        run: rm -f data/collection-expansion-report.json data/critic-review.json data/master-orchestrator-state.json
+
+      - name: Capture immutable normalized baseline snapshot
+        run: |
+          if [ ! -s data/baseline-set-index.json ]; then
+            cp public/data/set-index.json data/baseline-set-index.json
+            node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file = "data/baseline-set-index.json";
+          const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+          const clean = value => String(value ?? "").normalize("NFKC")
+            .replace(/^\s*\(\d{2}-\d{2}-\d{4}\)\s*/, "")
+            .replace(/^\s*\d{4}-\d{2}-\d{2}\s*/, "")
+            .replace(/^\s*\d{2}-\d{2}-\d{4}\s*/, "")
+            .replace(/^\s*Originally Posted by [^\s]+\s+/i, "")
+            .replace(/^\s*TokyoDoll(?:\.?tv)?\s*-?\s*/i, "")
+            .replace(/\s+/g, " ").trim().toLocaleLowerCase("nl-NL");
+          const normalizeSet = value => String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleUpperCase("nl-NL");
+          const groups = new Map();
+          for (const group of raw.groups ?? []) {
+            const model = clean(group.model);
+            const set = normalizeSet(group.set);
+            if (!model || !set) continue;
+            const key = JSON.stringify([model, set]);
+            const entry = groups.get(key) ?? { model, set, count: 0 };
+            entry.count += Number(group.count || 0);
+            groups.set(key, entry);
+          }
+          const models = [...new Set((raw.models ?? []).map(clean).filter(Boolean))].sort();
+          const onePhotoSets = [...groups.values()].filter(group => group.count === 1);
+          const summary = {
+            schemaVersion: 2,
+            rawGroups: (raw.groups ?? []).length,
+            normalizedGroupCount: groups.size,
+            photoCount: [...groups.values()].reduce((sum, group) => sum + group.count, 0),
+            models,
+            onePhotoSets
+          };
+          fs.writeFileSync(file, JSON.stringify(summary) + "\n");
+          NODE
+          else
+            echo "Preserving the original normalized baseline snapshot."
+          fi
+
+      - name: Run existing regression tests
+        run: npm test
+
+      - name: Crawl TokyoDoll Collection — pages 1–5
+        run: >-
+          node crawler/cli.js
+          --source-id vipergirls-new-threads
+          --url https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/
+          --start 1 --end 5
+          --delay-ms 2500 --timeout-ms 30000 --retries 2
+          --output data --public-output public/data
+
+      - name: Crawl TokyoDoll Special Collection — pages 1–13
+        run: >-
+          node crawler/cli.js
+          --source-id vipergirls-tokyodoll-legacy
+          --url https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/
+          --start 1 --end 13
+          --delay-ms 2500 --timeout-ms 30000 --retries 2
+          --output data --public-output public/data
+
+      - name: Rebuild integrated production catalog
+        run: npm run build
+
+      - name: Measure one-photo set expansion and new coverage
+        run: node scripts/compare-collection-expansion.js data/baseline-set-index.json public/data/set-index.json data/collection-expansion-report.json
+
+      - name: Validate MASTER and CRITIC Python syntax
+        run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
+
+      - name: Run MASTER Validator, independent CRITIC and GUARDIAN
+        run: python scripts/run-master-orchestrator.py
+
+      - name: Commit only validated catalog expansion to integration branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/baseline-set-index.json data/crawl-log.json data/checkpoints/ public/data/ data/collection-expansion-report.json data/critic-review.json data/master-orchestrator-state.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes to commit."
+            exit 0
+          fi
+          git commit -m "Add validated TokyoDoll collection thread expansion"
+          git fetch origin integration/tokyodoll-gallery-current-main-20261206
+          git rebase origin/integration/tokyodoll-gallery-current-main-20261206
+          git push origin HEAD:integration/tokyodoll-gallery-current-main-20261206
+
+      - name: Preserve crawl and release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokyodoll-collection-expansion-evidence
+          path: |
+            08_BUILD/tokyodoll-gallery/data/catalog.json
+            08_BUILD/tokyodoll-gallery/data/baseline-set-index.json
+            08_BUILD/tokyodoll-gallery/data/collection-expansion-report.json
+            08_BUILD/tokyodoll-gallery/public/data/
+            08_BUILD/tokyodoll-gallery/data/crawl-log.json
+            08_BUILD/tokyodoll-gallery/data/checkpoints/
+            08_BUILD/tokyodoll-gallery/data/critic-review.json
+            08_BUILD/tokyodoll-gallery/data/master-orchestrator-state.json
+          if-no-files-found: warn

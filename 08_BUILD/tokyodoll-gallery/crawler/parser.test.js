@@ -81,3 +81,97 @@ test("accepts other TokyoDoll thread titles but rejects unrelated pages", () => 
   assert.equal(detectChallenge("<title>TokyoDoll Special Collection</title><li class='postbit'></li>", 200), null);
   assert.equal(detectChallenge("<title>Unrelated collection</title><li class='postbit'></li>", 200), "UNEXPECTED_PAGE_LAYOUT");
 });
+
+
+test("excludes insecure HTTP image anchors from indexed records", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll - Milana R - Set 1A - x170</a></heading>
+      <div id="post_message_18449708">
+        <a href="http://imx.to/img-5702f84e37c06.html"><img src="http://image.imx.to/u/t/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 0);
+});
+
+test("extracts model/set from body when thread title is generic", () => {
+  const html = `<!doctype html><html><head><title>TokyoDoll Special Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll Special Collection</a></heading>
+      <div id="post_message_18449708">Alisa L - Set 1A
+        <a href="https://imx.to/img-5702f84e37c06.html"><img src="https://image.imx.to/u/t/2026/12/06/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Alisa L");
+  assert.equal(result.items[0].set, "1A");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+});
+
+test("retains HTTPS image-anchor links as unresolved viewers without fetching them", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <heading class="title icon"><a>TokyoDoll - Milana R - Set 1A - x170</a></heading>
+      <div id="post_message_18449708">
+        <a href="https://viper.click/example"><img src="https://image.imx.to/u/t/thumb.jpg"></a>
+      </div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].originalKind, "image-viewer");
+  assert.equal(result.items[0].resolutionStatus, "viewer-link-unresolved");
+  assert.equal(result.items[0].originalUrl, "https://viper.click/example");
+});
+
+test("normalizes bracketed TokyoDoll.tv model prefixes", () => {
+  assert.deepEqual(parseModelSetForTest("[TokyoDoll.tv] Kristina M - Set 006 - x240"), { model: "Kristina M", set: "006" });
+});
+
+test("parses actual ViperGirls postbitlegacy DOM and post_message body", () => {
+  const html = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbitlegacy postbitim postcontainer" id="post_18449708">
+      <div class="postbody"><div class="postrow"><div class="content">
+        <heading class="title icon"><a href="https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/?p=18449708#post18449708">TokyoDoll - Milana R - Set 1A - x170</a></heading>
+        <div id="post_message_18449708">
+          <a href="https://imx.to/i/abc123"><img src="https://image.imx.to/u/t/2026/12/06/thumb.jpg"></a>
+        </div>
+      </div></div></div>
+    </li></body></html>`;
+  const result = parseThreadPage(html, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].model, "Milana R");
+  assert.equal(result.items[0].set, "1A");
+  assert.equal(result.items[0].postId, "18449708");
+  assert.equal(result.items[0].originalKind, "image-viewer");
+});
+
+test("skips non-set posts when a collection source requires exact model/set identity", () => {
+  const unrelated = `<!doctype html><html><head><title>Tokyo Doll Collection</title></head><body>
+    <li class="postbit" id="post_123"><h2 class="title">General discussion</h2>
+      <blockquote class="postcontent"><a href="https://imx.to/u/i/2023/01/21/3pvgv2.jpg"><img src="https://image.imx.to/u/t/2023/01/21/3pvgv2.jpg"></a></blockquote>
+    </li></body></html>`;
+  assert.equal(parseThreadPage(unrelated, 1, "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/", null, { requireIdentity: true }).items.length, 0);
+});
+
+test("model/set parser handles dash-separated TokyoDoll labels", () => {
+  assert.deepEqual(parseModelSetForTest("Tokyodoll - Milana R - Set 1A - x170"), { model: "Milana R", set: "1A" });
+  assert.deepEqual(parseModelSetForTest("TokyoDoll - Pasha T - Set 3 - x210"), { model: "Pasha T", set: "3" });
+});
+
+test("model/set parser handles ViperGirls TokyoDoll.tv title prefix", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200 - 3600px"), { model: "Ziliya C", set: "002" });
+});
+
+
+test("normalizes unseparated TokyoDoll.tv prefixes and forum quote attribution", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll.tv Alisa L - Set 006A - x145"), { model: "Alisa L", set: "006A" });
+  assert.deepEqual(parseModelSetForTest("Originally Posted by HarryG Yana K - Set 004"), { model: "Yana K", set: "004" });
+  assert.deepEqual(parseModelSetForTest("Originally Posted by SilverDream Yana K - Set 2"), { model: "Yana K", set: "2" });
+});
+
+
+test("normalizes the legacy TokyoDolltv prefix without a dot", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDolltv - Ziliya C - Set 002 - x200"), { model: "Ziliya C", set: "002" });
+});

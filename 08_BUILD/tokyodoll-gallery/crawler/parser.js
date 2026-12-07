@@ -1,6 +1,5 @@
 import * as cheerio from "cheerio";
 import crypto from "node:crypto";
-import { parseSourceTitle } from "./source-metadata-parser.js";
 
 export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 
@@ -42,32 +41,47 @@ function isDirectImageUrl(value) {
 function isKnownImageViewerUrl(value) {
   try {
     const url = new URL(value);
-    return url.hostname.toLowerCase() === "imx.to" && /^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname);
+    return url.hostname.toLowerCase() === "imx.to" && (/^\/i\/[a-z0-9_-]+\/?$/i.test(url.pathname) || /^\/img-[a-z0-9_-]+\.html$/i.test(url.pathname));
   } catch { return false; }
 }
 
 function parseModelSet(text) {
-  const parsed = parseSourceTitle(text);
-  return { model: parsed?.model || "", set: parsed?.set || "" };
+  const cleaned = String(text || "").replace(/^Originally Posted by [^\s]+\s+/i, "").replace(/^TokyoDoll\s+TokyoDoll\.tv\s*-\s*/i, "").replace(/^\[TokyoDoll(?:\.tv)?\]\s*/i, "").replace(/^TokyoDoll(?:\.?tv)?\s*-?\s*/i, "").replace(/\s+/g, " ").trim();
+  const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
+  if (!match) return { model: "", set: "" };
+  return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
 }
 
-export function parseThreadPage(html, pageNumber, pageUrl) {
+export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, expectedIdentity = null) {
   const $ = cheerio.load(html);
   const items = [];
   const seen = new Set();
+  const diagnostics = { postCount: 0, bodyCount: 0, imageAnchorCount: 0, identitySkipped: 0, candidateLinkCount: 0, acceptedLinkCount: 0, unsupportedLinkCount: 0, hostCounts: {}, unsupportedSamples: [], parsedExamples: [], examples: [] };
+  const postSelector = targetPostId ? `#post_${String(targetPostId)}` : "li.postbit, li.postbitlegacy, .postcontainer";
 
-  // Only inspect image links inside actual forum post bodies; exclude page chrome and ads.
-  $("li.postbit, li.postbitlegacy, .postcontainer").each((_, postEl) => {
+  // Only inspect image links inside actual forum post bodies; optionally restrict to one exact post.
+  $(postSelector).each((_, postEl) => {
+    diagnostics.postCount++;
     const post = $(postEl);
-    const body = post.find("blockquote.postcontent, .postcontent, .post_message").first();
+    const body = post.find("div[id^='post_message_'], [id^='post_message_'], blockquote.postcontent, .postcontent, .post_message").first();
     if (!body.length) return;
+    diagnostics.bodyCount++;
 
-    const heading = post.find("h2.title, .posttitle h2, h2").first().text().trim();
+    const heading = post.find("heading.title.icon a, heading.title a, heading.title, h2.title, .posttitle h2, h2").first().text().trim();
     const postText = body.text().replace(/\s+/g, " ").trim();
-    const label = heading.match(/TokyoDoll|Set\s+/i)
-      ? heading
-      : (postText.match(/TokyoDoll[^]{0,180}?Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "");
-    const { model, set } = parseModelSet(label);
+    const bodySetLabel = postText.match(/^.{0,180}?\s+-\s+Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "";
+    const label = /Set\s+[A-Za-z0-9-]+/i.test(heading) ? heading : (bodySetLabel || heading);
+    const parsedIdentity = parseModelSet(label);
+    const model = parsedIdentity.model || expectedIdentity?.model || "";
+    const set = parsedIdentity.set || expectedIdentity?.set || "";
+    const imageAnchors = body.find("a[href]").filter((__, anchor) => $(anchor).find("img").length > 0);
+    diagnostics.imageAnchorCount += imageAnchors.length;
+    if (expectedIdentity?.requireIdentity && (!model || !set)) {
+      diagnostics.identitySkipped++;
+      if (diagnostics.examples.length < 5) diagnostics.examples.push({ heading, bodyText: postText.slice(0, 180), model, set, imageAnchors: imageAnchors.length });
+      return;
+    }
+    if (diagnostics.parsedExamples.length < 8) diagnostics.parsedExamples.push({ heading, model, set, imageAnchors: imageAnchors.length, bodyText: postText.slice(0, 140) });
     const postLink = post.find("a[href*='#post'], a[href*='p=']").first().attr("href");
     const sourcePost = normaliseUrl(postLink, pageUrl) || pageUrl;
     const postIdFromElement = (post.attr("id") || "").match(/post_(\d+)/)?.[1];
@@ -86,10 +100,22 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
       const thumbnailRaw = image.attr("data-src") || image.attr("data-original") || image.attr("data-full") || image.attr("src");
       const thumbnailUrl = normaliseUrl(thumbnailRaw, pageUrl);
       if (!originalUrl || !thumbnailUrl) return;
+      if (new URL(originalUrl).protocol !== "https:" || new URL(thumbnailUrl).protocol !== "https:") return;
+      diagnostics.candidateLinkCount++;
+      const parsedOriginal = new URL(originalUrl);
+      const host = parsedOriginal.hostname.toLowerCase();
+      diagnostics.hostCounts[host] = (diagnostics.hostCounts[host] || 0) + 1;
 
       const direct = isDirectImageUrl(originalUrl);
-      const viewer = isKnownImageViewerUrl(originalUrl);
-      if (!direct && !viewer) return;
+      let viewer = isKnownImageViewerUrl(originalUrl);
+      if (!direct && !viewer) {
+        diagnostics.unsupportedLinkCount++;
+        if (diagnostics.unsupportedSamples.length < 8) diagnostics.unsupportedSamples.push({ host, path: parsedOriginal.pathname.slice(0, 100) });
+        if (parsedOriginal.protocol !== "https:") return;
+        // An HTTPS anchor wrapping an actual thumbnail is retained as an unresolved viewer link; do not resolve or download it.
+        viewer = true;
+      }
+      diagnostics.acceptedLinkCount++;
 
       // Viewer pages are retained as image-specific destinations, never mislabeled as direct files.
       const originalKind = direct ? "direct-image" : "image-viewer";
@@ -110,7 +136,7 @@ export function parseThreadPage(html, pageNumber, pageUrl) {
     });
   });
 
-  return { items, title: $("title").text().trim(), pageNumber };
+  return { items, title: $("title").text().trim(), pageNumber, diagnostics };
 }
 
 export function detectChallenge(html, statusCode, expectedTitle = /Tokyo\s*Doll/i) {

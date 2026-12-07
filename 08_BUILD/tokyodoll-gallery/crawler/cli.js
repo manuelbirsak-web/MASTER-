@@ -31,18 +31,38 @@ const sourceId = args["source-id"];
 if (!sourceId) throw new Error("Crawl blocked: every source, including the legacy thread, requires a registered and approved --source-id.");
 const registry = await readSourceRegistry();
 const approvedSource = getApprovedSource(registry, sourceId);
-if (!["https:", "http:"].includes(requestedUrl.protocol)) throw new Error("Unsupported source URL protocol.");
+const targetPostId = args["post-id"] || "";
+if (targetPostId && !/^\d+$/.test(targetPostId)) throw new Error("Invalid --post-id: expected numeric ViperGirls post ID.");
+if (approvedSource.targetPostId && targetPostId !== String(approvedSource.targetPostId)) {
+  throw new Error("This registered source is scoped to post " + approvedSource.targetPostId + "; pass the matching --post-id.");
+}
+if (approvedSource.targetPostId && requestedUrl.searchParams.get("p") !== String(approvedSource.targetPostId)) {
+  throw new Error("The --url for this source must include ?p=" + approvedSource.targetPostId + " so the exact post page is fetched.");
+}
+if (requestedUrl.protocol !== "https:" || requestedUrl.hostname.toLowerCase() !== approvedSource.host.toLowerCase()) {
+  throw new Error("Requested URL must use HTTPS and match the approved source registry host.");
+}
+if (approvedSource.threadPath && (requestedUrl.pathname.endsWith("/") ? requestedUrl.pathname.slice(0, -1) : requestedUrl.pathname) !== (String(approvedSource.threadPath).endsWith("/") ? String(approvedSource.threadPath).slice(0, -1) : String(approvedSource.threadPath))) {
+  throw new Error("Requested URL path does not match the exact owner-approved thread path.");
+}
 if (!args["public-output"] || !args.output) {
   throw new Error("Provide the shared catalog paths with --output and --public-output.");
 }
 const privateOutput = path.resolve(args.output);
 const publicOutput = path.resolve(args["public-output"]);
-if (privateOutput !== path.resolve("data") || publicOutput !== path.resolve("public/data")) {
-  throw new Error("Additive ingestion is limited to the shared data/ and public/data/ catalog paths.");
+const stagingRoot = path.resolve("staging", sourceId);
+const isSharedCatalog = privateOutput === path.resolve("data") && publicOutput === path.resolve("public/data");
+const isIsolatedStaging = privateOutput === path.join(stagingRoot, "data") && publicOutput === path.join(stagingRoot, "public/data");
+if (!isSharedCatalog && !isIsolatedStaging) {
+  throw new Error("Ingestion is limited to the shared catalog paths or the exact per-source staging paths.");
 }
 
-const USER_AGENT = "TokyoDollGalleryIndex/1.1 (metadata-only)";
-
+const USER_AGENT = "TokyoDollGalleryIndex/1.2 (public-link-indexing; no-media-download)";
+const canonicalThreadUrl = new URL(baseUrl);
+canonicalThreadUrl.searchParams.delete("p");
+canonicalThreadUrl.searchParams.delete("page");
+canonicalThreadUrl.hash = "";
+const sourceThreadUrl = canonicalThreadUrl.href;
 const baseDir = path.resolve(args.output);
 const publicDataDir = path.resolve(args["public-output"]);
 const publicPagesDir = path.join(publicDataDir, "pages");
@@ -154,7 +174,8 @@ if (force) {
   log = [];
 }
 if (!catalog.sourceThreads) catalog.sourceThreads = catalog.sourceThread ? [catalog.sourceThread] : [];
-if (!catalog.sourceThreads.includes(baseUrl)) catalog.sourceThreads.push(baseUrl);
+if (!catalog.sourceThreads.includes(sourceThreadUrl)) catalog.sourceThreads.push(sourceThreadUrl);
+checkpoint.emptyPhotoPages = Array.isArray(checkpoint.emptyPhotoPages) ? checkpoint.emptyPhotoPages : [];
 let processed = 0;
 
 for (let page = start; page <= end; page++) {
@@ -171,7 +192,8 @@ for (let page = start; page <= end; page++) {
     process.exitCode = 2; break;
   }
 
-  const challenge = detectChallenge(html, response.status);
+  const expectedTitle = approvedSource.targetModel ? new RegExp(approvedSource.targetModel, "i") : /Tokyo\s*Doll/i;
+  const challenge = detectChallenge(html, response.status, expectedTitle);
   if (challenge || !response.ok) {
     const reason = challenge || `HTTP_${response.status}`;
     checkpoint.stopped = true;
@@ -182,19 +204,37 @@ for (let page = start; page <= end; page++) {
     process.exitCode = 3; break;
   }
 
-  const parsed = parseThreadPage(html, page, url);
+  const parsed = parseThreadPage(html, page, url, targetPostId || null, { model: approvedSource.targetModel, set: approvedSource.targetSet, requireIdentity: approvedSource.requireIdentity === true });
+  if (approvedSource.targetModel && parsed.items.some(item => item.model !== approvedSource.targetModel || item.set !== approvedSource.targetSet)) {
+    throw new Error("Parsed post model/set does not match the registered source identity.");
+  }
   if (parsed.items.length === 0) {
-    checkpoint.stopped = true;
-    checkpoint.stopReason = "NO_POST_IMAGES_FOUND";
+    const pageHasForumPosts = parsed.diagnostics?.postCount > 0 && parsed.diagnostics?.bodyCount > 0;
+    if (!pageHasForumPosts) {
+      checkpoint.stopped = true;
+      checkpoint.stopReason = "NO_POST_IMAGES_FOUND";
+      checkpoint.currentPage = page;
+      console.log(JSON.stringify({ parseDiagnostics: parsed.diagnostics, title: parsed.title, page, url }, null, 2));
+      log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
+      if (!dryRun) { await atomicJson(checkpointPath, checkpoint); await atomicJson(logPath, log); }
+      process.exitCode = 4; break;
+    }
+    checkpoint.completedPages = [...new Set([...checkpoint.completedPages, page])].sort((a,b) => a-b);
+    checkpoint.emptyPhotoPages = [...new Set([...checkpoint.emptyPhotoPages, page])].sort((a,b) => a-b);
     checkpoint.currentPage = page;
-    log.push({ page, url, status: "NO_POST_IMAGES_FOUND", title: parsed.title, at: new Date().toISOString() });
+    checkpoint.stopped = false;
+    checkpoint.stopReason = null;
+    checkpoint.lastUpdated = new Date().toISOString();
+    log.push({ page, url, status: "PASS_NO_PHOTOS", title: parsed.title, diagnostics: parsed.diagnostics, at: new Date().toISOString() });
     if (!dryRun) { await atomicJson(checkpointPath, checkpoint); await atomicJson(logPath, log); }
-    process.exitCode = 4; break;
+    processed++;
+    if (page < end) await sleep(delayMs);
+    continue;
   }
 
   for (const item of parsed.items) {
     item.sourceId = sourceId;
-    item.sourceThread = baseUrl;
+    item.sourceThread = sourceThreadUrl;
     // Keep every source occurrence. Duplicate resolution is a later catalog-cleanup task.
     item.id = `${sourceId}-${item.id}`;
     catalog.items.push(item);
