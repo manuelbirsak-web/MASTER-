@@ -520,6 +520,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     addedOfficialItems: result.addedOfficialItems,
     addedFullViperGirlsItems: result.addedFullViperGirlsItems,
     addedPublicFullsetItems: result.addedPublicFullsetItems,
+    sourceReplacementCount: result.sourceReplacementCount,
+    supersededSourceRecordCount: result.supersededSourceRecordCount,
     duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
