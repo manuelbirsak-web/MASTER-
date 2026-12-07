@@ -158,7 +158,7 @@ test("full ViperGirls image records are validated and published as direct thumbn
       postId: "46774230", model: "Ziliya C", set: "002",
       thumbnailUrl: "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-c_001.jpg",
       originalUrl: "https://pixhost.cc/show/306/100887937_ziliyac_001.jpg",
-      originalKind: "direct-image", resolutionStatus: "direct-link-confirmed",
+      originalKind: "image-viewer", resolutionStatus: "viewer-link-unresolved",
       sourceHost: "pixhost.cc", extractionStatus: "parsed", catalogKind: "fullset-image"
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
