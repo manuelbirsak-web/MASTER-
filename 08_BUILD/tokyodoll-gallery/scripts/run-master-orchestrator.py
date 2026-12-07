@@ -98,6 +98,7 @@ def main():
         and release_scope.get("baseline",{}).get("onePhotoSets")==86 and release_scope.get("release",{}).get("mode")=="partial"
         and release_scope.get("release",{}).get("expandedOnePhotoSetsRequired")==56
         and len(deferred)==29 and len(removed_sets)==1 and len(scope_keys)==30
+        and not any((str(x.get("model","")).strip().casefold(),str(x.get("set","")).strip().upper()) in scope_keys for x in groups)
         and (str(removed_sets[0].get("model","")).strip().casefold(),str(removed_sets[0].get("set","")).strip().upper())==("adriana c","VIP 014A"))
       add("one-photo-set-expansion","56 eligible baseline sets expanded; 29 deferred and Adriana C VIP 014A explicitly removed; at least 13,000 new photo references",
         {"baseline_one_photo":expansion.get("baseline",{}).get("onePhotoSets"),"eligible_expanded":expansion.get("expandedOnePhotoSetCount"),"deferred":expansion.get("deferredOnePhotoSetCount"),"removed":expansion.get("removedOnePhotoSetCount"),"scope_valid":scope_ok,"added_photos":expansion.get("addedPhotoCount"),"thread_items":expansion.get("threadItemsTotal")},
