@@ -1,17 +1,30 @@
 # TokyoDoll Gallery — release status
 
-## Current release candidate — 6 December 2026
+## Current release candidate — 7 December 2026
 
-- Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109), based on canonical `Main`.
+- Integration PR: [#109](https://github.com/manuelbirsak-web/MASTER-/pull/109), targeting canonical `Main`.
 - Candidate branch: `integration/tokyodoll-gallery-current-main-20261206`.
-- Base Main commit: `5115f141f9c21baf45c40e874826e88d4017c5fe`.
-- The candidate integrates normalized model/set linking, favorite migration, five exact owner-approved public source posts, and the official update refresh.
-- The candidate build previously completed with 82,427 records, 617 model/set groups, 97 models, 61 chunks and zero exact duplicate photo records.
-- The candidate includes 45 official photo-set references, 124 metadata-only source-post references and 432 public image references from five exact posts. Two additional exact public collection threads (5 and 13 pages) have been approved for expansion; their page-level ingestion remains pending.
+- Canonical Main base: `5115f141f9c21baf45c40e874826e88d4017c5fe` (Main has not moved).
+- Current PR head at this status update: the latest commit on the integration branch; the repository workflow must validate that exact head before merge.
+- The Copilot-authored implementation and its commit history remain intact. Assistant changes are isolated in later commits; no force-push or rewrite of Copilot history was performed.
+- The candidate includes normalized model/set linking, favorite migration, 45 official photo-set references, 124 metadata-only source-post references, and 432 public image references from five exact owner-approved posts.
 - The four official references missing from the prior public chunks are included: 04277, 04275, 04272 and 04271.
-- Source expansion counts: Glasha A 002 (100), Ziliya C 002 (200), Mila A 002 (121), Aksana K 007 (7 preview images) and Adriana C 012 (4 preview images).
-- Official-set completeness: 37 complete, one partial (96/100), two preview-only (7/100 and 4/200).
+- Two additional exact owner-approved public collection threads were processed: TokyoDoll Collection pages 1–5 and TokyoDoll Special Collection pages 1–13.
+- Collection crawl output: 13,274 source items (7,402 + 5,872) and 13,541 added photo references.
+- Independent normalized comparison: 86 baseline one-photo sets, 56 expanded, 2 remain with one photo. The baseline was 613 normalized model/set groups, 80,640 photo references and 95 normalized model identities; the integrated catalog now has 616 groups, 94,181 photo references and 95 models.
+- The final MASTER release receipt reports 95,701 catalog items, 616 groups, 95 models, 61 chunks and 1,351 explicitly classified non-gallery records (210 collection-only and 1,141 non-target).
+- The five exact post-scoped source counts remain: Glasha A 002 (100), Ziliya C 002 (200), Mila A 002 (121), Aksana K 007 (7 preview-only images) and Adriana C 012 (4 preview-only images).
+- The 7-image Aksana K and 4-image Adriana C records are explicitly labelled preview-only, not complete sets.
 - Media files are not copied or rehosted. Premium-download links are not imported.
+
+## Automated release evidence
+
+- Collection expansion workflow run [47765119044](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765119044): PASS. Both exact thread crawls completed, catalog build succeeded, 56 existing one-photo sets were expanded, and 13,541 additional photo references were measured.
+- MASTER Validator: PASS. Canonical record preservation, classification, source metadata, deduplication, official updates, exact thread scope, collection expansion, full-set counts and catalog integrity passed.
+- Independent CRITIC: PASS, 16/16 checks, no findings. Its SHA-256-bound receipt is recorded in `data/critic-review.json`.
+- MASTER GUARDIAN: RELEASE; Guardian contract: PASS. Artifact release decision: RELEASED.
+- Regression tests in the expansion run: 91/91 passed. Production bundle build and crawler/Python syntax checks passed.
+- These receipts were produced by the successful collection expansion run and are preserved as workflow artifact evidence. The latest PR-head checks still need to complete on the current head before merge.
 
 ## Owner-defined project scope
 
@@ -19,33 +32,27 @@ Source admission is based on explicit owner approval and the enabled exact sourc
 
 The crawler retains exact registered source/post identity and basic HTTPS/host consistency for safe fetching and attribution. It never bypasses authentication, CAPTCHA, paywalls, rate limits or anti-bot controls; those challenges stop ingestion. This is a non-bypass safety boundary, not an optional source-admission gate.
 
-## Production environment — read-only verification
+## Production environment — verified state
 
 - Cloudflare Pages project: `tokyodoll-gallery`.
 - Configured production branch: `Main`.
 - Build command/output: `npm run build` / `dist`.
 - Automatic production deployments: enabled.
 - Stable production hostname: `https://tokyodoll-gallery.pages.dev`.
-- Latest deployed Main commit at inspection: `5115f141f9c21baf45c40e874826e88d4017c5fe`, deployment status successful.
-- Cloudflare Access covers the stable hostname; an anonymous visit redirects to the Access email-login page.
-- The Access application is restricted to the configured email allowlist. No bypass or allow-all policy was observed.
-- Pages contains `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`; an additional misspelled `CF_ACCES_AUD` secret is also present. Secret values were not read or changed.
-- One read-only inspection reported purpose-justification and temporary-access approval enabled on the exact-host application; a second inspection did not report those settings. This discrepancy is unresolved. No Access or Pages settings were modified.
-- No Preview hostname or environment was opened, configured, deployed or tested.
+- Latest known production deployment before this release: Main commit `5115f141f9c21baf45c40e874826e88d4017c5fe`, reported successful.
+- Cloudflare Access covers the stable hostname. An unauthenticated verification attempt returned `login_required`; owner email-OTP access was not exercised.
+- A Cloudflare Pages check on the PR head reported a successful **branch Preview deployment**, with a commit-specific URL and an integration-branch Preview URL. This was created automatically by the Cloudflare Git integration when the PR was checked. It is not the Production deployment. The Preview URLs were not used for acceptance testing.
+- This automatic Preview deployment conflicts with the owner's instruction not to use Preview. No further Preview URL should be opened or used. The current repository evidence does not establish that automatic PR Preview deployments have been disabled.
+- No Cloudflare Access or Pages settings were changed. Secret values were not read or changed.
 
-## Release gates on the exact candidate head
+## Remaining release gates
 
-- Earlier candidate CI: PASS, 87/87 tests, production bundle build and crawler syntax checks (run 47689211076). This predates the latest source-policy and MASTER-gate changes.
-- Current-head CI after those changes: PENDING.
-- MASTER independent CRITIC: workflow step added; not yet executed on the current head.
-- MASTER GUARDIAN: workflow step added; not yet executed on the current head.
-- Cloudflare production configuration and anonymous Access redirect: verified read-only.
-- Authenticated owner session and iPhone Safari end-to-end: not exercised by automation; owner email-OTP verification remains a post-deployment check.
-- Production settings: unchanged.
-- Preview: not used.
+- PR #109 is open and marked ready for review; it is mergeable against the current Main base.
+- The PR-head workflow records for the previous head reported `action_required` without jobs. The signed-in browser inspection found no owner approval banner or available workflow approval action. These records are not treated as passing checks.
+- The current head must receive fresh Gallery Checks and MASTER/Copilot validation results. The successful push-side expansion run and its MASTER/CRITIC/GUARDIAN receipts are valid evidence for the collection build, but do not replace PR-head checks.
+- Stable-hostname authenticated owner email-OTP and iPhone Safari end-to-end verification remain unperformed.
+- Production has not yet been deployed from this candidate.
 
 ## Deployment decision
 
-The owner explicitly authorized the Production release. Merge to canonical `Main` is the production deployment path because Cloudflare automatic deployments are enabled for `Main`. Do not use the manual workflow if it would create a Preview deployment. Release the candidate only after current-head automated checks, independent CRITIC and GUARDIAN pass. After deployment, verify owner email-OTP access on the stable Production hostname.
-
-Historical entries from earlier release candidates have been removed from this current release register; this file records the current decision and evidence only.
+The owner explicitly authorized Production release. Merge PR #109 to canonical `Main` is the production path because Cloudflare automatic deployments are enabled for `Main`. Do not use the manual workflow if it would create a Preview deployment. Do not claim release until the current PR-head checks pass, the PR is merged, and the resulting Main Production deployment is confirmed. After deployment, verify owner email-OTP access on the stable Production hostname.
