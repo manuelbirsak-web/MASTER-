@@ -32,7 +32,8 @@ export async function buildCatalog({
   publicDataDir = path.join(ROOT, "public/data"),
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
   viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
-  fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json")
+  fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
+  publicFullsetsFile = path.join(ROOT, "data/public-fullsets.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -125,7 +126,65 @@ export async function buildCatalog({
     }
   }
 
-  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
+
+  let publicFullsetItems = [];
+  if (publicFullsetsFile) {
+    try {
+      const publicImport = JSON.parse(await fs.readFile(publicFullsetsFile, "utf8"));
+      if (publicImport.schemaVersion !== 1 || publicImport.kind !== "public-fullsets" || !Array.isArray(publicImport.items)) {
+        throw new Error("Public full-set import has an invalid schema.");
+      }
+      const sourceGroups = new Map();
+      publicFullsetItems = publicImport.items.filter(item => {
+        if (!item.id || existingIds.has(item.id)) return false;
+        let thread, post, thumbnail, original;
+        try {
+          thread = new URL(item.sourceThread);
+          post = new URL(item.sourcePost);
+          thumbnail = new URL(item.thumbnailUrl);
+          original = new URL(item.originalUrl);
+        } catch { throw new Error("Public full-set record contains an invalid URL."); }
+        const pixhostThumbnail = /^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) && /^\/thumbs\//i.test(thumbnail.pathname);
+        const imagetwistThumbnail = /^img\d+\.imagetwist\.com$/i.test(thumbnail.hostname) && /^\/th\//i.test(thumbnail.pathname);
+        const pixhostOriginal = original.hostname === "pixhost.cc" && /^\/show\/\d+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
+        const imagetwistOriginal = original.hostname === "imagetwist.com" && /^\/[a-z0-9]+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(original.pathname);
+        const imageKindValid = (pixhostOriginal && item.originalKind === "direct-image" && item.resolutionStatus === "direct-link-confirmed") ||
+          (imagetwistOriginal && item.originalKind === "image-viewer" && item.resolutionStatus === "viewer-link-unresolved");
+        const validPost = post.hostname === "kitty-kats.net" && post.pathname === thread.pathname && post.hash === "#post-" + String(item.postId);
+        if (thread.protocol !== "https:" || thread.hostname !== "kitty-kats.net" || !/^\/threads\//i.test(thread.pathname) ||
+            post.protocol !== "https:" || !validPost ||
+            thumbnail.protocol !== "https:" || !(pixhostThumbnail || imagetwistThumbnail) ||
+            original.protocol !== "https:" || !imageKindValid ||
+            !/^public-kitty-kats-[a-z0-9-]+$/.test(item.sourceId || "") ||
+            !isPhotoItem(item) || !item.model || !item.set || !/^\d+$/.test(String(item.postId || "")) ||
+            item.sourceHost !== original.hostname || item.sourcePageUrl !== item.sourceThread ||
+            item.sourcePage !== 1 || item.catalogKind !== "fullset-image" ||
+            item.extractionStatus !== "parsed" || item.completeSet !== true ||
+            !Number.isInteger(item.expectedPhotoCount) || item.expectedPhotoCount < 1 ||
+            !Number.isInteger(item.imageIndex) || item.imageIndex < 1 || item.imageIndex > item.expectedPhotoCount) {
+          throw new Error("Public full-set record failed source, host, image or provenance validation.");
+        }
+        existingIds.add(item.id);
+        const rows = sourceGroups.get(item.sourceId) || [];
+        rows.push(item);
+        sourceGroups.set(item.sourceId, rows);
+        return true;
+      });
+      for (const [sourceId, rows] of sourceGroups) {
+        const expected = rows[0].expectedPhotoCount;
+        const indices = new Set(rows.map(item => item.imageIndex));
+        if (rows.length !== expected || indices.size !== expected ||
+            Array.from({ length: expected }, (_, index) => index + 1).some(index => !indices.has(index)) ||
+            rows.some(item => item.expectedPhotoCount !== expected || item.model !== rows[0].model || item.set !== rows[0].set)) {
+          throw new Error("Public full-set record count or identity mismatch: " + sourceId);
+        }
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+
+  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...publicFullsetItems];
   const photoByIdentity = new Map();
   const items = [];
   let duplicatePhotoRecordCount = 0;
@@ -281,7 +340,8 @@ export async function buildCatalog({
     setCount: groups.length,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
-    fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image").length,
+    fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image" && String(item.sourceId || "").startsWith("vipergirls-")).length,
+    publicFullsetImageCount: publicFullsetItems.length,
     duplicatePhotoRecordCount,
     pageFiles
   };
@@ -298,7 +358,8 @@ export async function buildCatalog({
     writtenItems,
     pageCount: pageFiles.length,
     addedOfficialItems: additions.length,
-    addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image").length,
+    addedFullViperGirlsItems: fullViperGirlsItems.length,
+    addedPublicFullsetItems: publicFullsetItems.length,
     duplicatePhotoRecordCount
   };
 }
@@ -310,6 +371,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     pageCount: result.pageCount,
     addedOfficialItems: result.addedOfficialItems,
     addedFullViperGirlsItems: result.addedFullViperGirlsItems,
+    addedPublicFullsetItems: result.addedPublicFullsetItems,
     duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount
