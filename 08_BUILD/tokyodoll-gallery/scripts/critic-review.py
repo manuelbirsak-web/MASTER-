@@ -24,7 +24,7 @@ def model_key(value):
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
     approvals=load(DATA/"review-approvals.json"); official=load(DATA/"official-updates.json")
-    viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json")
+    viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json"); replacements=load(DATA/"source-replacements.json")
     registry=load(APP/"crawler"/"source-registry.json")
     manifest=load(PUBLIC/"catalog.json"); index=load(PUBLIC/"set-index.json")
     findings=[]; checks=[]
@@ -67,7 +67,7 @@ def main():
         x.get("thumbnailUrl") is None and valid_https(x.get("sourcePost") or x.get("url") or x.get("sourceUrl"),"vipergirls.to") for x in vi)
     check("viper-metadata",viper_ok,{"count":len(vi),"metadataOnly":viper.get("metadataOnly")},"124 metadata-only source references")
 
-    fi=full.get("items",[]); public_items=public_full.get("items",[]); counts={}
+    fi=full.get("items",[]); public_items=public_full.get("items",[]); replacement_items=replacements.get("replacements",[]); superseded_items=replacements.get("superseded",[]); set_evidence=replacements.get("setEvidence",[]); counts={}
     for x in fi: counts[x.get("sourceId","")]=counts.get(x.get("sourceId",""),0)+1
     full_ok=full.get("schemaVersion")==1 and full.get("kind")=="vipergirls-fullsets" and len(fi)==432 and counts==EXPECTED
     for x in fi:
@@ -77,7 +77,7 @@ def main():
         orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (re.fullmatch(r"img\d+\.pixhost\.cc",im.hostname or "",re.I) and im.path.startswith("/images/")) or (im.hostname=="imx.to" and im.path.startswith("/i/"))))
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
     check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"expected":"432 image references from five exact owner-approved posts"})
-    public_expected={"public-kitty-kats-adriana-c-023a":100,"public-kitty-kats-adriana-c-024b":100,"public-kitty-kats-glafira-e-014b":110}
+    public_expected={"public-kitty-kats-glafira-e-014b":110}
     public_counts={}
     for x in public_items: public_counts[x.get("sourceId","")]=public_counts.get(x.get("sourceId",""),0)+1
     public_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in public_expected}
@@ -86,13 +86,37 @@ def main():
     for x in public_items:
         th=urlparse(x.get("sourceThread","")); po=urlparse(x.get("sourcePost",""))
         im=urlparse(x.get("originalUrl","")); tn=urlparse(x.get("thumbnailUrl",""))
-        thumb=(tn.scheme=="https" and ((re.fullmatch(r"t\d+\.pixhost\.cc",tn.hostname or "",re.I) and tn.path.startswith("/thumbs/")) or (re.fullmatch(r"img\d+\.imagetwist\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))))
-        orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\.(?:jpe?g|png|webp)",im.path,re.I))))
+        thumb=(tn.scheme=="https" and re.fullmatch(r"img\\d+\\.imagetwist\\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))
+        orig=(im.scheme=="https" and im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\\.(?:jpe?g|png|webp)",im.path,re.I))
         public_valid=public_valid and th.scheme=="https" and th.hostname=="kitty-kats.net" and po.scheme=="https" and po.hostname=="kitty-kats.net" and po.path==th.path and po.fragment=="post-"+str(x.get("postId")) and thumb and orig and x.get("sourceHost")==im.hostname and x.get("completeSet") is True and x.get("catalogKind")=="fullset-image"
-    public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==310 and public_counts==public_expected
+    public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==110 and public_counts==public_expected
       and set(public_sources)==set(public_expected) and all(public_sources[sid].get("enabled") is True and public_sources[sid].get("status")=="approved" and public_sources[sid].get("userApproved") is True for sid in public_expected)
       and all(len(public_indices[sid])==count and public_indices[sid]==set(range(1,count+1)) for sid,count in public_expected.items()) and public_valid)
-    check("three-public-fullset-expansions",public_ok,{"images":len(public_items),"by_source":public_counts,"valid":public_valid},"310 complete image references from three exact owner-approved public galleries")
+    check("three-public-fullset-expansions",public_ok,{"images":len(public_items),"by_source":public_counts,"valid":public_valid},"110 complete image references for missing Glafira E Set 014B")
+    replacement_expected={"public-girlsreleased-yana-k-003":140,"public-girlsreleased-yana-k-004":150}
+    replacement_counts={}
+    for x in replacement_items: replacement_counts[x.get("sourceId","")]=replacement_counts.get(x.get("sourceId",""),0)+1
+    raw_by_id={x.get("id"):x for x in raw_items}
+    replacement_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in {"public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"}}
+    replacements_valid=(len(replacement_items)==290 and replacement_counts==replacement_expected and len({x.get("targetId") for x in replacement_items})==290
+      and all(x.get("targetId") in raw_by_id and raw_by_id[x.get("targetId")].get("model")==x.get("model")
+        and raw_by_id[x.get("targetId")].get("set")==x.get("set") and str(raw_by_id[x.get("targetId")].get("postId"))==str(x.get("targetPostId"))
+        and raw_by_id[x.get("targetId")].get("sourceHost")=="viper.click" and x.get("originalUrl","").startswith("https://pixhost.cc/show/")
+        and x.get("thumbnailUrl","").startswith("https://t3.pixhost.cc/thumbs/") for x in replacement_items))
+    superseded_valid=(len(superseded_items)==101 and len({x.get("targetId") for x in superseded_items})==101
+      and all(x.get("targetId") in raw_by_id and raw_by_id[x.get("targetId")].get("model")=="Yana K"
+        and raw_by_id[x.get("targetId")].get("set")=="005" and str(raw_by_id[x.get("targetId")].get("postId"))=="20738213"
+        and raw_by_id[x.get("targetId")].get("sourceHost")=="viper.click" for x in superseded_items))
+    evidence_valid=(len(set_evidence)==1 and set_evidence[0].get("model")=="Yana K" and set_evidence[0].get("set")=="005"
+      and set_evidence[0].get("declaredPhotoCount")==100 and set_evidence[0].get("targetImageCount")==100 and set_evidence[0].get("targetPostId")=="24746065")
+    expected_gallery={("Yana K","003"):140,("Yana K","004"):150,("Yana K","005"):100,("Glafira E","014B"):110}
+    group_map={(x.get("model"),x.get("set")):x for x in groups}
+    gallery_valid=all(group_map.get(key,{}).get("count")==count and group_map.get(key,{}).get("completeness")=="complete" for key,count in expected_gallery.items())
+    replacement_registry_valid=set(replacement_sources)=={"public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"} and all(
+      replacement_sources[sid].get("enabled") is True and replacement_sources[sid].get("status")=="approved" and replacement_sources[sid].get("userApproved") is True
+      and replacement_sources[sid].get("ingestionMode")=="public-gallery-replacement" for sid in replacement_sources)
+    replacement_ok=replacements_valid and superseded_valid and evidence_valid and gallery_valid and replacement_registry_valid and manifest.get("sourceReplacementCount")==290 and manifest.get("supersededSourceRecordCount")==101
+    check("source-replacement-integrity",replacement_ok,{"replacements":len(replacement_items),"by_source":replacement_counts,"superseded":len(superseded_items),"gallery":{str(k):v for k,v in expected_gallery.items()},"valid":replacement_ok},"290 verified image-source replacements, 101 superseded duplicate-source records, and four complete sets")
     thread_sources={x.get("id"):x for x in registry.get("sources",[]) if x.get("id") in thread_ids}
     expected_pages={"vipergirls-tokyodoll-legacy":13,"vipergirls-new-threads":5}
     thread_checks={}; thread_ok=True
@@ -150,11 +174,11 @@ def main():
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath") and x.get("id") in thread_ids]
-    active_public=[x for x in active if x.get("ingestionMode")=="public-gallery-reference-import"]
+    active_public=[x for x in active if x.get("ingestionMode") in {"public-gallery-reference-import","public-gallery-replacement"}]
     active_ids={x.get("id") for x in active_posts}
     removed={"ageVerification","robotsPolicy","accessMode","termsReview","indexingPolicy","embedPolicy"}
     thread_ids={"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}
-    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and len(active_public)==3 and {x.get("id") for x in active_public}==set(public_expected) and "approvalRequirements" not in registry and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and x.get("requireIdentity") is True and not (removed & set(x)) for x in active_threads)
+    registry_ok=len(active_posts)==5 and active_ids==set(EXPECTED) and len(active_threads)==2 and {x.get("id") for x in active_threads}==thread_ids and len(active_public)==4 and {x.get("id") for x in active_public}=={"public-kitty-kats-glafira-e-014b","public-girlsreleased-yana-k-003","public-girlsreleased-yana-k-004","public-girlsreleased-yana-k-005"} and "approvalRequirements" not in registry and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("targetPostId") and x.get("targetModel") and x.get("targetSet") and not (removed & set(x)) for x in active_posts) and all(x.get("status")=="approved" and x.get("userApproved") is True and x.get("threadPath","").startswith("/threads/") and x.get("requireIdentity") is True and not (removed & set(x)) for x in active_threads)
     check("owner-source-scope",registry_ok,{"post_sources":sorted(active_ids),"thread_sources":sorted(x.get("id") for x in active_threads)},"five owner-approved exact post/model/set sources and two exact owner-approved collection threads; rejected policy gates absent")
 
     page_files=manifest.get("pageFiles",[]); published=[]; errors=[]
@@ -199,6 +223,8 @@ def main():
       "evidence":{"raw_catalog_sha256":hashlib.sha256((DATA/"catalog.json").read_bytes()).hexdigest(),
       "official_updates_sha256":hashlib.sha256((DATA/"official-updates.json").read_bytes()).hexdigest(),
       "fullsets_sha256":hashlib.sha256((DATA/"vipergirls-fullsets.json").read_bytes()).hexdigest(),
+      "public_fullsets_sha256":hashlib.sha256((DATA/"public-fullsets.json").read_bytes()).hexdigest(),
+      "source_replacements_sha256":hashlib.sha256((DATA/"source-replacements.json").read_bytes()).hexdigest(),
       "public_fullsets_sha256":hashlib.sha256((DATA/"public-fullsets.json").read_bytes()).hexdigest(),
       "manifest_sha256":hashlib.sha256((PUBLIC/"catalog.json").read_bytes()).hexdigest(),
       "set_index_sha256":hashlib.sha256((PUBLIC/"set-index.json").read_bytes()).hexdigest()}}
