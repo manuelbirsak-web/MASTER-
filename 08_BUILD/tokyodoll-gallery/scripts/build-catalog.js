@@ -33,11 +33,152 @@ export async function buildCatalog({
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
   viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
   fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
-  publicFullsetsFile = path.join(ROOT, "data/public-fullsets.json")
+  publicFullsetsFile = null,
+  sourceReplacementsFile = null
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
     throw new Error("Canonical catalog is missing or has no items; refusing to publish an empty gallery.");
+  }
+
+  let baseItems = raw.items.map(item => ({ ...item }));
+  let sourceReplacementCount = 0;
+  let supersededSourceRecordCount = 0;
+  if (sourceReplacementsFile) {
+    const replacementData = JSON.parse(await fs.readFile(sourceReplacementsFile, "utf8"));
+    if (replacementData.schemaVersion !== 1 || replacementData.kind !== "source-replacements" ||
+        !Array.isArray(replacementData.replacements) || !Array.isArray(replacementData.superseded) ||
+        !Array.isArray(replacementData.setEvidence)) {
+      throw new Error("Source replacement file has an invalid schema.");
+    }
+    const rawById = new Map(baseItems.map(item => [item.id, item]));
+    const replacementById = new Map();
+    const supersededById = new Map();
+    const replacementGroups = new Map();
+    for (const replacement of replacementData.replacements) {
+      const target = rawById.get(replacement.targetId);
+      let thread, original, thumbnail;
+      try {
+        thread = new URL(replacement.sourceThread);
+        original = new URL(replacement.originalUrl);
+        thumbnail = new URL(replacement.thumbnailUrl);
+      } catch { throw new Error("Source replacement contains an invalid URL."); }
+      if (!target || replacementById.has(replacement.targetId) || !replacement.model || !replacement.set ||
+          target.model !== replacement.model || target.set !== replacement.set ||
+          String(target.postId) !== String(replacement.targetPostId) || target.sourceHost !== "viper.click" ||
+          thread.protocol !== "https:" || !["girlsreleased.com","www.girlsreleased.com"].includes(thread.hostname) ||
+          thread.pathname !== "/set/" + String(replacement.sourceRecordId) ||
+          replacement.sourcePageUrl !== replacement.sourceThread ||
+          original.protocol !== "https:" || original.hostname !== "pixhost.cc" || !/^\/show\//i.test(original.pathname) ||
+          thumbnail.protocol !== "https:" || thumbnail.hostname !== "t3.pixhost.cc" || !/^\/thumbs\//i.test(thumbnail.pathname) ||
+          !/^public-girlsreleased-[a-z0-9-]+$/.test(replacement.sourceId || "") ||
+          !Number.isInteger(replacement.expectedPhotoCount) || replacement.expectedPhotoCount < 1 ||
+          !Number.isInteger(replacement.imageIndex) || replacement.imageIndex < 1 ||
+          replacement.imageIndex > replacement.expectedPhotoCount) {
+        throw new Error("Source replacement failed target, source, image-host or identity validation.");
+      }
+      replacementById.set(replacement.targetId, replacement);
+      const rows = replacementGroups.get(replacement.sourceId) || [];
+      rows.push(replacement);
+      replacementGroups.set(replacement.sourceId, rows);
+    }
+    for (const [sourceId, rows] of replacementGroups) {
+      const expected = rows[0].expectedPhotoCount;
+      const indices = new Set(rows.map(item => item.imageIndex));
+      if (rows.length !== expected || indices.size !== expected ||
+          Array.from({ length: expected }, (_, index) => index + 1).some(index => !indices.has(index)) ||
+          rows.some(item => item.expectedPhotoCount !== expected || item.model !== rows[0].model || item.set !== rows[0].set)) {
+        throw new Error("Source replacement count or set identity mismatch: " + sourceId);
+      }
+    }
+    for (const entry of replacementData.superseded) {
+      const target = rawById.get(entry.targetId);
+      if (!target || supersededById.has(entry.targetId) || replacementById.has(entry.targetId) ||
+          target.model !== entry.model || target.set !== entry.set ||
+          String(target.postId) !== String(entry.sourcePostId) ||
+          target.sourceHost !== "viper.click" || !entry.reason || !entry.supersededBySourceId) {
+        throw new Error("Superseded source record failed target or provenance validation.");
+      }
+      supersededById.set(entry.targetId, entry);
+    }
+    for (const evidence of replacementData.setEvidence) {
+      const thread = new URL(evidence.sourceThread);
+      const targets = baseItems.filter(item => item.model === evidence.model && item.set === evidence.set &&
+        item.sourceId === evidence.targetSourceId && String(item.postId) === String(evidence.targetPostId) &&
+        isPhotoItem(item));
+      if (!["girlsreleased.com","www.girlsreleased.com"].includes(thread.hostname) ||
+          thread.protocol !== "https:" || thread.pathname !== "/set/" + String(evidence.sourceRecordId) ||
+          evidence.sourcePageUrl !== evidence.sourceThread ||
+          !Number.isInteger(evidence.declaredPhotoCount) || evidence.declaredPhotoCount < 1 ||
+          targets.length !== evidence.targetImageCount || targets.length !== evidence.declaredPhotoCount) {
+        throw new Error("Set completeness evidence failed source or target-count validation.");
+      }
+      for (const target of targets) {
+        target.expectedPhotoCount = evidence.declaredPhotoCount;
+        target.completeSet = true;
+        target.completenessEvidenceSource = evidence.sourceThread;
+        target.completenessEvidenceSourceId = evidence.sourceId;
+        target.completenessEvidenceImageCount = evidence.declaredPhotoCount;
+      }
+    }
+    baseItems = baseItems.map(item => {
+      const replacement = replacementById.get(item.id);
+      if (replacement) {
+        sourceReplacementCount++;
+        return {
+          ...item,
+          replacedOriginalUrl: item.originalUrl,
+          replacedThumbnailUrl: item.thumbnailUrl,
+          replacedSourceHost: item.sourceHost,
+          originalUrl: replacement.originalUrl,
+          thumbnailUrl: replacement.thumbnailUrl,
+          originalKind: "direct-image",
+          resolutionStatus: "direct-link-confirmed",
+          sourceHost: "pixhost.cc",
+          expectedPhotoCount: replacement.expectedPhotoCount,
+          completeSet: true,
+          mirrorSourceId: replacement.sourceId,
+          mirrorSourceThread: replacement.sourceThread,
+          mirrorSourceRecordId: replacement.sourceRecordId,
+          mirrorImageIndex: replacement.imageIndex
+        };
+      }
+      const superseded = supersededById.get(item.id);
+      if (superseded) {
+        supersededSourceRecordCount++;
+        return {
+          ...item,
+          supersededOriginalUrl: item.originalUrl,
+          supersededThumbnailUrl: item.thumbnailUrl,
+          originalUrl: null,
+          thumbnailUrl: null,
+          originalKind: "superseded-source-record",
+          resolutionStatus: "superseded-duplicate-source",
+          extractionStatus: "superseded",
+          catalogKind: "superseded-source-record",
+          supersededBySourceId: superseded.supersededBySourceId,
+          supersededByPostId: superseded.supersededByPostId,
+          supersededReason: superseded.reason
+        };
+      }
+      return item;
+    });
+    if (sourceReplacementCount !== replacementData.replacements.length ||
+        supersededSourceRecordCount !== replacementData.superseded.length) {
+      throw new Error("Source replacement overlay did not apply every declared record.");
+    }
+    for (const evidence of replacementData.setEvidence) {
+      const audit = replacementData.superseded.filter(item => item.supersededBySourceId === evidence.sourceId);
+      const primary = baseItems.find(item => item.model === evidence.model && item.set === evidence.set &&
+        item.sourceId === evidence.targetSourceId && String(item.postId) === String(evidence.targetPostId) &&
+        isPhotoItem(item));
+      if (primary && audit.length) {
+        primary.supersededSourceRecords = audit.map(item => ({
+          id: item.targetId, sourcePostId: item.sourcePostId,
+          reason: item.reason, sourceId: item.supersededBySourceId
+        }));
+      }
+    }
   }
 
   let officialItems = [];
@@ -50,7 +191,7 @@ export async function buildCatalog({
       if (error.code !== "ENOENT") throw error;
     }
   }
-  const existingIds = new Set(raw.items.map(item => item.id));
+  const existingIds = new Set(baseItems.map(item => item.id));
   const additions = officialItems.filter(item => {
     if (!item.id || existingIds.has(item.id)) return false;
     if (item.catalogKind !== "official-source-link" || item.originalKind !== "official-sample-page" || item.sourceId !== "tokyodoll-official-updates" || !isValidOfficialSampleThumbnail(item.thumbnailUrl) || !/^https:\/\/www\.tokyodoll\.tv\/sample_\d+\.html$/.test(item.originalUrl || "")) {
@@ -184,10 +325,10 @@ export async function buildCatalog({
     }
   }
 
-  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...publicFullsetItems];
+  const sourceItems = [...baseItems, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...publicFullsetItems];
   const photoByIdentity = new Map();
   const items = [];
-  let duplicatePhotoRecordCount = 0;
+  let duplicatePhotoRecordCount = supersededSourceRecordCount;
   for (const item of sourceItems) {
     if (!isPhotoItem(item) || item.metadataConflict || item.extractionStatus === "needs-review") {
       items.push(item);
@@ -342,6 +483,8 @@ export async function buildCatalog({
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
     fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image" && String(item.sourceId || "").startsWith("vipergirls-")).length,
     publicFullsetImageCount: publicFullsetItems.length,
+    sourceReplacementCount,
+    supersededSourceRecordCount,
     duplicatePhotoRecordCount,
     pageFiles
   };
@@ -360,12 +503,17 @@ export async function buildCatalog({
     addedOfficialItems: additions.length,
     addedFullViperGirlsItems: fullViperGirlsItems.length,
     addedPublicFullsetItems: publicFullsetItems.length,
+    sourceReplacementCount,
+    supersededSourceRecordCount,
     duplicatePhotoRecordCount
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = await buildCatalog();
+  const result = await buildCatalog({
+    publicFullsetsFile: path.join(ROOT, "data/public-fullsets.json"),
+    sourceReplacementsFile: path.join(ROOT, "data/source-replacements.json")
+  });
   console.log(JSON.stringify({
     itemCount: result.writtenItems,
     pageCount: result.pageCount,
