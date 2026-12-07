@@ -373,8 +373,11 @@ export async function buildCatalog({
     try { imageValidationReport = JSON.parse(await fs.readFile(imageValidationFile, "utf8")); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
     imageValidationTargets = collectImageUrlTargets(items);
-    imageValidationValid = validationReportMatches(imageValidationReport, imageValidationTargets);
-    imageValidationMap = buildStatusMap(imageValidationReport, imageValidationTargets);
+    const imageValidationReportMatches = validationReportMatches(imageValidationReport, imageValidationTargets);
+    const imageValidationAgeMs = Date.now() - Date.parse(imageValidationReport?.checkedAt || "");
+    const imageValidationFresh = Number.isFinite(imageValidationAgeMs) && imageValidationAgeMs >= 0 && imageValidationAgeMs < 24 * 60 * 60 * 1000;
+    imageValidationValid = imageValidationReportMatches && imageValidationFresh;
+    imageValidationMap = imageValidationValid ? buildStatusMap(imageValidationReport, imageValidationTargets) : new Map();
     items = items.map(item => {
       const photo = isPhotoItem(item);
       const officialPreview = item.catalogKind === "official-source-link" && item.thumbnailUrl && item.originalUrl;
@@ -392,7 +395,7 @@ export async function buildCatalog({
     });
   }
   const imageLinkValidation = {
-    status: !imageValidationValid ? "MISSING_OR_STALE" : (imageValidationReport.failureCount === 0 && imageValidationReport.coverageComplete ? "PASS" : "FAIL"),
+    status: !imageValidationReport ? "MISSING" : !imageValidationValid ? "STALE_OR_MISMATCHED" : (imageValidationReport.failureCount === 0 && imageValidationReport.coverageComplete ? "PASS" : "FAIL"),
     checkedAt: imageValidationReport?.checkedAt || null,
     uniqueUrlCount: imageValidationReport?.uniqueUrlCount || imageValidationTargets.length,
     checkedUrlCount: imageValidationReport?.checkedUrlCount || 0,
