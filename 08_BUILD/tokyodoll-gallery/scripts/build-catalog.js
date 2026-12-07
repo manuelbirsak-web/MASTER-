@@ -36,7 +36,8 @@ export async function buildCatalog({
   fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
   publicFullsetsFile = null,
   sourceReplacementsFile = null,
-  imageValidationFile = null
+  imageValidationFile = null,
+  releaseScopeFile = path.join(ROOT, "data/release-scope.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
@@ -44,6 +45,27 @@ export async function buildCatalog({
   }
 
   let baseItems = raw.items.map(item => ({ ...item }));
+  if (releaseScopeFile) {
+    const scope = JSON.parse(await fs.readFile(releaseScopeFile, "utf8"));
+    if (scope.schemaVersion !== 1 || scope.kind !== "gallery-release-scope" ||
+        !Array.isArray(scope.deferredSets) || !Array.isArray(scope.removedSets) ||
+        scope.release?.mode !== "partial") throw new Error("Gallery release scope has an invalid schema.");
+    const removed = new Set(scope.removedSets.map(x => JSON.stringify([
+      cleanModelName(x.model).toLowerCase(), String(x.set || "").trim().toUpperCase()
+    ])));
+    if (removed.size !== 1 || !removed.has(JSON.stringify(["adriana c", "VIP 014A"])) || scope.deferredSets.length !== 29) {
+      throw new Error("Release scope must contain 29 deferred sets and Adriana C VIP 014A as the sole removed set.");
+    }
+    const deferredKeys = new Set(scope.deferredSets.map(x => JSON.stringify([
+      cleanModelName(x.model).toLowerCase(), String(x.set || "").trim().toUpperCase()
+    ])));
+    if (deferredKeys.size !== 29 || [...deferredKeys].some(key => removed.has(key))) {
+      throw new Error("Release scope contains duplicate or overlapping exclusions.");
+    }
+    baseItems = baseItems.filter(item => !removed.has(JSON.stringify([
+      cleanModelName(item.model).toLowerCase(), String(item.set || "").trim().toUpperCase()
+    ])));
+  }
   let sourceReplacementCount = 0;
   let supersededSourceRecordCount = 0;
   if (sourceReplacementsFile) {
