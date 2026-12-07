@@ -14,7 +14,7 @@ def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); approvals=load(DATA/"review-approvals.json")
     manifest=load(PUB/"catalog.json"); index=load(PUB/"set-index.json")
-     image_validation=load(DATA/"image-link-validation.json")
+    image_validation=load(DATA/"image-link-validation.json")
     official=load(DATA/"official-updates.json"); viper=load(DATA/"vipergirls-sets.json")
     full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json"); replacements=load(DATA/"source-replacements.json"); registry=load(APP/"crawler"/"source-registry.json")
     raw_items=raw.get("items",[]); official_items=official.get("items",[]); viper_items=viper.get("items",[])
