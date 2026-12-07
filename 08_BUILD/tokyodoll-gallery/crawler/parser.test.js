@@ -170,3 +170,8 @@ test("normalizes unseparated TokyoDoll.tv prefixes and forum quote attribution",
   assert.deepEqual(parseModelSetForTest("Originally Posted by HarryG Yana K - Set 004"), { model: "Yana K", set: "004" });
   assert.deepEqual(parseModelSetForTest("Originally Posted by SilverDream Yana K - Set 2"), { model: "Yana K", set: "2" });
 });
+
+
+test("normalizes the legacy TokyoDolltv prefix without a dot", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDolltv - Ziliya C - Set 002 - x200"), { model: "Ziliya C", set: "002" });
+});

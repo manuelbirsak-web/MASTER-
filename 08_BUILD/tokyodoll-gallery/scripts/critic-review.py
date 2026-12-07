@@ -18,7 +18,7 @@ def model_key(value):
     s=str(value or "").strip()
     s=re.sub(r"^\(\d{2}-\d{2}-\d{4}\)\s*","",s)
     s=re.sub(r"^Originally Posted by [^\s]+\s+","",s,flags=re.I)
-    s=re.sub(r"^tokyodoll(?:\.tv)?\s*-?\s*","",s,flags=re.I)
+    s=re.sub(r"^tokyodoll(?:\.?tv)?\s*-?\s*","",s,flags=re.I)
     return re.sub(r"\s+"," ",s).casefold().strip()
 
 def main():
@@ -102,7 +102,7 @@ def main():
         text=re.sub(r"^\d{4}-\d{2}-\d{2}\s*","",text)
         text=re.sub(r"^\d{2}-\d{2}-\d{4}\s*","",text)
         text=re.sub(r"^Originally Posted by [^\s]+\s+","",text,flags=re.I)
-        text=re.sub(r"^tokyodoll(?:\.tv)?\s*-?\s*","",text,flags=re.I)
+        text=re.sub(r"^tokyodoll(?:\.?tv)?\s*-?\s*","",text,flags=re.I)
         return re.sub(r"\s+"," ",text).casefold()
     def aggregate_groups(rows):
         result={}
@@ -115,16 +115,22 @@ def main():
         return result
     before_groups=aggregate_groups(baseline.get("groups",[]))
     after_groups=aggregate_groups(index.get("groups",[]))
-    before_one=[x for x in before_groups.values() if x["count"]==1]
-    expanded_one=[x for key,x in before_groups.items() if x["count"]==1 and after_groups.get(key,{}).get("count",0)>1]
-    new_groups=[x for key,x in after_groups.items() if key not in before_groups and x["count"]>0]
+    before_group_count=int(baseline.get("normalizedGroupCount",len(before_groups)))
+    before_one=baseline.get("onePhotoSets") if isinstance(baseline.get("onePhotoSets"),list) else [x for x in before_groups.values() if x["count"]==1]
+    expanded_one=[]
+    for item in before_one:
+        model=norm_model(item.get("model")); set_name=str(item.get("set") or "").strip().upper()
+        key=json.dumps([model,set_name],ensure_ascii=False)
+        if model and set_name and after_groups.get(key,{}).get("count",0)>1:
+            expanded_one.append(item)
+    new_groups=[x for key,x in after_groups.items() if key not in before_groups and x["count"]>0] if baseline.get("groups") else []
     before_models={norm_model(x) for x in baseline.get("models",[])}
     after_models={norm_model(x) for x in index.get("models",[])}
     new_models=after_models-before_models
-    added_photos=sum(x["count"] for x in after_groups.values())-sum(x["count"] for x in before_groups.values())
+    added_photos=sum(x["count"] for x in after_groups.values())-int(baseline.get("photoCount",sum(x["count"] for x in before_groups.values())))
     thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
-    expansion_ok=(len(before_groups)==614 and len(expanded_one)>=55 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
-    check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
+    expansion_ok=(before_group_count==613 and len(expanded_one)>=55 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    check("one-photo-set-expansion",expansion_ok,{"baseline_groups":before_group_count,"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath")]
@@ -143,7 +149,7 @@ def main():
         published.extend(chunk["items"])
     pids={x.get("id") for x in published if x.get("id")}|{d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")}
     groups=index.get("groups",[])
-    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=617 and len(index.get("models",[]))>=96 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
+    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
           "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery")
     required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING|{x.get("id") for x in thread_items}

@@ -50,8 +50,47 @@ jobs:
       - name: Clear stale collection and release receipts
         run: rm -f data/collection-expansion-report.json data/critic-review.json data/master-orchestrator-state.json
 
-      - name: Capture pre-expansion set index baseline
-        run: cp public/data/set-index.json data/baseline-set-index.json
+      - name: Capture immutable normalized baseline snapshot
+        run: |
+          if [ ! -s data/baseline-set-index.json ]; then
+            cp public/data/set-index.json data/baseline-set-index.json
+            node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file = "data/baseline-set-index.json";
+          const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+          const clean = value => String(value ?? "").normalize("NFKC")
+            .replace(/^\s*\(\d{2}-\d{2}-\d{4}\)\s*/, "")
+            .replace(/^\s*\d{4}-\d{2}-\d{2}\s*/, "")
+            .replace(/^\s*\d{2}-\d{2}-\d{4}\s*/, "")
+            .replace(/^\s*Originally Posted by [^\s]+\s+/i, "")
+            .replace(/^\s*TokyoDoll(?:\.?tv)?\s*-?\s*/i, "")
+            .replace(/\s+/g, " ").trim().toLocaleLowerCase("nl-NL");
+          const normalizeSet = value => String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleUpperCase("nl-NL");
+          const groups = new Map();
+          for (const group of raw.groups ?? []) {
+            const model = clean(group.model);
+            const set = normalizeSet(group.set);
+            if (!model || !set) continue;
+            const key = JSON.stringify([model, set]);
+            const entry = groups.get(key) ?? { model, set, count: 0 };
+            entry.count += Number(group.count || 0);
+            groups.set(key, entry);
+          }
+          const models = [...new Set((raw.models ?? []).map(clean).filter(Boolean))].sort();
+          const onePhotoSets = [...groups.values()].filter(group => group.count === 1);
+          const summary = {
+            schemaVersion: 2,
+            rawGroups: (raw.groups ?? []).length,
+            normalizedGroupCount: groups.size,
+            photoCount: [...groups.values()].reduce((sum, group) => sum + group.count, 0),
+            models,
+            onePhotoSets
+          };
+          fs.writeFileSync(file, JSON.stringify(summary) + "\n");
+          NODE
+          else
+            echo "Preserving the original normalized baseline snapshot."
+          fi
 
       - name: Run existing regression tests
         run: npm test

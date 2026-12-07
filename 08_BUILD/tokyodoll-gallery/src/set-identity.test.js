@@ -21,3 +21,9 @@ test("normalizes forum quote attribution and TokyoDoll.tv prefixes", () => {
   assert.equal(cleanModelName("TokyoDoll.tv Alisa L"), "Alisa L");
   assert.equal(normalizeModelName("TokyoDoll.tv Alisa L"), normalizeModelName("Alisa L"));
 });
+
+
+test("normalizes TokyoDolltv prefix without a dot", () => {
+  assert.equal(cleanModelName("TokyoDolltv - Ziliya C"), "Ziliya C");
+  assert.equal(normalizeModelName("TokyoDolltv - Ziliya C"), normalizeModelName("Ziliya C"));
+});

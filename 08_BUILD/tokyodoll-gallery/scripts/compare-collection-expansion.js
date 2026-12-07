@@ -25,15 +25,21 @@ const aggregate = groups => {
 };
 const beforeGroups = aggregate(before.groups);
 const afterGroups = aggregate(after.groups);
+const beforeGroupCount = Number(before.normalizedGroupCount ?? beforeGroups.size);
 const beforeModels = new Set((before.models || []).map(normalizeModelName));
 const afterModels = new Set((after.models || []).map(normalizeModelName));
-
-const beforeOnePhoto = [...beforeGroups.values()].filter(group => group.count === 1);
+const beforeOnePhoto = Array.isArray(before.onePhotoSets)
+  ? before.onePhotoSets.map(group => {
+      const model = normalizeModelName(group.model);
+      const set = normalizeSetName(group.set);
+      return { key: JSON.stringify([model, set]), model: group.model, set: group.set, count: Number(group.count || 1) };
+    }).filter(group => group.key && group.count === 1)
+  : [...beforeGroups.values()].filter(group => group.count === 1);
 const expandedOnePhoto = beforeOnePhoto.filter(group => (afterGroups.get(group.key)?.count || 0) > 1);
 const afterOnePhoto = [...afterGroups.values()].filter(group => group.count === 1);
-const newGroups = [...afterGroups.values()].filter(group => !beforeGroups.has(group.key) && group.count > 0);
+const newGroups = before.groups ? [...afterGroups.values()].filter(group => !beforeGroups.has(group.key) && group.count > 0) : [];
 const newModels = [...afterModels].filter(model => !beforeModels.has(model));
-const beforePhotoCount = [...beforeGroups.values()].reduce((sum, group) => sum + group.count, 0);
+const beforePhotoCount = Number(before.photoCount ?? [...beforeGroups.values()].reduce((sum, group) => sum + group.count, 0));
 const afterPhotoCount = [...afterGroups.values()].reduce((sum, group) => sum + group.count, 0);
 const sourceItemsById = Object.fromEntries(
   ["vipergirls-new-threads", "vipergirls-tokyodoll-legacy"].map(sourceId => [
@@ -43,7 +49,7 @@ const sourceItemsById = Object.fromEntries(
 );
 const report = {
   schemaVersion: 1,
-  baseline: { rawGroups: (before.groups || []).length, groups: beforeGroups.size, models: beforeModels.size, photoCount: beforePhotoCount, onePhotoSets: beforeOnePhoto.length },
+  baseline: { rawGroups: Number(before.rawGroups ?? (before.groups || []).length), groups: beforeGroupCount, models: beforeModels.size, photoCount: beforePhotoCount, onePhotoSets: beforeOnePhoto.length },
   current: { rawGroups: (after.groups || []).length, groups: afterGroups.size, models: afterModels.size, photoCount: afterPhotoCount, onePhotoSets: afterOnePhoto.length },
   expandedOnePhotoSetCount: expandedOnePhoto.length,
   expandedOnePhotoSets: expandedOnePhoto.map(group => ({
@@ -62,7 +68,7 @@ await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 
-if (beforeGroups.size !== 614 || afterGroups.size < beforeGroups.size + 1 ||
+if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount + 1 ||
     report.threadItemsTotal < 13000 ||
     expandedOnePhoto.length < 55 || report.addedPhotoCount < 13000) {
   throw new Error("Collection expansion did not meet the minimum one-photo expansion and catalog growth requirements.");

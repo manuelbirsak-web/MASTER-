@@ -5,7 +5,7 @@ export function cleanModelName(value) {
     .replace(/^\s*\d{4}-\d{2}-\d{2}\s*/, "")
     .replace(/^\s*\d{2}-\d{2}-\d{4}\s*/, "")
     .replace(/^\s*Originally Posted by [^\s]+\s+/i, "")
-    .replace(/^\s*TokyoDoll(?:\.tv)?\s*-?\s*/i, "")
+    .replace(/^\s*TokyoDoll(?:\.?tv)?\s*-?\s*/i, "")
     .replace(/\s+/g, " ")
     .trim();
 }
