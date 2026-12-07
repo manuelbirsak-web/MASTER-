@@ -166,7 +166,11 @@ class MasterOrchestrator:
             "MASTER-CORE-EXECUTION": SkillDescriptor(
                 "MASTER-CORE-EXECUTION", "1.0.0", "RELEASED",
                 "master_core.executor"
-            )
+            ),
+            "MASTER-CRYPTO-RESEARCH": SkillDescriptor(
+                "MASTER-CRYPTO-RESEARCH", "1.0.0", "RELEASED",
+                "crypto_trader.research"
+            ),
         })
         self.skill_registry = SkillRegistry(self.skills.values())
         self.agents = dict(self._default_agents())
@@ -180,7 +184,14 @@ class MasterOrchestrator:
             "MASTER-SPECIALIST-GENERAL": AgentDescriptor(
                 "MASTER-SPECIALIST-GENERAL", "1.0.0", "RELEASED",
                 ("general.execution",), ("MASTER-CORE-EXECUTION",), (), True, True
-            )
+            ),
+            "MASTER-SPECIALIST-CRYPTO-RESEARCH": AgentDescriptor(
+                "MASTER-SPECIALIST-CRYPTO-RESEARCH", "1.0.0", "RELEASED",
+                ("crypto.research", "crypto.backtest"),
+                ("MASTER-CRYPTO-RESEARCH",),
+                ("MASTER-TOOL-MARKET-DATA",),
+                True, True
+            ),
         }
 
     @staticmethod
@@ -189,7 +200,15 @@ class MasterOrchestrator:
             "MASTER-TOOL-GENERAL": ToolDescriptor(
                 "MASTER-TOOL-GENERAL", "1.0.0", "RELEASED", "MCP",
                 ("general.execution",), "mcp://general"
-            )
+            ),
+            "MASTER-TOOL-MARKET-DATA": ToolDescriptor(
+                "MASTER-TOOL-MARKET-DATA", "1.0.0", "RELEASED", "API",
+                ("crypto.market_data",), "https://api.kraken.com/0/public"
+            ),
+            "MASTER-TOOL-KRAKEN-ACCOUNT": ToolDescriptor(
+                "MASTER-TOOL-KRAKEN-ACCOUNT", "1.0.0", "RELEASED", "API",
+                ("crypto.account.read",), "https://api.kraken.com/0/private"
+            ),
         }
 
     @staticmethod
@@ -342,11 +361,15 @@ class MasterOrchestrator:
             return self._block(state, "GUARDIAN", "release conditions not satisfied")
         state.event("GUARDIAN", "PASS")
 
-        state.event("RELEASE", "PASS")
+        state.event("RELEASE", "CANDIDATE")
         self._provenance(state)
         if not state.provenance or not self._provenance_complete(state):
             return self._block(state, "PROVENANCE", "provenance incomplete before release")
         state.event("PROVENANCE", "PASS")
+        release_event = next(
+            event for event in reversed(state.events) if event["stage"] == "RELEASE"
+        )
+        release_event["status"] = "PASS"
 
         try:
             ObservabilityContract().validate(state.events)

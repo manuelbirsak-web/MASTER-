@@ -6,6 +6,7 @@ on:
       - main
       - master-v1.5-host-integration
       - vnext-0.2-refresh
+      - feature/crypto-trader-paper-v1
   pull_request:
     branches:
       - main
