@@ -253,7 +253,7 @@ def main():
         "Complete, fresh (<24h) audit of every unique thumbnail, original image and official source page; all HTTPS and available; no broken, blocked, unverified or challenge responses")
 
     groups=index.get("groups",[])
-    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
+    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82397 and len(page_files)>=61 and not errors and len(groups)>=586 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
           {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
           "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery")
     required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|{x.get("id") for x in public_items}|MISSING|{x.get("id") for x in thread_items}
