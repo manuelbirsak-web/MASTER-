@@ -81,7 +81,7 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       if (!key) { unclassifiedCount++; continue; }
       let group = groups.get(key);
       if (!group) {
-        group = { key, model: cleanModel, set: item.set, collectionType: "old", count: 0, firstItem: item, sourceOnly: true, sourceLinkKind: null, sourceUrl: null, expectedPhotoCount: expectedPhotoCount(item), completeSet: false, previewOnly: false, completeness: "missing", pageFiles: [], searchText: "", queryMatch: false };
+        group = { key, model: cleanModel, set: item.set, collectionType: "old", count: 0, availableCount: 0, thumbnailAvailableCount: 0, originalAvailableCount: 0, brokenCount: 0, blockedCount: 0, unverifiedCount: 0, firstItem: item, sourceOnly: true, sourceLinkKind: null, sourceUrl: null, expectedPhotoCount: expectedPhotoCount(item), completeSet: false, previewOnly: false, completeness: "missing", pageFiles: [], searchText: "", queryMatch: false };
         groups.set(key, group);
       }
       const expected = expectedPhotoCount(item);
@@ -92,13 +92,24 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
         group.count++;
         group.sourceOnly = false;
         if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+        if (item.thumbnailAvailability === "available") {
+          group.thumbnailAvailableCount++;
+          if (group.firstItem?.thumbnailAvailability !== "available") group.firstItem = item;
+        }
+        if (item.originalAvailability === "available") group.originalAvailableCount++;
+        if (item.thumbnailAvailability === "available" && item.originalAvailability === "available") group.availableCount++;
+        if ([ "broken", "blocked", "wrong-content-type", "network-error", "unsupported-method" ].includes(item.thumbnailAvailability) ||
+            [ "broken", "blocked", "wrong-content-type", "network-error", "unsupported-method" ].includes(item.originalAvailability)) group.brokenCount++;
+        if (item.thumbnailAvailability === "blocked" || item.originalAvailability === "blocked") group.blockedCount++;
+        if (item.thumbnailAvailability === "unverified" || item.originalAvailability === "unverified") group.unverifiedCount++;
         if (!group.pageFiles.includes(safeFile)) group.pageFiles.push(safeFile);
       }
       if (item.catalogKind === "official-source-link") {
         group.collectionType = "new";
         group.sourceLinkKind = "official-source-link";
         group.sourceUrl = item.originalUrl;
-        if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
+        if (item.thumbnailAvailability === "available" && group.firstItem?.thumbnailAvailability !== "available") group.firstItem = item;
+        else if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
       } else if (item.catalogKind === "source-post-link" && !group.sourceLinkKind) {
         group.sourceLinkKind = "source-post-link";
         if (!group.firstItem?.thumbnailUrl) group.firstItem = item;
@@ -108,14 +119,17 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     }
   }
 
-  const classified = [...groups.values()].map(group => ({
-    ...group,
-    completeness: group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount)
-      ? "complete"
-      : group.count === 0 ? "missing"
-      : group.previewOnly ? "preview"
-      : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available"
-  }));
+  const classified = [...groups.values()].map(group => {
+    let completeness;
+    if (group.count === 0) completeness = group.firstItem?.thumbnailAvailability === "available" ? "preview" : "missing";
+    else if (group.unverifiedCount > 0) completeness = group.availableCount > 0 ? "partial" : "unverified";
+    else if (group.availableCount === 0) completeness = "unavailable";
+    else if (group.expectedPhotoCount && group.availableCount >= group.expectedPhotoCount && group.brokenCount === 0) completeness = "complete";
+    else if (group.previewOnly) completeness = "preview";
+    else if (group.brokenCount > 0 || (group.expectedPhotoCount && group.availableCount < group.expectedPhotoCount)) completeness = "partial";
+    else completeness = "available";
+    return { ...group, completeness };
+  });
   const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
   const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
   const filtered = modelGroups
@@ -205,10 +219,16 @@ function App() {
   };
   const openGroup = async group => {
     const previewNotice = group.completeness === "preview"
-      ? `Alleen ${group.count} openbare voorbeeldfoto's beschikbaar${group.expectedPhotoCount ? `; de volledige set bevat ${group.expectedPhotoCount} foto's` : ""}.`
+      ? "Alleen " + (group.thumbnailAvailableCount || group.availableCount) + " openbare voorbeeldfoto’s beschikbaar" + (group.expectedPhotoCount ? "; de volledige set bevat " + group.expectedPhotoCount + " foto’s." : ".")
       : group.completeness === "partial"
-        ? `${group.count} van de ${group.expectedPhotoCount} foto's beschikbaar; ${group.expectedPhotoCount - group.count} ontbreken in de geïndexeerde bron.`
-        : "";
+        ? group.availableCount + " van " + (group.expectedPhotoCount || group.count) + " foto’s en originele links zijn bereikbaar; " + group.brokenCount + " fotoverwijzingen zijn niet beschikbaar."
+        : group.completeness === "unverified"
+          ? group.count + " fotoverwijzingen zijn nog niet live gevalideerd."
+          : group.completeness === "unavailable"
+            ? "Geen werkende beeldlinks gevonden bij " + group.count + " fotoverwijzingen."
+            : group.completeness === "complete"
+              ? group.availableCount + " foto’s en originele links zijn live gecontroleerd."
+              : "";
     setActiveGroup(group); setGroupPhotos([]); setPhotoLimit(PHOTO_PAGE_SIZE);
     setDetailNotice(group.sourceOnly ? (group.sourceLinkKind === "source-post-link" ? "Bronpostverwijzing. Er is geen volledige fotoreeks gekoppeld." : "Geen volledige fotoreeks gevonden in het bestaande archief.") : (previewNotice || "Foto's laden…"));
     try {
@@ -239,10 +259,10 @@ function App() {
     <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
     <button className="set-lead" onClick={() => openGroup(group)}>
       <span className="set-preview">
-        {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
-        <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
+        {group.firstItem.thumbnailUrl && ["available", "blocked", "unverified"].includes(group.firstItem.thumbnailAvailability) && /^https:\/\//i.test(group.firstItem.thumbnailUrl) ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.count > 0 ? "Preview laden vanaf bron" : group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
+        <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "complete" ? group.availableCount + "/" + group.expectedPhotoCount + " gecontroleerd" : group.availableCount > 0 ? group.availableCount + " beschikbaar · " + group.count + " refs" : group.count + " refs · niet gevalideerd"}</span>
       </span>
-      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
+       <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.count > 0 ? (group.completeness === "complete" ? "Bekijk gecontroleerde fotoset ↗" : group.completeness === "unverified" ? "Live linkcontrole ontbreekt" : group.completeness === "partial" ? "Bekijk gedeeltelijk beschikbare set ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto’s in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
@@ -342,17 +362,17 @@ function App() {
     </section>
     {activeGroup && <div className="set-overlay" role="dialog" aria-modal="true" aria-label={"Fotoreeks " + activeGroup.model + " " + activeGroup.set}>
       <div className="set-dialog">
-        <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" && activeGroup.sourceOnly ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.completeness === "preview" ? activeGroup.count + " voorbeeldfoto's" : activeGroup.completeness === "partial" ? activeGroup.count + "/" + activeGroup.expectedPhotoCount + " foto's" : activeGroup.count + " foto's"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
+         <div className="set-dialog-head"><div><strong>{activeGroup.model}</strong><span>{activeGroup.set ? "Set " + activeGroup.set : "Overige afbeeldingen"} · {activeGroup.sourceLinkKind === "source-post-link" && activeGroup.sourceOnly ? "ViperGirls-bronpost" : activeGroup.sourceOnly ? "officiële bronvermelding" : activeGroup.completeness === "complete" ? activeGroup.availableCount + "/" + activeGroup.expectedPhotoCount + " gecontroleerd" : activeGroup.availableCount > 0 ? activeGroup.availableCount + " beschikbaar · " + activeGroup.count + " refs" : activeGroup.count + " refs · niet gevalideerd"}</span></div><button className="close-set" onClick={closeGroup}>Sluiten ✕</button></div>
         {detailNotice && <div className="notice">{detailNotice}</div>}
         {activeGroup.sourceOnly && activeGroup.sourceUrl && <div className="source-only-detail"><strong>Geen volledige fotoreeks gekoppeld</strong><span>De officiële bronvermelding blijft beschikbaar.</span><a href={activeGroup.sourceUrl} target="_blank" rel="noreferrer">Open officiële bronpagina ↗</a></div>}
-        <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
-          {item.thumbnailUrl ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div className="source-only-detail"><strong>{item.label}</strong><span>{item.sourceId === "vipergirls-additional" ? "ViperGirls · post #" + item.postId : (item.contentType || "Bronvermelding")}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">{item.sourceId === "vipergirls-additional" ? "Open oorspronkelijke bronpost ↗" : "Open officiële setpagina ↗"}</a></div>}
-          {item.thumbnailUrl && <div><span>{activeGroup.completeness === "preview" ? "Voorbeeld " : "Foto "}{index+1}</span><a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a></div>}
-        </article>)}</div>
+         <div className="set-photo-grid">{visiblePhotos.map((item,index) => <article className="set-photo" key={item.id}>
+           {item.thumbnailUrl && ["available", "blocked", "unverified"].includes(item.thumbnailAvailability) && /^https:\/\//i.test(item.thumbnailUrl) ? (item.originalAvailability === "available" ? <a href={item.originalUrl} target="_blank" rel="noreferrer"><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></a> : <div><img src={item.thumbnailUrl} loading="lazy" alt={item.label || ("Foto " + (index+1))} onError={e => { e.currentTarget.style.visibility = "hidden"; }} /></div>) : <div className="source-only-detail"><strong>{item.label || ("Foto " + (index+1))}</strong><span>{item.thumbnailAvailability === "broken" ? "Preview niet gevonden" : item.thumbnailAvailability === "blocked" ? "Preview nog niet bevestigd door externe controle; probeer de bron" : item.thumbnailAvailability === "wrong-content-type" ? "Bron leverde geen afbeelding" : "Preview niet live gevalideerd"}</span>{item.originalUrl && <a href={item.originalUrl} target="_blank" rel="noreferrer">Open originele bronverwijzing ↗</a>}</div>}
+           {item.thumbnailAvailability === "available" && <div><span>Foto {index+1}</span>{item.originalAvailability === "available" ? <a href={item.originalUrl} target="_blank" rel="noreferrer">Open origineel ↗</a> : <span>{item.originalAvailability === "broken" || item.originalAvailability === "blocked" ? "Originele link niet beschikbaar" : "Originele link niet gevalideerd"}</span>}</div>}
+         </article>)}</div>
         {groupPhotos.length > photoLimit && <button className="load-more" onClick={() => setPhotoLimit(n => n + PHOTO_PAGE_SIZE)}>Toon volgende fotos</button>}
       </div>
     </div>}
-    <footer><span>Index only · geen afbeeldingen gehost of gekopieerd</span><a href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a></footer>
+    <footer><span>Index only · geen afbeeldingen gehost of gekopieerd · {catalog.manifest?.imageLinkValidation?.status === "PASS" ? catalog.manifest.imageLinkValidation.checkedUrlCount + " publieke links gecontroleerd" : catalog.manifest?.imageLinkValidation?.status === "FAIL" ? "Live linkcontrole: " + catalog.manifest.imageLinkValidation.failureCount + " afwijkingen" : "Live linkcontrole ontbreekt of is verouderd"}</span><a href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a></footer>
   </main>;
 }
 

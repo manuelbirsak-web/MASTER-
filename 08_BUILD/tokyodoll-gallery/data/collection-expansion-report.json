@@ -11,7 +11,7 @@
     "rawGroups": 616,
     "groups": 616,
     "models": 95,
-    "photoCount": 94181,
+    "photoCount": 94188,
     "onePhotoSets": 2
   },
   "expandedOnePhotoSetCount": 56,
@@ -344,7 +344,7 @@
       "model": "yana k",
       "set": "004",
       "beforePhotoCount": 1,
-      "afterPhotoCount": 151
+      "afterPhotoCount": 150
     },
     {
       "model": "yana k",
@@ -357,10 +357,39 @@
   "newSetGroups": [],
   "newModelCount": 0,
   "newModels": [],
-  "addedPhotoCount": 13541,
+  "addedPhotoCount": 13548,
   "threadItemsBySource": {
     "vipergirls-new-threads": 7402,
     "vipergirls-tokyodoll-legacy": 5872
   },
-  "threadItemsTotal": 13274
+  "threadItemsTotal": 13274,
+  "sourceRepairDelta": {
+    "publicFullsetImageReferencesAdded": 110,
+    "expiredImageReferencesReplaced": 290,
+    "supersededDuplicateSourceRecords": 101,
+    "forumNavigationAssetsExcluded": 1,
+    "netPhotoCountIncreaseSincePreviousReport": 7,
+    "repairedSets": [
+      {
+        "model": "Yana K",
+        "set": "003",
+        "photoCount": 140
+      },
+      {
+        "model": "Yana K",
+        "set": "004",
+        "photoCount": 150
+      },
+      {
+        "model": "Yana K",
+        "set": "005",
+        "photoCount": 100
+      },
+      {
+        "model": "Glafira E",
+        "set": "014B",
+        "photoCount": 110
+      }
+    ]
+  }
 }

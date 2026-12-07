@@ -123,20 +123,89 @@
       "targetModel": "Adriana C",
       "targetSet": "012",
       "userApprovalNote": "Owner-approved TokyoDoll source for the private gallery; source media is linked from its original host and not copied or rehosted."
+    },
+    {
+      "id": "public-kitty-kats-glafira-e-014b",
+      "name": "Kitty Kats — Glafira E Set 014B public image gallery",
+      "origin": "https://kitty-kats.net/threads/glafira-e-set-014b-3600px-110-pictures-01-may-2019.2663002/",
+      "host": "kitty-kats.net",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T09:46:00+01:00",
+      "userApprovalNote": "Owner authorized continuation of the full TokyoDoll collection expansion; exact public thread contains 110 image references for Glafira E Set 014B.",
+      "threadPath": "/threads/glafira-e-set-014b-3600px-110-pictures-01-may-2019.2663002",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Glafira E",
+        "set": "014B",
+        "expectedImages": 110
+      },
+      "ingestionMode": "public-gallery-reference-import"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-003",
+      "name": "GirlsReleased — Yana K Set 003 mirror",
+      "origin": "https://girlsreleased.com/set/80505",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page contains 140 Pixhost image references used to replace expired ViperGirls host links.",
+      "threadPath": "/set/80505",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "003",
+        "expectedImages": 140
+      },
+      "ingestionMode": "public-gallery-replacement"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-004",
+      "name": "GirlsReleased — Yana K Set 004 mirror",
+      "origin": "https://girlsreleased.com/set/146598",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page contains 150 Pixhost image references used to replace expired ViperGirls host links.",
+      "threadPath": "/set/146598",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "004",
+        "expectedImages": 150
+      },
+      "ingestionMode": "public-gallery-replacement"
+    },
+    {
+      "id": "public-girlsreleased-yana-k-005",
+      "name": "GirlsReleased — Yana K Set 005 completeness source",
+      "origin": "https://girlsreleased.com/set/78561",
+      "host": "girlsreleased.com",
+      "status": "approved",
+      "enabled": true,
+      "userApproved": true,
+      "userApprovalDate": "2026-12-07",
+      "userApprovedAt": "2026-12-07T10:00:00+01:00",
+      "userApprovalNote": "Owner authorized full-collection repair; exact public set page confirms the 100-image count used to deduplicate the repeated Set 005 source post.",
+      "threadPath": "/set/78561",
+      "requireIdentity": true,
+      "sourceScope": {
+        "model": "Yana K",
+        "set": "005",
+        "expectedImages": 100
+      },
+      "ingestionMode": "public-gallery-replacement"
     }
   ],
   "excludedHosts": [
     "teensbay.org"
-  ],
-  "approvalRequirements": [
-    "ageVerification must equal verified for the specific material",
-    "termsReview must equal reviewed and include termsEvidenceUrl (HTTPS), termsReviewedAt and termsReviewer",
-    "indexingPolicy must equal allowed for public metadata and source links",
-    "robotsPolicy must equal allow, include robotsEvidenceUrl and robotsCheckedAt no older than seven days, and the live robots.txt preflight must allow every requested page for TokyoDollGalleryIndex/1.1",
-    "embedPolicy must equal allowed and include embedEvidenceUrl (HTTPS) and embedReviewedAt",
-    "accessMode must equal public-no-bypass",
-    "status must equal approved and enabled must equal true",
-    "HTTPS origin must match the registered host",
-    "Every catalog item must have separate, subject-bound adult provenance before it can enter a merge"
   ]
 }

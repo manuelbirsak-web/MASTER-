@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { buildCatalog } from "../scripts/build-catalog.js";
+import { IMAGE_LINK_STATUS, collectImageUrlTargets, fingerprintTargets } from "../scripts/image-link-validation-core.js";
 
 test("build creates every manifest chunk from the canonical catalog", async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-build-"));
@@ -158,7 +159,7 @@ test("full ViperGirls image records are validated and published as direct thumbn
       postId: "46774230", model: "Ziliya C", set: "002",
       thumbnailUrl: "https://t29.pixhost.cc/thumbs/306/100887937_ziliy-c_001.jpg",
       originalUrl: "https://pixhost.cc/show/306/100887937_ziliyac_001.jpg",
-      originalKind: "direct-image", resolutionStatus: "direct-link-confirmed",
+      originalKind: "image-viewer", resolutionStatus: "viewer-link-unresolved",
       sourceHost: "pixhost.cc", extractionStatus: "parsed", catalogKind: "fullset-image"
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
@@ -250,6 +251,122 @@ test("official update thumbnails from unregistered hosts fail validation", async
       buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null }),
       /Official update entry failed metadata-only source validation/
     );
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test("build applies verified image-source replacements and excludes superseded duplicate records", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-source-replacements-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const replacementFile = path.join(temp, "source-replacements.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const originalThread = "https://vipergirls.to/threads/1467435-TokyoDoll-Special-Collection/";
+    const records = [
+      {
+        id: "replace-1", sourcePage: 5, model: "Yana K", set: "003", postId: "12726480",
+        sourceId: "vipergirls-tokyodoll-legacy", sourceThread: originalThread,
+        sourcePost: originalThread + "?p=12726480#post12726480", sourceHost: "viper.click",
+        originalKind: "image-viewer", resolutionStatus: "viewer-link-unresolved",
+        originalUrl: "https://viper.click/expired/host/old1",
+        thumbnailUrl: "https://viper.click/expired/host/old1_t.jpg"
+      },
+      {
+        id: "supersede-1", sourcePage: 2, model: "Yana K", set: "005", postId: "20738213",
+        sourceId: "vipergirls-new-threads", sourceThread: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/",
+        sourcePost: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/?p=20738213#post20738213",
+        sourceHost: "viper.click", originalKind: "image-viewer",
+        originalUrl: "https://viper.click/expired/host/old2",
+        thumbnailUrl: "https://viper.click/expired/host/old2_t.jpg"
+      },
+      {
+        id: "keep-1", sourcePage: 4, model: "Yana K", set: "005", postId: "24746065",
+        sourceId: "vipergirls-new-threads", sourceThread: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/",
+        sourcePost: "https://vipergirls.to/threads/2186897-Tokyo-Doll-Collection/?p=24746065#post24746065",
+        sourceHost: "imx.to", originalKind: "image-viewer",
+        originalUrl: "https://imx.to/img-59092e5def617.html",
+        thumbnailUrl: "https://imx.to/upload/small/2017/05/03/59092e5def5da.jpg"
+      }
+    ];
+    const replacementData = {
+      schemaVersion: 1,
+      kind: "source-replacements",
+      replacements: [{
+        targetId: "replace-1", model: "Yana K", set: "003", targetPostId: "12726480",
+        sourceId: "public-girlsreleased-yana-k-003", sourceThread: "https://girlsreleased.com/set/80505",
+        sourceRecordId: "80505", sourcePageUrl: "https://girlsreleased.com/set/80505",
+        imageIndex: 1, expectedPhotoCount: 1,
+        originalUrl: "https://pixhost.cc/show/6084/776574725_yanak003_001.jpg",
+        thumbnailUrl: "https://t3.pixhost.cc/thumbs/6084/776574725_yanak003_001.jpg"
+      }],
+      superseded: [{
+        targetId: "supersede-1", model: "Yana K", set: "005", sourcePostId: "20738213",
+        supersededByPostId: "24746065", supersededBySourceId: "public-girlsreleased-yana-k-005",
+        reason: "Duplicate source post for the same model/set and x100 label; retain the active 100-image source post."
+      }],
+      setEvidence: [{
+        model: "Yana K", set: "005", sourceId: "public-girlsreleased-yana-k-005",
+        sourceThread: "https://girlsreleased.com/set/78561", sourceRecordId: "78561",
+        sourcePageUrl: "https://girlsreleased.com/set/78561", declaredPhotoCount: 1,
+        targetSourceId: "vipergirls-new-threads", targetPostId: "24746065", targetImageCount: 1
+      }]
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: records }));
+    await fs.writeFile(replacementFile, JSON.stringify(replacementData));
+    // Supply deterministic, synthetic validator evidence for this isolated unit test.
+    // Live URL availability is checked separately by the dedicated CI audit.
+    const validationTargets = collectImageUrlTargets([
+      {
+        id: "replace-1", model: "Yana K", set: "003", originalKind: "image-viewer",
+        originalUrl: "https://pixhost.cc/show/6084/776574725_yanak003_001.jpg",
+        thumbnailUrl: "https://t3.pixhost.cc/thumbs/6084/776574725_yanak003_001.jpg"
+      },
+      {
+        id: "keep-1", model: "Yana K", set: "005", originalKind: "image-viewer",
+        originalUrl: "https://imx.to/img-59092e5def617.html",
+        thumbnailUrl: "https://imx.to/upload/small/2017/05/03/59092e5def5da.jpg"
+      }
+    ]);
+    const validationReport = {
+      schemaVersion: 1,
+      kind: "image-link-validation",
+      catalogFingerprint: fingerprintTargets(validationTargets),
+      uniqueUrlCount: validationTargets.length,
+      checkedUrlCount: validationTargets.length,
+      coverageComplete: true,
+      statusBitmap: Buffer.from(validationTargets.map(() => IMAGE_LINK_STATUS.AVAILABLE)).toString("base64"),
+      checkedAt: new Date().toISOString(),
+      failureCount: 0,
+      statusCounts: { available: validationTargets.length },
+      blockedHosts: []
+    };
+    const imageValidationFile = path.join(temp, "image-link-validation.json");
+    await fs.writeFile(imageValidationFile, JSON.stringify(validationReport));
+    const result = await buildCatalog({
+      sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null,
+      fullViperGirlsFile: null, publicFullsetsFile: null, sourceReplacementsFile: replacementFile,
+      imageValidationFile
+    });
+    assert.equal(result.sourceReplacementCount, 1);
+    assert.equal(result.supersededSourceRecordCount, 1);
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    const manifest = JSON.parse(await fs.readFile(path.join(publicDataDir, "catalog.json"), "utf8"));
+    assert.equal(manifest.sourceReplacementCount, 1);
+    assert.equal(manifest.supersededSourceRecordCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    const set003 = index.groups.find(group => group.model === "Yana K" && group.set === "003");
+    const set005 = index.groups.find(group => group.model === "Yana K" && group.set === "005");
+    assert.equal(set003.count, 1);
+    assert.equal(set003.completeness, "complete");
+    assert.equal(set003.firstItem.originalUrl, "https://pixhost.cc/show/6084/776574725_yanak003_001.jpg");
+    assert.equal(set005.count, 1);
+    assert.equal(set005.completeness, "complete");
+    const page = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-00002.json"), "utf8"));
+    const superseded = page.items.find(item => item.id === "supersede-1");
+    assert.equal(superseded.originalKind, "superseded-source-record");
+    assert.equal(superseded.thumbnailUrl, null);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
