@@ -39,12 +39,14 @@ export function normalizeImageUrl(value) {
 export function collectImageUrlTargets(items) {
   const byUrl = new Map();
   for (const item of items || []) {
-    if (!isPhotoItem(item)) continue;
+    const photo = isPhotoItem(item);
+    const officialPreview = item?.catalogKind === "official-source-link" && item.thumbnailUrl && item.originalUrl;
+    if (!photo && !officialPreview) continue;
     const setKey = String(item.model || "") + "|" + String(item.set || "");
     const add = (value, role) => {
-      if (!value) throw new Error("Photo record is missing a required " + role + " URL: " + String(item.id || ""));
+      if (!value) throw new Error("Image record is missing a required " + role + " URL: " + String(item.id || ""));
       const url = normalizeImageUrl(value);
-      if (!url) throw new Error("Photo record contains an invalid " + role + " URL: " + String(item.id || ""));
+      if (!url) throw new Error("Image record contains an invalid " + role + " URL: " + String(item.id || ""));
       let target = byUrl.get(url);
       if (!target) {
         target = {
@@ -63,7 +65,10 @@ export function collectImageUrlTargets(items) {
       }
     };
     add(item.thumbnailUrl, "thumbnail");
-    add(item.originalUrl, item.originalKind === "direct-image" ? "original-direct" : "original-viewer");
+    const originalRole = photo
+      ? (item.originalKind === "direct-image" ? "original-direct" : "original-viewer")
+      : "source-page";
+    add(item.originalUrl, originalRole);
   }
   return [...byUrl.values()].sort((a, b) => a.url.localeCompare(b.url));
 }
