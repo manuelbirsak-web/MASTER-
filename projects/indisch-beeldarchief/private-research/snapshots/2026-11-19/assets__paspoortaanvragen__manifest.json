@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "collection": "CBG Indisch Oud-Paspoortarchief, collectie-/scanreeks 1796",
+  "generatedAt": "2026-11-19",
+  "sourcePolicy": "CBG-codes identificeren scans. Persoonskoppelingen zijn gemaakt waar naam of familiegegevens rechtstreeks op de kaart leesbaar zijn; vermeldingen van verwanten worden niet gelijkgesteld aan afzonderlijke aanvragen.",
+  "files": [
+    {
+      "file": "originelen/NL-HaCBG_1796_B13299.jpg",
+      "cbgCode": "B13299",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13305.jpg",
+      "cbgCode": "B13305",
+      "person": "Arnold Wilhelm Birsak",
+      "identificationStatus": "Directe kaartlezing op door gebruiker aangeleverde scan AA2D4DFE-2789-409D-86C5-9346F9BEFDB5.jpeg: Arnold Wilhelm Birsak, geboren 2 januari 1907 te Buitenzorg. Vader Ernanie Ernest Birsak (10 juli 1877, Djokjakarta); moeder Adèle Caroline Birsak-Schrijn (10 oktober 1879, Buitenzorg); echtgenote Wilhelmina Johanna Birsak-Takken (16 juli 1913, Tjimahi).",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Ernanie Ernest Birsak (vader; geboren 10 juli 1877 te Djokjakarta; paspoortkaart B13323)",
+        "Adèle Caroline Birsak-Schrijn (moeder; geboren 10 oktober 1879 te Buitenzorg; paspoortkaart B13311)",
+        "Wilhelmina Johanna Birsak-Takken (echtgenote; geboren 16 juli 1913 te Tjimahi; eigen CBG-scan B13369)"
+      ],
+      "evidence": [
+        "AA2D4DFE-2789-409D-86C5-9346F9BEFDB5.jpeg (door gebruiker aangeleverde scan; directe kaartlezing van Arnold en de familievelden)",
+        "NL-HaCBG_1796_B13305.jpg (bestaande CBG-scan in repository; vergelijking van kaartidentiteit nog visueel te controleren)"
+      ],
+      "passportNumber": null
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13307.jpg",
+      "cbgCode": "B13307",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13311.jpg",
+      "cbgCode": "B13311",
+      "person": "Caroline Adèle Birsak-Schrijn",
+      "identificationStatus": "Directe kaartlezing: bovenaan staat Birsak-Schrijn, Caroline Adèle; geboren 10 oktober 1879 te Buitenzorg. Op dezelfde kaart staan haar ouders Carl Schrijn en Sahlati en haar echtgenoot Ernanie Ernest Birsak.",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Carl Schrijn (vader)",
+        "Sahlati (moeder; spelling volgens kaartlezing)",
+        "Ernanie Ernest Birsak (echtgenoot)"
+      ],
+      "evidence": [
+        "IMG_5059.jpeg (schermafbeelding van de CBG-scan B13311; directe kaartlezing)"
+      ]
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13317.jpg",
+      "cbgCode": "B13317",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13323.jpg",
+      "cbgCode": "B13323",
+      "person": "Ernanie Ernest Birsak",
+      "identificationStatus": "Directe kaartlezing op de hogeresolutie-CBG-scan: naam Ernanie Ernest Birsak; echtgenote Caroline Adèle Schrijn vermeld op dezelfde kaart. Vergelijking met de door gebruiker aangeleverde IMG_7918.jpeg.",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Caroline Adèle Schrijn (echtgenote)"
+      ],
+      "passportNumber": "904643",
+      "evidence": [
+        "IMG_5053.jpeg (weergave van de CBG-scan B13323; identificatie Ernanie Ernest Birsak)",
+        "IMG_7918.jpeg (vergelijkingsscan door gebruiker aangeleverd; niet als apart bestand in de repository opgenomen)"
+      ]
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13325.jpg",
+      "cbgCode": "B13325",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13333.jpg",
+      "cbgCode": "B13333",
+      "person": "Hubert Manuel Birsak",
+      "identificationStatus": "Directe kaartlezing: naam Hubert Manuel Birsak; ouders Ernanie Ernest Birsak en Caroline Adèle Schrijn; echtgenote Atjih. Hogeresolutie-CBG-scan B13333 is de bewaarde primaire scan; de eerdere lage-resolutie duplicaatkopie is uit de actieve bestandsmap verwijderd.",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Ernanie Ernest Birsak (vader)",
+        "Caroline Adèle Schrijn (moeder)",
+        "Atjih (echtgenote)"
+      ],
+      "passportNumber": "904645",
+      "evidence": [
+        "IMG_5053.jpeg (weergave CBG-scan B13333)",
+        "NL-HaCBG_1796_B13333.jpg (bewaarde hogeresolutie-originele scan)"
+      ]
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_B13369.jpg",
+      "cbgCode": "B13369",
+      "person": "Wilhelmina Johanna “Mien” Takken",
+      "identificationStatus": "Persoonskoppeling uit CBG-vermelding; scan nog diplomatisch transcriberen",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_S05373.jpg",
+      "cbgCode": "S05373",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_S18889.jpg",
+      "cbgCode": "S18889",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_S18895.jpg",
+      "cbgCode": "S18895",
+      "person": "Roemsa(h) Smits",
+      "identificationStatus": "Directe kaartlezing: naam op de kaart gelezen als Roemsah; geboren 6 april 1906 te Soerabaja. Ouders vermeld als Niti Redja en Saimah; echtgenoot Willem Alexander Smits. De gebruiker noemt haar Roemsa Smits.",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Niti Redja (vader; kaartlezing)",
+        "Saimah (moeder; kaartlezing)",
+        "Willem Alexander Smits (echtgenoot)"
+      ],
+      "evidence": [
+        "IMG_5058.jpeg (schermafbeelding van CBG-scan S18895; directe kaartlezing)"
+      ]
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_S18925.jpg",
+      "cbgCode": "S18925",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_S19075.jpg",
+      "cbgCode": "S19075",
+      "person": "Willem Alexander Smits",
+      "identificationStatus": "Directe kaartlezing: Willem Alexander Smits, geboren 22 juni 1891 te Bogor. Ouders vermeld als Johan Smits en Sahatie; echtgenote Roemsah (op de wederzijdse kaart S18895).",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution",
+      "relatedPersons": [
+        "Johan Smits (vader; kaartlezing)",
+        "Sahatie (moeder; kaartlezing)",
+        "Roemsah / Roemsa Smits (echtgenote; wederzijdse kaart S18895)"
+      ],
+      "evidence": [
+        "IMG_5058.jpeg (schermafbeelding van CBG-scan S19075; directe kaartlezing)"
+      ]
+    },
+    {
+      "file": "originelen/NL-HaCBG_1796_T02255.jpg",
+      "cbgCode": "T02255",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    },
+    {
+      "file": "originelen/RNL-HaCBG_1796_B13361.jpg",
+      "cbgCode": "B13361",
+      "person": null,
+      "identificationStatus": "Nog niet aan een persoon gekoppeld",
+      "originalPreserved": true,
+      "publicAvailabilityVerified": false,
+      "publicationStatus": "check individual CBG catalogue visibility before public redistribution"
+    }
+  ],
+  "duplicatesRemoved": [
+    {
+      "file": "NL-HaCBG_1796_B13333 2.jpg",
+      "sameAs": "NL-HaCBG_1796_B13333.jpg"
+    },
+    {
+      "file": "NL-HaCBG_1796_B13369 2.jpg",
+      "sameAs": "NL-HaCBG_1796_B13369.jpg"
+    },
+    {
+      "file": "NL-HaCBG_1796_S18889 2.jpg",
+      "sameAs": "NL-HaCBG_1796_S18889.jpg"
+    },
+    {
+      "file": "NL-HaCBG_1796_S18925 2.jpg",
+      "sameAs": "NL-HaCBG_1796_S18925.jpg"
+    }
+  ],
+  "note": "16 unieke CBG-scanbestanden. Directe persoonskoppelingen op kaart: B13305 Arnold Wilhelm Birsak; B13311 Caroline Adèle Birsak-Schrijn; B13323 Ernanie Ernest Birsak (paspoort 904643); B13333 Hubert Manuel Birsak (paspoort 904645); S18895 Roemsa(h) Smits; S19075 Willem Alexander Smits. Echtgenoten en ouders worden als verwanten vermeld, niet als afzonderlijke aanvragen tenzij een eigen kaart bestaat.",
+  "publicationReview": {
+    "status": "not-independently-verified",
+    "note": "CBG states that a scan of the front of a card is publicly visible only if all persons named on that card have died; backs are not shown publicly. The repository files must be checked against the publicly available CBG catalogue records. A scan obtained via a personal exemption must not be republished publicly without separate permission.",
+    "checkedAgainstIndividualCBGRecords": false,
+    "source": "https://cbg.nl/bronnen/indisch-oud-paspoortarchief/"
+  }
+}
