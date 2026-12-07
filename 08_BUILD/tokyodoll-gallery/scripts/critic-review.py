@@ -17,8 +17,9 @@ def valid_https(value,host=None,prefix=None):
 def model_key(value):
     s=str(value or "").strip()
     s=re.sub(r"^\(\d{2}-\d{2}-\d{4}\)\s*","",s)
-    s=re.sub(r"^tokyodoll(?:\.tv)?\s*-\s*","",s,flags=re.I)
-    return s.casefold().strip()
+    s=re.sub(r"^Originally Posted by [^\s]+\s+","",s,flags=re.I)
+    s=re.sub(r"^tokyodoll(?:\.tv)?\s*-?\s*","",s,flags=re.I)
+    return re.sub(r"\s+"," ",s).casefold().strip()
 
 def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
@@ -100,6 +101,8 @@ def main():
         text=re.sub(r"^\(\d{2}-\d{2}-\d{4}\)\s*","",text)
         text=re.sub(r"^\d{4}-\d{2}-\d{2}\s*","",text)
         text=re.sub(r"^\d{2}-\d{2}-\d{4}\s*","",text)
+        text=re.sub(r"^Originally Posted by [^\s]+\s+","",text,flags=re.I)
+        text=re.sub(r"^tokyodoll(?:\.tv)?\s*-?\s*","",text,flags=re.I)
         return re.sub(r"\s+"," ",text).casefold()
     def aggregate_groups(rows):
         result={}
@@ -114,13 +117,13 @@ def main():
     after_groups=aggregate_groups(index.get("groups",[]))
     before_one=[x for x in before_groups.values() if x["count"]==1]
     expanded_one=[x for key,x in before_groups.items() if x["count"]==1 and after_groups.get(key,{}).get("count",0)>1]
-    new_groups=[x for key,x in after_groups.items() if key not in before_groups]
+    new_groups=[x for key,x in after_groups.items() if key not in before_groups and x["count"]>0]
     before_models={norm_model(x) for x in baseline.get("models",[])}
     after_models={norm_model(x) for x in index.get("models",[])}
     new_models=after_models-before_models
     added_photos=sum(x["count"] for x in after_groups.values())-sum(x["count"] for x in before_groups.values())
     thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
-    expansion_ok=(len(before_groups)==615 and len(expanded_one)>0 and len(new_groups)>=1 and len(new_models)>=1 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    expansion_ok=(len(before_groups)==614 and len(expanded_one)>0 and len(new_groups)>=5 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
     check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]

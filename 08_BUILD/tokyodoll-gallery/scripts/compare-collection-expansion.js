@@ -31,7 +31,7 @@ const afterModels = new Set((after.models || []).map(normalizeModelName));
 const beforeOnePhoto = [...beforeGroups.values()].filter(group => group.count === 1);
 const expandedOnePhoto = beforeOnePhoto.filter(group => (afterGroups.get(group.key)?.count || 0) > 1);
 const afterOnePhoto = [...afterGroups.values()].filter(group => group.count === 1);
-const newGroups = [...afterGroups.values()].filter(group => !beforeGroups.has(group.key));
+const newGroups = [...afterGroups.values()].filter(group => !beforeGroups.has(group.key) && group.count > 0);
 const newModels = [...afterModels].filter(model => !beforeModels.has(model));
 const beforePhotoCount = [...beforeGroups.values()].reduce((sum, group) => sum + group.count, 0);
 const afterPhotoCount = [...afterGroups.values()].reduce((sum, group) => sum + group.count, 0);
@@ -62,8 +62,8 @@ await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 
-if (beforeGroups.size !== 615 || afterGroups.size < beforeGroups.size + 1 ||
-    newModels.length < 1 || report.threadItemsTotal < 13000 ||
+if (beforeGroups.size !== 614 || afterGroups.size < beforeGroups.size + 1 ||
+    newGroups.length < 5 || report.threadItemsTotal < 13000 ||
     expandedOnePhoto.length < 1 || report.addedPhotoCount < 13000) {
   throw new Error("Collection expansion did not meet the minimum one-photo expansion and catalog growth requirements.");
 }

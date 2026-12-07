@@ -14,3 +14,10 @@ test("date-prefixed and canonical model names share the same model/set identity"
   );
   assert.equal(normalizeModelName("2016-10-19 Aksana K"), normalizeModelName("Aksana K"));
 });
+
+
+test("normalizes forum quote attribution and TokyoDoll.tv prefixes", () => {
+  assert.equal(cleanModelName("Originally Posted by HarryG Yana K"), "Yana K");
+  assert.equal(cleanModelName("TokyoDoll.tv Alisa L"), "Alisa L");
+  assert.equal(normalizeModelName("TokyoDoll.tv Alisa L"), normalizeModelName("Alisa L"));
+});

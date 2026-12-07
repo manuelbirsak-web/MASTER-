@@ -47,6 +47,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Clear stale collection and release receipts
+        run: rm -f data/collection-expansion-report.json data/critic-review.json data/master-orchestrator-state.json
+
       - name: Capture pre-expansion set index baseline
         run: cp public/data/set-index.json data/baseline-set-index.json
 

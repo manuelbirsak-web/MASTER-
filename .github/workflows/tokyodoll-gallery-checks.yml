@@ -44,6 +44,10 @@ jobs:
         run: node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js
       - name: Check MASTER and CRITIC Python syntax
         run: python -m py_compile scripts/run-master-orchestrator.py scripts/critic-review.py
+      - name: Require committed collection expansion evidence
+        run: test -s data/collection-expansion-report.json && test -s data/crawl-log.json && test -s data/checkpoints/vipergirls-new-threads.json && test -s data/checkpoints/vipergirls-tokyodoll-legacy.json
+      - name: Clear stale release receipts
+        run: rm -f data/critic-review.json data/master-orchestrator-state.json
       - name: Run MASTER Validator, independent CRITIC and GUARDIAN
         run: python scripts/run-master-orchestrator.py
       - name: Upload MASTER release receipts
