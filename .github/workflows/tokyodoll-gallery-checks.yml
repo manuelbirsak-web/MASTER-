@@ -47,7 +47,7 @@ jobs:
       - name: Build catalog for live image-link validation
         run: node scripts/build-catalog.js
       - name: Validate every public image and source URL (no media downloads)
-        run: npm run validate:images -- --resume --concurrency 12 --per-host 4 --timeout-ms 12000
+        run: npm run validate:images -- --resume --concurrency 32 --per-host 4 --timeout-ms 12000 --checkpoint-every 50
       - name: Build production bundle with validated availability
         run: npm run build
       - name: Require committed collection and live-validation evidence
