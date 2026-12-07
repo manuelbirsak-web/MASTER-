@@ -31,7 +31,7 @@ def normalized_http_url(value):
     except Exception: return None
 
 def main():
-    raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
+    raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json"); release_scope=load(DATA/"release-scope.json")
     approvals=load(DATA/"review-approvals.json"); official=load(DATA/"official-updates.json")
     viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json"); public_full=load(DATA/"public-fullsets.json"); replacements=load(DATA/"source-replacements.json")
     registry=load(APP/"crawler"/"source-registry.json")
@@ -167,8 +167,11 @@ def main():
     after_groups=aggregate_groups(index.get("groups",[]))
     before_group_count=int(baseline.get("normalizedGroupCount",len(before_groups)))
     before_one=baseline.get("onePhotoSets") if isinstance(baseline.get("onePhotoSets"),list) else [x for x in before_groups.values() if x["count"]==1]
+    deferred=release_scope.get("deferredSets",[]); removed_sets=release_scope.get("removedSets",[])
+    excluded_keys={(norm_model(x.get("model")),str(x.get("set") or "").strip().upper()) for x in deferred+removed_sets}
+    eligible_one=[x for x in before_one if (norm_model(x.get("model")),str(x.get("set") or "").strip().upper()) not in excluded_keys]
     expanded_one=[]
-    for item in before_one:
+    for item in eligible_one:
         model=norm_model(item.get("model")); set_name=str(item.get("set") or "").strip().upper()
         key=json.dumps([model,set_name],ensure_ascii=False)
         if model and set_name and after_groups.get(key,{}).get("count",0)>1:
@@ -179,8 +182,15 @@ def main():
     new_models=after_models-before_models
     added_photos=sum(x["count"] for x in after_groups.values())-int(baseline.get("photoCount",sum(x["count"] for x in before_groups.values())))
     thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
-    expansion_ok=(before_group_count==613 and len(expanded_one)>=86 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
-    check("one-photo-set-expansion",expansion_ok,{"baseline_groups":before_group_count,"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
+    scope_ok=(release_scope.get("schemaVersion")==1 and release_scope.get("kind")=="gallery-release-scope"
+      and release_scope.get("baseline",{}).get("onePhotoSets")==86 and release_scope.get("release",{}).get("mode")=="partial"
+      and release_scope.get("release",{}).get("expandedOnePhotoSetsRequired")==56 and len(deferred)==29 and len(removed_sets)==1
+      and len(excluded_keys)==30 and (norm_model(removed_sets[0].get("model")),str(removed_sets[0].get("set") or "").strip().upper())==("adriana c","VIP 014A"))
+    expansion_ok=(scope_ok and before_group_count==613 and len(eligible_one)==56 and len(expanded_one)==56
+      and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one)
+      and expansion_report.get("deferredOnePhotoSetCount")==29 and expansion_report.get("removedOnePhotoSetCount")==1
+      and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    check("one-photo-set-expansion",expansion_ok,{"baseline_groups":before_group_count,"baseline_one_photo":len(before_one),"eligible_one_photo":len(eligible_one),"expanded_one_photo":len(expanded_one),"deferred":len(deferred),"removed":len(removed_sets),"scope_valid":scope_ok,"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent comparison proves all 56 eligible sets expanded; 29 explicitly deferred and one explicitly removed with baseline preserved")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]
     active_threads=[x for x in active if x.get("threadPath") and x.get("id") in thread_ids]
