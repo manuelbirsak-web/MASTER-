@@ -77,6 +77,7 @@ def main():
         orig=(im.scheme=="https" and ((im.hostname=="pixhost.cc" and im.path.startswith("/show/")) or (re.fullmatch(r"img\d+\.pixhost\.cc",im.hostname or "",re.I) and im.path.startswith("/images/")) or (im.hostname=="imx.to" and im.path.startswith("/i/"))))
         full_ok=full_ok and th.scheme=="https" and th.hostname=="vipergirls.to" and po.scheme=="https" and po.hostname=="vipergirls.to" and thumb and orig and x.get("model") and x.get("set") and x.get("postId") and x.get("sourceHost")==im.hostname
     check("five-fullset-expansions",full_ok,{"count":len(fi),"by_source":counts,"valid":full_ok},{"count":432,"by_source":EXPECTED,"expected":"432 image references from five exact owner-approved posts"})
+    groups=index.get("groups",[])
     public_expected={"public-kitty-kats-glafira-e-014b":110}
     public_counts={}
     for x in public_items: public_counts[x.get("sourceId","")]=public_counts.get(x.get("sourceId",""),0)+1
@@ -86,8 +87,8 @@ def main():
     for x in public_items:
         th=urlparse(x.get("sourceThread","")); po=urlparse(x.get("sourcePost",""))
         im=urlparse(x.get("originalUrl","")); tn=urlparse(x.get("thumbnailUrl",""))
-        thumb=(tn.scheme=="https" and re.fullmatch(r"img\\d+\\.imagetwist\\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))
-        orig=(im.scheme=="https" and im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\\.(?:jpe?g|png|webp)",im.path,re.I))
+        thumb=(tn.scheme=="https" and re.fullmatch(r"img\d+\.imagetwist\.com",tn.hostname or "",re.I) and tn.path.startswith("/th/"))
+        orig=(im.scheme=="https" and im.hostname=="imagetwist.com" and re.fullmatch(r"/[a-z0-9]+/[^/]+\.(?:jpe?g|png|webp)",im.path,re.I))
         public_valid=public_valid and th.scheme=="https" and th.hostname=="kitty-kats.net" and po.scheme=="https" and po.hostname=="kitty-kats.net" and po.path==th.path and po.fragment=="post-"+str(x.get("postId")) and thumb and orig and x.get("sourceHost")==im.hostname and x.get("completeSet") is True and x.get("catalogKind")=="fullset-image"
     public_ok=(public_full.get("schemaVersion")==1 and public_full.get("kind")=="public-fullsets" and len(public_items)==110 and public_counts==public_expected
       and set(public_sources)==set(public_expected) and all(public_sources[sid].get("enabled") is True and public_sources[sid].get("status")=="approved" and public_sources[sid].get("userApproved") is True for sid in public_expected)
