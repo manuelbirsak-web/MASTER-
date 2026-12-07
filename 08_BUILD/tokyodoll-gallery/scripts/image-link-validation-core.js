@@ -93,6 +93,7 @@ export function validationReportMatches(report, targets) {
   return report.catalogFingerprint === fingerprintTargets(targets) &&
     report.uniqueUrlCount === targets.length &&
     report.checkedUrlCount === checked &&
+    report.coverageComplete === (checked === targets.length) &&
     bitmap.length === targets.length &&
     [...bitmap].every(code => code >= IMAGE_LINK_STATUS.UNVERIFIED && code <= IMAGE_LINK_STATUS.UNSUPPORTED_METHOD);
 }
