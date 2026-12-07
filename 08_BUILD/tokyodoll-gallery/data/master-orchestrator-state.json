@@ -10,8 +10,8 @@
   ],
   "artifact": {
     "branch": "integration/tokyodoll-gallery-current-main-20261206",
-    "commit": "d6089d1511559eff0424090a8596c211c8af4483",
-    "workflow_run_id": "47764181518",
+    "commit": "dc04af2d922b38dfaf988f5d60a2a3a541faec85",
+    "workflow_run_id": "47765119044",
     "raw_records": 95100,
     "collection_thread_items": {
       "vipergirls-tokyodoll-legacy": 5872,
@@ -30,8 +30,8 @@
     "active_owner_sources": 7,
     "approvals": 80475,
     "manifest_items": 95701,
-    "groups": 617,
-    "models": 96,
+    "groups": 616,
+    "models": 95,
     "unclassified": 1351,
     "collection_only": 210,
     "chunks": 61
@@ -156,7 +156,7 @@
       "requirement": "one-photo-set-expansion",
       "status": "PASS",
       "expected": "At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
-      "actual": "{'baseline_one_photo': 87, 'expanded_one_photo': 57, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
+      "actual": "{'baseline_one_photo': 86, 'expanded_one_photo': 56, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
       "evidence": [
         "baseline-set-index",
         "set-index",
@@ -180,7 +180,7 @@
       "requirement": "catalog-build-integrity",
       "status": "PASS",
       "expected": "Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
-      "actual": "{'items': 95701, 'groups': 617, 'models': 96, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
+      "actual": "{'items': 95701, 'groups': 616, 'models': 95, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
       "evidence": [
         "catalog-manifest",
         "set-index",
@@ -203,7 +203,7 @@
       "requirement": "tests-and-production-build",
       "status": "PASS",
       "expected": "GitHub Actions workflow run ID present",
-      "actual": "47764181518",
+      "actual": "47765119044",
       "evidence": [
         "workflow-run"
       ],
@@ -214,7 +214,7 @@
     "status": "PASS",
     "findings": [],
     "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-    "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 9729749e75b713e7ef98285d2f919a16fe3b04ee693e59b6a93d70d979dad83e"
+    "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
   },
   "critic_agent_execution": "EXECUTED_AS_SEPARATE_SUBPROCESS",
   "critic_receipt": {
@@ -406,8 +406,9 @@
         "check": "one-photo-set-expansion",
         "status": "PASS",
         "actual": {
-          "baseline_one_photo": 87,
-          "expanded_one_photo": 57,
+          "baseline_groups": 613,
+          "baseline_one_photo": 86,
+          "expanded_one_photo": 56,
           "new_groups": 0,
           "new_models": 0,
           "added_photos": 13541,
@@ -440,8 +441,8 @@
           "items": 95701,
           "manifest": 95701,
           "chunks": 61,
-          "groups": 617,
-          "models": 96,
+          "groups": 616,
+          "models": 95,
           "unclassified": 1351,
           "errors": []
         },
@@ -496,8 +497,8 @@
       "raw_catalog_sha256": "087b0c49f65a1d062b18a053f17f2b10989e804726216cc19a268ed80712614a",
       "official_updates_sha256": "fae389b5e33cb1c025141e0f39894a481257efd5bfd5ffbe18d28c34eaf854b0",
       "fullsets_sha256": "daa3854db7163a3baad0361db7e42e37572fc44038a18b80377f82b56a0f0695",
-      "manifest_sha256": "ecbc101067cf1e728120bf565d74b74a1b85f29bead731bf2dbb5117e7d9bd21",
-      "set_index_sha256": "61a8b0b91a02dccb303ae3eb231bb162b5dde42661650fbbe50722bf0916c363"
+      "manifest_sha256": "14960e3dd52a16440f8147c2fad0b03f6cacd584c8f9863f915368b2b71f98f5",
+      "set_index_sha256": "860ca0c2efd724516b7f66e699e5fa70529110e7bb6e99ece9236c10c298de88"
     }
   },
   "guardian": {
@@ -510,38 +511,38 @@
   "guardian_contract_reason": null,
   "events": [
     {
-      "timestamp": "2026-12-07T06:32:02.448230+00:00",
+      "timestamp": "2026-12-07T06:37:07.519855+00:00",
       "stage": "DISCOVER",
       "status": "PASS",
       "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
       "provider": "github-actions"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448268+00:00",
+      "timestamp": "2026-12-07T06:37:07.519890+00:00",
       "stage": "SOURCE",
       "status": "PASS",
       "count": 11
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448273+00:00",
+      "timestamp": "2026-12-07T06:37:07.519896+00:00",
       "stage": "EVIDENCE",
       "status": "PASS",
       "verified": 11
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448275+00:00",
+      "timestamp": "2026-12-07T06:37:07.519899+00:00",
       "stage": "RESOLUTION",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448277+00:00",
+      "timestamp": "2026-12-07T06:37:07.519901+00:00",
       "stage": "SPECIFICATION",
       "status": "PASS",
       "specification_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE",
       "version": "1.0.0"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448280+00:00",
+      "timestamp": "2026-12-07T06:37:07.519903+00:00",
       "stage": "SKILL_SELECTION",
       "status": "PASS",
       "controlled_by": "ORCHESTRATOR",
@@ -550,7 +551,7 @@
       ]
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448282+00:00",
+      "timestamp": "2026-12-07T06:37:07.519908+00:00",
       "stage": "ORCHESTRATION",
       "status": "PASS",
       "agents": [
@@ -564,66 +565,66 @@
       ]
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448285+00:00",
+      "timestamp": "2026-12-07T06:37:07.519912+00:00",
       "stage": "EXECUTION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448287+00:00",
+      "timestamp": "2026-12-07T06:37:07.519915+00:00",
       "stage": "BUILD",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.448292+00:00",
+      "timestamp": "2026-12-07T06:37:07.519922+00:00",
       "stage": "VALIDATION",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-07T06:32:02.531851+00:00",
+      "timestamp": "2026-12-07T06:37:07.591804+00:00",
       "stage": "VALIDATION",
       "status": "PASS",
       "checks": 11
     },
     {
-      "timestamp": "2026-12-07T06:32:02.531873+00:00",
+      "timestamp": "2026-12-07T06:37:07.591824+00:00",
       "stage": "CRITIC",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534036+00:00",
+      "timestamp": "2026-12-07T06:37:10.467275+00:00",
       "stage": "CRITIC",
       "status": "PASS",
       "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-      "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 9729749e75b713e7ef98285d2f919a16fe3b04ee693e59b6a93d70d979dad83e"
+      "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534056+00:00",
+      "timestamp": "2026-12-07T06:37:10.467299+00:00",
       "stage": "GUARDIAN",
       "status": "START"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534081+00:00",
+      "timestamp": "2026-12-07T06:37:10.467322+00:00",
       "stage": "GUARDIAN",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534083+00:00",
+      "timestamp": "2026-12-07T06:37:10.467324+00:00",
       "stage": "RELEASE",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534310+00:00",
+      "timestamp": "2026-12-07T06:37:10.467607+00:00",
       "stage": "PROVENANCE",
       "status": "PASS"
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534381+00:00",
+      "timestamp": "2026-12-07T06:37:10.467686+00:00",
       "stage": "OBSERVABILITY",
       "status": "PASS",
       "event_count": 17
     },
     {
-      "timestamp": "2026-12-07T06:32:04.534384+00:00",
+      "timestamp": "2026-12-07T06:37:10.467690+00:00",
       "stage": "CONTROLLED_LEARNING",
       "status": "PASS",
       "mutation": false,
@@ -633,8 +634,8 @@
   "provenance": [
     {
       "schema": "MASTER-PROVENANCE-vNext-0.5",
-      "timestamp": "2026-12-07T06:32:04.534226+00:00",
-      "digest": "e7af0c3ffa016ad10b11c5ba10a7a5a965cb9f07e295a14022cec4eb63bcb4a3",
+      "timestamp": "2026-12-07T06:37:10.467506+00:00",
+      "digest": "0087e9b78991b8c3c7aaad955ad6efb48e0074a1710da550da88fab1d04e3bcc",
       "record": {
         "task": {
           "task_id": "TOKYODOLL-GALLERY-PRODUCTION-RELEASE-2026-12-06",
@@ -723,9 +724,9 @@
             },
             {
               "evidence_id": "workflow-run",
-              "source_id": "47764181518",
+              "source_id": "47765119044",
               "status": "VERIFIED",
-              "value": "47764181518"
+              "value": "47765119044"
             }
           ],
           "unresolved_questions": [],
@@ -819,7 +820,7 @@
             "provenance_complete"
           ]
         },
-        "artifact_digest": "d1aea90a15e5ed52d782274df68093201a9a078545fa28e310e9981b2cee5500",
+        "artifact_digest": "cd0b57da0cd93acc71e4d3b4bf1957c2239ff756c95c106543900454eb91d948",
         "validation": [
           {
             "requirement": "canonical-record-preservation",
@@ -891,7 +892,7 @@
             "requirement": "one-photo-set-expansion",
             "status": "PASS",
             "expected": "At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
-            "actual": "{'baseline_one_photo': 87, 'expanded_one_photo': 57, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
+            "actual": "{'baseline_one_photo': 86, 'expanded_one_photo': 56, 'new_groups': 0, 'new_models': 0, 'added_photos': 13541, 'thread_items': 13274}",
             "evidence": [
               "baseline-set-index",
               "set-index",
@@ -915,7 +916,7 @@
             "requirement": "catalog-build-integrity",
             "status": "PASS",
             "expected": "Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
-            "actual": "{'items': 95701, 'groups': 617, 'models': 96, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
+            "actual": "{'items': 95701, 'groups': 616, 'models': 95, 'unclassified': 1351, 'collection_only': 210, 'non_target': 1141, 'chunks': 61}",
             "evidence": [
               "catalog-manifest",
               "set-index",
@@ -938,7 +939,7 @@
             "requirement": "tests-and-production-build",
             "status": "PASS",
             "expected": "GitHub Actions workflow run ID present",
-            "actual": "47764181518",
+            "actual": "47765119044",
             "evidence": [
               "workflow-run"
             ],
@@ -949,7 +950,7 @@
           "status": "PASS",
           "findings": [],
           "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-          "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 9729749e75b713e7ef98285d2f919a16fe3b04ee693e59b6a93d70d979dad83e"
+          "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound. Receipt SHA-256: 0239d77e8fa316e76786218cc45cb0b6d0dc8a312666d48fee2e8ee8628342a6"
         },
         "guardian": {
           "status": "RELEASE",

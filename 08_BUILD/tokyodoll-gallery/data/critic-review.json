@@ -187,8 +187,9 @@
       "check": "one-photo-set-expansion",
       "status": "PASS",
       "actual": {
-        "baseline_one_photo": 87,
-        "expanded_one_photo": 57,
+        "baseline_groups": 613,
+        "baseline_one_photo": 86,
+        "expanded_one_photo": 56,
         "new_groups": 0,
         "new_models": 0,
         "added_photos": 13541,
@@ -221,8 +222,8 @@
         "items": 95701,
         "manifest": 95701,
         "chunks": 61,
-        "groups": 617,
-        "models": 96,
+        "groups": 616,
+        "models": 95,
         "unclassified": 1351,
         "errors": []
       },
@@ -277,7 +278,7 @@
     "raw_catalog_sha256": "087b0c49f65a1d062b18a053f17f2b10989e804726216cc19a268ed80712614a",
     "official_updates_sha256": "fae389b5e33cb1c025141e0f39894a481257efd5bfd5ffbe18d28c34eaf854b0",
     "fullsets_sha256": "daa3854db7163a3baad0361db7e42e37572fc44038a18b80377f82b56a0f0695",
-    "manifest_sha256": "ecbc101067cf1e728120bf565d74b74a1b85f29bead731bf2dbb5117e7d9bd21",
-    "set_index_sha256": "61a8b0b91a02dccb303ae3eb231bb162b5dde42661650fbbe50722bf0916c363"
+    "manifest_sha256": "14960e3dd52a16440f8147c2fad0b03f6cacd584c8f9863f915368b2b71f98f5",
+    "set_index_sha256": "860ca0c2efd724516b7f66e699e5fa70529110e7bb6e99ece9236c10c298de88"
   }
 }
