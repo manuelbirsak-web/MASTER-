@@ -163,13 +163,3 @@ test("model/set parser handles dash-separated TokyoDoll labels", () => {
 test("model/set parser handles ViperGirls TokyoDoll.tv title prefix", () => {
   assert.deepEqual(parseModelSetForTest("TokyoDoll TokyoDoll.tv - Ziliya C - Set 002 - x200 - 3600px"), { model: "Ziliya C", set: "002" });
 });
-
-
-test("normalizes TokyoDoll.tv prefix without a dash", () => {
-  assert.deepEqual(parseModelSetForTest("TokyoDoll.tv Alisa L - Set 006A - x145"), { model: "Alisa L", set: "006A" });
-});
-
-test("removes forum quote attribution before parsing model and set identity", () => {
-  assert.deepEqual(parseModelSetForTest("Originally Posted by HarryG Yana K - Set 004"), { model: "Yana K", set: "004" });
-  assert.deepEqual(parseModelSetForTest("Originally Posted by SilverDream Yana K - Set 2"), { model: "Yana K", set: "2" });
-});

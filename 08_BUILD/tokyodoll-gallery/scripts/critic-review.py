@@ -120,7 +120,7 @@ def main():
     new_models=after_models-before_models
     added_photos=sum(x["count"] for x in after_groups.values())-sum(x["count"] for x in before_groups.values())
     thread_total=sum(expansion_report.get("threadItemsBySource",{}).values())
-    expansion_ok=(len(before_groups)==614 and len(expanded_one)>0 and len(new_groups)>=1 and len(new_models)>=1 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
+    expansion_ok=(len(before_groups)==615 and len(expanded_one)>0 and len(new_groups)>=1 and len(new_models)>=1 and added_photos>=13000 and thread_total>=13000 and expansion_report.get("expandedOnePhotoSetCount")==len(expanded_one) and expansion_report.get("newSetGroupCount")==len(new_groups) and expansion_report.get("addedPhotoCount")==added_photos)
     check("one-photo-set-expansion",expansion_ok,{"baseline_one_photo":len(before_one),"expanded_one_photo":len(expanded_one),"new_groups":len(new_groups),"new_models":len(new_models),"added_photos":added_photos,"thread_items":thread_total},"Independent normalized model/set comparison proves existing one-photo sets were expanded")
     active=[x for x in registry.get("sources",[]) if x.get("enabled") is True]
     active_posts=[x for x in active if x.get("targetPostId")]

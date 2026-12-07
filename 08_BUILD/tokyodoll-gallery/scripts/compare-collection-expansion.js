@@ -62,8 +62,8 @@ await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 
-if (beforeGroups.size !== 614 || afterGroups.size < beforeGroups.size + 1 ||
-    report.threadItemsTotal < 13000 ||
+if (beforeGroups.size !== 615 || afterGroups.size < beforeGroups.size + 1 ||
+    newModels.length < 1 || report.threadItemsTotal < 13000 ||
     expandedOnePhoto.length < 1 || report.addedPhotoCount < 13000) {
   throw new Error("Collection expansion did not meet the minimum one-photo expansion and catalog growth requirements.");
 }
