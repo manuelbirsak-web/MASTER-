@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { buildCatalog } from "../scripts/build-catalog.js";
+import { IMAGE_LINK_STATUS, collectImageUrlTargets, fingerprintTargets } from "../scripts/image-link-validation-core.js";
 
 test("build creates every manifest chunk from the canonical catalog", async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-build-"));
@@ -314,9 +315,39 @@ test("build applies verified image-source replacements and excludes superseded d
     };
     await fs.writeFile(sourceFile, JSON.stringify({ items: records }));
     await fs.writeFile(replacementFile, JSON.stringify(replacementData));
+    // Supply deterministic, synthetic validator evidence for this isolated unit test.
+    // Live URL availability is checked separately by the dedicated CI audit.
+    const validationTargets = collectImageUrlTargets([
+      {
+        id: "replace-1", model: "Yana K", set: "003", originalKind: "image-viewer",
+        originalUrl: "https://pixhost.cc/show/6084/776574725_yanak003_001.jpg",
+        thumbnailUrl: "https://t3.pixhost.cc/thumbs/6084/776574725_yanak003_001.jpg"
+      },
+      {
+        id: "keep-1", model: "Yana K", set: "005", originalKind: "image-viewer",
+        originalUrl: "https://imx.to/img-59092e5def617.html",
+        thumbnailUrl: "https://imx.to/upload/small/2017/05/03/59092e5def5da.jpg"
+      }
+    ]);
+    const validationReport = {
+      schemaVersion: 1,
+      kind: "image-link-validation",
+      catalogFingerprint: fingerprintTargets(validationTargets),
+      uniqueUrlCount: validationTargets.length,
+      checkedUrlCount: validationTargets.length,
+      coverageComplete: true,
+      statusBitmap: Buffer.from(validationTargets.map(() => IMAGE_LINK_STATUS.AVAILABLE)).toString("base64"),
+      checkedAt: new Date().toISOString(),
+      failureCount: 0,
+      statusCounts: { available: validationTargets.length },
+      blockedHosts: []
+    };
+    const imageValidationFile = path.join(temp, "image-link-validation.json");
+    await fs.writeFile(imageValidationFile, JSON.stringify(validationReport));
     const result = await buildCatalog({
       sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null,
-      fullViperGirlsFile: null, publicFullsetsFile: null, sourceReplacementsFile: replacementFile
+      fullViperGirlsFile: null, publicFullsetsFile: null, sourceReplacementsFile: replacementFile,
+      imageValidationFile
     });
     assert.equal(result.sourceReplacementCount, 1);
     assert.equal(result.supersededSourceRecordCount, 1);
