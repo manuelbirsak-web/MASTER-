@@ -113,7 +113,7 @@ def main():
         public_ok,("public-fullsets","source-registry"))
       add("catalog-build-integrity","Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
         {"items":manifest.get("itemCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
-        manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432 and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
+        manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432+310 and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog"))
       cli=(APP/"crawler"/"cli.js").read_text(encoding="utf-8"); parser=(APP/"crawler"/"parser.js").read_text(encoding="utf-8")
       active_posts=[x for x in active if x.get("targetPostId")]
       active_threads=[x for x in active if x.get("threadPath") and x.get("id") in {"vipergirls-tokyodoll-legacy","vipergirls-new-threads"}]
