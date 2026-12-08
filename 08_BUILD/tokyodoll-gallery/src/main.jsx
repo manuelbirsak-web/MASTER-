@@ -248,15 +248,15 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
   const dateOptions = [...new Set(catalog.groups
-    .map(group => group.publishedAt || group.firstItem?.publishedAt || "")
+    .map(group => group.addedAt || "")
     .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)))]
     .sort((a, b) => b.localeCompare(a));
   const matchingGroups = (favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups)
-    .filter(group => addedDate === "all" || (group.publishedAt || group.firstItem?.publishedAt || "") === addedDate)
+    .filter(group => addedDate === "all" || group.addedAt === addedDate)
     .slice()
     .sort((a, b) => {
-      const da = a.publishedAt || a.firstItem?.publishedAt || "";
-      const db = b.publishedAt || b.firstItem?.publishedAt || "";
+      const da = a.addedAt || "";
+      const db = b.addedAt || "";
       const cmp = da.localeCompare(db);
       return dateSort === "oldest" ? cmp : -cmp;
     });
@@ -276,7 +276,7 @@ function App() {
         {group.firstItem.thumbnailUrl && /^https:\/\//i.test(group.firstItem.thumbnailUrl) ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.count > 0 ? "Preview laden vanaf bron" : group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
         <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "complete" ? group.availableCount + "/" + group.expectedPhotoCount + " gecontroleerd" : group.availableCount > 0 ? group.availableCount + " beschikbaar · " + group.count + " refs" : group.count + " refs · niet gevalideerd"}</span>
       </span>
-       <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{(group.publishedAt || group.firstItem?.publishedAt) && <small>Toegevoegd / uitgebracht: {new Date((group.publishedAt || group.firstItem.publishedAt) + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "complete" ? "Bekijk gecontroleerde fotoset ↗" : group.completeness === "unverified" ? "Live linkcontrole ontbreekt" : group.completeness === "partial" ? "Bekijk gedeeltelijk beschikbare set ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto’s in archief" : "Bekijk set ↗"}</small></span>
+       <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.addedAt && <small>Toegevoegd aan galerij: {new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "complete" ? "Bekijk gecontroleerde fotoset ↗" : group.completeness === "unverified" ? "Live linkcontrole ontbreekt" : group.completeness === "partial" ? "Bekijk gedeeltelijk beschikbare set ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto’s in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
@@ -318,7 +318,7 @@ function App() {
       <label className="search-label">ZOEKEN
         <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
-      <label>TOEGEVOEGD / RELEASEDATUM
+      <label>TOEGEVOEGD AAN GALERIJ
         <select value={addedDate} onChange={e => { setAddedDate(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle datums</option>
           {dateOptions.map(date => <option key={date} value={date}>{new Date(date + "T00:00:00").toLocaleDateString("nl-NL")}</option>)}
