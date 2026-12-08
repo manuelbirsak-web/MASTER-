@@ -131,3 +131,8 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .new-collection .photo-count{background:#382b36;color:#f0d9e5}
 @media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters .search-label{grid-column:1/-1}.collection-heading{align-items:flex-start}}
 @media(max-width:420px){.filters{grid-template-columns:1fr}.filters .search-label{grid-column:auto}.collection-section{margin:24px 0 28px}}
+
+/* Numeric page selection */
+.pagination{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:18px 0;color:#aaa;font-size:11px}
+.page-select{display:inline-flex;align-items:center;gap:8px;color:#c5a7b8}
+.page-select select{min-width:64px;height:36px;padding:0 10px;border:1px solid #55404e;border-radius:8px;background:#191a1f;color:#f1f1f2}
