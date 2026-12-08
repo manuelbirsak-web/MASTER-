@@ -20,27 +20,29 @@ npm run build
 
 Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-Configure the existing Cloudflare Access application/policy for the stable Production hostname `tokyodoll-gallery.pages.dev`. Permit only the intended email identity. Do not expose an unprotected Pages alias. This project is Production-only; do not use or configure Preview.
+The stable Production hostname `tokyodoll-gallery.pages.dev` is protected by the existing Cloudflare Access application. Preview deployments are enabled for build verification and are also restricted by Cloudflare Access. Do not share preview URLs outside the authorized audience.
 
-The Pages middleware also verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
+The Pages middleware verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
-Set these Cloudflare Pages environment variables for **Production only**:
+Set these Pages environment variables for the corresponding deployment environment:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
-- `CF_ACCESS_AUD`: the application's AUD tag from Zero Trust → Access controls → Applications → your app → Additional settings
+- `CF_ACCESS_AUD`: the AUD tag of the Cloudflare Access application protecting that environment's hostname.
 
-Use the same Access application/policy for the hostnames that should share the same identity and audience. The deployment remains unavailable (HTTP 503) until the verification variables are configured.
+Production variables belong to **Production**. Preview variables must use the issuer and AUD for the Access application that protects Preview deployments. Do not copy the Production AUD into Preview unless the same Access application explicitly protects both environments. Until the matching values are configured, the middleware intentionally returns HTTP 503.
 
-Use these Pages build settings:
+Cloudflare Pages build settings:
 
 - Root directory: `08_BUILD/tokyodoll-gallery`
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Production branch: keep disabled until the release gates below pass.
+- Production branch: `Main`
+
+The `npm run build` command runs the package's `prebuild` test suite before generating the catalog and Vite output. Pull-request branches use Access-protected Preview deployments for build verification. Merging an approved change into `Main` triggers the Production deployment.
 
 The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
 
-Production-only release gate: the stable Production hostname must remain protected by Cloudflare Access; anonymous requests must be redirected to Access; automated tests/build, MASTER validation, independent CRITIC and GUARDIAN must pass. Do not use Preview. Owner email-OTP and iPhone Safari verification are recorded as post-deployment checks.
+Post-deployment owner checks include Cloudflare Access email-OTP and iPhone Safari verification.
 
 ## Additive multi-source ingestion
 
