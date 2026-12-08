@@ -45,7 +45,17 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     if (safeIndex.includes("..") || !safeIndex.endsWith(".json")) throw new Error("Ongeldig set-indexpad.");
     const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
     if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
-    const classified = index.groups.map(group => ({ ...group, model: cleanModelName(group.model), collectionType: group.collectionType || collectionTypeFor(group.firstItem || group) }));
+    const dateBaseline = await fetchJson(new URL("/data/added-date-baseline.json", window.location.origin), "Toevoegingsdatums", signal);
+    if (dateBaseline.schemaVersion !== 1 || dateBaseline.kind !== "gallery-added-date-baseline" ||
+        !dateBaseline.dates || typeof dateBaseline.dates !== "object" || Array.isArray(dateBaseline.dates)) {
+      throw new Error("Toevoegingsdatumindex heeft een ongeldig formaat.");
+    }
+    const classified = index.groups.map(group => ({
+      ...group,
+      addedAt: group.addedAt || dateBaseline.dates[group.key] || null,
+      model: cleanModelName(group.model),
+      collectionType: group.collectionType || collectionTypeFor(group.firstItem || group)
+    }));
     const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
     const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
     const filtered = modelGroups.filter(group =>
