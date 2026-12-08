@@ -231,6 +231,18 @@ function App() {
   const visibleGroups = allGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
   useEffect(() => { if (page >= pageCount && page > 0) setPage(pageCount - 1); }, [page, pageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
+  const renderPagination = position => {
+    const start = Math.max(0, Math.min(page - 2, pageCount - 5));
+    const end = Math.min(pageCount, start + 5);
+    return allGroups.length > GROUP_PAGE_SIZE ? <nav className="pagination" aria-label={position === "top" ? "Paginering bovenaan" : "Paginering onderaan"}>
+      <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, allGroups.length).toLocaleString("nl-NL")} van {allGroups.length.toLocaleString("nl-NL")}</span>
+      <div className="page-number-list" aria-label="Direct naar pagina">
+        {Array.from({ length: end - start }, (_, index) => start + index).map(index => <button type="button" key={index} className={"page-number" + (page === index ? " active" : "")} aria-current={page === index ? "page" : undefined} disabled={!!notice} onClick={() => { setPage(index); closeGroup(); }}>{index + 1}</button>)}
+      </div>
+      <label className="page-select">Pagina<select value={page} disabled={!!notice} onChange={e => { setPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {pageCount}</span></label>
+    </nav> : null;
+  };
+  const scrollPageUp = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const renderSetCard = group => <article className="set-card" key={group.key}>
     <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
     <button className="set-lead" onClick={() => openGroup(group)}>
@@ -259,19 +271,19 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); setPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
       <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={setName} onChange={e => { setSetName(e.target.value); setPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
+        <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
@@ -279,10 +291,11 @@ function App() {
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
     <section className="collection-section" aria-label="Volledige collectie">
       <div className="collection-heading"><div><div className="eyebrow">VOLLEDIGE COLLECTIE</div><h2>Alle sets</h2></div><span>{allGroups.length.toLocaleString("nl-NL")} sets</span></div>
+      {renderPagination("top")}
       {visibleGroups.length === 0 ? <div className="empty"><strong>Geen sets gevonden</strong><span>Pas de model-, set- of zoekfilter aan.</span></div> : <section className="set-grid" aria-label="Alle sets">
         {visibleGroups.map(group => renderSetCard(group))}
       </section>}
-      {allGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering volledige collectie"><span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, allGroups.length).toLocaleString("nl-NL")} van {allGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={page} disabled={!!notice} onChange={e => { setPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {pageCount}</span></label></nav>}
+      {renderPagination("bottom")}
     </section>
     <section className="personal-library" aria-label="Persoonlijke collectie">
       <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
@@ -322,6 +335,7 @@ function App() {
       </div>
     </div>}
     <footer><span>Index only · geen afbeeldingen gehost of gekopieerd</span><a href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bekijk bronthread ↗</a></footer>
+    <button type="button" className="page-up" onClick={scrollPageUp} aria-label="Terug naar boven" title="Page up">↑ <span>Page up</span></button>
   </main>;
 }
 
