@@ -6,6 +6,7 @@ import { SOURCE_DIRECTORY } from "./source-directory.js";
 import { collectionTypeFor } from "./collection-classification.js";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "./set-identity.js";
 import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
+import { getAddedDateOptions, filterGroupsByAddedDate } from "./gallery-added-date.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -247,19 +248,11 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
-  const dateOptions = [...new Set(catalog.groups
-    .map(group => group.addedAt || "")
-    .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)))]
-    .sort((a, b) => b.localeCompare(a));
-  const matchingGroups = (favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups)
-    .filter(group => addedDate === "all" || group.addedAt === addedDate)
-    .slice()
-    .sort((a, b) => {
-      const da = a.addedAt || "";
-      const db = b.addedAt || "";
-      const cmp = da.localeCompare(db);
-      return dateSort === "oldest" ? cmp : -cmp;
-    });
+  const dateOptions = getAddedDateOptions(catalog.groups);
+  const favoriteGroups = favoritesOnly
+    ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key))
+    : catalog.groups;
+  const matchingGroups = filterGroupsByAddedDate(favoriteGroups, addedDate, dateSort);
   const oldGroups = matchingGroups.filter(group => group.collectionType !== "new");
   const newGroups = matchingGroups.filter(group => group.collectionType === "new");
   const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
