@@ -165,8 +165,7 @@ function App() {
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [addedDate, setAddedDate] = useState("all");
   const [dateSort, setDateSort] = useState("newest");
   const [notice, setNotice] = useState("Sets laden…");
   const [oldPage, setOldPage] = useState(0);
@@ -248,13 +247,12 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
+  const dateOptions = [...new Set(catalog.groups
+    .map(group => group.publishedAt || group.firstItem?.publishedAt || "")
+    .filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date)))]
+    .sort((a, b) => b.localeCompare(a));
   const matchingGroups = (favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups)
-    .filter(group => {
-      const date = group.publishedAt || group.firstItem?.publishedAt || "";
-      if (dateFrom && (!date || date < dateFrom)) return false;
-      if (dateTo && (!date || date > dateTo)) return false;
-      return true;
-    })
+    .filter(group => addedDate === "all" || (group.publishedAt || group.firstItem?.publishedAt || "") === addedDate)
     .slice()
     .sort((a, b) => {
       const da = a.publishedAt || a.firstItem?.publishedAt || "";
@@ -320,11 +318,11 @@ function App() {
       <label className="search-label">ZOEKEN
         <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
-      <label>VANAF DATUM
-        <input type="date" value={dateFrom} onChange={e => { setDateFrom(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} />
-      </label>
-      <label>TOT EN MET
-        <input type="date" value={dateTo} onChange={e => { setDateTo(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} />
+      <label>TOEGEVOEGD / RELEASEDATUM
+        <select value={addedDate} onChange={e => { setAddedDate(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
+          <option value="all">Alle datums</option>
+          {dateOptions.map(date => <option key={date} value={date}>{new Date(date + "T00:00:00").toLocaleDateString("nl-NL")}</option>)}
+        </select>
       </label>
       <label>SORTEER DATUM
         <select value={dateSort} onChange={e => { setDateSort(e.target.value); setOldPage(0); setNewPage(0); }}>
