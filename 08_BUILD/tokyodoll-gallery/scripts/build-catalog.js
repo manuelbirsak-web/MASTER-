@@ -38,6 +38,7 @@ export async function buildCatalog({
   publicFullsetsFile = null,
   sourceReplacementsFile = null,
   imageValidationFile = null,
+  addedDateBaselineFile = path.join(ROOT, "data/gallery-added-date-baseline.json"),
   releaseScopeFile = path.join(ROOT, "data/release-scope.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
@@ -54,7 +55,13 @@ export async function buildCatalog({
     if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
   }
   const today = new Date().toISOString().slice(0, 10);
-  // Existing sets receive the date tracking is introduced; historical per-set dates are unavailable.
+  const dateBaseline = JSON.parse(await fs.readFile(addedDateBaselineFile, "utf8"));
+  if (dateBaseline.schemaVersion !== 1 || dateBaseline.kind !== "gallery-added-date-baseline" ||
+      !dateBaseline.dates || typeof dateBaseline.dates !== "object" || Array.isArray(dateBaseline.dates) ||
+      !Array.isArray(dateBaseline.sourceSnapshots) || dateBaseline.sourceSnapshots.length < 2) {
+    throw new Error("Gallery addition-date baseline is missing or has an invalid schema.");
+  }
+  // Fallback only for legacy groups absent from the committed historical snapshots.
   const migrationDate = today;
 
   let baseItems = raw.items.map(item => ({ ...item }));
@@ -535,7 +542,7 @@ export async function buildCatalog({
     group.searchText += " " + [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
 
-  const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today);
+  const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today, dateBaseline.dates);
   const groups = [...setGroups.values()].map(group => {
     const firstItem = group.firstAvailableItem || group.firstItem;
     let completeness;
