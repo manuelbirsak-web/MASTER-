@@ -147,7 +147,7 @@ async function loadGroupPhotos(group, signal) {
 
 function App() {
   const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
-  const [collection, setCollection] = useState("all");
+  const collection = "all";
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
@@ -263,13 +263,6 @@ function App() {
       </div>
     </section>
     <section className="filters" aria-label="Filters">
-      <label>COLLECTIE
-        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
-          <option value="all">Alle sets</option>
-          <option value="new">Alleen nieuwe sets</option>
-          <option value="old">Alleen oude sets</option>
-        </select>
-      </label>
       <label>MODEL
         <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
