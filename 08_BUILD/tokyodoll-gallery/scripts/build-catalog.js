@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { buildAddedDateMap } from "../src/gallery-added-date.js";
 import { IMAGE_LINK_STATUS, buildStatusMap, collectImageUrlTargets, normalizeImageUrl, statusName, validationReportMatches } from "./image-link-validation-core.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,6 +44,19 @@ export async function buildCatalog({
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
     throw new Error("Canonical catalog is missing or has no items; refusing to publish an empty gallery.");
   }
+
+  const previousSetIndexFile = path.join(publicDataDir, "set-index.json");
+  let previousSetGroups = [];
+  try {
+    const previousIndex = JSON.parse(await fs.readFile(previousSetIndexFile, "utf8"));
+    if (previousIndex.schemaVersion === 2 && Array.isArray(previousIndex.groups)) previousSetGroups = previousIndex.groups;
+  } catch (error) {
+    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const migrationDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(raw.generatedAt || "")
+    ? raw.generatedAt.slice(0, 10)
+    : today;
 
   let baseItems = raw.items.map(item => ({ ...item }));
   if (releaseScopeFile) {
@@ -522,6 +536,7 @@ export async function buildCatalog({
     group.searchText += " " + [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
 
+  const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today);
   const groups = [...setGroups.values()].map(group => {
     const firstItem = group.firstAvailableItem || group.firstItem;
     let completeness;
@@ -533,7 +548,7 @@ export async function buildCatalog({
     else if (group.brokenCount > 0 || (group.expectedPhotoCount && group.availableCount < group.expectedPhotoCount)) completeness = "partial";
     else completeness = "available";
     const { firstAvailableItem, ...rest } = group;
-    return { ...rest, firstItem, completeness, searchText: group.searchText.toLocaleLowerCase("nl-NL") };
+    return { ...rest, firstItem, addedAt: addedDates.get(group.key), completeness, searchText: group.searchText.toLocaleLowerCase("nl-NL") };
   }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
 
   const setIndex = {
