@@ -6,7 +6,6 @@ import { SOURCE_DIRECTORY } from "./source-directory.js";
 import { collectionTypeFor } from "./collection-classification.js";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "./set-identity.js";
 import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
-import { getAddedDateOptions, filterGroupsByAddedDate } from "./gallery-added-date.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -60,7 +59,6 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       setOptions: uniqueSorted(modelGroups.map(group => group.set)),
       oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
       newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
-      addedDates: getAddedDateOptions(classified),
       unclassifiedCount: Number(index.unclassifiedCount) || 0
     };
   }
@@ -131,7 +129,6 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     setOptions: uniqueSorted(modelGroups.map(group => group.set)),
     oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
     newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
-    addedDates: getAddedDateOptions(classified),
     unclassifiedCount
   };
 }
@@ -149,12 +146,11 @@ async function loadGroupPhotos(group, signal) {
 }
 
 function App() {
-  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], addedDates: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
-  const [collection, setCollection] = useState("new");
+  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
+  const [collection, setCollection] = useState("all");
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
-  const [addedDate, setAddedDate] = useState("all");
   const [notice, setNotice] = useState("Sets laden…");
   const [oldPage, setOldPage] = useState(0);
   const [newPage, setNewPage] = useState(0);
@@ -230,7 +226,7 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
   const favoriteGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
-  const matchingGroups = filterGroupsByAddedDate(favoriteGroups, addedDate, "newest");
+  const matchingGroups = favoriteGroups
   const oldGroups = matchingGroups.filter(group => group.collectionType !== "new");
   const newGroups = matchingGroups.filter(group => group.collectionType === "new");
   const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
@@ -268,33 +264,26 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>COLLECTIE
-        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+          <option value="all">Alle sets</option>
           <option value="new">Alleen nieuwe sets</option>
           <option value="old">Alleen oude sets</option>
-          <option value="all">Alle sets</option>
         </select>
       </label>
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
       <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={setName} onChange={e => { setSetName(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
-      </label>
-      <label>TOEGEVOEGD AAN GALERIJ
-        <select value={addedDate} onChange={e => { setAddedDate(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
-          <option value="all">Alle datums</option>
-          {catalog.addedDates.includes("unknown") && <option value="unknown">Bestaande sets — datum onbekend</option>}
-          {catalog.addedDates.filter(date => date !== "unknown").map(date => <option key={date} value={date}>{new Date(date + "T00:00:00").toLocaleDateString("nl-NL")}</option>)}
-        </select>
+        <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
@@ -305,13 +294,7 @@ function App() {
       {visibleOldGroups.length === 0 ? <div className="empty"><strong>Geen bestaande sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Bestaande sets">
         {visibleOldGroups.map(group => renderSetCard(group))}
       </section>}
-      {oldGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering bestaande sets">
-        <button disabled={oldPage === 0 || !!notice} onClick={() => { setOldPage(0); closeGroup(); }}>Eerste</button>
-        <button disabled={oldPage === 0 || !!notice} onClick={() => { setOldPage(p => p - 1); closeGroup(); }}>Vorige</button>
-        <span>Sets {(oldPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((oldPage + 1) * GROUP_PAGE_SIZE, oldGroups.length).toLocaleString("nl-NL")} van {oldGroups.length.toLocaleString("nl-NL")}</span>
-        <button disabled={oldPage + 1 >= oldPageCount || !!notice} onClick={() => { setOldPage(p => p + 1); closeGroup(); }}>Volgende</button>
-        <button disabled={oldPage + 1 >= oldPageCount || !!notice} onClick={() => { setOldPage(oldPageCount - 1); closeGroup(); }}>Laatste</button>
-      </nav>}
+      {oldGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering bestaande sets"><span>Sets {(oldPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((oldPage + 1) * GROUP_PAGE_SIZE, oldGroups.length).toLocaleString("nl-NL")} van {oldGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={oldPage} disabled={!!notice} onChange={e => { setOldPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: oldPageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {oldPageCount}</span></label></nav>}
     </section>}
     {(collection === "new" || collection === "all") && <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
       <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
@@ -319,13 +302,7 @@ function App() {
       {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
         {visibleNewGroups.map(group => renderSetCard(group))}
       </section>}
-      {newGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering nieuwe sets">
-        <button disabled={newPage === 0 || !!notice} onClick={() => { setNewPage(0); closeGroup(); }}>Eerste</button>
-        <button disabled={newPage === 0 || !!notice} onClick={() => { setNewPage(p => p - 1); closeGroup(); }}>Vorige</button>
-        <span>Sets {(newPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((newPage + 1) * GROUP_PAGE_SIZE, newGroups.length).toLocaleString("nl-NL")} van {newGroups.length.toLocaleString("nl-NL")}</span>
-        <button disabled={newPage + 1 >= newPageCount || !!notice} onClick={() => { setNewPage(p => p + 1); closeGroup(); }}>Volgende</button>
-        <button disabled={newPage + 1 >= newPageCount || !!notice} onClick={() => { setNewPage(newPageCount - 1); closeGroup(); }}>Laatste</button>
-      </nav>}
+      {newGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering nieuwe sets"><span>Sets {(newPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((newPage + 1) * GROUP_PAGE_SIZE, newGroups.length).toLocaleString("nl-NL")} van {newGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={newPage} disabled={!!notice} onChange={e => { setNewPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: newPageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {newPageCount}</span></label></nav>}
     </section>}
     <section className="personal-library" aria-label="Persoonlijke collectie">
       <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
