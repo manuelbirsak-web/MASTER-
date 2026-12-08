@@ -152,8 +152,7 @@ function App() {
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("Sets laden…");
-  const [oldPage, setOldPage] = useState(0);
-  const [newPage, setNewPage] = useState(0);
+  const [page, setPage] = useState(0);
   const [activeGroup, setActiveGroup] = useState(null);
   const [groupPhotos, setGroupPhotos] = useState([]);
   const [detailNotice, setDetailNotice] = useState("");
@@ -227,14 +226,10 @@ function App() {
   }, [activeGroup]);
   const favoriteGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
   const matchingGroups = favoriteGroups
-  const oldGroups = matchingGroups.filter(group => group.collectionType !== "new");
-  const newGroups = matchingGroups.filter(group => group.collectionType === "new");
-  const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
-  const newPageCount = Math.max(1, Math.ceil(newGroups.length / GROUP_PAGE_SIZE));
-  const visibleOldGroups = oldGroups.slice(oldPage * GROUP_PAGE_SIZE, (oldPage + 1) * GROUP_PAGE_SIZE);
-  const visibleNewGroups = newGroups.slice(newPage * GROUP_PAGE_SIZE, (newPage + 1) * GROUP_PAGE_SIZE);
-  useEffect(() => { if (oldPage >= oldPageCount && oldPage > 0) setOldPage(oldPageCount - 1); }, [oldPage, oldPageCount]);
-  useEffect(() => { if (newPage >= newPageCount && newPage > 0) setNewPage(newPageCount - 1); }, [newPage, newPageCount]);
+  const allGroups = [...matchingGroups.filter(group => group.collectionType !== "new"), ...matchingGroups.filter(group => group.collectionType === "new")];
+  const pageCount = Math.max(1, Math.ceil(allGroups.length / GROUP_PAGE_SIZE));
+  const visibleGroups = allGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
+  useEffect(() => { if (page >= pageCount && page > 0) setPage(pageCount - 1); }, [page, pageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
   const renderSetCard = group => <article className="set-card" key={group.key}>
     <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
@@ -250,7 +245,7 @@ function App() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">TD</span><div><strong>TOKYODOLL</strong><small>GALLERY INDEX</small></div></div>
-      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setOldPage(0); setNewPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{personalLibrary.favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
+      <div className="top-actions"><button className={"favorites-toggle" + (favoritesOnly ? " active" : "")} onClick={() => { setFavoritesOnly(value => !value); setPage(0); closeGroup(); }} aria-pressed={favoritesOnly}>♡ Favorieten <span>{personalLibrary.favorites.length}</span></button><a className="source-link" href={(catalog.manifest && catalog.manifest.sourceThread) || SOURCE_THREAD} target="_blank" rel="noreferrer">Bronthread <span>↗</span></a></div>
     </header>
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
@@ -264,7 +259,7 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); setPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
@@ -282,21 +277,13 @@ function App() {
     {notice && <div className="notice" role="status">{notice}</div>}
     <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
-    {(collection === "old" || collection === "all") && <section className="collection-section" aria-label="Bestaande collectie">
-      <div className="collection-heading"><div><div className="eyebrow">BESTAANDE COLLECTIE</div><h2>Oude sets</h2></div><span>{oldGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      {visibleOldGroups.length === 0 ? <div className="empty"><strong>Geen bestaande sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Bestaande sets">
-        {visibleOldGroups.map(group => renderSetCard(group))}
+    <section className="collection-section" aria-label="Volledige collectie">
+      <div className="collection-heading"><div><div className="eyebrow">VOLLEDIGE COLLECTIE</div><h2>Alle sets</h2></div><span>{allGroups.length.toLocaleString("nl-NL")} sets</span></div>
+      {visibleGroups.length === 0 ? <div className="empty"><strong>Geen sets gevonden</strong><span>Pas de model-, set- of zoekfilter aan.</span></div> : <section className="set-grid" aria-label="Alle sets">
+        {visibleGroups.map(group => renderSetCard(group))}
       </section>}
-      {oldGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering bestaande sets"><span>Sets {(oldPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((oldPage + 1) * GROUP_PAGE_SIZE, oldGroups.length).toLocaleString("nl-NL")} van {oldGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={oldPage} disabled={!!notice} onChange={e => { setOldPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: oldPageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {oldPageCount}</span></label></nav>}
-    </section>}
-    {(collection === "new" || collection === "all") && <section className="collection-section new-collection" aria-label="Nieuwe officiële sets">
-      <div className="collection-heading"><div><div className="eyebrow">OFFICIËLE TOKYODOLL-UPDATES</div><h2>Nieuwe sets</h2></div><span>{newGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      <p className="collection-note">Nieuwe officiële updates. Complete fotoreeksen openen rechtstreeks in de galerij. Gedeeltelijke reeksen en sets met uitsluitend openbare voorbeeldfoto's worden met aantallen en status gemarkeerd.</p>
-      {visibleNewGroups.length === 0 ? <div className="empty"><strong>Geen nieuwe officiële sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Nieuwe officiële sets">
-        {visibleNewGroups.map(group => renderSetCard(group))}
-      </section>}
-      {newGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering nieuwe sets"><span>Sets {(newPage * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((newPage + 1) * GROUP_PAGE_SIZE, newGroups.length).toLocaleString("nl-NL")} van {newGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={newPage} disabled={!!notice} onChange={e => { setNewPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: newPageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {newPageCount}</span></label></nav>}
-    </section>}
+      {allGroups.length > GROUP_PAGE_SIZE && <nav className="pagination" aria-label="Paginering volledige collectie"><span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, allGroups.length).toLocaleString("nl-NL")} van {allGroups.length.toLocaleString("nl-NL")}</span><label className="page-select">Pagina<select value={page} disabled={!!notice} onChange={e => { setPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {pageCount}</span></label></nav>}
+    </section>
     <section className="personal-library" aria-label="Persoonlijke collectie">
       <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
       <p className="library-explainer">Bewaar sets als favoriet en voeg links uit geregistreerde bronnen toe. Dit gebeurt lokaal in Safari op dit apparaat; er wordt niets van bronwebsites opgehaald, gekopieerd of ingesloten.</p>
