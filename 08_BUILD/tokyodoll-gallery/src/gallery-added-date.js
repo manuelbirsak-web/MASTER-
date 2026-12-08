@@ -1,4 +1,4 @@
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function buildAddedDateMap(groups, previousGroups, fallbackDate, today) {
   if (!ISO_DATE.test(fallbackDate || "") || !ISO_DATE.test(today || "")) {
