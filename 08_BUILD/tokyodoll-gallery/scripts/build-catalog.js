@@ -472,6 +472,7 @@ export async function buildCatalog({
         completeness: "missing",
         collectionType: "old",
         hasOfficialUpdate: false,
+        publishedAt: null,
         pageFiles: [],
         searchText: ""
       };
@@ -499,6 +500,13 @@ export async function buildCatalog({
       if (item.thumbnailAvailability === "unverified" || item.originalAvailability === "unverified") group.unverifiedCount++;
       const pageFile = `pages/page-${String(page).padStart(5, "0")}.json`;
       if (!group.pageFiles.includes(pageFile)) group.pageFiles.push(pageFile);
+    }
+    if (item.publishedAt) {
+      const publishedTime = Date.parse(item.publishedAt);
+      const currentTime = group.publishedAt ? Date.parse(group.publishedAt) : NaN;
+      if (Number.isFinite(publishedTime) && (!Number.isFinite(currentTime) || publishedTime > currentTime)) {
+        group.publishedAt = new Date(publishedTime).toISOString().slice(0, 10);
+      }
     }
     if (item.catalogKind === "official-source-link") {
       group.hasOfficialUpdate = true;
