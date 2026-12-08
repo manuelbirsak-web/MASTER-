@@ -8,7 +8,7 @@ button,input,select{font:inherit}
 .source-link,footer a{color:#d2c0cb;text-decoration:none;font-size:12px}
 .intro{padding:64px 0 38px}.eyebrow{font-size:10px;letter-spacing:.24em;color:#c18eaa;font-weight:700}.intro h1{font-size:clamp(40px,7vw,76px);line-height:1.02;letter-spacing:-.06em;margin:16px 0}.intro h1 em{font-family:Georgia,serif;font-weight:400;color:#cba8bb}.intro p{max-width:620px;color:#a7a5ad;font-size:14px;line-height:1.7}
 .stats{display:flex;gap:42px;margin-top:34px}.stats div{display:grid;gap:5px}.stats strong{font-size:24px;font-weight:600}.stats span{color:#898791;font-size:11px}
-.filters{display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1fr) minmax(210px,1.25fr) minmax(220px,1.5fr);gap:12px;align-items:end;padding:18px;background:#191a1f;border:1px solid #303038;border-radius:14px}
+.filters{display:grid;grid-template-columns:minmax(135px,1fr) minmax(145px,1fr) minmax(145px,1fr) minmax(180px,1.25fr) minmax(180px,1.2fr);gap:12px;align-items:end;padding:18px;background:#191a1f;border:1px solid #303038;border-radius:14px}
 .filters label{display:grid;gap:8px;color:#9997a2;font-size:9px;letter-spacing:.14em;font-weight:700}
 .filters select,.filters input:not([type=checkbox]){height:43px;border:1px solid #393a43;border-radius:8px;background:#111216;color:#f3f1f4;padding:0 12px;outline:none;min-width:0}
 .filters select:focus,.filters input:focus{border-color:#bd8ca7}

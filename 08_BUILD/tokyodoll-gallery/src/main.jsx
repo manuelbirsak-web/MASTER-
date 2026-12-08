@@ -6,6 +6,7 @@ import { SOURCE_DIRECTORY } from "./source-directory.js";
 import { collectionTypeFor } from "./collection-classification.js";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "./set-identity.js";
 import { readPersonalLibrary, writePersonalLibrary, validateSourceLink } from "./personal-library.js";
+import { getAddedDateOptions, filterGroupsByAddedDate } from "./gallery-added-date.js";
 
 const SOURCE_THREAD = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 const GROUP_PAGE_SIZE = 24;
@@ -59,6 +60,7 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       setOptions: uniqueSorted(modelGroups.map(group => group.set)),
       oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
       newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
+      addedDates: getAddedDateOptions(classified),
       unclassifiedCount: Number(index.unclassifiedCount) || 0
     };
   }
@@ -129,6 +131,7 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     setOptions: uniqueSorted(modelGroups.map(group => group.set)),
     oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
     newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
+    addedDates: getAddedDateOptions(classified),
     unclassifiedCount
   };
 }
@@ -146,11 +149,12 @@ async function loadGroupPhotos(group, signal) {
 }
 
 function App() {
-  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
+  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], addedDates: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
   const [collection, setCollection] = useState("new");
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
+  const [addedDate, setAddedDate] = useState("all");
   const [notice, setNotice] = useState("Sets laden…");
   const [oldPage, setOldPage] = useState(0);
   const [newPage, setNewPage] = useState(0);
@@ -225,7 +229,8 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
-  const matchingGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
+  const favoriteGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
+  const matchingGroups = filterGroupsByAddedDate(favoriteGroups, addedDate, "newest");
   const oldGroups = matchingGroups.filter(group => group.collectionType !== "new");
   const newGroups = matchingGroups.filter(group => group.collectionType === "new");
   const oldPageCount = Math.max(1, Math.ceil(oldGroups.length / GROUP_PAGE_SIZE));
@@ -242,7 +247,7 @@ function App() {
         {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
         <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
       </span>
-      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
+      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.addedAt && <small>Toegevoegd aan galerij: {new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
@@ -263,26 +268,32 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>COLLECTIE
-        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="new">Alleen nieuwe sets</option>
           <option value="old">Alleen oude sets</option>
           <option value="all">Alle sets</option>
         </select>
       </label>
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
       <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={setName} onChange={e => { setSetName(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
+        <input value={query} onChange={e => { setQuery(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
+      </label>
+      <label>TOEGEVOEGD AAN GALERIJ
+        <select value={addedDate} onChange={e => { setAddedDate(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
+          <option value="all">Alle datums</option>
+          {catalog.addedDates.map(date => <option key={date} value={date}>{new Date(date + "T00:00:00").toLocaleDateString("nl-NL")}</option>)}
+        </select>
       </label>
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}

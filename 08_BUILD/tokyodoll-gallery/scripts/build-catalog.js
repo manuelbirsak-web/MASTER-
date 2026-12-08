@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { buildAddedDateMap } from "../src/gallery-added-date.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -32,12 +33,30 @@ export async function buildCatalog({
   publicDataDir = path.join(ROOT, "public/data"),
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
   viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
-  fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json")
+  fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
+  addedDateBaselineFile = path.join(ROOT, "data/gallery-added-date-baseline.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
   if (!raw || !Array.isArray(raw.items) || raw.items.length === 0) {
     throw new Error("Canonical catalog is missing or has no items; refusing to publish an empty gallery.");
   }
+
+  const previousSetIndexFile = path.join(publicDataDir, "set-index.json");
+  let previousSetGroups = [];
+  try {
+    const previousIndex = JSON.parse(await fs.readFile(previousSetIndexFile, "utf8"));
+    if (previousIndex.schemaVersion === 2 && Array.isArray(previousIndex.groups)) previousSetGroups = previousIndex.groups;
+  } catch (error) {
+    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const dateBaseline = JSON.parse(await fs.readFile(addedDateBaselineFile, "utf8"));
+  if (dateBaseline.schemaVersion !== 1 || dateBaseline.kind !== "gallery-added-date-baseline" ||
+      !dateBaseline.dates || typeof dateBaseline.dates !== "object" || Array.isArray(dateBaseline.dates) ||
+      !Array.isArray(dateBaseline.sourceSnapshots) || dateBaseline.sourceSnapshots.length < 2) {
+    throw new Error("Gallery addition-date baseline is missing or has an invalid schema.");
+  }
+  const migrationDate = today;
 
   let officialItems = [];
   if (officialUpdatesFile) {
@@ -231,10 +250,12 @@ export async function buildCatalog({
     group.searchText += " " + [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
   }
 
+  const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today, dateBaseline.dates);
   const groups = [...setGroups.values()].map(group => {
     const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
     return {
       ...group,
+      addedAt: addedDates.get(group.key),
       completeness: complete ? "complete" : group.count === 0 ? "missing" : group.previewOnly ? "preview" : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available",
       searchText: group.searchText.toLocaleLowerCase("nl-NL")
     };
