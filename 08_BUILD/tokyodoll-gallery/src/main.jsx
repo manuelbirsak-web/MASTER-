@@ -59,7 +59,9 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       setOptions: uniqueSorted(modelGroups.map(group => group.set)),
       oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
       newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
-      unclassifiedCount: Number(index.unclassifiedCount) || 0
+      unclassifiedCount: Number(index.unclassifiedCount) || 0,
+      collectionOnlyCount: Number(index.collectionOnlyCount) || 0,
+      nonTargetCount: Number(index.nonTargetCount) || 0
     };
   }
   const groups = new Map();
@@ -129,7 +131,9 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     setOptions: uniqueSorted(modelGroups.map(group => group.set)),
     oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
     newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
-    unclassifiedCount
+    unclassifiedCount,
+    collectionOnlyCount: 0,
+    nonTargetCount: 0
   };
 }
 
@@ -146,7 +150,7 @@ async function loadGroupPhotos(group, signal) {
 }
 
 function App() {
-  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
+  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0, collectionOnlyCount: 0, nonTargetCount: 0 });
   const [collection, setCollection] = useState("new");
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
@@ -287,7 +291,7 @@ function App() {
     </section>
     {notice && <div className="notice" role="status">{notice}</div>}
     <ReviewQueue manifest={catalog.manifest} />
-    {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
+    {(catalog.collectionOnlyCount > 0 || catalog.nonTargetCount > 0) && <div className="result-bar"><span>{catalog.collectionOnlyCount.toLocaleString("nl-NL")} model-only-vermeldingen zonder set en {catalog.nonTargetCount.toLocaleString("nl-NL")} niet-TokyoDoll-bronitems zijn uitgesloten van de hoofdcollectie. De beoordelingswachtrij hieronder toont uitsluitend nog openstaande handmatige controles.</span></div>}
     {(collection === "old" || collection === "all") && <section className="collection-section" aria-label="Bestaande collectie">
       <div className="collection-heading"><div><div className="eyebrow">BESTAANDE COLLECTIE</div><h2>Oude sets</h2></div><span>{oldGroups.length.toLocaleString("nl-NL")} sets</span></div>
       {visibleOldGroups.length === 0 ? <div className="empty"><strong>Geen bestaande sets gevonden</strong><span>Pas de model- of setselectie aan.</span></div> : <section className="set-grid" aria-label="Bestaande sets">
