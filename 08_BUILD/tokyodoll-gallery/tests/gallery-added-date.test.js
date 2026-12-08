@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildAddedDateMap } from "../src/gallery-added-date.js";
+import {
+  buildAddedDateMap,
+  getAddedDateOptions,
+  filterGroupsByAddedDate
+} from "../src/gallery-added-date.js";
 
 test("preserves an existing set addition date across catalog rebuilds", () => {
   const groups = [{ key: "set-a" }];
@@ -22,6 +26,38 @@ test("assigns today's date only to newly added sets", () => {
   assert.equal(result.get("set-b"), "2026-12-08");
 });
 
-test("rejects invalid date baselines", () => {
-  assert.throws(() => buildAddedDateMap([{ key: "set-a" }], [], "unknown", "2026-12-08"));
+test("rejects impossible dates and missing set keys", () => {
+  assert.throws(() => buildAddedDateMap([{ key: "set-a" }], [], "2026-02-30", "2026-12-08"));
+  assert.throws(() => buildAddedDateMap([{ key: "" }], [], "2026-12-07", "2026-12-08"));
+});
+
+test("date options are unique and ordered newest first", () => {
+  const groups = [
+    { key: "a", addedAt: "2026-12-01" },
+    { key: "b", addedAt: "2026-12-08" },
+    { key: "c", addedAt: "2026-12-01" },
+    { key: "d", addedAt: "not-a-date" },
+    { key: "e", addedAt: "2026-02-30" }
+  ];
+  assert.deepEqual(getAddedDateOptions(groups), ["2026-12-08", "2026-12-01"]);
+});
+
+test("selected date filters to exactly matching sets", () => {
+  const groups = [
+    { key: "a", addedAt: "2026-12-01" },
+    { key: "b", addedAt: "2026-12-08" },
+    { key: "c", addedAt: "2026-12-01" }
+  ];
+  assert.deepEqual(filterGroupsByAddedDate(groups, "2026-12-01").map(x => x.key), ["a", "c"]);
+  assert.deepEqual(filterGroupsByAddedDate(groups, "all").length, 3);
+});
+
+test("newest and oldest ordering use gallery addition dates", () => {
+  const groups = [
+    { key: "older", addedAt: "2026-11-02" },
+    { key: "newer", addedAt: "2026-12-08" },
+    { key: "middle", addedAt: "2026-11-20" }
+  ];
+  assert.deepEqual(filterGroupsByAddedDate(groups, "all", "newest").map(x => x.key), ["newer", "middle", "older"]);
+  assert.deepEqual(filterGroupsByAddedDate(groups, "all", "oldest").map(x => x.key), ["older", "middle", "newer"]);
 });
