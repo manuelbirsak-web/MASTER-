@@ -16,11 +16,11 @@ export function buildAddedDateMap(groups, previousGroups, fallbackDate, today, b
     if (!group || typeof group.key !== "string" || !group.key) throw new Error("Every gallery set must have a stable key before assigning its added date.");
     const previousDate = previous.get(group.key);
     const isKnownLegacySet = Object.prototype.hasOwnProperty.call(baselineDates || {}, group.key);
-    if (previous.has(group.key)) {
-      result.set(group.key, isValidIsoDate(previousDate) && !unverifiedSnapshotDates.has(previousDate) ? previousDate : null);
-    } else if (isKnownLegacySet) {
+    if (isKnownLegacySet) {
       // Snapshot commit dates prove repository presence, not when a set entered the live gallery.
       result.set(group.key, null);
+    } else if (previous.has(group.key)) {
+      result.set(group.key, isValidIsoDate(previousDate) && !unverifiedSnapshotDates.has(previousDate) ? previousDate : null);
     } else {
       result.set(group.key, today);
     }
