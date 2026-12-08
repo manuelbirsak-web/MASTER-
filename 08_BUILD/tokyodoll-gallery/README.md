@@ -20,16 +20,16 @@ npm run build
 
 Cloudflare Access is the **only authentication layer**. The Pages middleware adds private/no-store, noindex and browser hardening headers; it deliberately does not issue a second Basic Auth prompt.
 
-The stable Production hostname `tokyodoll-gallery.pages.dev` is protected by the existing Cloudflare Access application. Preview deployments are enabled for build verification and are also restricted by Cloudflare Access. Do not share preview URLs outside the authorized audience.
+The stable Production hostname `tokyodoll-gallery.pages.dev` is protected by the existing Cloudflare Access application. Deployment verification is performed only against the stable Production hostname; deployment previews are not used.
 
 The Pages middleware verifies the signed `Cf-Access-Jwt-Assertion` on every request against the configured team's JWKS, exact issuer and application AUD. Missing configuration, missing tokens, invalid signatures, wrong audiences and expired tokens fail closed before the app is served. This validates Cloudflare Access; it does not add a second login layer.
 
 Set these Pages environment variables for the corresponding deployment environment:
 
 - `CF_ACCESS_TEAM_DOMAIN`: `https://<your-team-name>.cloudflareaccess.com`
-- `CF_ACCESS_AUD`: the AUD tag of the Cloudflare Access application protecting that environment's hostname.
+- `CF_ACCESS_AUD`: the AUD tag of the Cloudflare Access application protecting the Production hostname.
 
-Production variables belong to **Production**. Preview variables must use the issuer and AUD for the Access application that protects Preview deployments. Do not copy the Production AUD into Preview unless the same Access application explicitly protects both environments. Until the matching values are configured, the middleware intentionally returns HTTP 503.
+These variables belong to the **Production** environment. Preview environment variables are not used.
 
 Cloudflare Pages build settings:
 
@@ -38,7 +38,7 @@ Cloudflare Pages build settings:
 - Build output directory: `dist`
 - Production branch: `Main`
 
-The `npm run build` command runs the package's `prebuild` test suite before generating the catalog and Vite output. Pull-request branches use Access-protected Preview deployments for build verification. Merging an approved change into `Main` triggers the Production deployment.
+The `npm run build` command runs the package's `prebuild` test suite before generating the catalog and Vite output. Only changes merged into `Main` trigger the Production deployment. Pull-request deployment previews are not used.
 
 The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
 
