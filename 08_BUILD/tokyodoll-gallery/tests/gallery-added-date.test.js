@@ -12,10 +12,26 @@ test("preserves an existing set addition date across catalog rebuilds", () => {
   assert.equal(buildAddedDateMap(groups, previous, "2026-12-07", "2026-12-08").get("set-a"), "2026-11-02");
 });
 
-test("assigns the migration baseline to existing sets without historical dates", () => {
+test("uses the first verifiable historical index date for legacy sets", () => {
+  const groups = [{ key: "set-a" }, { key: "set-b" }];
+  const previous = [{ key: "set-a" }, { key: "set-b" }];
+  const baseline = { "set-a": "2026-12-06", "set-b": "2026-12-07" };
+  const result = buildAddedDateMap(groups, previous, "2026-12-08", "2026-12-08", baseline);
+  assert.equal(result.get("set-a"), "2026-12-06");
+  assert.equal(result.get("set-b"), "2026-12-07");
+});
+
+test("preserves persisted addedAt values over historical migration values", () => {
   const groups = [{ key: "set-a" }];
-  const previous = [{ key: "set-a" }];
-  assert.equal(buildAddedDateMap(groups, previous, "2026-12-07", "2026-12-08").get("set-a"), "2026-12-07");
+  const previous = [{ key: "set-a", addedAt: "2026-12-05" }];
+  const baseline = { "set-a": "2026-12-06" };
+  assert.equal(buildAddedDateMap(groups, previous, "2026-12-08", "2026-12-08", baseline).get("set-a"), "2026-12-05");
+});
+
+test("falls back to migration date only when no historical date exists", () => {
+  const groups = [{ key: "legacy" }];
+  const previous = [{ key: "legacy" }];
+  assert.equal(buildAddedDateMap(groups, previous, "2026-12-08", "2026-12-08", {}).get("legacy"), "2026-12-08");
 });
 
 test("assigns today's date only to newly added sets", () => {
