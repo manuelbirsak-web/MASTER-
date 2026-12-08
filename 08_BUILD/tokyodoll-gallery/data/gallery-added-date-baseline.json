@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "gallery-added-date-baseline",
-  "policy": "First verifiable gallery-index snapshot date; not claimed as original source publication date.",
+  "policy": "First verifiable committed gallery-index snapshot date. This is a repository-history date, not the set's original publication date.",
   "sourceSnapshots": [
     {
       "ref": "b19ba6ae01d32a67bad0032d880a35f6c8665b69",
@@ -9,9 +9,9 @@
       "purpose": "earliest committed gallery set-index snapshot"
     },
     {
-      "ref": "b3984d29fdb10f85742b558b074a45247b65254a",
+      "ref": "f2b0da8828806da9d1cb872c32594e2417146e2b",
       "date": "2026-12-07",
-      "purpose": "next committed gallery set-index snapshot; newly appearing identities assigned this date"
+      "purpose": "next committed gallery set-index snapshot"
     }
   ],
   "dates": {
@@ -577,7 +577,6 @@
     "[\"tatyana y\",\"004\"]": "2026-12-06",
     "[\"tatyana y\",\"1\"]": "2026-12-06",
     "[\"tatyana y\",\"2\"]": "2026-12-06",
-    "[\"tv - ziliya c\",\"002\"]": "2026-12-07",
     "[\"ulyana\",\"006\"]": "2026-12-06",
     "[\"ulyana o\",\"007\"]": "2026-12-06",
     "[\"valeria p\",\"001\"]": "2026-12-06",
