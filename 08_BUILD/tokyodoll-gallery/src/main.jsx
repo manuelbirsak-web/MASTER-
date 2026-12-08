@@ -297,20 +297,20 @@ function App() {
     </section>
     <section className="filters" aria-label="Filters">
       <label>COLLECTIE
-        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={collection} onChange={e => { setCollection(e.target.value); setModel("all"); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="new">Alleen nieuwe sets</option>
           <option value="old">Alleen oude sets</option>
           <option value="all">Alle sets</option>
         </select>
       </label>
       <label>MODEL
-        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle modellen</option>
           {catalog.models.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       </label>
       <label>SET
-        <select value={setName} onChange={e => { setSetName(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
+        <select value={setName} onChange={e => { setSetName(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
