@@ -14,7 +14,7 @@ test("does not mistake the first repository snapshot date for the gallery additi
 });
 
 test("keeps legacy sets with unverified migration dates as unknown", () => {
-  const result = buildAddedDateMap([{key:"a"}], [{key:"a",addedAt:"2026-12-08"}], "2026-12-08", "2026-12-09", {});
+  const result = buildAddedDateMap([{key:"a"}], [{key:"a",addedAt:"2026-12-08"}], "2026-12-08", "2026-12-09", {a:"2026-12-06"});
   assert.equal(result.get("a"), null);
 });
 
