@@ -316,7 +316,7 @@ function App() {
         </select>
       </label>
       <label className="search-label">ZOEKEN
-        <input value={query} onChange={e => { setQuery(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
+        <input value={query} onChange={e => { setQuery(e.target.value); setAddedDate("all"); setOldPage(0); setNewPage(0); closeGroup(); }} placeholder="Model, set of post…" />
       </label>
       <label>TOEGEVOEGD AAN GALERIJ
         <select value={addedDate} onChange={e => { setAddedDate(e.target.value); setOldPage(0); setNewPage(0); closeGroup(); }}>
