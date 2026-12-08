@@ -54,9 +54,8 @@ export async function buildCatalog({
     if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
   }
   const today = new Date().toISOString().slice(0, 10);
-  const migrationDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.generatedAt || "")
-    ? raw.generatedAt.slice(0, 10)
-    : today;
+  // Existing sets receive the date tracking is introduced; historical per-set dates are unavailable.
+  const migrationDate = today;
 
   let baseItems = raw.items.map(item => ({ ...item }));
   if (releaseScopeFile) {
