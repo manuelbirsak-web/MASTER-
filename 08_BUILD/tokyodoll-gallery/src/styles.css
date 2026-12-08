@@ -136,3 +136,13 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .pagination{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:18px 0;color:#aaa;font-size:11px}
 .page-select{display:inline-flex;align-items:center;gap:8px;color:#c5a7b8}
 .page-select select{min-width:64px;height:36px;padding:0 10px;border:1px solid #55404e;border-radius:8px;background:#191a1f;color:#f1f1f2}
+
+/* Five-page navigation, duplicated above and below the set grid */
+.page-number-list{display:inline-flex;align-items:center;gap:6px}
+.page-number{min-width:34px;height:36px;padding:0 9px;border:1px solid #55404e;border-radius:8px;background:#191a1f;color:#d9c2cf;cursor:pointer;font-size:12px}
+.page-number:hover:not(:disabled),.page-number.active{border-color:#bd8ca7;background:#493443;color:#fff}
+.page-number.active{font-weight:750;box-shadow:0 0 0 1px #bd8ca7 inset}
+.page-number:disabled{opacity:.45;cursor:not-allowed}
+.page-up{position:fixed;right:18px;bottom:18px;z-index:500;display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #70586a;border-radius:999px;background:#29212a;color:#f1dce7;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:12px}
+.page-up:hover{background:#493443;border-color:#bd8ca7}
+@media(max-width:600px){.pagination{gap:9px}.page-number-list{gap:4px}.page-number{min-width:31px;height:34px;padding:0 7px}.page-up{right:12px;bottom:12px;padding:11px 13px}.page-up span{display:none}}
