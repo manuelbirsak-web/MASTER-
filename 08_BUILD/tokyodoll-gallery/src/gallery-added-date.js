@@ -4,7 +4,7 @@ function isValidIsoDate(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-export function buildAddedDateMap(groups, previousGroups, fallbackDate, today) {
+export function buildAddedDateMap(groups, previousGroups, fallbackDate, today, baselineDates = {}) {
   if (!isValidIsoDate(fallbackDate) || !isValidIsoDate(today)) {
     throw new Error("Added-date baselines must be valid ISO calendar dates.");
   }
@@ -17,9 +17,12 @@ export function buildAddedDateMap(groups, previousGroups, fallbackDate, today) {
       throw new Error("Every gallery set must have a stable key before assigning its added date.");
     }
     const previousDate = previous.get(group.key);
-    result.set(group.key, previous.has(group.key)
-      ? (isValidIsoDate(previousDate) ? previousDate : fallbackDate)
-      : today);
+    const baselineDate = baselineDates?.[group.key];
+    result.set(group.key, isValidIsoDate(previousDate)
+      ? previousDate
+      : isValidIsoDate(baselineDate)
+        ? baselineDate
+        : previous.has(group.key) ? fallbackDate : today);
   }
   return result;
 }
