@@ -97,3 +97,10 @@ test("registered identity resolves a TokyoDoll post title without the standard S
   assert.equal(result.items[0].model, "Aksana K");
   assert.equal(result.items[0].set, "007");
 });
+
+
+test("model/set parser preserves VIP Set identity and shorthand S codes", () => {
+  assert.deepEqual(parseModelSetForTest("TokyoDoll Adriana C - VIP Set 014B - x140"), { model: "Adriana C", set: "VIP 014B" });
+  assert.deepEqual(parseModelSetForTest("TokyoDoll Ivanna L - Set VIP 008B - x150"), { model: "Ivanna L", set: "VIP 008B" });
+  assert.deepEqual(parseModelSetForTest("TokyoDoll Sofya G S022B x100"), { model: "Sofya G", set: "S022B" });
+});
