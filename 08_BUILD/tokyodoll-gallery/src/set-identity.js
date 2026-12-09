@@ -15,7 +15,11 @@ export function normalizeModelName(value) {
 }
 
 export function normalizeSetName(value) {
-  return String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleUpperCase("nl-NL");
+  const normalized = String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleUpperCase("nl-NL");
+  const match = normalized.match(/^(VIP\\s+)?S?0*(\\d+)\\s*([A-Z]?)$/);
+  if (!match) return normalized;
+  const prefix = match[1] ? "VIP " : "";
+  return prefix + match[2].padStart(3, "0") + match[3];
 }
 
 export function setIdentityKey(item) {
