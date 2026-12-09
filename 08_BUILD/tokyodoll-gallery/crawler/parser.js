@@ -1,5 +1,7 @@
 import * as cheerio from "cheerio";
 import crypto from "node:crypto";
+import { cleanModelName } from "../src/set-identity.js";
+import { parseSourceTitle } from "./source-metadata-parser.js";
 
 export const THREAD_BASE = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
 
@@ -46,10 +48,21 @@ function isKnownImageViewerUrl(value) {
 }
 
 function parseModelSet(text) {
+  const source = parseSourceTitle(text);
+  if (source?.set) return { model: cleanModelName(source.model), set: source.set };
+
   const cleaned = String(text || "").replace(/^Originally Posted by [^\s]+\s+/i, "").replace(/^TokyoDoll\s+TokyoDoll\.tv\s*-\s*/i, "").replace(/^\[TokyoDoll(?:\.tv)?\]\s*/i, "").replace(/^TokyoDoll(?:\.?tv)?\s*-?\s*/i, "").replace(/\s+/g, " ").trim();
-  const match = cleaned.match(/^(.+?)\s+-\s+Set\s+([A-Za-z0-9-]+)/i);
-  if (!match) return { model: "", set: "" };
-  return { model: match[1].trim(), set: match[2].trim().toUpperCase() };
+  const match = cleaned.match(/^(.+?)\s+-\s+(VIP\s+Set|Set\s+VIP|Set|VIP)\s+([A-Za-z]?\d+\s*[A-Za-z]?)/i);
+  if (match) {
+    const isVip = /VIP/i.test(match[2]);
+    return {
+      model: cleanModelName(match[1]),
+      set: (isVip ? "VIP " : "") + match[3].replace(/\s+/g, "").toUpperCase()
+    };
+  }
+  const shorthand = cleaned.match(/^(.+?)\s+(S\d{2,}[A-Z]?)\s*(?:x\d+)?(?:\s|$)/i);
+  if (shorthand) return { model: cleanModelName(shorthand[1]), set: shorthand[2].toUpperCase() };
+  return { model: "", set: "" };
 }
 
 export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, expectedIdentity = null) {
@@ -69,8 +82,9 @@ export function parseThreadPage(html, pageNumber, pageUrl, targetPostId = null, 
 
     const heading = post.find("heading.title.icon a, heading.title a, heading.title, h2.title, .posttitle h2, h2").first().text().trim();
     const postText = body.text().replace(/\s+/g, " ").trim();
-    const bodySetLabel = postText.match(/^.{0,180}?\s+-\s+Set\s+[A-Za-z0-9-]+(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "";
-    const label = /Set\s+[A-Za-z0-9-]+/i.test(heading) ? heading : (bodySetLabel || heading);
+    const bodySetLabel = postText.match(/^.{0,180}?\s+-\s+(?:(?:VIP\s+Set|Set\s+VIP|Set|VIP)\s+[A-Za-z]?\d+\s*[A-Za-z]?|S\d{2,}[A-Z]?)(?:\s+-\s+x\d+)?/i)?.[0]?.trim() || "";
+    const hasSetIdentity = /(?:VIP\s+Set|Set\s+VIP|Set|VIP)\s+[A-Za-z]?\d+/i.test(heading) || /\bS\d{2,}[A-Z]?\b/i.test(heading);
+    const label = hasSetIdentity ? heading : (bodySetLabel || heading);
     const parsedIdentity = parseModelSet(label);
     const model = parsedIdentity.model || expectedIdentity?.model || "";
     const set = parsedIdentity.set || expectedIdentity?.set || "";
