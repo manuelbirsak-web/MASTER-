@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { cleanModelName, expectedPhotoCount, isPhotoItem, normalizeSetName, setIdentityKey } from "../src/set-identity.js";
 
 test("date-prefixed and canonical model names share one set identity", () => {
   assert.equal(cleanModelName("(02-04-2019) Glasha A"), "Glasha A");
