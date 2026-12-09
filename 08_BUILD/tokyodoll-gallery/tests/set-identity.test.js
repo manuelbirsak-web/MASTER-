@@ -22,3 +22,23 @@ test("direct image and image-viewer records are renderable photos", () => {
   assert.equal(isPhotoItem({ originalKind: "image-viewer", originalUrl: "https://imx.to/i/abc", thumbnailUrl: "https://image.imx.to/u/t/a.jpg" }), true);
   assert.equal(isPhotoItem({ originalKind: "official-sample-page", originalUrl: "https://www.tokyodoll.tv/sample_1.html", thumbnailUrl: null }), false);
 });
+
+
+test("normalizes alternate numeric set notations without merging VIP and standard sets", () => {
+  assert.equal(normalizeSetName("2A"), "002A");
+  assert.equal(normalizeSetName("002A"), "002A");
+  assert.equal(normalizeSetName("S022B"), "022B");
+  assert.equal(normalizeSetName("VIP 5B"), "VIP 005B");
+  assert.equal(normalizeSetName("VIP S022B"), "VIP 022B");
+  assert.notEqual(
+    setIdentityKey({ model: "Bella A", set: "002A" }),
+    setIdentityKey({ model: "Bella A", set: "VIP 002A" })
+  );
+});
+
+test("alternate set notation shares a canonical set identity", () => {
+  assert.equal(
+    setIdentityKey({ model: "Sofya G", set: "S022B" }),
+    setIdentityKey({ model: "Sofya G", set: "022B" })
+  );
+});
