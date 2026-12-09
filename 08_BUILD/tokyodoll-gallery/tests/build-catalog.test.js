@@ -254,3 +254,30 @@ test("official update thumbnails from unregistered hosts fail validation", async
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("build reclassifies VIP Set titles and merges alternate set number identities", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-vip-identity-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const sameImage = "https://image.example/sofyag-022b.jpg";
+    const items = [
+      { id: "vip-a", sourcePage: 1, model: "Adriana C", set: "014A", label: "TokyoDoll Adriana C - VIP Set 014A - x1", originalKind: "direct-image", thumbnailUrl: "https://image.example/vip-a-thumb.jpg", originalUrl: "https://image.example/vip-a.jpg" },
+      { id: "vip-b", sourcePage: 1, model: "Adriana C", set: "014B", label: "TokyoDoll Adriana C - VIP Set 014B - x1", originalKind: "direct-image", thumbnailUrl: "https://image.example/vip-b-thumb.jpg", originalUrl: "https://image.example/vip-b.jpg" },
+      { id: "s-code", sourcePage: 2, model: "Sofya G", set: "S022B", label: "TokyoDoll Sofya G S022B x1", originalKind: "direct-image", thumbnailUrl: "https://image.example/sofyag-thumb.jpg", originalUrl: sameImage },
+      { id: "numeric-code", sourcePage: 2, model: "Sofya G", set: "022B", label: "TokyoDoll Sofya G - Set 022B - x1", originalKind: "direct-image", thumbnailUrl: "https://image.example/sofyag-thumb-2.jpg", originalUrl: sameImage }
+    ];
+    await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null });
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(result.writtenItems, 3);
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    assert.ok(index.groups.some(group => group.model === "Adriana C" && group.set === "VIP 014A" && group.count === 1));
+    assert.ok(index.groups.some(group => group.model === "Adriana C" && group.set === "VIP 014B" && group.count === 1));
+    assert.ok(index.groups.some(group => group.model === "Sofya G" && group.set === "022B" && group.count === 1));
+    assert.equal(index.groups.filter(group => group.model === "Sofya G").length, 1);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
