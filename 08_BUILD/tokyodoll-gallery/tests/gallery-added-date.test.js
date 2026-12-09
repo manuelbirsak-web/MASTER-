@@ -34,3 +34,43 @@ test("offers unknown and newest verified dates, and filters each correctly", () 
   assert.deepEqual(filterGroupsByAddedDate(groups,"unknown").map(x=>x.key),["a"]);
   assert.deepEqual(filterGroupsByAddedDate(groups,"2026-12-06").map(x=>x.key),["c"]);
 });
+
+
+test("preserves added dates when alternate numeric set notation is canonicalized", () => {
+  const previous = [{
+    key: JSON.stringify(["sofya g", "S022B"]),
+    model: "Sofya G",
+    set: "S022B",
+    addedAt: "2026-11-02"
+  }];
+  const current = [{ key: JSON.stringify(["sofya g", "022B"]), model: "Sofya G", set: "022B" }];
+  const result = buildAddedDateMap(current, previous, "2026-12-08", "2026-12-09", {});
+  assert.equal(result.get(current[0].key), "2026-11-02");
+});
+
+test("preserves added dates when a source-backed VIP Set is reclassified", () => {
+  const previous = [{
+    key: JSON.stringify(["adriana c", "014B"]),
+    model: "Adriana C",
+    set: "014B",
+    firstItem: { label: "TokyoDoll Adriana C - VIP Set 014B - x140" },
+    addedAt: "2026-10-15"
+  }];
+  const current = [{ key: JSON.stringify(["adriana c", "VIP 014B"]), model: "Adriana C", set: "VIP 014B" }];
+  const result = buildAddedDateMap(current, previous, "2026-12-08", "2026-12-09", {});
+  assert.equal(result.get(current[0].key), "2026-10-15");
+});
+
+test("keeps baseline legacy dates unknown after VIP identity reclassification", () => {
+  const oldKey = JSON.stringify(["adriana c", "014B"]);
+  const previous = [{
+    key: oldKey,
+    model: "Adriana C",
+    set: "014B",
+    firstItem: { label: "TokyoDoll Adriana C - VIP Set 014B - x140" },
+    addedAt: "2026-11-02"
+  }];
+  const current = [{ key: JSON.stringify(["adriana c", "VIP 014B"]), model: "Adriana C", set: "VIP 014B" }];
+  const result = buildAddedDateMap(current, previous, "2026-12-08", "2026-12-09", { [oldKey]: "2026-12-06" });
+  assert.equal(result.get(current[0].key), null);
+});
