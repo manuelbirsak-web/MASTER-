@@ -32,6 +32,7 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 
 /* Set overview and on-demand photo detail */
 .photo-count{position:absolute;left:10px;bottom:10px;background:#111d;color:#fff;border:1px solid #ffffff35;border-radius:7px;padding:6px 9px;font-size:11px}
+.new-set-badge{position:absolute;top:10px;left:10px;z-index:1;padding:6px 9px;border:1px solid #f0a8d1;border-radius:7px;background:#8b285f;color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;box-shadow:0 2px 8px #0008}
 .set-tile .preview{cursor:pointer}
 .set-overlay{position:fixed;inset:0;z-index:1000;background:#09090bea;backdrop-filter:blur(8px);overflow:auto;padding:24px}
 .set-dialog{max-width:1200px;margin:0 auto;background:#17181d;border:1px solid #393943;border-radius:16px;padding:20px;min-height:60vh}
