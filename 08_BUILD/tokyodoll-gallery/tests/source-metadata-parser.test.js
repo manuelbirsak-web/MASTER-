@@ -81,3 +81,10 @@ test("preserves VIP identity in both VIP Set and Set VIP title notations", () =>
 test("parses shorthand S-number notation for later canonical normalization", () => {
   assert.equal(parseSourceTitle("TokyoDoll Sofya G S022B x100").set, "S022B");
 });
+
+
+test("removes numeric source prefix before a model name", () => {
+  const result = parseSourceTitle("Tokyodoll 0424 Aksana K Set 007 (x100)");
+  assert.equal(result.model, "Aksana K");
+  assert.equal(result.set, "007");
+});
