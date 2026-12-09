@@ -83,7 +83,7 @@ export function parseSourceTitle(title) {
   }
 
   if (set) {
-    const model = cleanModelPrefix(cleaned.slice(0, setIndex));
+    const model = cleanModelPrefix(cleaned.slice(0, setIndex)).replace(/^\d{3,}\s+/, "");
     return model ? { model, set, sourceTitle: raw } : null;
   }
 
