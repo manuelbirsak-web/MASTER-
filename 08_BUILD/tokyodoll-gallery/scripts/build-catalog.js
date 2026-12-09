@@ -93,7 +93,7 @@ export async function buildCatalog({
             item.sourceId !== "vipergirls-additional" || item.catalogKind !== "source-post-link" ||
             item.originalKind !== "source-post" || item.thumbnailUrl !== null ||
             item.originalUrl !== item.sourcePost || !item.model || !item.set ||
-            !item.id.startsWith("vg-2186897-") && !item.id.startsWith("vg-1467435-")) {
+            !item.id.startsWith("vg-2186897-") && !item.id.startsWith("vg-1467435-") && !item.id.startsWith("vg-6853166-")) {
           throw new Error("ViperGirls set reference failed metadata-only provenance validation.");
         }
         existingIds.add(item.id);
