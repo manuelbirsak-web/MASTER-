@@ -5,7 +5,7 @@
   "sourceInventory": {
     "currentIndexGroups": 616,
     "legacyThreadPostMetadataRecords": 585,
-    "vipMetadataRecords": 124,
+    "vipMetadataRecords": 125,
     "vipFullsetImageRecords": 432,
     "officialUpdateRecords": 45
   },
@@ -771,6 +771,23 @@
         "exactSources": [],
         "otherTierSources": []
       }
+    ],
+    "metadataOnlySourcePostImports": 1,
+    "sourcePostLinksImported": 1,
+    "imageFilesImported": 0,
+    "completeImageSetsImported": 0,
+    "pairPresenceGapsAfterSourceLinkImport": 72,
+    "missingImageGapsAfterSourceLinkImport": 73,
+    "sourceOnlyKnownCounterparts": [
+      {
+        "model": "Elizabeta V",
+        "set": "005B",
+        "postId": "102150201",
+        "sourcePage": 4,
+        "expectedPhotoCount": 100,
+        "catalogImageItems": 0,
+        "status": "source-post-imported-metadata-only"
+      }
     ]
   },
   "vipReclassification": [
@@ -1457,5 +1474,5 @@
       ]
     }
   ],
-  "sourceAccessNote": "The VIP forum source post for Elizabeta V 005B returned an Anubis anti-bot challenge through the public fetch route. No challenge bypass was attempted. Existing catalog page 4 contains zero image records for post 102150201; the source post is known from metadata only."
+  "sourceAccessNote": "The VIP forum source post for Elizabeta V 005B returned an Anubis anti-bot challenge through the public fetch route. No challenge bypass was attempted. Existing catalog page 4 contains zero image records for post 102150201; the source post is known from metadata only. One metadata-only source-post record for Elizabeta V 005B was added to the existing VIP source-reference file. It records an expected 100 photos but imports no image files; the gallery build will expose the set as missing/source-only."
 }
