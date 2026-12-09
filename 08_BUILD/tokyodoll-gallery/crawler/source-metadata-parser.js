@@ -24,7 +24,7 @@ export function parseSourceTitle(title) {
   let match = cleaned.match(/\bVIP\s+Set\s+([A-Za-z]?\d+\s*[A-Za-z]?)\b/i);
   let setIndex = -1;
   if (match) {
-    set = compactCode(match[1]);
+    set = "VIP " + compactCode(match[1]);
     setIndex = match.index;
   } else {
     match = cleaned.match(/\bSet\s+VIP\s+([A-Za-z]?\d+\s*[A-Za-z]?)\b/i);
