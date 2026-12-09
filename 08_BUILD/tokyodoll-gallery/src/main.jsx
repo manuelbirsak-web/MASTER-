@@ -249,6 +249,7 @@ function App() {
       <span className="set-preview">
         {group.firstItem.thumbnailUrl ? <img src={group.firstItem.thumbnailUrl} loading="lazy" alt={"Eerste foto van " + group.model + " set " + group.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-missing"); }} /> : <span className="source-only-preview">{group.sourceLinkKind === "source-post-link" ? "ViperGirls-set · bronpost" : "Officiële setvermelding"}</span>}
         <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
+         {group.addedAt ? <span className="new-set-badge" title="Nieuw toegevoegd aan de collectie">NIEUW</span> : null}
       </span>
       <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.addedAt ? "Toegevoegd aan galerij: " + new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL") : "Bestaande sets — datum onbekend"}</small><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
     </button>
