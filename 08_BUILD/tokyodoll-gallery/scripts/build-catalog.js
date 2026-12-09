@@ -252,6 +252,7 @@ export async function buildCatalog({
       if (!photo && !group.firstItem?.thumbnailUrl) group.firstItem = item;
     } else if (item.catalogKind === "source-post-link" && !group.sourceLinkKind) {
       group.sourceLinkKind = "source-post-link";
+      group.sourceUrl = item.originalUrl || item.sourcePost || null;
       if (!photo && !group.firstItem?.thumbnailUrl) group.firstItem = item;
     }
 
