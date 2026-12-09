@@ -17,7 +17,9 @@
       "VIP001B → VIP 001B"
     ],
     "duplicateIdentityClustersAfterCorrection": 17,
-    "projectedUniqueGroupsAfterNormalization": 599
+    "projectedUniqueGroupsAfterNormalization": 600,
+    "projectedUniqueGroupsBeforeSourceOnlyImport": 599,
+    "sourceOnlyGroupsAdded": 1
   },
   "pairAudit": {
     "originalStandardMismatchCount": 69,
