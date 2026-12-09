@@ -11,7 +11,7 @@ test("recognizes only TokyoDoll source titles, including replies", () => {
 
 test("parses dated VIP Set title while retaining the date in the model label", () => {
   assert.deepEqual(parseSourceTitle("TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"), {
-    model: "(07-30-2017) Rufina T", set: "011",
+    model: "(07-30-2017) Rufina T", set: "VIP 011",
     sourceTitle: "TokyoDoll (07-30-2017) Rufina T VIP Set 011 83471345"
   });
 });
@@ -70,4 +70,14 @@ test("retains model-only metadata without inventing a set", () => {
 test("rejects unrelated source posts and thread-level replies", () => {
   assert.equal(parseSourceTitle("Tokyo-Hot Ayaka Nakai e1141"), null);
   assert.equal(parseSourceTitle("Re: Tokyo Doll my collection"), null);
+});
+
+
+test("preserves VIP identity in both VIP Set and Set VIP title notations", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Adriana C - VIP Set 014B - x140").set, "VIP 014B");
+  assert.equal(parseSourceTitle("TokyoDoll Ivanna L - Set VIP 008B - x150").set, "VIP 008B");
+});
+
+test("parses shorthand S-number notation for later canonical normalization", () => {
+  assert.equal(parseSourceTitle("TokyoDoll Sofya G S022B x100").set, "S022B");
 });
