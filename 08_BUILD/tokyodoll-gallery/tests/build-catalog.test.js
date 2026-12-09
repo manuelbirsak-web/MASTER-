@@ -281,3 +281,64 @@ test("build reclassifies VIP Set titles and merges alternate set number identiti
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("imports a legacy source post as an explicitly missing source-only set", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-legacy-source-post-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const viperGirlsFile = path.join(temp, "vipergirls-sets.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const thread = "https://vipergirls.to/threads/6853166-Tokyo-Doll-my-collection/";
+    const post = thread + "?p=102150201&viewfull=1#post102150201";
+    const sourcePost = {
+      id: "vg-6853166-102150201",
+      sourceId: "vipergirls-additional",
+      sourceThread: thread,
+      sourcePage: 4,
+      sourcePost: post,
+      sourcePageUrl: thread + "?page=4",
+      postId: "102150201",
+      model: "Elizabeta V",
+      set: "005B",
+      label: "TokyoDoll Elizabeta V - Set 005B - x100",
+      expectedPhotoCount: 100,
+      thumbnailUrl: null,
+      originalUrl: post,
+      originalKind: "source-post",
+      resolutionStatus: "forum-post-link",
+      catalogKind: "source-post-link",
+      extractionStatus: "parsed"
+    };
+    const existingPhoto = {
+      id: "existing-photo",
+      sourcePage: 1,
+      model: "Model X",
+      set: "001",
+      originalKind: "direct-image",
+      thumbnailUrl: "https://image.example/model-x-thumb.jpg",
+      originalUrl: "https://image.example/model-x.jpg"
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ schemaVersion: 1, items: [existingPhoto] }));
+    await fs.writeFile(viperGirlsFile, JSON.stringify({
+      schemaVersion: 1,
+      sourceId: "vipergirls-additional",
+      sourceThreads: [thread],
+      sourcePageCount: 39,
+      metadataOnly: true,
+      items: [sourcePost]
+    }));
+    await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile, fullViperGirlsFile: null });
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    const group = index.groups.find(item => item.model === "Elizabeta V" && item.set === "005B");
+    assert.ok(group);
+    assert.equal(group.count, 0);
+    assert.equal(group.sourceOnly, true);
+    assert.equal(group.sourceLinkKind, "source-post-link");
+    assert.equal(group.expectedPhotoCount, 100);
+    assert.equal(group.completeness, "missing");
+    assert.equal(group.sourceUrl, post);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
