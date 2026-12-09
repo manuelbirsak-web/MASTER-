@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanModelName, expectedPhotoCount, isPhotoItem, setIdentityKey } from "../src/set-identity.js";
+import { cleanModelName, expectedPhotoCount, isPhotoItem, normalizeModelName, normalizeSetName, setIdentityKey } from "../src/set-identity.js";
+import { parseSourceTitle } from "../crawler/source-metadata-parser.js";
 import { buildAddedDateMap } from "../src/gallery-added-date.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -144,7 +145,14 @@ export async function buildCatalog({
     }
   }
 
-  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
+  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems].map(item => {
+    const title = item.sourcePostTitle || item.label || item.title;
+    const parsed = parseSourceTitle(title);
+    const sourceModelMatches = parsed?.model && normalizeModelName(parsed.model) === normalizeModelName(item.model);
+    const sourceSet = sourceModelMatches && /^VIP\s+/i.test(parsed.set || "") ? parsed.set : item.set;
+    const normalizedSet = normalizeSetName(sourceSet);
+    return normalizedSet && normalizedSet !== item.set ? { ...item, set: normalizedSet } : item;
+  });
   const photoByIdentity = new Map();
   const items = [];
   let duplicatePhotoRecordCount = 0;
