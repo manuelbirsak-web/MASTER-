@@ -176,8 +176,8 @@ def main():
     check("no-bypass-and-no-robots-gate","detectChallenge" in cli and "detectChallenge" in parser and "robots.txt" not in cli and not (APP/"crawler"/"robots-policy.js").exists(),
           "challenge detection retained; robots preflight removed","auth/CAPTCHA/rate limits stop ingestion; no robots.txt admission gate")
 
-    result={"schema":"MASTER-CRITIC-RECEIPT-v1","reviewer":"MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-      "independence_basis":"Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound.",
+    result={"schema":"GALLERY-CRITIC-RECEIPT-v1","reviewer":"GALLERY-CRITIC-INDEPENDENT-AUDIT-v1",
+      "independence_basis":"Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor gallery validator; receipt is SHA-256 bound.",
       "status":"PASS" if not findings else "FAIL","checks":checks,"findings":findings,
       "evidence":{"raw_catalog_sha256":hashlib.sha256((DATA/"catalog.json").read_bytes()).hexdigest(),
       "official_updates_sha256":hashlib.sha256((DATA/"official-updates.json").read_bytes()).hexdigest(),

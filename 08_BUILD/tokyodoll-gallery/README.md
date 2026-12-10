@@ -90,3 +90,7 @@ The gallery provides one in-site favorites view and a personal list of saved sou
 ## Current integration candidate
 
 The integration candidate normalizes model/set identity across official updates and archive records, opens matching photo sets directly in the internal viewer, labels complete, partial and preview-only sets, migrates existing favorites, indexes 432 public image references from five exact ViperGirls posts, and removes exact duplicate original-image URLs within each model/set while retaining duplicate provenance. The current source audit identifies 40 unique official sets: 37 complete, one with 96/100 images, and two preview-only sets (7/100 and 4/200). Premium archive links are not imported. Release approval is subject to automated tests, independent CRITIC, GUARDIAN and direct Production verification. Preview is not used for this project.
+
+## Releasecontrole
+
+Voer vanuit deze map `npm ci` en `npm run build` uit met Node.js en Python 3. Dezelfde opdracht draait bij de productiebuild op Cloudflare Pages. De build voert de regressietests en syntaxcontroles uit, bouwt de catalogus en frontend, meet de collectie-uitbreiding en start de onafhankelijke audit. Een mislukte controle stopt de build. De resultaten staan in `data/release-report.json` en `data/critic-review.json`.
