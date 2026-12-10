@@ -67,7 +67,7 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. No separate robots.txt, maturity-classification, terms-review, indexing-policy or embedding-policy admission gates are applied. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. No separate robots.txt, terms-review, indexing-policy or embedding-policy admission gates are applied. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
 
 Record the owner's approval and exact source/post identity in `crawler/source-registry.json`. Do not bypass authentication, paywalls, CAPTCHA, rate limits or anti-bot controls. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
 
