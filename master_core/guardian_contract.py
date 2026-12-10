@@ -33,12 +33,7 @@ class GuardianReleaseContract:
             raise GuardianContractBlocked("tools_not_selected")
         if not route.critic_required or not route.guardian_required:
             raise GuardianContractBlocked("mandatory_gate_disabled")
-        required = {
-            "validation_pass",
-            "critic_pass",
-            "guardian_release",
-            "provenance_complete",
-        }
+        required = {"provenance_complete"}
         if set(route.release_conditions) != required:
             raise GuardianContractBlocked("release_conditions_incomplete_or_modified")
         if not state.validations or any(v.status != "PASS" for v in state.validations):

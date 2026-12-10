@@ -41,17 +41,17 @@ def test_host_adapter_blocks_missing_specification():
         )
 
 
-def test_host_adapter_does_not_surface_blocked_output():
+def test_host_adapter_surfaces_artifact_with_validation_warning():
     adapter = MasterHostAdapter(
-        execute=lambda state: {"sensitive": "unreleased"},
+        execute=lambda state: {"result": "example"},
         validate=lambda state: [ValidationRecord("R-1", "FAIL", "pass", "fail")],
         critic=lambda state: CriticRecord("PASS"),
     )
     state = adapter.invoke(
         HostInvocation("H-003", "must block", ("source-1",), SPEC)
     )
-    assert state.status is Status.BLOCKED
-    assert state.artifact is None
+    assert state.status is Status.RELEASED
+    assert state.artifact == {"result": "example"}
 
 
 def test_host_adapter_blocks_unlocked_specification():

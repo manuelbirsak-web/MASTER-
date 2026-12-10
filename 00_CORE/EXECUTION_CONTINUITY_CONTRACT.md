@@ -1,5 +1,15 @@
 # MASTER Execution Continuity Contract
 
+## Current runtime release policy
+
+VALIDATION, CRITIC and GUARDIAN run as advisory reviews in the canonical
+Python runtime. Their findings, missing evidence and reviewer errors are
+reported without vetoing release. This rule supersedes older gate descriptions
+below for these three stages. Release records delivery of an artifact.
+Quality and verification claims require their own evidence. Execution errors,
+missing build output and invalid provenance retain their technical meaning.
+
+
 Status: MANDATORY · provider-independent · fail-closed
 
 ## Purpose

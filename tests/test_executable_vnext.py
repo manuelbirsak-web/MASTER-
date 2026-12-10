@@ -48,20 +48,22 @@ def test_vnext_happy_path_releases():
     assert state.provenance[0]["schema"] == "MASTER-PROVENANCE-vNext-0.5"
 
 
-def test_validation_failure_is_fail_closed():
+def test_validation_failure_is_advisory():
     state = _runtime(
         validator=lambda s: [ValidationRecord("R-1", "FAIL", "pass", "fail")]
     ).run(_task("T-002", "must block"))
-    assert state.status is Status.BLOCKED
-    assert not state.provenance
+    assert state.status is Status.RELEASED
+    assert state.provenance
+    assert any(e["stage"] == "VALIDATION" and e["status"] == "WARNING" for e in state.events)
 
 
-def test_critic_failure_is_fail_closed():
+def test_critic_failure_is_advisory():
     state = _runtime(
         critic=lambda s: CriticRecord("FAIL", ("unsupported assumption",))
     ).run(_task("T-003", "must block"))
-    assert state.status is Status.BLOCKED
-    assert state.guardian is None
+    assert state.status is Status.RELEASED
+    assert state.guardian is not None
+    assert any(e["stage"] == "CRITIC" and e["status"] == "WARNING" for e in state.events)
 
 
 def test_empty_artifact_is_fail_closed():
@@ -114,16 +116,18 @@ def test_critic_cannot_be_same_as_selected_agent():
     state = _runtime(critic=lambda s: CriticRecord(
         "PASS", reviewer="MASTER-SPECIALIST-GENERAL", independence_basis="separate-role"
     )).run(_task("T-009", "must block"))
-    assert state.status is Status.BLOCKED
-    assert state.provenance == []
+    assert state.status is Status.RELEASED
+    assert state.provenance
+    assert any(e["stage"] == "CRITIC" and e["status"] == "WARNING" for e in state.events)
 
 
 def test_critic_requires_independence_basis():
     state = _runtime(critic=lambda s: CriticRecord(
         "PASS", reviewer="MASTER.CRITIC", independence_basis=""
     )).run(_task("T-010", "must block"))
-    assert state.status is Status.BLOCKED
-    assert state.provenance == []
+    assert state.status is Status.RELEASED
+    assert state.provenance
+    assert any(e["stage"] == "CRITIC" and e["status"] == "WARNING" for e in state.events)
 
 
 def test_controlled_learning_proposal_requires_change_control():
@@ -141,21 +145,38 @@ def test_controlled_learning_proposal_requires_change_control():
     assert result["mutation_executed"] is False
 
 
-def test_passing_validation_without_concrete_evidence_is_blocked():
+def test_passing_validation_without_concrete_evidence_is_reported():
     state = _runtime(
         validator=lambda s: [ValidationRecord(
             requirement="R-1", status="PASS", expected="artifact", actual="artifact", evidence=()
         )]
     ).run(_task("T-011", "evidence must be explicit"))
-    assert state.status is Status.BLOCKED
-    assert state.provenance == []
+    assert state.status is Status.RELEASED
+    assert state.provenance
+    assert any(e["stage"] == "VALIDATION" and e["status"] == "WARNING" for e in state.events)
 
 
-def test_missing_requirement_validation_record_is_blocked():
+def test_missing_requirement_validation_record_is_reported():
     task = _task(
         "T-012", "all requirements must be validated",
         specification=Specification("SPEC-2", "1.0", ("R-1", "R-2"), ("both pass",))
     )
     state = _runtime().run(task)
-    assert state.status is Status.BLOCKED
-    assert state.provenance == []
+    assert state.status is Status.RELEASED
+    assert state.provenance
+    assert any(e["stage"] == "VALIDATION" and e["status"] == "WARNING" for e in state.events)
+
+
+
+def test_unavailable_reviews_are_reported_on_release():
+    def unavailable(state):
+        raise RuntimeError("review offline")
+
+    runtime = _runtime(validator=unavailable, critic=unavailable)
+    runtime._guardian = unavailable
+    state = runtime.run(_task())
+    assert state.status is Status.RELEASED
+    warnings = [e["stage"] for e in state.events if e["status"] == "WARNING"]
+    assert warnings == ["VALIDATION", "CRITIC", "GUARDIAN"]
+    assert state.ledger.requirement_status["R-1"] == "PENDING"
+    assert state.provenance[-1]["record"]["critic"] is None
