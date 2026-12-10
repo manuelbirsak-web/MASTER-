@@ -243,7 +243,7 @@ function App() {
     </nav> : null;
   };
   const scrollPageUp = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  const renderSetCard = group => <article className="set-card" key={group.key}>
+  const renderSetCard = group => <article className={group.expandedFromSingle ? "set-card expanded" : "set-card"} key={group.key}>
     <button className={"favorite-button" + (personalLibrary.favorites.includes(group.key) ? " is-favorite" : "")} onClick={() => toggleFavorite(group.key)} aria-label={personalLibrary.favorites.includes(group.key) ? "Verwijder uit favorieten" : "Bewaar als favoriet"} aria-pressed={personalLibrary.favorites.includes(group.key)} title={personalLibrary.favorites.includes(group.key) ? "Verwijder favoriet" : "Bewaar favoriet"}>{personalLibrary.favorites.includes(group.key) ? "♥" : "♡"}</button>
     <button className="set-lead" onClick={() => openGroup(group)}>
       <span className="set-preview">
@@ -251,7 +251,7 @@ function App() {
         <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
          {group.addedAt ? <span className="new-set-badge" title="Nieuw toegevoegd aan de collectie">NIEUW</span> : null}
       </span>
-      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span><small>{group.addedAt ? "Toegevoegd aan galerij: " + new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL") : "Bestaande sets — datum onbekend"}</small><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
+      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.expandedFromSingle && <small className="expansion-label">Uitgebreid · van 1 naar {group.count} foto’s</small>}<small>{group.addedAt ? "Toegevoegd aan galerij: " + new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL") : "Bestaande sets — datum onbekend"}</small><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
