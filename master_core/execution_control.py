@@ -145,10 +145,10 @@ class ExecutionLedger:
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ControlBlocked(f"Invalid execution checkpoint: {exc}") from exc
 
-    def assert_releasable(self) -> None:
+    def assert_releasable(self, *, require_passing_reviews: bool = True) -> None:
         incomplete = {k: v for k, v in self.requirement_status.items() if v not in {"PASS", "NOT_APPLICABLE"}}
         blocked = [k for k, v in self.workstreams.items() if v.state != WorkstreamState.RELEASED]
-        if incomplete or blocked:
+        if (require_passing_reviews and incomplete) or blocked:
             raise ControlBlocked(f"Release blocked; requirements={incomplete}; workstreams={blocked}")
 
 

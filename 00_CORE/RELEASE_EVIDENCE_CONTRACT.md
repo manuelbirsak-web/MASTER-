@@ -1,5 +1,15 @@
 # MASTER Release Evidence Contract
 
+## Current runtime release policy
+
+VALIDATION, CRITIC and GUARDIAN run as advisory reviews in the canonical
+Python runtime. Their findings, missing evidence and reviewer errors are
+reported without vetoing release. This rule supersedes older gate descriptions
+below for these three stages. Release records delivery of an artifact.
+Quality and verification claims require their own evidence. Execution errors,
+missing build output and invalid provenance retain their technical meaning.
+
+
 Every release must include a requirement-to-evidence matrix. Minimum fields:
 - requirement_id and exact requirement
 - mandatory/optional classification

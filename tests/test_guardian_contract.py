@@ -5,7 +5,7 @@ from master_core.vnext_runtime import CriticRecord, EvidenceRecord, ExecutionSta
 
 
 def _state(*, conditions=(
-    "validation_pass", "critic_pass", "guardian_release", "provenance_complete"
+    "provenance_complete",
 ), tools=("MASTER-TOOL-GENERAL",), agents=("MASTER-SPECIALIST-GENERAL",), reviewer="MASTER.CRITIC", basis="separate-role"):
     task = Task(
         "T", "objective",
