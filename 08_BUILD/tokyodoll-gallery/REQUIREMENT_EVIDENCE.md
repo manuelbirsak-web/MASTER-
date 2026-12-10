@@ -61,11 +61,11 @@ The expansion report independently compares normalized model/set identities. It 
 - Regression tests in that run: 91/91 passed.
 - Production bundle build: PASS.
 - Crawler and Python syntax validation: PASS.
-- MASTER Validator: PASS for canonical-record preservation, classifications, source metadata, deduplication, official updates, exact source scope, thread coverage, expansion and catalog integrity.
+- Catalog validation: PASS for canonical-record preservation, classifications, source metadata, deduplication, official updates, exact source scope, thread coverage, expansion and catalog integrity.
 - Independent CRITIC: PASS, 16/16 checks, no findings; SHA-256-bound receipt preserved in `data/critic-review.json`.
-- MASTER GUARDIAN: RELEASE; Guardian contract: PASS; artifact release decision: RELEASED.
-- The workflow artifact contains the collection report, checkpoints, rebuilt public catalog, CRITIC receipt and MASTER/Guardian receipt.
-- Current PR-head checks all passed: Gallery Checks run 47765996300, MASTER Validation run 47765996330 and MASTER Copilot Gate run 47765996407. Main-branch runs 47766211579, 47766211585 and 47766211596 also passed.
+- Release decision: RELEASE; Guardian contract: PASS; artifact release decision: RELEASED.
+- The workflow artifact contains the collection report, checkpoints, rebuilt public catalog, CRITIC receipt and release receipt.
+- Current PR-head checks all passed: Gallery Checks run 47765996300, repository validation run 47765996330 and pull request gate run 47765996407. Main-branch runs 47766211579, 47766211585 and 47766211596 also passed.
 - Cloudflare Pages reported successful deployment for merge commit `d127eb90517ec451852c590e77654187d46e0e09` in check run 146452137340.
 
 ## Production evidence
@@ -79,4 +79,4 @@ The expansion report independently compares normalized model/set identities. It 
 
 ## Release status
 
-PR #109 is merged into `Main`. PR-head Gallery Checks, MASTER Validation and MASTER Copilot Gate passed; Main-branch versions also passed. MASTER Validator, independent CRITIC (16/16) and GUARDIAN (`RELEASE`) passed. Cloudflare Pages reports successful deployment for the Main merge commit. The stable hostname remains protected by Cloudflare Access; owner email-OTP and iPhone Safari verification remain outstanding. No Preview URL was used for acceptance. Automatic PR Preview deployment still needs to be disabled in Cloudflare project settings.
+PR #109 is merged into `Main`. PR-head Gallery Checks, repository validation and pull request gate passed; Main-branch versions also passed. Catalog validation, independent CRITIC (16/16) and GUARDIAN (`RELEASE`) passed. Cloudflare Pages reports successful deployment for the Main merge commit. The stable hostname remains protected by Cloudflare Access; owner email-OTP and iPhone Safari verification remain outstanding. No Preview URL was used for acceptance. Automatic PR Preview deployment still needs to be disabled in Cloudflare project settings.

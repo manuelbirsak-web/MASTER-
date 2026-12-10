@@ -1,7 +1,7 @@
 {
-  "schema": "MASTER-CRITIC-RECEIPT-v1",
-  "reviewer": "MASTER-CRITIC-INDEPENDENT-AUDIT-v1",
-  "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor MASTER Validator; receipt is SHA-256 bound.",
+  "schema": "GALLERY-CRITIC-RECEIPT-v1",
+  "reviewer": "GALLERY-CRITIC-INDEPENDENT-AUDIT-v1",
+  "independence_basis": "Separate Python subprocess; independently reads canonical data, source registry, built catalog chunks and manifest; imports neither catalog builder nor gallery validator; receipt is SHA-256 bound.",
   "status": "PASS",
   "checks": [
     {
@@ -279,6 +279,6 @@
     "official_updates_sha256": "fae389b5e33cb1c025141e0f39894a481257efd5bfd5ffbe18d28c34eaf854b0",
     "fullsets_sha256": "daa3854db7163a3baad0361db7e42e37572fc44038a18b80377f82b56a0f0695",
     "manifest_sha256": "14960e3dd52a16440f8147c2fad0b03f6cacd584c8f9863f915368b2b71f98f5",
-    "set_index_sha256": "860ca0c2efd724516b7f66e699e5fa70529110e7bb6e99ece9236c10c298de88"
+    "set_index_sha256": "3748cc33cc8acd183d3fb609a3a85bc0b55f7a6c9b4d303bee1c4bea07079ca3"
   }
 }

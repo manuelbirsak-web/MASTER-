@@ -12,7 +12,7 @@
 - Two additional exact owner-approved public collection threads were processed: TokyoDoll Collection pages 1–5 and TokyoDoll Special Collection pages 1–13.
 - Collection crawl output: 13,274 source items (7,402 + 5,872) and 13,541 added photo references.
 - Independent normalized comparison: 86 baseline one-photo sets, 56 expanded, 2 remain with one photo. The baseline was 613 normalized model/set groups, 80,640 photo references and 95 normalized model identities; the integrated catalog now has 616 groups, 94,181 photo references and 95 models.
-- The final MASTER release receipt reports 95,701 catalog items, 616 groups, 95 models, 61 chunks and 1,351 explicitly classified non-gallery records (210 collection-only and 1,141 non-target).
+- The final release receipt reports 95,701 catalog items, 616 groups, 95 models, 61 chunks and 1,351 explicitly classified non-gallery records (210 collection-only and 1,141 non-target).
 - The five exact post-scoped source counts remain: Glasha A 002 (100), Ziliya C 002 (200), Mila A 002 (121), Aksana K 007 (7 preview-only images) and Adriana C 012 (4 preview-only images).
 - The 7-image Aksana K and 4-image Adriana C records are explicitly labelled preview-only, not complete sets.
 - Media files are not copied or rehosted. Premium-download links are not imported.
@@ -20,11 +20,11 @@
 ## Automated release evidence
 
 - Collection expansion workflow run [47765119044](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765119044): PASS. Both exact thread crawls completed, catalog build succeeded, 56 existing one-photo sets were expanded, and 13,541 additional photo references were measured.
-- MASTER Validator: PASS. Canonical record preservation, classification, source metadata, deduplication, official updates, exact thread scope, collection expansion, full-set counts and catalog integrity passed.
+- Catalog validation: PASS. Canonical record preservation, classification, source metadata, deduplication, official updates, exact thread scope, collection expansion, full-set counts and catalog integrity passed.
 - Independent CRITIC: PASS, 16/16 checks, no findings. Its SHA-256-bound receipt is recorded in `data/critic-review.json`.
-- MASTER GUARDIAN: RELEASE; Guardian contract: PASS. Artifact release decision: RELEASED.
+- Release decision: RELEASE; Guardian contract: PASS. Artifact release decision: RELEASED.
 - Regression tests in the expansion run: 91/91 passed. Production bundle build and crawler/Python syntax checks passed.
-- Current-head Gallery Checks [47765996300](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996300), MASTER Validation [47765996330](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996330) and MASTER Copilot Gate [47765996407](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996407): all PASS. The same three workflows on the Main merge commit [47766211579](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211579), [47766211585](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211585) and [47766211596](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211596): all PASS.
+- Current-head Gallery Checks [47765996300](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996300), repository validation [47765996330](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996330) and pull request gate [47765996407](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47765996407): all PASS. The same three workflows on the Main merge commit [47766211579](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211579), [47766211585](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211585) and [47766211596](https://github.com/manuelbirsak-web/MASTER-/actions/runs/47766211596): all PASS.
 
 ## Owner-defined project scope
 
@@ -48,8 +48,8 @@ The crawler retains exact registered source/post identity and basic HTTPS/host c
 ## Remaining verification
 
 - PR #109 is closed and merged; canonical `Main` points to merge commit `d127eb90517ec451852c590e77654187d46e0e09`.
-- PR-head Gallery Checks, MASTER Validation and MASTER Copilot Gate all passed. Main-branch versions of all three workflows also passed.
-- Collection expansion, independent CRITIC and MASTER GUARDIAN receipts all passed and are preserved as workflow artifacts.
+- PR-head Gallery Checks, repository validation and pull request gate all passed. Main-branch versions of all three workflows also passed.
+- Collection expansion, independent CRITIC and Release decision receipts all passed and are preserved as workflow artifacts.
 - Cloudflare Pages reported successful deployment for the Main merge commit. An unauthenticated fetch of the stable hostname returned `login_required`, consistent with Cloudflare Access. Owner email-OTP and iPhone Safari end-to-end verification remain unperformed.
 - Future automatic Cloudflare PR Preview deployment has not been disabled; no Preview URL was used for acceptance.
 
