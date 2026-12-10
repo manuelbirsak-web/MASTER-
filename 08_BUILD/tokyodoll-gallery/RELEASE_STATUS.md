@@ -28,7 +28,7 @@
 
 ## Owner-defined project scope
 
-Source admission is based on explicit owner approval and the enabled exact source entries. The following separate admission gates have been removed from this project: robots.txt preflight, per-item maturity classification, terms-review, indexing-policy and embedding-policy review. No such fields remain on active source entries.
+Source admission is based on explicit owner approval and the enabled exact source entries.
 
 The crawler retains exact registered source/post identity and basic HTTPS/host consistency for safe fetching and attribution. It never bypasses authentication, CAPTCHA, paywalls, rate limits or anti-bot controls; those challenges stop ingestion. This is a non-bypass safety boundary, not an optional source-admission gate.
 

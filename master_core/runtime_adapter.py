@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
+from .legal_references import LegalLookup
 from .host_adapter import HostInvocation, MasterHostAdapter
 from .runtime_registry import RuntimeDescriptor, RuntimeRegistry
 
@@ -61,6 +62,7 @@ class CanonicalRuntimeAdapter:
         required_capabilities: Sequence[str] = (),
         required_tools: Sequence[str] = (),
         required_tool_capabilities: Sequence[str] = (),
+        legal_lookup: LegalLookup | None = None,
     ):
         return self._host.invoke(
             HostInvocation(
@@ -76,5 +78,6 @@ class CanonicalRuntimeAdapter:
                 required_tools=required_tools,
                 required_tool_capabilities=required_tool_capabilities,
                 provider_id=self.runtime.provider_id,
+                legal_lookup=legal_lookup,
             )
         )

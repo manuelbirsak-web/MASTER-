@@ -13,6 +13,7 @@ from typing import Any, Callable, Mapping, Sequence
 import hashlib
 import json
 
+from .legal_references import LegalAdvice, LegalLookup, consult
 from .skill_registry import SkillDescriptor, SkillRegistry
 from .agent_registry import AgentDescriptor, AgentRegistry
 from .tool_registry import ToolDescriptor, ToolRegistry
@@ -73,6 +74,7 @@ class Task:
     required_tools: tuple[str, ...] = ()
     required_tool_capabilities: tuple[str, ...] = ()
     provider_id: str | None = None
+    legal_lookup: LegalLookup | None = None
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,7 @@ class Route:
     critic_required: bool = True
     guardian_required: bool = True
     release_conditions: tuple[str, ...] = ()
+    legal_advice: LegalAdvice | None = None
 
 
 @dataclass(frozen=True)
@@ -243,6 +246,7 @@ class MasterOrchestrator:
             selected_skills=tuple(s.skill_id for s in selected),
             selected_agents=tuple(a.agent_id for a in selected_agents),
             required_tools=tuple(t.tool_id for t in selected_tools),
+            legal_advice=consult(task.legal_lookup) if task.legal_lookup is not None else None,
             execution_plan=("EXECUTE_SPECIFICATION",),
             validation_plan=("VALIDATE_MANDATORY_REQUIREMENTS",),
             critic_required=True,

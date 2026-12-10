@@ -16,7 +16,6 @@
 | Catalog build | 82,427 records, 617 groups, 97 models, 61 chunks, 1,351 explicitly classified non-gallery records: 210 collection-only and 1,141 non-target | Candidate build |
 | Media handling | Public image URLs are referenced at their source; no image files copied or rehosted | Code and source-data review |
 | Source admission | Explicit owner approval and exact enabled source entries; five post-scoped sources plus two exact thread paths | Implemented; collection-thread ingestion pending |
-| Removed project gates | robots.txt preflight, terms-review, indexing-policy and embedding-policy gates removed | Implemented on current candidate branch |
 | Access-control safety | Authentication, CAPTCHA, paywall, rate-limit and anti-bot challenges stop ingestion; no bypass | Retained and regression-tested |
 | Production environment | Cloudflare Pages reported successful deployment for Main merge commit `d127eb90517ec451852c590e77654187d46e0e09`; stable hostname covered by Access | Cloudflare check run 146452137340: success |
 | Preview prohibition | No Preview URL used for acceptance; Cloudflare automatically generated PR branch Preview deployments | Automatic PR Preview disablement remains outstanding in Cloudflare project settings |

@@ -58,7 +58,7 @@ The crawler stores a separate checkpoint per source ID and retains `sourceId`, `
 
 The manual workflow requires explicit `enable_crawl=true`, runs tests first, and uploads the isolated staging result. Review source provenance, image counts and duplicate records before merging any staging data into the canonical catalog. Shared `data/` and `public/data/` paths remain available for an explicitly reviewed canonical build; the workflow does not use them.
 
-The crawler refuses or disabled sources, explicit robots disallow rules, login/CAPTCHA/anti-bot challenges and unexpected page layouts. Public ViperGirls TokyoDoll threads are enabled; Public image thumbnails/viewer links are indexed; premium-download archive links are not imported.
+The crawler refuses disabled sources, explicit robots disallow rules, login/CAPTCHA/anti-bot challenges and unexpected page layouts. Public ViperGirls TokyoDoll threads are enabled; Public image thumbnails/viewer links are indexed; premium-download archive links are not imported.
 
 When the crawler is explicitly run against the shared catalog paths, it loads the existing chunk manifest before appending. Isolated staging runs start in their own per-source directory and leave the canonical catalog unchanged.
 ## Review queue
@@ -67,7 +67,7 @@ Unclassified records, records marked `needs-review`, and metadata conflicts are 
 
 ## Adding another source
 
-Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. No separate robots.txt, terms-review, indexing-policy or embedding-policy admission gates are applied. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
+Public metadata/link indexing and external image embedding are separate checks; neither requires the gallery to copy or host image files. A source is admitted based on explicit owner approval and its enabled entry in the source registry. The crawler still does not bypass login, CAPTCHA, paywalls, rate limits or anti-bot controls. Exact registered source and post identity are retained for correct attribution and safe link handling.
 
 Record the owner's approval and exact source/post identity in `crawler/source-registry.json`. Do not bypass authentication, paywalls, CAPTCHA, rate limits or anti-bot controls. Do not import premium-download archive links. The current gallery indexes publicly rendered thumbnails/viewer URLs and does not copy or rehost image files.
 

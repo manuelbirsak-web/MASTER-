@@ -6,6 +6,8 @@ a second governance system.
 """
 from __future__ import annotations
 
+from .legal_references import LegalLookup
+
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
@@ -22,6 +24,7 @@ class CopilotInvocation:
     constraints: Sequence[str] = ()
     unresolved_questions: Sequence[str] = ()
     required_skills: Sequence[str] = ()
+    legal_lookup: LegalLookup | None = None
 
 class CopilotMasterAdapter:
     PROVIDER_ID = "github-copilot"
@@ -55,4 +58,5 @@ class CopilotMasterAdapter:
             constraints=request.constraints,
             unresolved_questions=request.unresolved_questions,
             required_skills=request.required_skills,
+            legal_lookup=request.legal_lookup,
         )

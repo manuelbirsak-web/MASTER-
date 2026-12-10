@@ -5,6 +5,8 @@ surface a business result unless the vNext control plane reaches RELEASE.
 """
 from __future__ import annotations
 
+from .legal_references import LegalLookup
+
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
@@ -27,6 +29,7 @@ class HostInvocation:
     required_tools: Sequence[str] = ()
     required_tool_capabilities: Sequence[str] = ()
     provider_id: str | None = None
+    legal_lookup: LegalLookup | None = None
 
 
 class MasterHostAdapter:
@@ -78,6 +81,7 @@ class MasterHostAdapter:
             required_tools=tuple(request.required_tools),
             required_tool_capabilities=tuple(request.required_tool_capabilities),
             provider_id=request.provider_id,
+            legal_lookup=request.legal_lookup,
         )
         state = self._runtime.run(task)
         if state.status is not Status.RELEASED:

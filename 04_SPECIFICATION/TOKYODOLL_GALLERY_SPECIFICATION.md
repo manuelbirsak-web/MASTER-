@@ -20,19 +20,16 @@ Build a responsive, searchable catalog of TokyoDoll model/set posts. Distinguish
 - Detect probable cross-source duplicate sets conservatively; uncertain matches go to review, never automatic merge.
 - Persist per-page checkpoints and diagnostics for every source.
 - Metadata and URLs only: no image downloading, mirroring, caching, proxying or republication.
-- Respect terms, robots directives, host embedding policy, removals and access controls.
+- Honor source removals, host directives and access controls.
 - Stop on 401/403/429, CAPTCHA, challenge/interstitial pages or unexpected layouts. Never bypass restrictions.
 
 ## Source admission policy
-Evaluate these independently:
-1. Public access without login, paywall or technical bypass.
-2. Source-specific terms reviewed; intended public metadata/link indexing is not prohibited.
-3. robots policy permits the requested HTML crawl.
-4. Host policy permits external image embedding/hotlinking. If not, source links may be retained without rendering remote images.
-5. Adult provenance is verified for the specific material, not inferred from a forum-wide banner or category name.
-6. Source host and canonical origin are registered; source is enabled only after all checks pass.
+Use the exact, owner-approved entries in the source registry. Keep disabled and excluded sources out of the crawl.
 
-An explicit permission letter is not a universal prerequisite where published source rules already permit the intended public linking/indexing. Unclear terms, mixed age contexts or unresolved provenance keep the source disabled. Do not crawl excluded sources.
+1. Check public access and stop at login, paywalls or technical challenges.
+2. Respect source and host restrictions on crawling and embedding. Use a source link where the host disallows embedding.
+3. Verify adult provenance for the specific material. A forum-wide banner or category name is insufficient. Mixed age contexts or unresolved provenance keep the source disabled.
+4. Register the source host and canonical origin and check the enabled status before fetching.
 
 ## Acceptance criteria
 - Page 38 parser fixture pairs thumbnail src and original anchor href correctly.
