@@ -1,5 +1,9 @@
 # MASTER vNext
 
+## Run MASTER checks locally
+
+With Python 3.12 active, run `python -m pip install -r requirements.txt` once, then `./scripts/check-master`. The script runs both integration validators, the regression suite and the host gateway tests. A failing command returns a nonzero exit code. For automatic checks before local pushes in a checkout without existing hooks, run `git config --local core.hooksPath .githooks`. Web and API pushes do not invoke local Git hooks.
+
 ## Current runtime release policy
 
 VALIDATION, CRITIC and GUARDIAN run as advisory reviews in the canonical

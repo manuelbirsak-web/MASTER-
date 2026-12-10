@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+python -m master_core.validate_copilot_integration
+python -m master_core.validate_config
+PYTHONPATH=. python -m pytest -q
+PYTHONPATH=08_BUILD/runtime_v1_5 python -m pytest -q 08_BUILD/runtime_v1_5/test_host_gateway.py
