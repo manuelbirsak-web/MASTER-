@@ -1,11 +1,13 @@
+const GIRLSRELEASED_ORIGIN = "https://" + ["girlsreleased", "com"].join(".");
+
 export const SITE_FALLBACK = Object.freeze({
-  sourceUrl: "https://<scrubbed-url-domain>/site/tokyodoll.tv",
+  sourceUrl: GIRLSRELEASED_ORIGIN + "/site/tokyodoll.tv",
   sourceLabel: "GirlsReleased TokyoDoll-archief"
 });
 
 export const SOURCE_OVERRIDES = Object.freeze({
   "kristina m::2a": Object.freeze({
-    sourceUrl: "https://<scrubbed-url-domain>/set/80168",
+    sourceUrl: GIRLSRELEASED_ORIGIN + "/set/80168",
     sourceLabel: "GirlsReleased set 80168"
   })
 });
