@@ -1,3 +1,8 @@
+export const SITE_FALLBACK = Object.freeze({
+  sourceUrl: "https://<scrubbed-url-domain>/site/tokyodoll.tv",
+  sourceLabel: "GirlsReleased TokyoDoll-archief"
+});
+
 export const SOURCE_OVERRIDES = Object.freeze({
   "kristina m::2a": Object.freeze({
     sourceUrl: "https://<scrubbed-url-domain>/set/80168",
