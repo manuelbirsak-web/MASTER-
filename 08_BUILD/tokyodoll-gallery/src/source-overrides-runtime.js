@@ -16,7 +16,7 @@ function routeCardToSource(card, source, reason) {
   card.dataset.sourceOverrideApplied = source.sourceUrl;
   const identity = cardIdentity(card);
   const preview = card.querySelector(".set-preview");
-  const lead = card.querySelector(".set-lead");
+  const oldLead = card.querySelector(".set-lead");
   const hint = identity?.title.querySelector("small:last-child");
 
   if (preview) {
@@ -29,14 +29,16 @@ function routeCardToSource(card, source, reason) {
     }
     fallback.textContent = reason || source.sourceLabel;
   }
-  if (hint) hint.textContent = "Zoek set in werkend bronarchief ↗";
-  if (lead) {
+  if (hint) hint.textContent = "Open werkend bronarchief ↗";
+  if (oldLead) {
+    const lead = oldLead.cloneNode(true);
+    oldLead.replaceWith(lead);
     lead.title = source.sourceLabel;
     lead.addEventListener("click", event => {
       event.preventDefault();
-      event.stopImmediatePropagation();
-      window.open(source.sourceUrl, "_blank", "noopener,noreferrer");
-    }, true);
+      event.stopPropagation();
+      window.location.assign(source.sourceUrl);
+    });
   }
 }
 
@@ -49,9 +51,6 @@ function applyKnownOverrides(root = document) {
   });
 }
 
-// Any card whose imported thumbnail fails is redirected to the working TokyoDoll
-// archive instead of leaving a broken-image cross. The original catalogue counts
-// and metadata remain unchanged.
 document.addEventListener("error", event => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
