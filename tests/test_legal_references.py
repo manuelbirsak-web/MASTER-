@@ -34,3 +34,26 @@ def test_lookup_is_targeted_and_advisory(tmp_path, monkeypatch):
     assert len(route.legal_advice.references) == 1
     assert route.legal_advice.unavailable
     assert route.constraints == route.unresolved_questions == ()
+
+
+def test_copilot_keeps_advice_out_of_release_gates(tmp_path, monkeypatch):
+    from master_core.copilot_adapter import CopilotInvocation, CopilotMasterAdapter
+    from master_core.vnext_runtime import CriticRecord, Status, ValidationRecord
+
+    monkeypatch.setattr(legal_references, "REGISTER", tmp_path)
+    adapter = CopilotMasterAdapter(
+        execute=lambda state: {"ok": True},
+        validate=lambda state: [ValidationRecord("result", "PASS", "ok", "ok")],
+        critic=lambda state: CriticRecord("PASS"),
+    )
+    state = adapter.invoke(CopilotInvocation(
+        task_id="future",
+        prompt="Research a concrete topic",
+        evidence=(),
+        specification={"id": "s", "version": "1", "requirements": ("result",),
+                       "acceptance_criteria": ("ok",), "locked": True},
+        legal_lookup=LegalLookup("planning", "subject", "Relevant project topic"),
+    ))
+    assert state.status is Status.RELEASED
+    assert state.route.legal_advice.references == ()
+    assert state.task.constraints == ()
