@@ -181,6 +181,7 @@ function App() {
     if (persistLibrary({ ...personalLibrary, savedSources: [item, ...personalLibrary.savedSources] })) { setSourceUrl(""); setSourceLabel(""); setSourceModel(""); setSourceSet(""); setLibraryNotice("Bronverwijzing lokaal opgeslagen in deze Safari-browser."); }
   };
   const removeSavedSource = id => persistLibrary({ ...personalLibrary, savedSources: personalLibrary.savedSources.filter(item => item.id !== id) });
+  const [expandedOnly, setExpandedOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   useEffect(() => {
@@ -225,7 +226,7 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
   const favoriteGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
-  const matchingGroups = favoriteGroups
+  const matchingGroups = expandedOnly ? favoriteGroups.filter(group => group.expandedFromSingle) : favoriteGroups;
   const allGroups = [...matchingGroups.filter(group => group.collectionType !== "new"), ...matchingGroups.filter(group => group.collectionType === "new")];
   const pageCount = Math.max(1, Math.ceil(allGroups.length / GROUP_PAGE_SIZE));
   const visibleGroups = allGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
@@ -251,7 +252,7 @@ function App() {
         <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
          {group.addedAt ? <span className="new-set-badge" title="Nieuw toegevoegd aan de collectie">NIEUW</span> : null}
       </span>
-      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.expandedFromSingle && <small className="expansion-label">Uitgebreid · van 1 naar {group.count} foto’s</small>}<small>{group.addedAt ? "Toegevoegd aan galerij: " + new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL") : "Bestaande sets — datum onbekend"}</small><small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
+      <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.expandedFromSingle && <small className="expansion-label">Uitgebreid · van 1 naar {group.count} foto’s</small>}{group.addedAt && <small>Toegevoegd aan galerij: {new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
     </button>
   </article>;
 
@@ -281,6 +282,12 @@ function App() {
         <select value={setName} onChange={e => { setSetName(e.target.value); setPage(0); closeGroup(); }}>
           <option value="all">Alle sets</option>
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
+        </select>
+      </label>
+      <label>SETSTATUS
+        <select value={expandedOnly ? "expanded" : ""} onChange={e => { setExpandedOnly(e.target.value === "expanded"); setPage(0); closeGroup(); }}>
+          <option value="" aria-label="Alle sets"></option>
+          <option value="expanded">Uitgebreid</option>
         </select>
       </label>
       <label className="search-label">ZOEKEN
