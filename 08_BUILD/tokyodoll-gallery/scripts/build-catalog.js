@@ -184,7 +184,7 @@ export async function buildCatalog({
             id: `gr-${setId}-${photoId}`,
             sourceId: "girlsreleased-tokyodoll",
             sourceThread: setUrl,
-            sourcePage: 40001 + setIndex,
+            sourcePage: 400001 + setIndex,
             sourcePost: setUrl,
             sourcePageUrl: setUrl,
             postId: String(setId),
