@@ -99,3 +99,8 @@ Voer vanuit deze map `npm ci` en `npm run build` uit met Node.js en Python 3. De
 ## GirlsReleased Batch 1 — static visual import
 
 The reviewed GirlsReleased Batch 1 export is stored in `data/girlsreleased-batch1.json` and is read as a separate build input. It contains 72 sets and 12,503 photo references. The build validates unique set/photo IDs, HTTPS thumbnail/viewer URL pairs for Pixhost and IMX, and the declared photo total before adding records to the generated catalog. Existing canonical source records are not rewritten. Thumbnails render in the set cards and galleries; the original viewer URLs remain the click-through destination. The source export is static and introduces no runtime API dependency.
+
+
+## GirlsReleased Batch 1
+
+The reviewed GirlsReleased Batch 1 payload is supplied as `data/girlsreleased-batch1.json.xz`. GitHub Actions verifies its SHA-256, decompresses it to `data/girlsreleased-batch1.json`, validates the 72-set / 12,503-photo totals, and then runs the full test and production build. The compressed file is the only required data asset to add to this branch; it expands to the normalized JSON catalog payload. The catalog retains original Pixhost/IMX viewer links and thumbnails as separate fields; image files are not copied or rehosted.
