@@ -1,15 +1,16 @@
 {
   "name": "tokyodoll-gallery-index",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/build-catalog.js && vite build",
+    "build": "node scripts/import-girlsreleased-batch1.js && node scripts/build-catalog.js && vite build",
     "test": "node --test",
     "crawl": "node crawler/cli.js",
-    "prebuild": "npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js",
+    "prebuild": "npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js && node --check scripts/import-girlsreleased-batch1.js",
     "import:official": "node scripts/import-official-updates.js",
+    "import:girlsreleased": "node scripts/import-girlsreleased-batch1.js",
     "postbuild": "node scripts/compare-collection-expansion.js data/baseline-set-index.json public/data/set-index.json data/collection-expansion-report.json && python3 scripts/validate-release.py"
   },
   "dependencies": {
