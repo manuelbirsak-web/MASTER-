@@ -3,21 +3,22 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SITE_FALLBACK, sourceOverrideFor } from "./source-overrides.js";
 
-test("verified GirlsReleased overrides open the exact source set", () => {
+test("GirlsReleased overrides skip exact set-ID verification and open the archive", () => {
   const cases = [
-    ["Alisa L", "1B", "https://girlsreleased.com/set/79835", "GirlsReleased · Alisa L · Set 1B"],
-    ["Alisa L", "2", "https://girlsreleased.com/set/142426", "GirlsReleased · Alisa L · Set 2"],
-    ["Anfisa K", "2", "https://girlsreleased.com/set/82515", "GirlsReleased · Anfisa K · Set 2"]
+    ["Alisa L", "1B"],
+    ["Alisa L", "2"],
+    ["Anfisa K", "2"],
+    ["Kristina M", "2A"]
   ];
-  for (const [model, set, url, label] of cases) {
+  for (const [model, set] of cases) {
     const override = sourceOverrideFor({ model, set });
     assert.ok(override, model + " " + set + " should have a GirlsReleased override");
-    assert.equal(override.sourceUrl, url);
-    assert.equal(override.sourceLabel, label);
+    assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
+    assert.match(override.sourceLabel, /GirlsReleased-archief/);
+    assert.doesNotMatch(override.sourceUrl, /\\/set\\/\\d+$/);
   }
 });
-
-test("unverified GirlsReleased identities retain the site-level fallback, not a guessed set ID", () => {
+test("mapped identities without an exact set ID open the site-level archive", () => {
   const override = sourceOverrideFor({ model: "Asya N", set: "001A" });
   assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
 });

@@ -2,9 +2,9 @@ export const SOURCE_DIRECTORY = Object.freeze([
   Object.freeze({
     id: "girlsreleased-tokyodoll-archive",
     name: "GirlsReleased — TokyoDoll-archief",
-    description: "Catalogusbron voor TokyoDoll-sets. Gekoppelde kaarten behouden hun bestaande fotopreview, tonen de GirlsReleased-bronbadge en openen waar de setidentiteit is bevestigd rechtstreeks de bijbehorende GirlsReleased-setpagina. Externe media worden niet gekopieerd of gehost.",
+    description: "Catalogusbron voor TokyoDoll-sets. Gekoppelde kaarten tonen de GirlsReleased-bronbadge en openen het TokyoDoll-archief. Er is geen exacte model- of set-ID-verificatie nodig; externe media blijven op de oorspronkelijke website en worden niet gekopieerd of gehost.",
     href: "https://girlsreleased.com/site/tokyodoll.tv",
-    status: "3 exact geverifieerde setlinks; overige records openen het archief"
+    status: "Geen exacte modelverificatie; alle gekoppelde kaarten openen het archief"
   }),
   Object.freeze({
     id: "vipergirls-current-thread",
