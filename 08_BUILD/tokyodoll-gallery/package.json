@@ -8,7 +8,7 @@
     "build": "node scripts/build-catalog.js && vite build",
     "test": "node --test",
     "crawl": "node crawler/cli.js",
-    "prebuild": "npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js",
+    "prebuild": "python3 scripts/prepare-girlsreleased-batch1.py && npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js",
     "import:official": "node scripts/import-official-updates.js",
     "postbuild": "node scripts/compare-collection-expansion.js data/baseline-set-index.json public/data/set-index.json data/collection-expansion-report.json && python3 scripts/validate-release.py"
   },
