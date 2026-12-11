@@ -1,6 +1,6 @@
 {
   "name": "tokyodoll-gallery-index",
-  "version": "1.0.5",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "scripts": {
