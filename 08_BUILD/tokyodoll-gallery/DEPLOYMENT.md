@@ -11,3 +11,5 @@ Route:
 5. Acceptance requires the same Git commit SHA on `Main` and on the successful Cloudflare Production deployment.
 
 GitHub Actions is intentionally excluded from this route because no Actions credits are available. Preview deployments are not used for production acceptance.
+
+Production import scripts must pass `node --check`, must not contain transformed or placeholder URLs, and must be idempotent. External imports use bounded sequential requests with retry rather than unbounded parallel requests. The long-term target is a reviewed offline batch artifact so production builds no longer depend on a live catalog API.
