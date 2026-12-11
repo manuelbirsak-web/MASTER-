@@ -12,4 +12,6 @@ Route:
 
 GitHub Actions is intentionally excluded from this route because no Actions credits are available. Preview deployments are not used for production acceptance.
 
-Production import scripts must pass `node --check`, must not contain transformed or placeholder URLs, and must be idempotent. External imports use bounded sequential requests with retry rather than unbounded parallel requests. The long-term target is a reviewed offline batch artifact so production builds no longer depend on a live catalog API.
+## Build reliability
+
+Source import scripts must pass `node --check` before deployment. External catalog imports must use bounded timeouts, retries, sequential requests and deterministic validation. A failed import stops publication, leaving the previous successful Production deployment active.
