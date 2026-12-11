@@ -37,7 +37,11 @@ jobs:
           cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Require reviewed GirlsReleased source payload
-        run: test -s data/girlsreleased-batch1.json
+      - name: Verify and unpack reviewed GirlsReleased source payload
+        run: |
+          test -s data/girlsreleased-batch1.json.xz
+          echo "f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3  data/girlsreleased-batch1.json.xz" | sha256sum --check
+          xz --decompress --stdout data/girlsreleased-batch1.json.xz > data/girlsreleased-batch1.json
+          node -e "const d=require('./data/girlsreleased-batch1.json'); if(d.schemaVersion!==1 || d.setCount!==72 || d.photoReferenceCount!==12503 || d.sets.length!==72 || d.sets.reduce((n,s)=>n+s[3].length,0)!==12503) process.exit(1)"
       - name: Run tests and production build
         run: npm run build
