@@ -3,18 +3,23 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SITE_FALLBACK, sourceOverrideFor } from "./source-overrides.js";
 
-test("GirlsReleased archive overrides retain exact model and set labels", () => {
+test("verified GirlsReleased overrides open the exact source set", () => {
   const cases = [
-    ["Alisa L", "1B", "Zoek Alisa L set 1B in GirlsReleased"],
-    ["Alisa L", "2", "Zoek Alisa L set 2 in GirlsReleased"],
-    ["Anfisa K", "2", "Zoek Anfisa K set 2 in GirlsReleased"]
+    ["Alisa L", "1B", "https://girlsreleased.com/set/79835", "GirlsReleased · Alisa L · Set 1B"],
+    ["Alisa L", "2", "https://girlsreleased.com/set/142426", "GirlsReleased · Alisa L · Set 2"],
+    ["Anfisa K", "2", "https://girlsreleased.com/set/82515", "GirlsReleased · Anfisa K · Set 2"]
   ];
-  for (const [model, set, label] of cases) {
+  for (const [model, set, url, label] of cases) {
     const override = sourceOverrideFor({ model, set });
     assert.ok(override, model + " " + set + " should have a GirlsReleased override");
-    assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
+    assert.equal(override.sourceUrl, url);
     assert.equal(override.sourceLabel, label);
   }
+});
+
+test("unverified GirlsReleased identities retain the site-level fallback, not a guessed set ID", () => {
+  const override = sourceOverrideFor({ model: "Asya N", set: "001A" });
+  assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
 });
 
 test("GirlsReleased override identity is case-insensitive and trims whitespace", () => {
