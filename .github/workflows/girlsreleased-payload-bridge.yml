@@ -25,7 +25,7 @@ jobs:
       - name: Fetch, verify, commit payload and start catalog checks
         shell: bash
         env:
-          PAYLOAD_URL: "https://sdmntprdenmarkeast.oaiusercontent.com/files/00000000-e7ac-8210-b688-3b00cdef9e/raw?se=2026-12-11T21%3A28%3A16Z&sp=r&sv=2026-06-06&sr=b&scid=230cf3da-aba4-5803-91ae-becf13cbefd6&skoid=8981e47a-681f-4a6a-b86c-73d6347614b7&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-11T07%3A39%3A02Z&ske=2026-12-12T07%3A39%3A02Z&sks=b&skv=2026-06-06&sig=1hE54qjGzMOlWDAff483YzeakUoB4BSr/4FqyUCp4c8%3D"
+          PAYLOAD_URL: "https://sdmntprnortheu.oaiusercontent.com/files/00000000-7abc-81f4-afc1-d8b8b575d5b3/raw?se=2026-12-11T21%3A30%3A25Z&sp=r&sv=2026-06-06&sr=b&scid=5c363058-1824-5454-b78a-d49288a82eb3&skoid=8981e47a-681f-4a6a-b86c-73d6347614b7&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-11T06%3A48%3A57Z&ske=2026-12-12T06%3A48%3A57Z&sks=b&skv=2026-06-06&sig=lHC%2BR%2BCajdwfnPvlA3RinGmsej1NzNPK%2BiDilphOlbY%3D"
           GH_TOKEN: ${{ github.token }}
           TARGET_BRANCH: feat/girlsreleased-visual-catalog-batch1
         run: |
