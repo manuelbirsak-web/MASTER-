@@ -5,9 +5,11 @@ export const SITE_FALLBACK = Object.freeze({
   sourceLabel: "GirlsReleased TokyoDoll-archief"
 });
 
-const archiveOverride = (model, set) => Object.freeze({
-  sourceUrl: SITE_FALLBACK.sourceUrl,
-  sourceLabel: "GirlsReleased-archief · " + model + " · Set " + set
+const archiveOverride = (model, set, setId = null) => Object.freeze({
+  sourceUrl: setId ? GIRLSRELEASED_ORIGIN + "/set/" + setId : SITE_FALLBACK.sourceUrl,
+  sourceLabel: setId
+    ? "GirlsReleased · " + model + " · Set " + set
+    : "GirlsReleased-archief · " + model + " · Set " + set
 });
 
 export const SOURCE_OVERRIDES = Object.freeze({
@@ -26,10 +28,10 @@ export const SOURCE_OVERRIDES = Object.freeze({
   "yana k::003": archiveOverride("Yana K", "003"),
   "yana k::004": archiveOverride("Yana K", "004"),
   "yana k::1": archiveOverride("Yana K", "1"),
-  "alisa l::1b": archiveOverride("Alisa L", "1B"),
-  "alisa l::2": archiveOverride("Alisa L", "2"),
-  "anfisa k::2": archiveOverride("Anfisa K", "2"),
-  "kristina m::2a": archiveOverride("Kristina M", "2A")
+  "alisa l::1b": archiveOverride("Alisa L", "1B", "79835"),
+  "alisa l::2": archiveOverride("Alisa L", "2", "142426"),
+  "anfisa k::2": archiveOverride("Anfisa K", "2", "82515"),
+  "kristina m::2a": archiveOverride("Kristina M", "2A", "80168")
 });
 
 export function sourceOverrideFor(group) {
