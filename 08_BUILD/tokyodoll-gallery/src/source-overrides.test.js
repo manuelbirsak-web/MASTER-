@@ -3,21 +3,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SITE_FALLBACK, sourceOverrideFor } from "./source-overrides.js";
 
-test("GirlsReleased overrides skip exact set-ID verification and open the archive", () => {
+test("verified GirlsReleased overrides open their exact source sets", () => {
   const cases = [
-    ["Alisa L", "1B"],
-    ["Alisa L", "2"],
-    ["Anfisa K", "2"],
-    ["Kristina M", "2A"]
+    ["Alisa L", "1B", "79835"],
+    ["Alisa L", "2", "142426"],
+    ["Anfisa K", "2", "82515"],
+    ["Kristina M", "2A", "80168"]
   ];
-  for (const [model, set] of cases) {
+  for (const [model, set, setId] of cases) {
     const override = sourceOverrideFor({ model, set });
     assert.ok(override, model + " " + set + " should have a GirlsReleased override");
-    assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
-    assert.match(override.sourceLabel, /GirlsReleased-archief/);
-    assert.equal(override.sourceUrl.includes("/set/"), false);
+    assert.equal(override.sourceUrl, "https://girlsreleased.com/set/" + setId);
+    assert.equal(override.sourceLabel, "GirlsReleased · " + model + " · Set " + set);
   }
 });
+
 test("mapped identities without an exact set ID open the site-level archive", () => {
   const override = sourceOverrideFor({ model: "Asya N", set: "001A" });
   assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
