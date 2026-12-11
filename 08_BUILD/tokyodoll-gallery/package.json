@@ -5,14 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/import-girlsreleased-batch1.js && node scripts/build-catalog.js && vite build",
+    "build": "node scripts/build-catalog.js && vite build",
     "test": "node --test",
     "crawl": "node crawler/cli.js",
-    "prebuild": "npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js && node --check scripts/import-girlsreleased-batch1.js",
+    "prebuild": "npm test && node --check crawler/cli.js && node --check crawler/parser.js && node --check crawler/source-registry.js && node --check crawler/dedupe.js",
     "import:official": "node scripts/import-official-updates.js",
-    "import:girlsreleased": "node scripts/import-girlsreleased-batch1.js",
     "postbuild": "node scripts/compare-collection-expansion.js data/baseline-set-index.json public/data/set-index.json data/collection-expansion-report.json && python3 scripts/validate-release.py"
   },
-  "dependencies": {"cheerio":"^1.0.0","react":"^18.3.1","react-dom":"^18.3.1","jose":"^6.1.0"},
-  "devDependencies": {"@vitejs/plugin-react":"^4.3.4","vite":"^5.4.11"}
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "jose": "^6.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
 }
