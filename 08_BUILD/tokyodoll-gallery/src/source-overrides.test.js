@@ -15,7 +15,7 @@ test("GirlsReleased overrides skip exact set-ID verification and open the archiv
     assert.ok(override, model + " " + set + " should have a GirlsReleased override");
     assert.equal(override.sourceUrl, SITE_FALLBACK.sourceUrl);
     assert.match(override.sourceLabel, /GirlsReleased-archief/);
-    assert.doesNotMatch(override.sourceUrl, /\\/set\\/\\d+$/);
+    assert.equal(override.sourceUrl.includes("/set/"), false);
   }
 });
 test("mapped identities without an exact set ID open the site-level archive", () => {
