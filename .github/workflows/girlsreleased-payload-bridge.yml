@@ -22,7 +22,7 @@ jobs:
           ref: feat/girlsreleased-visual-catalog-batch1
           fetch-depth: 0
 
-      - name: Fetch, verify, commit payload and start catalog checks
+      - name: Fetch, verify and commit payload
         shell: bash
         env:
           PAYLOAD_URL: "https://sdmntprnortheu.oaiusercontent.com/files/00000000-7abc-81f4-afc1-d8b8b575d5b3/raw?se=2026-12-11T21%3A30%3A25Z&sp=r&sv=2026-06-06&sr=b&scid=5c363058-1824-5454-b78a-d49288a82eb3&skoid=8981e47a-681f-4a6a-b86c-73d6347614b7&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-11T06%3A48%3A57Z&ske=2026-12-12T06%3A48%3A57Z&sks=b&skv=2026-06-06&sig=lHC%2BR%2BCajdwfnPvlA3RinGmsej1NzNPK%2BiDilphOlbY%3D"
@@ -30,66 +30,20 @@ jobs:
           TARGET_BRANCH: feat/girlsreleased-visual-catalog-batch1
         run: |
           set -euo pipefail
-
           payload="08_BUILD/tokyodoll-gallery/data/girlsreleased-batch1.json.xz"
           mkdir -p "$(dirname "$payload")"
           curl --fail --silent --show-error --location --retry 2 --retry-delay 2 "$PAYLOAD_URL" -o "$payload"
-
-          actual_size="$(wc -c < "$payload" | tr -d ' ')"
-          test "$actual_size" = "71788"
+          test "$(wc -c < "$payload" | tr -d ' ')" = "71788"
           echo "f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3  $payload" | sha256sum --check
           xz --test "$payload"
-
-          cat > .github/workflows/tokyodoll-gallery-checks.yml <<'CHECKS'
-          name: TokyoDoll Gallery Checks
-
-          on:
-            workflow_dispatch:
-
-          permissions:
-            contents: read
-
-          jobs:
-            gallery-checks:
-              runs-on: ubuntu-latest
-              defaults:
-                run:
-                  working-directory: 08_BUILD/tokyodoll-gallery
-              steps:
-                - name: Checkout
-                  uses: actions/checkout@v4
-                - name: Set up Node.js
-                  uses: actions/setup-node@v4
-                  with:
-                    node-version: "22"
-                    cache: npm
-                    cache-dependency-path: 08_BUILD/tokyodoll-gallery/package-lock.json
-                - name: Install dependencies
-                  run: npm ci
-                - name: Verify and unpack reviewed GirlsReleased source payload
-                  run: |
-                    test -s data/girlsreleased-batch1.json.xz
-                    echo "f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3  data/girlsreleased-batch1.json.xz" | sha256sum --check
-                    xz --decompress --stdout data/girlsreleased-batch1.json.xz > data/girlsreleased-batch1.json
-                    node -e "const d=require('./data/girlsreleased-batch1.json'); if(d.schemaVersion!==1 || d.setCount!==72 || d.photoReferenceCount!==12503 || d.sets.length!==72 || d.sets.reduce((n,s)=>n+s[3].length,0)!==12503) process.exit(1)"
-                - name: Run tests and production build
-                  run: npm run build
-                - name: Upload gallery release receipts
-                  if: always()
-                  uses: actions/upload-artifact@v4
-                  with:
-                    name: tokyodoll-release-receipts
-                    path: |
-                      08_BUILD/tokyodoll-gallery/data/critic-review.json
-                      08_BUILD/tokyodoll-gallery/data/release-report.json
-                    if-no-files-found: warn
-          CHECKS
-
-          git rm .github/workflows/girlsreleased-payload-bridge.yml
-          git add -- "$payload" .github/workflows/tokyodoll-gallery-checks.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$payload"
           git commit -m "data: add GirlsReleased Batch 1 compressed payload"
           git push origin "HEAD:refs/heads/$TARGET_BRANCH"
-
-          curl --fail --silent --show-error --location -X POST             -H "Authorization: Bearer $GH_TOKEN"             -H "Accept: application/vnd.github+json"             -H "X-GitHub-Api-Version: 2022-11-28"             "https://api.github.com/repos/manuelbirsak-web/MASTER-/actions/workflows/tokyodoll-gallery-checks.yml/dispatches"             -d "{\"ref\":\"$TARGET_BRANCH\"}"
+          curl --fail --silent --show-error --location -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/manuelbirsak-web/MASTER-/actions/workflows/tokyodoll-gallery-checks.yml/dispatches" \
+            -d "{\"ref\":\"$TARGET_BRANCH\"}"
