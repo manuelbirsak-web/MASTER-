@@ -11,6 +11,18 @@ function cardIdentity(card) {
   return { model, set, title };
 }
 
+function showSourceFallback(preview, label) {
+  if (!preview) return;
+  preview.classList.add("girlsreleased-preview");
+  let fallback = preview.querySelector(".source-only-preview");
+  if (!fallback) {
+    fallback = document.createElement("span");
+    fallback.className = "source-only-preview";
+    preview.prepend(fallback);
+  }
+  fallback.textContent = label || "GirlsReleased · TokyoDoll-archief";
+}
+
 function routeCardToSource(card, source, reason) {
   if (!card || card.dataset.sourceOverrideApplied === source.sourceUrl) return;
   card.dataset.sourceOverrideApplied = source.sourceUrl;
@@ -20,20 +32,24 @@ function routeCardToSource(card, source, reason) {
   const hint = identity?.title.querySelector("small:last-child");
 
   if (preview) {
-    preview.querySelector("img")?.remove();
-    let fallback = preview.querySelector(".source-only-preview");
-    if (!fallback) {
-      fallback = document.createElement("span");
-      fallback.className = "source-only-preview";
-      preview.prepend(fallback);
+    // Keep a working catalog thumbnail. Only show the source fallback when no
+    // thumbnail exists or the browser reports that the original image failed.
+    if (!preview.querySelector("img")) showSourceFallback(preview, reason || source.sourceLabel);
+    preview.classList.add("girlsreleased-preview");
+    let badge = preview.querySelector(".girlsreleased-source-badge");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "girlsreleased-source-badge";
+      preview.append(badge);
     }
-    fallback.textContent = reason || source.sourceLabel;
+    badge.textContent = "GirlsReleased";
   }
-  if (hint) hint.textContent = "Open werkend bronarchief ↗";
+  if (hint) hint.textContent = "Open GirlsReleased-archief ↗";
   if (oldLead) {
     const lead = oldLead.cloneNode(true);
     oldLead.replaceWith(lead);
     lead.title = source.sourceLabel;
+    lead.setAttribute("aria-label", source.sourceLabel);
     lead.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
@@ -55,7 +71,13 @@ document.addEventListener("error", event => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
   const card = image.closest(".set-card");
-  if (card) routeCardToSource(card, SITE_FALLBACK, "Preview niet beschikbaar · open bronarchief");
+  if (!card) return;
+  const identity = cardIdentity(card);
+  const source = identity ? sourceOverrideFor(identity) : null;
+  const fallbackSource = source || SITE_FALLBACK;
+  image.hidden = true;
+  showSourceFallback(image.closest(".set-preview"), source?.sourceLabel || "Preview niet beschikbaar · open GirlsReleased-archief");
+  routeCardToSource(card, fallbackSource, source?.sourceLabel || "Preview niet beschikbaar · open GirlsReleased-archief");
 }, true);
 
 const observer = new MutationObserver(() => applyKnownOverrides());

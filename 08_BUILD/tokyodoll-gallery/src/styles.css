@@ -148,3 +148,10 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .page-up{position:fixed;right:18px;bottom:18px;z-index:500;display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #70586a;border-radius:999px;background:#29212a;color:#f1dce7;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:12px}
 .page-up:hover{background:#493443;border-color:#bd8ca7}
 @media(max-width:600px){.pagination{gap:9px}.page-number-list{gap:4px}.page-number{min-width:31px;height:34px;padding:0 7px}.page-up{right:12px;bottom:12px;padding:11px 13px}.page-up span{display:none}}
+
+/* GirlsReleased set cards use the same live catalog thumbnail as other sources.
+   The source badge identifies the archive without replacing a working preview. */
+.set-preview.girlsreleased-preview img{display:block}
+.girlsreleased-source-badge{position:absolute;left:10px;top:10px;z-index:1;padding:6px 9px;border:1px solid #e3b4cf;border-radius:7px;background:#57354b;color:#fff;font-size:10px;font-weight:750;letter-spacing:.04em;box-shadow:0 2px 8px #0008}
+.set-preview.girlsreleased-preview .source-only-preview{background:linear-gradient(145deg,#392b38,#17181d);border-bottom:1px solid #75566c;font-weight:650}
+.set-preview.girlsreleased-preview img[hidden]{display:none}
