@@ -12,6 +12,4 @@ Route:
 
 GitHub Actions is intentionally excluded from this route because no Actions credits are available. Preview deployments are not used for production acceptance.
 
-## Build reliability
-
-Source import scripts must pass `node --check` before deployment. External catalog imports must use bounded timeouts, retries, sequential requests and deterministic validation. A failed import stops publication, leaving the previous successful Production deployment active.
+Production builds are deterministic and must not require live third-party catalog API calls. External catalog ingestion is a separate import step; only reviewed local repository data may be consumed by `npm run build`.
