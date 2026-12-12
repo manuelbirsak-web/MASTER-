@@ -163,6 +163,7 @@ def main():
               len(set(girls_photo_ids))==12503 and len(girls_ids)==12503)
     check("girlsreleased-payload",girls_ok,{"sets":len(girls_sets),"photo_references":len(girls_photo_ids),"unique_photo_ids":len(set(girls_photo_ids)),"declared_sets":girls.get("setCount"),"declared_photos":girls.get("photoReferenceCount")},"72 reviewed sets and 12,503 unique photo references")
     girls_items=[x for x in published if x.get("sourceId")=="girlsreleased-tokyodoll"]
+    girls_items.extend(d for x in published for d in x.get("duplicateRecords",[]) if d.get("sourceId")=="girlsreleased-tokyodoll")
     girls_semantics=(len(girls_items)==12503 and all(
         (x.get("sourceHost")=="pixhost.cc" and x.get("originalKind")=="direct-image" and x.get("resolutionStatus")=="direct-link-confirmed") or
         (x.get("sourceHost")=="imx.to" and x.get("originalKind")=="image-viewer" and x.get("resolutionStatus")=="viewer-link-confirmed")
