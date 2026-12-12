@@ -341,9 +341,14 @@ export async function buildCatalog({
   const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today, dateBaseline.dates);
   const groups = [...setGroups.values()].map(group => {
     const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
-    const { searchTerms, ...groupData } = group;
+    const { searchTerms, firstItem, ...groupData } = group;
     return {
       ...groupData,
+      firstItem: firstItem ? {
+        thumbnailUrl: firstItem.thumbnailUrl || null,
+        catalogKind: firstItem.catalogKind || null,
+        sourceId: firstItem.sourceId || null
+      } : null,
       addedAt: addedDates.get(group.key),
       expandedFromSingle: group.count > 1 && originalSingles.has(group.key),
       completeness: complete ? "complete" : group.count === 0 ? "missing" : group.previewOnly ? "preview" : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available",
