@@ -66,7 +66,7 @@ const report = {
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ baseline: report.baseline, current: report.current, expandedOnePhotoSetCount: report.expandedOnePhotoSetCount, newSetGroupCount: report.newSetGroupCount, newModelCount: report.newModelCount, addedPhotoCount: report.addedPhotoCount, threadItemsBySource: report.threadItemsBySource, threadItemsTotal: report.threadItemsTotal }, null, 2));
 
 if (beforeGroupCount !== 613 || afterGroups.size < beforeGroupCount + 1 ||
     report.threadItemsTotal < 13000 ||
