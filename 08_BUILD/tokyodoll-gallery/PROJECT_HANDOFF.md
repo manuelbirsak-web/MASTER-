@@ -95,3 +95,14 @@ This section supersedes the earlier historical statements above that say GirlsRe
 - No GitHub Actions workflow was used. No Vercel sandbox, paid runner, or Preview URL was used. The native Cloudflare Pages deployment used the existing bundled build route.
 
 Operational rule: do not revert the index compaction or the 24 MiB release gate. Future catalog growth must stay within the Cloudflare 25 MiB per-file limit, with the current 1 MiB safety margin retained.
+
+## Unified image gallery and additions filter — 2026-12-12
+
+- The home view now opens **Alle afbeeldingen**: one flat, paginated gallery across all indexed sets. The **Sets** tab retains the set-first overview and internal set viewer.
+- Image gallery filters: model, set, source, addition type and free-text search. Favorites filtering also applies to the flat image view.
+- The previous low-value **Uitgebreid** set-status filter has been replaced by **Toevoegingen**: all photos, additions to existing baseline sets, or new sets.
+- The builder annotates supplemental photo records (sourcePage >= 1000) against the immutable gallery-added-date-baseline.json: existing-set or new-set. Unique added images are counted on their set card and visibly labelled in the flat gallery. Exact duplicate image URLs remain deduplicated; duplicate source IDs remain available for source filtering.
+- The flat gallery fetches catalogue chunks with a maximum of five concurrent requests, retains compact image metadata, and lazy-loads only the visible page's thumbnails (60 images). It does not download or rehost media.
+- Regression coverage added for a GirlsReleased photo that is a genuinely new image in a set already present in the baseline, including dedupe provenance, source IDs and addition counts.
+- Production release commit: 32ed2277b780c765da91576f76622f0ace8222ea; Cloudflare deployment 78482039-69f4-4d56-9b4b-ca6b00a93968; build and deploy stages succeeded. The preceding build attempt exposed an incorrectly escaped path-sanitizer regex; it was corrected before this successful release.
+- Production remains on Main, stable hostname only, with Preview deployments disabled. No Actions or paid sandbox was used.
