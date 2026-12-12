@@ -46,3 +46,13 @@ Last verified: 2026-12-12
 
 ## Continuity rule
 Before asking the user for information or files, inspect this handoff, current Main, README, DEPLOYMENT.md, relevant commits, and already attached artifacts. Do not ask the user to repeat facts or re-upload files already available in the conversation.
+
+## Cloudflare Access routing correction — 2026-12-12
+
+- Recurring iPhone Safari screenshot showed the Access interstitial titled **“Log in to All Workers”** when opening TokyoDoll Gallery. The Cloudflare account configuration confirmed an account-wide `all_workers` destination was intercepting the Pages-managed Worker before the gallery-specific Access application was selected.
+- Root cause class: Access destination precedence / hostname coverage, not a catalog build or frontend defect.
+- Corrective action applied directly in Cloudflare Zero Trust API to the existing Access application **tokyodoll-gallery - Cloudflare Pages** (application ID `fb63447a-2b74-4897-b6b7-91e007cdefe9`): explicit public destinations now cover both `tokyodoll-gallery.pages.dev` and `*.tokyodoll-gallery.pages.dev`.
+- The existing email allow policy and identity-provider configuration were preserved. This does **not** make the gallery public; the same approved email identities are still required.
+- The account-wide **All Workers** application and its account-member allow policy were not modified. Other Workers and their existing access controls remain unchanged.
+- Cloudflare API read-back confirmed the two public destinations and unchanged gallery allow policy after the update. A live external browser verification could not be completed in this session; the next owner-side check is to reload the stable production hostname and confirm the interstitial identifies the TokyoDoll Gallery application rather than All Workers, then complete the existing email OTP flow.
+- Do not solve recurrence by disabling Cloudflare Access globally, deleting All Workers, or making the gallery public. Preserve the Pages-specific Access policy.
