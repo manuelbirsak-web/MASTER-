@@ -18,8 +18,8 @@ Last verified: 2026-12-12
 - Do not copy/rehost media; the existing gallery displays public thumbnails and links to external image viewers/original hosts.
 - Respect the existing README and DEPLOYMENT.md architecture. Cloudflare Access remains the sole authentication layer.
 
-## Verified GitHub state
-- Main HEAD: `b6d667d860de48ec15660352b4d5bc9a1753c467`
+## Historical GitHub state — snapshot before the 2026-12-12 integration
+- Main HEAD at the time of this historical snapshot: `b6d667d860de48ec15660352b4d5bc9a1753c467`
 - Previous commit: `f34f109721e9b5a8d8a0dad6198878583e924d21`
 - Recent commits restore verified direct GirlsReleased set destinations and test exact mappings.
 - Current branch is unprotected; branch protection reports disabled.
@@ -61,6 +61,6 @@ The candidate deliberately does **not** copy the old feature branch wholesale:
 - The native Cloudflare Pages Git integration remains the only production deployment route.
 - No Preview URL is used.
 
-Latest implementation commit checked during this continuation: `c3033b73a2f714e50ac1b972f1b4d2f618559fe9` (README destination-semantics clarification). The branch has since received additional integration commits; do not treat the earlier `1a9d7c84...` handoff pointer as its current HEAD.
+Latest verified integration branch HEAD: `6cb43e6c3f4d06c18468b9b496a7f6faa7ef8060`. Main remains at `d30d3bc1ecab1542e1dba0c3225502ec9174e1fc`; the candidate is 18 commits ahead and 0 behind. The earlier `1a9d7c84...`, `c3033b73...`, and `74047613...` pointers are historical, not current HEAD.
 
-**Validation state (2026-12-12 continuation):** payload/tree/branch-preservation checks passed, and static review confirms the prebuild checksum/schema gate, 12,503-record CRITIC assertions and GirlsReleased card/viewer source links are present. The complete `npm ci` / `npm run build` / postbuild release validator has **not** been executed. An isolated Vercel sandbox could not be provisioned because no Vercel project is available and project creation returned HTTP 403; the available GitHub connection is read-only for workflow execution. Do not merge to `Main` or claim deployment until the exact candidate has passed the full test/build/release validator and the resulting Production deployment is verified against the same commit SHA. Keep the existing Production catalog as the last known-good release until then.
+**Validation state (2026-12-12 continuation):** payload/tree/branch-preservation checks passed. Static review confirms the prebuild checksum/schema gate, 12,503-record CRITIC assertions and GirlsReleased card/viewer source links. A further fail-closed guard now rejects generated GirlsReleased IDs that collide with IDs already present in another source; the independent CRITIC also checks global uniqueness across published records and deduplicated record references. The full `npm ci` / `npm run build` / postbuild release validator has **not** been executed. Cloudflare Pages recognizes pushes to the integration branch but marks the resulting Preview deployment as skipped (`preview_deployments_disabled`); project configuration explicitly disables previews. Production remains on branch `Main`. No Preview URL was used for acceptance. Do not merge to `Main` or claim deployment until the exact candidate has passed the full test/build/release validator and a Production deployment is verified against the same commit SHA. Keep the existing Production catalog as the last known-good release until then.
