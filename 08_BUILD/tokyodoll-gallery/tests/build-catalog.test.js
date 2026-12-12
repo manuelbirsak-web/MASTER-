@@ -68,6 +68,8 @@ test("build validates and publishes the reviewed GirlsReleased Batch 1 as visual
     const svetlana = index.groups.find(group => group.model === "Svetlana K");
     assert.equal(svetlana.count, 1);
     assert.equal(svetlana.completeness, "complete");
+    assert.equal(svetlana.hasGirlsReleasedSource, true);
+    assert.equal(svetlana.girlsReleasedSourceUrl, "https://girlsreleased.com/set/111849");
     const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400001.json"), "utf8"));
     assert.equal(chunk.items[0].originalKind, "image-viewer");
     assert.match(chunk.items[0].thumbnailUrl, /t3\.pixhost\.cc/);
