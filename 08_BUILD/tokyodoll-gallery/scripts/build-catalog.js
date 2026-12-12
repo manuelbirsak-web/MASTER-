@@ -207,7 +207,7 @@ export async function buildCatalog({
         throw new Error(`GirlsReleased photo count mismatch: expected ${batch.photoReferenceCount}, found ${photoCount}.`);
       }
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      throw error;
     }
   }
 
