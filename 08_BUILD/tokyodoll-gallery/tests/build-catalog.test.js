@@ -298,3 +298,42 @@ test("official update thumbnails from unregistered hosts fail validation", async
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("GirlsReleased provenance and counts survive cross-source photo deduplication", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-girlsreleased-dedupe-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const girlsReleasedFile = path.join(temp, "girlsreleased-batch1.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const originalUrl = "https://pixhost.cc/show/6097/776919322_christmas2019b_001.jpg";
+    const thumbnailUrl = "https://t3.pixhost.cc/thumbs/6097/776919322_christmas2019b_001.jpg";
+    const archive = {
+      id: "archive-photo", sourcePage: 1, model: "Svetlana K", set: "Christmas 2019B",
+      originalKind: "direct-image", thumbnailUrl, originalUrl
+    };
+    const payload = {
+      schemaVersion: 1, sourceId: "girlsreleased-tokyodoll", site: "tokyodoll.tv",
+      setCount: 1, photoReferenceCount: 1,
+      sets: [[111849, "Christmas 2019B", "Svetlana K", [[9783917, thumbnailUrl, originalUrl, "Christmas2019B_001.jpg"]]]]
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
+    await fs.writeFile(girlsReleasedFile, JSON.stringify(payload));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null, girlsReleasedFile });
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    assert.equal(result.writtenItems, 1);
+    assert.equal(result.manifest.girlsReleasedImageCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 1);
+    assert.equal(index.groups[0].hasGirlsReleasedSource, true);
+    assert.equal(index.groups[0].girlsReleasedSourceUrl, "https://girlsreleased.com/set/111849");
+    const page = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-00001.json"), "utf8"));
+    const duplicate = page.items[0].duplicateRecords.find(record => record.sourceId === "girlsreleased-tokyodoll");
+    assert.equal(duplicate.id, "gr-111849-9783917");
+    assert.equal(duplicate.sourceHost, "pixhost.cc");
+    assert.equal(duplicate.originalKind, "direct-image");
+    assert.equal(duplicate.resolutionStatus, "direct-link-confirmed");
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
