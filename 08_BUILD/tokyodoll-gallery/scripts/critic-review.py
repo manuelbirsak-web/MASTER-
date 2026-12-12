@@ -148,7 +148,11 @@ def main():
         chunk=load(p)
         if not isinstance(chunk.get("items"),list) or not chunk["items"]: errors.append(str(rel)); continue
         published.extend(chunk["items"])
-    pids={x.get("id") for x in published if x.get("id")}|{d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")}
+    published_ids=[x.get("id") for x in published if x.get("id")]+[d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")]
+    pids=set(published_ids)
+    check("catalog-id-uniqueness",len(published_ids)==len(pids),
+          {"records_with_ids":len(published_ids),"unique_ids":len(pids),"duplicate_ids":len(published_ids)-len(pids)},
+          "all published and deduplicated source record IDs remain globally unique")
     groups=index.get("groups",[])
     girls_sets=girls.get("sets",[])
     girls_photo_ids=[photo[0] for _,_,_,photos in girls_sets for photo in photos]
