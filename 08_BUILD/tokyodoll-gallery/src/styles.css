@@ -155,3 +155,9 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
 .girlsreleased-source-badge{position:absolute;left:10px;top:10px;z-index:1;padding:6px 9px;border:1px solid #e3b4cf;border-radius:7px;background:#57354b;color:#fff;font-size:10px;font-weight:750;letter-spacing:.04em;box-shadow:0 2px 8px #0008}
 .set-preview.girlsreleased-preview .source-only-preview{background:linear-gradient(145deg,#392b38,#17181d);border-bottom:1px solid #75566c;font-weight:650}
 .set-preview.girlsreleased-preview img[hidden]{display:none}
+
+/* Batch-indexed GirlsReleased sets expose the same preview plus an explicit source destination. */
+.girlsreleased-card-source{display:flex;align-items:center;justify-content:center;padding:9px 12px;border-top:1px solid #39313a;background:#211b23;color:#e9c7d9;font-size:11px;font-weight:700;text-decoration:none}
+.girlsreleased-card-source:hover{background:#332331;color:#fff}
+.girlsreleased-detail-source{display:inline-flex;margin-top:7px;color:#e9c7d9;font-size:12px;font-weight:700;text-decoration:none}
+.girlsreleased-detail-source:hover{color:#fff;text-decoration:underline}
