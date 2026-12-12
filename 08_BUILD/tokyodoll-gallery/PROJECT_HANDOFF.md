@@ -80,3 +80,18 @@ Historical integration snapshot: `6cb43e6c3f4d06c18468b9b496a7f6faa7ef8060`. Mai
 - The existing email allow policy and identity-provider configuration were preserved. The account-wide **All Workers** application and its account-member allow policy were not modified; other Workers retain their existing controls.
 - Cloudflare API read-back confirmed the stable-hostname destination and unchanged gallery allow policy. A live external browser verification of the email OTP flow remains an owner-side check.
 - Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public to address a recurrence.
+
+## AUTHORITATIVE CURRENT RELEASE STATE — 2026-12-12
+
+This section supersedes the earlier historical statements above that say GirlsReleased is not committed, that full validation is outstanding, or that Main must not yet be updated. Those statements describe the pre-integration state only.
+
+- **GirlsReleased Batch 1 is merged into `Main` and deployed to Production.** The immutable payload is `data/girlsreleased-batch1.json.xz` (71,788 bytes), SHA-256 `f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3`, with 72 sets and 12,503 photo references.
+- The source is first-class in the gallery: cards retain thumbnails, display the GirlsReleased source badge, and link to the exact set page; the internal viewer retains the source link. Pixhost direct-image and IMX viewer semantics remain distinct. The batch is static metadata only; media is not rehosted.
+- **Release validation passed:** 106/106 Node tests; independent CRITIC 19/19 checks; release checks including the Cloudflare asset-size gate. The built catalog contains 108,204 records in 133 page chunks, 657 set groups and 96 models, including all 12,503 GirlsReleased references.
+- **Resolved deployment blocker:** Cloudflare Pages rejected the first generated `public/data/set-index.json` at 25.2 MiB (limit 25 MiB). The index now deduplicates search terms, stores only the lead thumbnail plus classification fields in `firstItem`, preserves combined model/set search phrases, and the release validator fails closed above 24 MiB. The final build passed.
+- Latest `Main` commit: `054274a2f647f658aa69259de9308d8942e205c5` (`Preserve combined model and set search phrase`).
+- Latest Cloudflare Production deployment: `10140678-421e-47bb-bbd8-a8cb913c9b19`, exact source SHA `054274a2f647f658aa69259de9308d8942e205c5`; queued, initialize, clone, build and deploy stages all succeeded. The project’s canonical latest deployment matches this SHA.
+- Production branch remains `Main`; canonical domain is `https://tokyodoll-gallery.pages.dev`. Cloudflare Pages preview deployments remain disabled. The D1 `PERSONAL_LIBRARY` binding is configured for Production only; the account-synchronized favorites changes from the parallel Main work are preserved.
+- No GitHub Actions workflow was used. No Vercel sandbox, paid runner, or Preview URL was used. The native Cloudflare Pages deployment used the existing bundled build route.
+
+Operational rule: do not revert the index compaction or the 24 MiB release gate. Future catalog growth must stay within the Cloudflare 25 MiB per-file limit, with the current 1 MiB safety margin retained.
