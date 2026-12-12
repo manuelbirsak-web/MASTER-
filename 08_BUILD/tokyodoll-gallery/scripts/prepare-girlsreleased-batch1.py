@@ -14,9 +14,7 @@ EXPECTED_SHA256 = "f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc3
 
 def main() -> None:
     if not COMPRESSED.is_file():
-        # Keep older/local development checkouts buildable. The release validator
-        # enforces the reviewed batch once the compressed asset is present.
-        return
+        raise SystemExit("Required GirlsReleased Batch 1 payload is missing; refusing an incomplete production build.")
 
     payload = COMPRESSED.read_bytes()
     if len(payload) != EXPECTED_SIZE:
