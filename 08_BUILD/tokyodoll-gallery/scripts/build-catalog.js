@@ -296,7 +296,7 @@ export async function buildCatalog({
         collectionType: "old",
         hasOfficialUpdate: false,
         pageFiles: [],
-        searchText: ""
+        searchTerms: new Set()
       };
       setGroups.set(key, group);
     }
@@ -331,7 +331,9 @@ export async function buildCatalog({
       if (!photo && !group.firstItem?.thumbnailUrl) group.firstItem = item;
     }
 
-    group.searchText += " " + [cleanModelName(item.model), item.set, item.label, item.id, item.postId, item.sourcePost].filter(Boolean).join(" ");
+    for (const term of [cleanModelName(item.model), item.set, item.label, item.postId, item.sourcePost]) {
+      if (term) group.searchTerms.add(String(term).trim());
+    }
   }
 
   const baseline = JSON.parse(await fs.readFile(path.join(ROOT, "data/baseline-set-index.json"), "utf8"));
@@ -339,12 +341,13 @@ export async function buildCatalog({
   const addedDates = buildAddedDateMap([...setGroups.values()], previousSetGroups, migrationDate, today, dateBaseline.dates);
   const groups = [...setGroups.values()].map(group => {
     const complete = group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount);
+    const { searchTerms, ...groupData } = group;
     return {
-      ...group,
+      ...groupData,
       addedAt: addedDates.get(group.key),
       expandedFromSingle: group.count > 1 && originalSingles.has(group.key),
       completeness: complete ? "complete" : group.count === 0 ? "missing" : group.previewOnly ? "preview" : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available",
-      searchText: group.searchText.toLocaleLowerCase("nl-NL")
+      searchText: [...searchTerms].join(" ").toLocaleLowerCase("nl-NL")
     };
   }).sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl"));
 
