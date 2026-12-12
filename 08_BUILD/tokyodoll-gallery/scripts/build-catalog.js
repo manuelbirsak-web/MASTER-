@@ -180,8 +180,13 @@ export async function buildCatalog({
           }
           photoIds.add(photoId);
           photoCount++;
+          const itemId = `gr-${setId}-${photoId}`;
+          if (existingIds.has(itemId)) {
+            throw new Error(`GirlsReleased catalog ID collision: ${itemId} already exists in another source.`);
+          }
+          existingIds.add(itemId);
           girlsReleasedItems.push({
-            id: `gr-${setId}-${photoId}`,
+            id: itemId,
             sourceId: "girlsreleased-tokyodoll",
             sourceThread: setUrl,
             sourcePage: 400001 + setIndex,
