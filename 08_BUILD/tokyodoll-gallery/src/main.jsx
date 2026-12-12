@@ -449,7 +449,7 @@ function App() {
 
   const renderImageCard = item => {
     const group = groupByKey.get(item.setKey);
-    const sources = item.sourceIds.length ? item.sourceIds.map(sourceLabel) : ["Archief"];
+    const sources = item.sourceIds.length ? item.sourceIds.map(sourceNameForId) : ["Archief"];
     return <article className="image-card" key={item.id}>
       <a className="image-card-preview" href={item.originalUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open origineel: " + item.model + " set " + item.set}>
         <img src={item.thumbnailUrl} loading="lazy" decoding="async" alt={item.model + " · set " + item.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-card-missing"); }} />
