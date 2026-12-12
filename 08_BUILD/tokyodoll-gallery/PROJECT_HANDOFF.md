@@ -72,3 +72,11 @@ Historical integration snapshot: `6cb43e6c3f4d06c18468b9b496a7f6faa7ef8060`. Mai
 - Preview/deployment-specific hostnames are not included. The account-wide **All Workers** application and its account-member allow policy remain unchanged.
 - The existing email allow policy and identity-provider configuration were preserved. Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public.
 - Cloudflare API read-back confirmed the configured destinations and allow policy. Live external browser verification of the email OTP flow remains an owner-side check.
+
+## Cloudflare Access routing — Main handoff updates reconciled
+
+- A prior corrective attempt briefly added the wildcard destination `*.tokyodoll-gallery.pages.dev`. Because deployment previews are not used and must not be covered, that wildcard was removed.
+- The final Access application **tokyodoll-gallery - Cloudflare Pages** (application ID `fb63447a-2b74-4897-b6b7-91e007cdefe9`) covers only the stable Production hostname `tokyodoll-gallery.pages.dev`. Preview/deployment-specific hostnames are excluded.
+- The existing email allow policy and identity-provider configuration were preserved. The account-wide **All Workers** application and its account-member allow policy were not modified; other Workers retain their existing controls.
+- Cloudflare API read-back confirmed the stable-hostname destination and unchanged gallery allow policy. A live external browser verification of the email OTP flow remains an owner-side check.
+- Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public to address a recurrence.
