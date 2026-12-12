@@ -158,6 +158,15 @@ def main():
               girls.get("photoReferenceCount")==12503 and len(girls_photo_ids)==12503 and
               len(set(girls_photo_ids))==12503 and len(girls_ids)==12503)
     check("girlsreleased-payload",girls_ok,{"sets":len(girls_sets),"photo_references":len(girls_photo_ids),"unique_photo_ids":len(set(girls_photo_ids)),"declared_sets":girls.get("setCount"),"declared_photos":girls.get("photoReferenceCount")},"72 reviewed sets and 12,503 unique photo references")
+    girls_items=[x for x in published if x.get("sourceId")=="girlsreleased-tokyodoll"]
+    girls_semantics=(len(girls_items)==12503 and all(
+        (x.get("sourceHost")=="pixhost.cc" and x.get("originalKind")=="direct-image" and x.get("resolutionStatus")=="direct-link-confirmed") or
+        (x.get("sourceHost")=="imx.to" and x.get("originalKind")=="image-viewer" and x.get("resolutionStatus")=="viewer-link-confirmed")
+        for x in girls_items))
+    check("girlsreleased-original-destination-semantics",girls_semantics,
+          {"records":len(girls_items),"pixhost_direct":sum(x.get("sourceHost")=="pixhost.cc" and x.get("originalKind")=="direct-image" for x in girls_items),
+           "imx_viewer":sum(x.get("sourceHost")=="imx.to" and x.get("originalKind")=="image-viewer" for x in girls_items)},
+          "Pixhost originals classified as direct images and IMX originals classified as image viewers")
     check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and manifest.get("girlsReleasedImageCount")==12503,
           {"items":len(published),"manifest":manifest.get("itemCount"),"girlsreleased":manifest.get("girlsReleasedImageCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
           "Original catalog retained, all 12,503 GirlsReleased photo records published, and 210 collection-only plus 1,141 non-target archive records remain accounted for")
