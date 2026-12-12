@@ -94,3 +94,12 @@ The integration candidate normalizes model/set identity across official updates 
 ## Releasecontrole
 
 Voer vanuit deze map `npm ci` en `npm run build` uit met Node.js en Python 3. Dezelfde opdracht draait bij de productiebuild op Cloudflare Pages. De build voert de regressietests en syntaxcontroles uit, bouwt de catalogus en frontend, meet de collectie-uitbreiding en start de onafhankelijke audit. Een mislukte controle stopt de build. De resultaten staan in `data/release-report.json` en `data/critic-review.json`.
+
+
+## GirlsReleased Batch 1 — static first-class integration
+
+The reviewed Batch 1 is stored as the immutable compressed input `data/girlsreleased-batch1.json.xz` (71,788 bytes; SHA-256 `f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3`). The prebuild step verifies the exact bytes, decompresses the payload and validates 72 unique set IDs and 12,503 unique photo IDs. The catalog builder independently validates source identities and HTTPS Pixhost/IMX thumbnail-to-viewer URL pairs before adding the records.
+
+All imported records enter the existing normalized set index and chunked catalog. GirlsReleased-backed cards retain the same thumbnail presentation as other sources, carry a visible GirlsReleased badge and expose the exact GirlsReleased set page as a separate source destination. Opening a card continues to use the internal gallery viewer; each photo retains its original external viewer URL. The importer is static and makes no live GirlsReleased API calls. Media is not copied, rehosted, cached or proxied.
+
+The compressed payload is required for a production build. A missing, truncated, altered or invalid batch fails the build; the previous successful Cloudflare Production deployment remains the last known-good release. Production continues to use the native Cloudflare Pages Git integration on `Main`, with no GitHub Actions and no Preview-based acceptance.
