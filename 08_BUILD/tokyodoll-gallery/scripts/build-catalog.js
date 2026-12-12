@@ -331,7 +331,9 @@ export async function buildCatalog({
       if (!photo && !group.firstItem?.thumbnailUrl) group.firstItem = item;
     }
 
-    for (const term of [cleanModelName(item.model), item.set, item.label, item.postId, item.sourcePost]) {
+    const searchModel = cleanModelName(item.model);
+    const searchSet = String(item.set || "").trim();
+    for (const term of [searchModel, searchSet, searchModel && searchSet ? searchModel + " " + searchSet : "", item.label, item.postId, item.sourcePost]) {
       if (term) group.searchTerms.add(String(term).trim());
     }
   }
