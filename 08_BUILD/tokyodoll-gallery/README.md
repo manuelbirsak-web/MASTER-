@@ -83,9 +83,9 @@ The gallery UI includes a private source directory for the existing ViperGirls a
 
 No thumbnails or media are copied, cached, embedded, proxied or hosted by this directory. Sources whose operational admission gates remain incomplete are clearly labelled as external and not yet indexed. The TeensBay source remains excluded.
 
-## Personal collection — favorites and saved source links
+## Personal collection — account-synchronized favorites and saved source links
 
-The gallery provides one in-site favorites view and a personal list of saved source URLs. Favorites and manually saved links are stored in the current browser's local storage (Safari on the iPhone); they are not synchronized across devices or accounts. Saved source URLs are restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
+The gallery keeps an immediate local copy in browser localStorage and synchronizes the personal library to the Cloudflare D1 database through the same-origin `/api/library` Pages Function. The function independently verifies the signed Cloudflare Access JWT and keys each record by the stable Access subject; the browser never supplies an identity key. This makes favorites and saved source links available in Safari and other browsers after the same Access account signs in. On first sync, local and remote favorites are merged so the existing Safari collection is not overwritten by an empty browser store. The D1 database is restricted to the EU jurisdiction. The production Pages project binds it as `PERSONAL_LIBRARY`; no preview binding is configured or used. If the API is temporarily unavailable, localStorage remains the fallback and the UI reports that synchronization is unavailable. Saved source URLs remain restricted to HTTPS and the registered source hosts. These personal links do not import, copy, proxy, cache, or host third-party media and do not bypass source admission gates.
 
 ## Current integration candidate
 
