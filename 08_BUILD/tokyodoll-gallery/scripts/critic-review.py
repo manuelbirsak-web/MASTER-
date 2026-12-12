@@ -25,6 +25,7 @@ def main():
     raw=load(DATA/"catalog.json"); report=load(DATA/"dedupe-report.json")
     approvals=load(DATA/"review-approvals.json"); official=load(DATA/"official-updates.json")
     viper=load(DATA/"vipergirls-sets.json"); full=load(DATA/"vipergirls-fullsets.json")
+    girls=load(DATA/"girlsreleased-batch1.json")
     registry=load(APP/"crawler"/"source-registry.json")
     manifest=load(PUBLIC/"catalog.json"); index=load(PUBLIC/"set-index.json")
     findings=[]; checks=[]
@@ -149,11 +150,19 @@ def main():
         published.extend(chunk["items"])
     pids={x.get("id") for x in published if x.get("id")}|{d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")}
     groups=index.get("groups",[])
-    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount"),
-          {"items":len(published),"manifest":manifest.get("itemCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
-          "Original catalog retained, thread additions published, 210 collection-only and 1,141 non-target archive records explicitly counted outside the model/set gallery")
-    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING|{x.get("id") for x in thread_items}
-    check("all-source-additions-published",required.issubset(pids),{"required":len(required),"published":len(required&pids),"missing":sorted(required-pids)[:20]},"all official, metadata and fullset records present in public chunks")
+    girls_sets=girls.get("sets",[])
+    girls_photo_ids=[photo[0] for _,_,_,photos in girls_sets for photo in photos]
+    girls_ids={f"gr-{set_id}-{photo_id}" for set_id,_,_,photos in girls_sets for photo_id,_,_,_ in photos}
+    girls_ok=(girls.get("schemaVersion")==1 and girls.get("sourceId")=="girlsreleased-tokyodoll" and
+              girls.get("site")=="tokyodoll.tv" and girls.get("setCount")==72 and len(girls_sets)==72 and
+              girls.get("photoReferenceCount")==12503 and len(girls_photo_ids)==12503 and
+              len(set(girls_photo_ids))==12503 and len(girls_ids)==12503)
+    check("girlsreleased-payload",girls_ok,{"sets":len(girls_sets),"photo_references":len(girls_photo_ids),"unique_photo_ids":len(set(girls_photo_ids)),"declared_sets":girls.get("setCount"),"declared_photos":girls.get("photoReferenceCount")},"72 reviewed sets and 12,503 unique photo references")
+    check("catalog-build",manifest.get("itemCount")==len(published) and manifest.get("itemCount")>=82427 and len(page_files)>=61 and not errors and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and manifest.get("girlsReleasedImageCount")==12503,
+          {"items":len(published),"manifest":manifest.get("itemCount"),"girlsreleased":manifest.get("girlsReleasedImageCount"),"chunks":len(page_files),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"errors":errors[:5]},
+          "Original catalog retained, all 12,503 GirlsReleased photo records published, and 210 collection-only plus 1,141 non-target archive records remain accounted for")
+    required=oids|{x.get("id") for x in vi}|{x.get("id") for x in fi}|MISSING|{x.get("id") for x in thread_items}|girls_ids
+    check("all-source-additions-published",required.issubset(pids) and girls_ok,{"required":len(required),"published":len(required&pids),"missing":sorted(required-pids)[:20],"girlsreleased_ids":len(girls_ids)},"all official, metadata, fullset, thread and GirlsReleased photo records present in public chunks")
     og=[x for x in groups if x.get("hasOfficialUpdate")]
     complete=sum(x.get("completeness")=="complete" for x in og)
     partial=sum(x.get("completeness")=="partial" for x in og)
