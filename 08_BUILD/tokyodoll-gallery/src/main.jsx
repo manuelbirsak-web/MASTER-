@@ -43,7 +43,7 @@ function itemMatches(item, query) {
 function groupKey(model, setName) {
   return setIdentityKey({ model, set: setName });
 }
-function sourceLabel(id) {
+function sourceNameForId(id) {
   if (id === "girlsreleased-tokyodoll") return "GirlsReleased";
   if (id === "tokyodoll-official-updates") return "TOKYODOLL";
   if (id === "vipergirls-tokyodoll-legacy") return "ViperGirls · archiefthread";
@@ -503,7 +503,7 @@ function App() {
       <label>BRON
         <select value={sourceId} onChange={e => { setSourceId(e.target.value); setPage(0); closeGroup(); }}>
           <option value="all">Alle bronnen</option>
-          {catalog.sources.map(id => <option key={id} value={id}>{sourceLabel(id)}</option>)}
+          {catalog.sources.map(id => <option key={id} value={id}>{sourceNameForId(id)}</option>)}
         </select>
       </label>
       <label>TOEVOEGINGEN
