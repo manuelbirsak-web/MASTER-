@@ -62,7 +62,7 @@ async function loadAllPhotos(manifest, signal, onProgress = () => {}) {
       if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
       const index = next++;
       if (index >= files.length) return;
-      const file = String(files[index]).replace(/^\\/+/, "");
+      const file = String(files[index]).replace(/^\/+/, "");
       if (file.includes("..")) throw new Error("Ongeldig cataloguspad: " + file);
       const chunk = await fetchJson(new URL("/data/" + file, window.location.origin), "Cataloguspagina " + file, signal);
       if (!Array.isArray(chunk.items)) throw new Error("Cataloguspagina bevat geen items: " + file);
