@@ -46,3 +46,21 @@ Last verified: 2026-12-12
 
 ## Continuity rule
 Before asking the user for information or files, inspect this handoff, current Main, README, DEPLOYMENT.md, relevant commits, and already attached artifacts. Do not ask the user to repeat facts or re-upload files already available in the conversation.
+
+
+## Integration continuation — 2026-12-12
+
+A reviewed GirlsReleased Batch 1 payload was found on the earlier branch `feat/girlsreleased-visual-catalog-batch1`, not on Production `Main`. The payload is 71,788 bytes and is pinned by SHA-256 `f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3`; its declared content is 72 sets and 12,503 unique photo references.
+
+A selective integration candidate has been staged on `integration/girlsreleased-batch1-static-20261212`. It is based on the current Main handoff commit and includes the compressed batch, deterministic decompression/integrity validation, catalog ingestion, release/CRITIC checks and a focused builder regression test. The normalized set index now carries GirlsReleased source identity and exact set-page URL. The UI adds a GirlsReleased badge to every imported set card and exposes its direct source destination on both the card and internal viewer.
+
+The candidate deliberately does **not** copy the old feature branch wholesale:
+- GitHub Actions workflow changes are excluded.
+- The current Main source-route fixes and current handoff are preserved.
+- The Main implementation's HTTPS thumbnail validation is preserved.
+- The native Cloudflare Pages Git integration remains the only production deployment route.
+- No Preview URL is used.
+
+Candidate branch HEAD at handoff update: `1a9d7c84c419aac74391265898816dd4660a2e59`.
+
+**Validation state:** code and regression coverage are staged, but the complete `npm ci` / `npm run build` suite has not yet been executed in this session. Do not merge to `Main` or claim deployment until the exact candidate has passed the full test/build/release validator and the resulting Production deployment is verified against the same commit SHA. Keep the existing Production catalog as the last known-good release until then.
