@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import ReviewQueue from "./ReviewQueue.jsx";
@@ -175,11 +175,75 @@ function App() {
   const [sourceModel, setSourceModel] = useState("");
   const [sourceSet, setSourceSet] = useState("");
   const [libraryNotice, setLibraryNotice] = useState("");
+  const [librarySyncStatus, setLibrarySyncStatus] = useState("Synchroniseren…");
+  const [librarySyncReady, setLibrarySyncReady] = useState(false);
+  const personalLibraryRef = useRef(personalLibrary);
+  personalLibraryRef.current = personalLibrary;
+
+  const syncLibraryToAccount = async library => {
+    try {
+      const response = await fetch("/api/library", {
+        method: "PUT",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(library)
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const saved = await response.json();
+      const clean = writePersonalLibrary(saved);
+      personalLibraryRef.current = clean;
+      setPersonalLibrary(clean);
+      setLibrarySyncStatus("Gesynchroniseerd met je account");
+      return true;
+    } catch {
+      setLibrarySyncStatus("Synchronisatie tijdelijk niet beschikbaar");
+      return false;
+    }
+  };
 
   const persistLibrary = next => {
-    try { setPersonalLibrary(writePersonalLibrary(next)); return true; }
-    catch { setLibraryNotice("Opslaan in Safari is niet gelukt. Controleer de beschikbare browseropslag."); return false; }
+    try {
+      const clean = writePersonalLibrary(next);
+      personalLibraryRef.current = clean;
+      setPersonalLibrary(clean);
+      if (librarySyncReady) void syncLibraryToAccount(clean);
+      return true;
+    } catch {
+      setLibraryNotice("Opslaan in deze browser is niet gelukt. Controleer de beschikbare browseropslag.");
+      return false;
+    }
   };
+
+  useEffect(() => {
+    let active = true;
+    const syncOnStartup = async () => {
+      try {
+        const response = await fetch("/api/library", { credentials: "same-origin", cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const remote = await response.json();
+        if (!active) return;
+        const local = personalLibraryRef.current;
+        const merged = {
+          favorites: [...new Set([...(remote.favorites || []), ...(local.favorites || [])])],
+          savedSources: [...new Map([...(remote.savedSources || []), ...(local.savedSources || [])].map(item => [item.url, item])).values()]
+        };
+        const clean = writePersonalLibrary(merged);
+        personalLibraryRef.current = clean;
+        setPersonalLibrary(clean);
+        setLibrarySyncReady(true);
+        setLibrarySyncStatus("Favorieten veilig gesynchroniseerd");
+        await syncLibraryToAccount(clean);
+      } catch {
+        if (active) {
+          setLibrarySyncStatus("Lokale favorieten behouden · synchronisatie niet beschikbaar");
+          setLibrarySyncReady(false);
+        }
+      }
+    };
+    void syncOnStartup();
+    return () => { active = false; };
+  }, []);
   const toggleFavorite = key => {
     const favorites = personalLibrary.favorites.includes(key) ? personalLibrary.favorites.filter(value => value !== key) : [...personalLibrary.favorites, key];
     persistLibrary({ ...personalLibrary, favorites });
@@ -324,8 +388,8 @@ function App() {
       {renderPagination("bottom")}
     </section>
     <section className="personal-library" aria-label="Persoonlijke collectie">
-      <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links</span></div>
-      <p className="library-explainer">Bewaar sets als favoriet en voeg links uit geregistreerde bronnen toe. Dit gebeurt lokaal in Safari op dit apparaat; er wordt niets van bronwebsites opgehaald, gekopieerd of ingesloten.</p>
+      <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links · {librarySyncStatus}</span></div>
+      <p className="library-explainer">Je favorieten en bewaarde bronlinks worden veilig aan je Cloudflare Access-account gekoppeld en tussen browsers gesynchroniseerd. Er blijft ook een lokale reservekopie in deze browser bewaard.</p>
       <form className="source-save-form" onSubmit={saveSourceLink}>
         <label>OPENBARE BRONLINK<input type="url" required value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://vipergirls.to/… of https://models-heaven.club/…" /></label>
         <div className="source-save-fields"><label>NAAM / OMSCHRIJVING<input value={sourceLabel} onChange={e => setSourceLabel(e.target.value)} placeholder="Bijv. TokyoDoll collectie" /></label><label>MODEL (optioneel)<input value={sourceModel} onChange={e => setSourceModel(e.target.value)} placeholder="Modelnaam" /></label><label>SET (optioneel)<input value={sourceSet} onChange={e => setSourceSet(e.target.value)} placeholder="Setnummer" /></label></div>
