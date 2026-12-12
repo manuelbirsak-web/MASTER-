@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://master.local/schema/master.schema.json",
+  "title": "MASTER vNext Core Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "system",
+    "principles",
+    "pipeline",
+    "gates",
+    "governance",
+    "ai",
+    "cost_control",
+    "learning",
+    "implementation",
+    "execution_control"
+  ],
+  "properties": {
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "architecture",
+        "version",
+        "status"
+      ],
+      "properties": {
+        "name": {
+          "const": "MASTER"
+        },
+        "architecture": {
+          "const": "vNext"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "building",
+            "operational",
+            "maintenance",
+            "deprecated"
+          ]
+        }
+      }
+    },
+    "principles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fail_closed",
+        "first_time_right",
+        "traceability",
+        "provenance",
+        "provider_independent"
+      ],
+      "properties": {
+        "fail_closed": {
+          "const": true
+        },
+        "first_time_right": {
+          "const": true
+        },
+        "traceability": {
+          "const": true
+        },
+        "provenance": {
+          "const": true
+        },
+        "provider_independent": {
+          "const": true
+        }
+      }
+    },
+    "pipeline": {
+      "type": "array",
+      "const": [
+        "DISCOVER",
+        "SOURCE",
+        "EVIDENCE",
+        "RESOLUTION",
+        "SPECIFICATION",
+        "SKILL_SELECTION",
+        "ORCHESTRATION",
+        "EXECUTION",
+        "BUILD",
+        "VALIDATION",
+        "CRITIC",
+        "GUARDIAN",
+        "RELEASE",
+        "PROVENANCE",
+        "OBSERVABILITY",
+        "CONTROLLED_LEARNING"
+      ]
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "specification_required",
+        "validation_required",
+        "critic_required",
+        "guardian_required",
+        "block_on_critical_failure",
+        "provenance_required"
+      ],
+      "properties": {
+        "specification_required": {
+          "const": true
+        },
+        "validation_required": {
+          "const": true
+        },
+        "critic_required": {
+          "const": true
+        },
+        "guardian_required": {
+          "const": true
+        },
+        "block_on_critical_failure": {
+          "const": true
+        },
+        "provenance_required": {
+          "const": true
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_selection_controlled_by",
+        "automatic_runtime_skill_selection_advisory_only",
+        "automatic_skill_modification",
+        "runtime_override_prohibited",
+        "automatic_self_modification",
+        "governance_may_not_vary_by_runtime"
+      ],
+      "properties": {
+        "skill_selection_controlled_by": {
+          "const": "ORCHESTRATOR"
+        },
+        "automatic_runtime_skill_selection_advisory_only": {
+          "const": true
+        },
+        "automatic_skill_modification": {
+          "const": false
+        },
+        "runtime_override_prohibited": {
+          "const": true
+        },
+        "automatic_self_modification": {
+          "const": false
+        },
+        "governance_may_not_vary_by_runtime": {
+          "const": true
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_locked",
+        "provider_required"
+      ],
+      "properties": {
+        "provider_locked": {
+          "const": false
+        },
+        "provider_required": {
+          "const": false
+        }
+      }
+    },
+    "cost_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unexpected_billing_allowed"
+      ],
+      "properties": {
+        "unexpected_billing_allowed": {
+          "const": false
+        }
+      }
+    },
+    "learning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controlled",
+        "automatic_self_modification"
+      ],
+      "properties": {
+        "controlled": {
+          "const": true
+        },
+        "automatic_self_modification": {
+          "const": false
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable_control_plane",
+        "host_interception",
+        "host_interception_requires_adapter",
+        "governed_host_adapter",
+        "evidence_gate_enforced",
+        "specification_gate_enforced",
+        "unresolved_resolution_blocks",
+        "released_skill_selection_enforced",
+        "released_agent_selection_enforced",
+        "specialist_capability_routing_enforced",
+        "released_tool_selection_enforced",
+        "tool_capability_routing_enforced",
+        "destructive_tool_approval_enforced",
+        "independent_critic_contract_enforced",
+        "guardian_release_contract_enforced",
+        "provenance_release_gate_enforced",
+        "observability_contract_enforced",
+        "controlled_learning_contract_enforced",
+        "automatic_learning_mutation_prohibited",
+        "runtime_registry_enforced",
+        "cross_runtime_adapter_contract_enforced",
+        "runtime_governance_override_prohibited",
+        "copilot_cross_runtime_contract_enforced"
+      ],
+      "properties": {
+        "executable_control_plane": {
+          "const": true
+        },
+        "host_interception": {
+          "const": false
+        },
+        "host_interception_requires_adapter": {
+          "const": true
+        },
+        "governed_host_adapter": {
+          "const": true
+        },
+        "evidence_gate_enforced": {
+          "const": true
+        },
+        "specification_gate_enforced": {
+          "const": true
+        },
+        "unresolved_resolution_blocks": {
+          "const": true
+        },
+        "released_skill_selection_enforced": {
+          "const": true
+        },
+        "released_agent_selection_enforced": {
+          "const": true
+        },
+        "specialist_capability_routing_enforced": {
+          "const": true
+        },
+        "released_tool_selection_enforced": {
+          "const": true
+        },
+        "tool_capability_routing_enforced": {
+          "const": true
+        },
+        "destructive_tool_approval_enforced": {
+          "const": true
+        },
+        "independent_critic_contract_enforced": {
+          "const": true
+        },
+        "guardian_release_contract_enforced": {
+          "const": true
+        },
+        "provenance_release_gate_enforced": {
+          "const": true
+        },
+        "observability_contract_enforced": {
+          "const": true
+        },
+        "controlled_learning_contract_enforced": {
+          "const": true
+        },
+        "automatic_learning_mutation_prohibited": {
+          "const": true
+        },
+        "runtime_registry_enforced": {
+          "const": true
+        },
+        "cross_runtime_adapter_contract_enforced": {
+          "const": true
+        },
+        "runtime_governance_override_prohibited": {
+          "const": true
+        },
+        "copilot_cross_runtime_contract_enforced": {
+          "const": true
+        }
+      }
+    },
+    "execution_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "persistent_run_state_required",
+        "requirement_register_required",
+        "autonomous_workstream_decomposition",
+        "continue_until_release_or_blocked",
+        "progress_updates_suppressed_by_default",
+        "checkpoint_and_resume_required",
+        "artifact_integrity_checks_required",
+        "deployment_verification_required",
+        "end_to_end_smoke_tests_required",
+        "retry_recovery_required",
+        "no_unverified_completion_claims",
+        "handoff_requires_explicit_state",
+        "blocker_escalation_only_when_irreversible"
+      ],
+      "properties": {
+        "persistent_run_state_required": {
+          "const": true
+        },
+        "requirement_register_required": {
+          "const": true
+        },
+        "autonomous_workstream_decomposition": {
+          "const": true
+        },
+        "continue_until_release_or_blocked": {
+          "const": true
+        },
+        "progress_updates_suppressed_by_default": {
+          "const": true
+        },
+        "checkpoint_and_resume_required": {
+          "const": true
+        },
+        "artifact_integrity_checks_required": {
+          "const": true
+        },
+        "deployment_verification_required": {
+          "const": true
+        },
+        "end_to_end_smoke_tests_required": {
+          "const": true
+        },
+        "retry_recovery_required": {
+          "const": true
+        },
+        "no_unverified_completion_claims": {
+          "const": true
+        },
+        "handoff_requires_explicit_state": {
+          "const": true
+        },
+        "blocker_escalation_only_when_irreversible": {
+          "const": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+data/catalog.json
+data/checkpoint.json
+data/crawl-log.json

@@ -1,0 +1,246 @@
+{
+  "status": "PASS",
+  "validations": [
+    {
+      "requirement": "canonical-record-preservation",
+      "status": "PASS",
+      "expected": "81,826 original unique archive records retained alongside new thread items",
+      "actual": {
+        "original_records": 81826,
+        "total_records": 95100,
+        "retained": 81826
+      },
+      "evidence": [
+        "raw-catalog",
+        "dedupe-report"
+      ]
+    },
+    {
+      "requirement": "classification-and-approval-integrity",
+      "status": "PASS",
+      "expected": "80,475 + 210 + 1,141 original archive classifications; approval register exact",
+      "actual": {
+        "model_set": 80475,
+        "collection": 210,
+        "non_target": 1141,
+        "approvals": 80475
+      },
+      "evidence": [
+        "raw-catalog",
+        "approval-register"
+      ]
+    },
+    {
+      "requirement": "source-post-metadata-coverage",
+      "status": "PASS",
+      "expected": "585 posts in four files",
+      "actual": {
+        "files": 4,
+        "posts": 585,
+        "missing": 0
+      },
+      "evidence": [
+        "source-post-metadata",
+        "dedupe-report"
+      ]
+    },
+    {
+      "requirement": "dedupe-and-conflict-integrity",
+      "status": "PASS",
+      "expected": "all exception counters zero",
+      "actual": {
+        "unresolvedReviewCount": 0,
+        "metadataConflictCount": 0,
+        "exactDuplicateCount": 0,
+        "ambiguousSameUrlCount": 0,
+        "sourcePostMetadataMissingCount": 0
+      },
+      "evidence": [
+        "dedupe-report"
+      ]
+    },
+    {
+      "requirement": "official-updates-and-missing-records",
+      "status": "PASS",
+      "expected": "45 official references including four previously missing and no maturity-classification metadata",
+      "actual": 45,
+      "evidence": [
+        "official-updates",
+        "catalog-manifest"
+      ]
+    },
+    {
+      "requirement": "collection-thread-expansion",
+      "status": "PASS",
+      "expected": "Both exact public threads fully crawled; each item has model/set identity",
+      "actual": {
+        "vipergirls-tokyodoll-legacy": {
+          "items": 5872,
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12
+          ],
+          "expected_pages": 13,
+          "checkpoint": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "empty_photo_pages": [
+            7,
+            8,
+            13
+          ],
+          "conditions": {
+            "checkpoint_source_id": true,
+            "checkpoint_thread": true,
+            "checkpoint_pages": true,
+            "not_stopped": true,
+            "has_items": true,
+            "item_pages_in_range": true,
+            "all_pages_accounted": true,
+            "no_page_overlap": true,
+            "item_identity": true,
+            "source_thread_match": true,
+            "original_urls_https": true,
+            "unique_ids": true
+          },
+          "passed": true
+        },
+        "vipergirls-new-threads": {
+          "items": 7402,
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected_pages": 5,
+          "checkpoint": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "empty_photo_pages": [],
+          "conditions": {
+            "checkpoint_source_id": true,
+            "checkpoint_thread": true,
+            "checkpoint_pages": true,
+            "not_stopped": true,
+            "has_items": true,
+            "item_pages_in_range": true,
+            "all_pages_accounted": true,
+            "no_page_overlap": true,
+            "item_identity": true,
+            "source_thread_match": true,
+            "original_urls_https": true,
+            "unique_ids": true
+          },
+          "passed": true
+        }
+      },
+      "evidence": [
+        "source-registry",
+        "raw-catalog",
+        "crawl-checkpoints"
+      ]
+    },
+    {
+      "requirement": "one-photo-set-expansion",
+      "status": "PASS",
+      "expected": "At least 55 existing one-photo sets expanded with at least 13,000 new photo references",
+      "actual": {
+        "baseline_one_photo": 86,
+        "expanded_one_photo": 56,
+        "new_groups": 0,
+        "new_models": 0,
+        "added_photos": 13541,
+        "thread_items": 13274
+      },
+      "evidence": [
+        "baseline-set-index",
+        "set-index",
+        "collection-expansion-report"
+      ]
+    },
+    {
+      "requirement": "five-fullset-expansions",
+      "status": "PASS",
+      "expected": "432 image refs and 124 metadata refs",
+      "actual": {
+        "full": 432,
+        "metadata": 124,
+        "sources": {
+          "vipergirls-glasha-a-002": 100,
+          "vipergirls-ziliya-c-002": 200,
+          "vipergirls-aksana-k-007": 7,
+          "vipergirls-mila-a-002": 121,
+          "vipergirls-adriana-c-012": 4
+        }
+      },
+      "evidence": [
+        "viper-girls-index",
+        "viper-girls-fullsets",
+        "source-registry"
+      ]
+    },
+    {
+      "requirement": "catalog-build-integrity",
+      "status": "PASS",
+      "expected": "Original catalog retained, thread additions included; 1,351 non-gallery records remain accounted for",
+      "actual": {
+        "items": 95701,
+        "groups": 616,
+        "models": 95,
+        "unclassified": 1351,
+        "collection_only": 210,
+        "non_target": 1141,
+        "chunks": 61
+      },
+      "evidence": [
+        "catalog-manifest",
+        "set-index",
+        "raw-catalog"
+      ]
+    },
+    {
+      "requirement": "owner-source-scope-and-no-bypass",
+      "status": "PASS",
+      "expected": "five exact post sources plus two exact owner-approved thread sources; challenges stop ingestion",
+      "actual": {
+        "active": 7,
+        "post_scoped": 5,
+        "thread_scoped": 2,
+        "robots_preflight": false,
+        "challenge_detection": true
+      },
+      "evidence": [
+        "source-registry",
+        "source-post-metadata"
+      ]
+    }
+  ],
+  "audit_status": "PASS",
+  "audit_sha256": "3199ef1019b9f8cb2c76b40c8e300e6396a47f5b833b6b0b9e0985387fc1395c"
+}

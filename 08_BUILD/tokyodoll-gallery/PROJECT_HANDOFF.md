@@ -1,0 +1,48 @@
+# TokyoDoll Gallery — project handoff
+
+Last verified: 2026-12-12
+
+## Project identity
+- Repository: `manuelbirsak-web/MASTER-`
+- Production branch: `Main`
+- App root: `08_BUILD/tokyodoll-gallery/`
+- Cloudflare Pages project: `tokyodoll-gallery`
+- Production hostname: `tokyodoll-gallery.pages.dev`
+- Production build: `npm run build`; output: `dist`
+- Cloudflare Pages is connected directly to GitHub. Do not use GitHub Actions or deployment previews.
+
+## Non-negotiable project requirements
+- GirlsReleased must be a first-class gallery source, visually equivalent to the other indexed sources: visible set cards/thumbnails, usable gallery entries, and working original-source destinations.
+- Keep production builds static and deterministic. Never call the live GirlsReleased API during a build.
+- Import only a complete, reviewed, immutable local batch. If transfer/validation is incomplete, retain the last known-good production catalog and do not activate a partial import.
+- Do not copy/rehost media; the existing gallery displays public thumbnails and links to external image viewers/original hosts.
+- Respect the existing README and DEPLOYMENT.md architecture. Cloudflare Access remains the sole authentication layer.
+
+## Verified GitHub state
+- Main HEAD: `b6d667d860de48ec15660352b4d5bc9a1753c467`
+- Previous commit: `f34f109721e9b5a8d8a0dad6198878583e924d21`
+- Recent commits restore verified direct GirlsReleased set destinations and test exact mappings.
+- Current branch is unprotected; branch protection reports disabled.
+- `data/girlsreleased-runtime-index.json` is only a placeholder/metadata index. It records batch 001, 72 sets and 12,503 photo references, and explicitly says the full payload is not in the production build.
+- `scripts/build-catalog.js` currently imports canonical catalog, official updates, ViperGirls sets and ViperGirls full sets. It does not import GirlsReleased.
+- `package.json` build is `node scripts/build-catalog.js && vite build`; prebuild runs tests/syntax checks; postbuild runs collection expansion and release validation.
+- README confirms root directory, build command, output directory, Main production branch, no previews, and external-hosted thumbnails/viewer links.
+- DEPLOYMENT.md confirms native Cloudflare Pages Git integration (no Actions) and two-phase static GirlsReleased import.
+
+## Batch artifact supplied in this project conversation
+- `/mnt/data/files/GirlsReleased-Batch1-Upload-Ready.zip`
+- Contains an importer, importer tests, README and `data/girlsreleased-batch1.json.xz`.
+- The normalized batch is reported as 72 sets / 12,503 photo references. The artifact has not yet been committed to the repository or imported into the canonical catalog.
+- A separate `GirlsReleased Catalogus.zip` contains per-set text records and is available in the conversation uploads.
+- Do not claim that batch 001 is deployed. It is not.
+
+## Current implementation gap / next execution steps
+1. Inspect the uploaded importer and its tests against the actual repository schema, source validation and current UI.
+2. Transfer the complete compressed batch into the repository without truncation; verify its checksum and decompressed record counts.
+3. Adapt the catalog builder to ingest GirlsReleased from the immutable local artifact, with idempotent IDs, provenance validation, thumbnailUrl and originalUrl; preserve all existing catalog entries.
+4. Ensure source registry/source badges, set identity, set cards, gallery modal and original viewer links all treat GirlsReleased as a normal first-class source.
+5. Run the full local test/build/release-validation suite. Do not push an unvalidated or partial catalog.
+6. Commit to Main and verify the exact same SHA on a successful Cloudflare Production deployment. No GitHub Actions.
+
+## Continuity rule
+Before asking the user for information or files, inspect this handoff, current Main, README, DEPLOYMENT.md, relevant commits, and already attached artifacts. Do not ask the user to repeat facts or re-upload files already available in the conversation.

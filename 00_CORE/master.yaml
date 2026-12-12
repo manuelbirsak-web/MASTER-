@@ -1,0 +1,97 @@
+system:
+  name: MASTER
+  architecture: vNext
+  version: 1.5.0
+  status: building
+
+principles:
+  fail_closed: true
+  first_time_right: true
+  traceability: true
+  provenance: true
+  provider_independent: true
+
+pipeline:
+  - DISCOVER
+  - SOURCE
+  - EVIDENCE
+  - RESOLUTION
+  - SPECIFICATION
+  - SKILL_SELECTION
+  - ORCHESTRATION
+  - EXECUTION
+  - BUILD
+  - VALIDATION
+  - CRITIC
+  - GUARDIAN
+  - RELEASE
+  - PROVENANCE
+  - OBSERVABILITY
+  - CONTROLLED_LEARNING
+
+gates:
+  specification_required: true
+  validation_required: true
+  critic_required: true
+  guardian_required: true
+  block_on_critical_failure: true
+  provenance_required: true
+
+governance:
+  skill_selection_controlled_by: ORCHESTRATOR
+  automatic_runtime_skill_selection_advisory_only: true
+  automatic_skill_modification: false
+  runtime_override_prohibited: true
+  automatic_self_modification: false
+  governance_may_not_vary_by_runtime: true
+
+ai:
+  provider_locked: false
+  provider_required: false
+
+cost_control:
+  unexpected_billing_allowed: false
+
+learning:
+  controlled: true
+  automatic_self_modification: false
+
+implementation:
+  executable_control_plane: true
+  host_interception: false
+  host_interception_requires_adapter: true
+  governed_host_adapter: true
+  evidence_gate_enforced: true
+  specification_gate_enforced: true
+  unresolved_resolution_blocks: true
+  released_skill_selection_enforced: true
+  released_agent_selection_enforced: true
+  specialist_capability_routing_enforced: true
+  released_tool_selection_enforced: true
+  tool_capability_routing_enforced: true
+  destructive_tool_approval_enforced: true
+  independent_critic_contract_enforced: true
+  guardian_release_contract_enforced: true
+  provenance_release_gate_enforced: true
+  observability_contract_enforced: true
+  controlled_learning_contract_enforced: true
+  automatic_learning_mutation_prohibited: true
+  runtime_registry_enforced: true
+  cross_runtime_adapter_contract_enforced: true
+  runtime_governance_override_prohibited: true
+  copilot_cross_runtime_contract_enforced: true
+
+execution_control:
+  persistent_run_state_required: true
+  requirement_register_required: true
+  autonomous_workstream_decomposition: true
+  continue_until_release_or_blocked: true
+  progress_updates_suppressed_by_default: true
+  checkpoint_and_resume_required: true
+  artifact_integrity_checks_required: true
+  deployment_verification_required: true
+  end_to_end_smoke_tests_required: true
+  retry_recovery_required: true
+  no_unverified_completion_claims: true
+  handoff_requires_explicit_state: true
+  blocker_escalation_only_when_irreversible: true
