@@ -279,6 +279,8 @@ export async function buildCatalog({
         sourceOnly: true,
         sourceLinkKind: null,
         sourceUrl: null,
+        hasGirlsReleasedSource: false,
+        girlsReleasedSourceUrl: null,
         expectedPhotoCount: expectedPhotoCount(item),
         completeSet: false,
         previewOnly: false,
@@ -291,6 +293,10 @@ export async function buildCatalog({
       setGroups.set(key, group);
     }
 
+    if (item.sourceId === "girlsreleased-tokyodoll") {
+      group.hasGirlsReleasedSource = true;
+      group.girlsReleasedSourceUrl = item.sourcePost || item.sourceThread || null;
+    }
     const expected = expectedPhotoCount(item);
     if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
     if (item.completeSet === true) group.completeSet = true;
