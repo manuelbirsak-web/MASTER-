@@ -1,1 +1,0 @@
-Base64-encoded PNG is stored here only if uploaded separately; the rendered infographic is provided as a separate PNG deliverable. Binary assets should be uploaded via Git LFS or a release asset.

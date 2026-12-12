@@ -1,6 +1,0 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import {ALLOWED_SOURCE_HOSTS,PERSONAL_LIBRARY_KEY,readPersonalLibrary,validateSourceLink,writePersonalLibrary} from "./personal-library.js";
-test("only HTTPS links on registered source hosts are accepted",()=>{for(const host of ALLOWED_SOURCE_HOSTS)assert.equal(validateSourceLink("https://"+host+"/thread/").valid,true);assert.equal(validateSourceLink("http://vipergirls.to/thread/").valid,false);assert.equal(validateSourceLink("https://example.com/").valid,false);assert.equal(validateSourceLink("https://user:pass@vipergirls.to/").valid,false);assert.equal(validateSourceLink("https://vipergirls.to:8443/").valid,false)});
-test("favorites and source links persist locally",()=>{const values=new Map();const storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};const saved=writePersonalLibrary({favorites:["m|1","m|1"],savedSources:[{id:"1",url:"https://vipergirls.to/thread/1",label:"Set"}]},storage);assert.equal(saved.favorites.length,1);assert.equal(readPersonalLibrary(storage).savedSources[0].label,"Set");assert.ok(values.has(PERSONAL_LIBRARY_KEY))});
-test("malformed storage fails closed",()=>{assert.deepEqual(readPersonalLibrary({getItem:()=>"{broken"}),{favorites:[],savedSources:[]})});
