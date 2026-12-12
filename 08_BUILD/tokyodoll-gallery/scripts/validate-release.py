@@ -72,6 +72,10 @@ def main():
       expansion.get("baseline",{}).get("groups")==613 and expansion.get("expandedOnePhotoSetCount",0)>=55 and expansion.get("addedPhotoCount",0)>=13000 and expansion.get("threadItemsTotal",0)>=13000,("baseline-set-index","set-index","collection-expansion-report"))
     add("five-fullset-expansions","432 image refs and 124 metadata refs",{"full":len(full_items),"metadata":len(viper_items),"sources":source_counts},
       len(full_items)==432 and source_counts==expected and len(viper_items)==124 and viper.get("metadataOnly") is True and len(active)==7,("viper-girls-index","viper-girls-fullsets","source-registry"))
+    set_index_bytes=(PUB/"set-index.json").stat().st_size
+    add("pages-asset-size-limit","Generated set-index.json remains at or below 24 MiB (1 MiB safety margin under Cloudflare Pages 25 MiB limit)",
+      {"bytes":set_index_bytes,"mib":round(set_index_bytes/(1024*1024),3)},
+      set_index_bytes<=24*1024*1024,("set-index",))
     add("catalog-build-integrity","Original catalog and thread additions retained; all 12,503 GirlsReleased photos included; 1,351 non-gallery records accounted for",
       {"items":manifest.get("itemCount"),"girlsreleased":manifest.get("girlsReleasedImageCount"),"groups":len(groups),"models":len(index.get("models",[])),"unclassified":index.get("unclassifiedCount"),"collection_only":index.get("collectionOnlyCount"),"non_target":index.get("nonTargetCount"),"chunks":len(manifest.get("pageFiles",[]))},
       manifest.get("itemCount")>=82427 and manifest.get("itemCount")<=len(raw_items)+45+124+432+12503 and manifest.get("girlsReleasedImageCount")==12503 and len(groups)>=616 and len(index.get("models",[]))>=95 and index.get("unclassifiedCount")==1351 and index.get("collectionOnlyCount")==210 and index.get("nonTargetCount")==1141 and index.get("unclassifiedCount")==index.get("collectionOnlyCount")+index.get("nonTargetCount") and len(manifest.get("pageFiles",[]))>=61,("catalog-manifest","set-index","raw-catalog","girlsreleased-batch1"))
