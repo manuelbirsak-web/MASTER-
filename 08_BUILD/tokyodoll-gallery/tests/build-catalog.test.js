@@ -71,9 +71,13 @@ test("build validates and publishes the reviewed GirlsReleased Batch 1 as visual
     assert.equal(svetlana.hasGirlsReleasedSource, true);
     assert.equal(svetlana.girlsReleasedSourceUrl, "https://girlsreleased.com/set/111849");
     const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400001.json"), "utf8"));
-    assert.equal(chunk.items[0].originalKind, "image-viewer");
+    assert.equal(chunk.items[0].originalKind, "direct-image");
+    assert.equal(chunk.items[0].resolutionStatus, "direct-link-confirmed");
     assert.match(chunk.items[0].thumbnailUrl, /t3\.pixhost\.cc/);
     assert.match(chunk.items[0].originalUrl, /pixhost\.cc\/show/);
+    const imxChunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400002.json"), "utf8"));
+    assert.equal(imxChunk.items[0].originalKind, "image-viewer");
+    assert.equal(imxChunk.items[0].resolutionStatus, "viewer-link-confirmed");
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
