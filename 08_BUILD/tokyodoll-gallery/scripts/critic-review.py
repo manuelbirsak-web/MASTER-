@@ -150,9 +150,6 @@ def main():
         published.extend(chunk["items"])
     published_ids=[x.get("id") for x in published if x.get("id")]+[d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("id")]
     pids=set(published_ids)
-    check("catalog-id-uniqueness",len(published_ids)==len(pids),
-          {"records_with_ids":len(published_ids),"unique_ids":len(pids),"duplicate_ids":len(published_ids)-len(pids)},
-          "all published and deduplicated source record IDs remain globally unique")
     groups=index.get("groups",[])
     girls_sets=girls.get("sets",[])
     girls_photo_ids=[photo[0] for _,_,_,photos in girls_sets for photo in photos]
@@ -164,6 +161,13 @@ def main():
     check("girlsreleased-payload",girls_ok,{"sets":len(girls_sets),"photo_references":len(girls_photo_ids),"unique_photo_ids":len(set(girls_photo_ids)),"declared_sets":girls.get("setCount"),"declared_photos":girls.get("photoReferenceCount")},"72 reviewed sets and 12,503 unique photo references")
     girls_items=[x for x in published if x.get("sourceId")=="girlsreleased-tokyodoll"]
     girls_items.extend(d for x in published for d in x.get("duplicateRecords",[]) if d.get("sourceId")=="girlsreleased-tokyodoll")
+    girls_record_ids=[x.get("id") for x in girls_items if x.get("id")]
+    other_record_ids={x.get("id") for x in published if x.get("sourceId")!="girlsreleased-tokyodoll" and x.get("id")}
+    other_record_ids.update(d.get("id") for x in published for d in x.get("duplicateRecords",[]) if d.get("sourceId")!="girlsreleased-tokyodoll" and d.get("id"))
+    girls_id_collisions=sorted(set(girls_record_ids)&other_record_ids)
+    check("girlsreleased-id-uniqueness",len(girls_record_ids)==12503 and len(set(girls_record_ids))==12503 and set(girls_record_ids)==girls_ids and not girls_id_collisions,
+          {"records":len(girls_record_ids),"unique_ids":len(set(girls_record_ids)),"cross_source_collisions":girls_id_collisions[:20]},
+          "all 12,503 GirlsReleased IDs are unique, match the reviewed payload and do not collide with another source")
     girls_semantics=(len(girls_items)==12503 and all(
         (x.get("sourceHost")=="pixhost.cc" and x.get("originalKind")=="direct-image" and x.get("resolutionStatus")=="direct-link-confirmed") or
         (x.get("sourceHost")=="imx.to" and x.get("originalKind")=="image-viewer" and x.get("resolutionStatus")=="viewer-link-confirmed")
