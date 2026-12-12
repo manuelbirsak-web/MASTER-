@@ -98,7 +98,12 @@ def main():
     OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for check in checks:
         print(check["status"], check["requirement"])
+        if check["status"] != "PASS":
+            print("  expected:", json.dumps(check["expected"], ensure_ascii=False, sort_keys=True))
+            print("  actual:", json.dumps(check["actual"], ensure_ascii=False, sort_keys=True))
     if not passed:
+        failures = [check for check in checks if check["status"] != "PASS"]
+        print("Release validation failure details:", json.dumps({"failed_checks": failures, "audit_status": receipt.get("status", "MISSING"), "audit_findings": receipt.get("findings", [])}, ensure_ascii=False, sort_keys=True))
         raise SystemExit("Gallery release checks failed. See data/release-report.json.")
 
 if __name__ == "__main__":
