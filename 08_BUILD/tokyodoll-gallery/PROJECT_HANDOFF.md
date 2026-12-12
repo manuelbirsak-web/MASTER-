@@ -18,8 +18,8 @@ Last verified: 2026-12-12
 - Do not copy/rehost media; the existing gallery displays public thumbnails and links to external image viewers/original hosts.
 - Respect the existing README and DEPLOYMENT.md architecture. Cloudflare Access remains the sole authentication layer.
 
-## Verified GitHub state
-- Main HEAD: `b6d667d860de48ec15660352b4d5bc9a1753c467`
+## Historical GitHub state — snapshot before the 2026-12-12 integration
+- Main HEAD at the time of this historical snapshot: `b6d667d860de48ec15660352b4d5bc9a1753c467`
 - Previous commit: `f34f109721e9b5a8d8a0dad6198878583e924d21`
 - Recent commits restore verified direct GirlsReleased set destinations and test exact mappings.
 - Current branch is unprotected; branch protection reports disabled.
@@ -47,13 +47,36 @@ Last verified: 2026-12-12
 ## Continuity rule
 Before asking the user for information or files, inspect this handoff, current Main, README, DEPLOYMENT.md, relevant commits, and already attached artifacts. Do not ask the user to repeat facts or re-upload files already available in the conversation.
 
-## Cloudflare Access routing correction — 2026-12-12
 
-- Recurring iPhone Safari screenshot showed the Access interstitial titled **“Log in to All Workers”** when opening TokyoDoll Gallery. The Cloudflare account configuration confirmed an account-wide `all_workers` destination was intercepting the Pages-managed Worker before the gallery-specific Access application was selected.
-- Root cause class: Access destination precedence / hostname coverage, not a catalog build or frontend defect.
-- Initial corrective action briefly included a wildcard destination. The owner clarified that preview deployments are not used and must not be covered. The wildcard `*.tokyodoll-gallery.pages.dev` was therefore removed again.
-- Final Cloudflare Access configuration: only the stable production hostname `tokyodoll-gallery.pages.dev` is explicitly covered by the existing Access application **tokyodoll-gallery - Cloudflare Pages** (application ID `fb63447a-2b74-4897-b6b7-91e007cdefe9`). Preview/deployment-specific hostnames are not included.
-- The existing email allow policy and identity-provider configuration were preserved. This does **not** make the gallery public; the same approved email identities are still required.
-- The account-wide **All Workers** application and its account-member allow policy were not modified. Other Workers and their existing access controls remain unchanged.
-- Cloudflare API read-back confirmed the two public destinations and unchanged gallery allow policy after the update. A live external browser verification could not be completed in this session; the next owner-side check is to reload the stable production hostname and confirm the interstitial identifies the TokyoDoll Gallery application rather than All Workers, then complete the existing email OTP flow.
-- Do not solve recurrence by disabling Cloudflare Access globally, deleting All Workers, or making the gallery public. Preserve the Pages-specific Access policy.
+## Integration continuation — 2026-12-12
+
+A reviewed GirlsReleased Batch 1 payload was found on the earlier branch `feat/girlsreleased-visual-catalog-batch1`, not on Production `Main`. The payload is 71,788 bytes and is pinned by SHA-256 `f2784058e9e0720607a4a30c294b38fa45935da7ba1ea1abb66740f6c2cc32b3`; its declared content is 72 sets and 12,503 unique photo references.
+
+A selective integration candidate has been staged on `integration/girlsreleased-batch1-static-20261212`. It is based on the current Main handoff commit and includes the compressed batch, deterministic decompression/integrity validation, catalog ingestion, release/CRITIC checks and a focused builder regression test. The normalized set index now carries GirlsReleased source identity and exact set-page URL. The UI adds a GirlsReleased badge to every imported set card and exposes its direct source destination on both the card and internal viewer.
+
+The candidate deliberately does **not** copy the old feature branch wholesale:
+- GitHub Actions workflow changes are excluded.
+- The current Main source-route fixes and current handoff are preserved.
+- The Main implementation's HTTPS thumbnail validation is preserved.
+- The native Cloudflare Pages Git integration remains the only production deployment route.
+- No Preview URL is used.
+
+Historical integration snapshot: `6cb43e6c3f4d06c18468b9b496a7f6faa7ef8060`. Main subsequently advanced with two handoff-only commits after `d30d3bc1ecab1542e1dba0c3225502ec9174e1fc`; rebase/merge review is still required before release. Earlier `1a9d7c84...`, `c3033b73...`, and `74047613...` pointers are historical.
+
+**Validation state (2026-12-12 continuation):** payload/tree/branch-preservation checks passed. Static review confirms the prebuild checksum/schema gate, 12,503-record CRITIC assertions and GirlsReleased card/viewer source links. A further fail-closed guard rejects generated GirlsReleased IDs that collide with IDs already present in another source; the independent CRITIC checks global uniqueness across published records and deduplicated record references. A follow-up audit found that cross-source deduplication also needs to retain GirlsReleased provenance. The builder now carries source host, original-kind and resolution-status metadata into duplicateRecords, exposes the GirlsReleased source link on the normalized set group, and counts deduplicated GirlsReleased records in the manifest. The CRITIC now audits both top-level and nested GirlsReleased records. A regression test covers this case. The full `npm ci` / `npm run build` / postbuild release validator has **not** been executed. Cloudflare Pages recognizes pushes to the integration branch but marks the resulting Preview deployment as skipped (`preview_deployments_disabled`); project configuration explicitly disables previews. Production remains on branch `Main`. No Preview URL was used for acceptance. Do not merge to `Main` or claim deployment until the exact candidate has passed the full test/build/release validator and a Production deployment is verified against the same commit SHA. Keep the existing Production catalog as the last known-good release until then.
+
+
+## Cloudflare Access routing correction — carried forward from Main
+
+- The stable production hostname `tokyodoll-gallery.pages.dev` is explicitly covered by the existing Access application **tokyodoll-gallery - Cloudflare Pages** (application ID `fb63447a-2b74-4897-b6b7-91e007cdefe9`).
+- Preview/deployment-specific hostnames are not included. The account-wide **All Workers** application and its account-member allow policy remain unchanged.
+- The existing email allow policy and identity-provider configuration were preserved. Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public.
+- Cloudflare API read-back confirmed the configured destinations and allow policy. Live external browser verification of the email OTP flow remains an owner-side check.
+
+## Cloudflare Access routing — Main handoff updates reconciled
+
+- A prior corrective attempt briefly added the wildcard destination `*.tokyodoll-gallery.pages.dev`. Because deployment previews are not used and must not be covered, that wildcard was removed.
+- The final Access application **tokyodoll-gallery - Cloudflare Pages** (application ID `fb63447a-2b74-4897-b6b7-91e007cdefe9`) covers only the stable Production hostname `tokyodoll-gallery.pages.dev`. Preview/deployment-specific hostnames are excluded.
+- The existing email allow policy and identity-provider configuration were preserved. The account-wide **All Workers** application and its account-member allow policy were not modified; other Workers retain their existing controls.
+- Cloudflare API read-back confirmed the stable-hostname destination and unchanged gallery allow policy. A live external browser verification of the email OTP flow remains an owner-side check.
+- Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public to address a recurrence.

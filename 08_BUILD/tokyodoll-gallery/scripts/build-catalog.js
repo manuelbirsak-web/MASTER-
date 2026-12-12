@@ -34,6 +34,7 @@ export async function buildCatalog({
   officialUpdatesFile = path.join(ROOT, "data/official-updates.json"),
   viperGirlsFile = path.join(ROOT, "data/vipergirls-sets.json"),
   fullViperGirlsFile = path.join(ROOT, "data/vipergirls-fullsets.json"),
+  girlsReleasedFile = sourceFile === path.join(ROOT, "data/catalog.json") ? path.join(ROOT, "data/girlsreleased-batch1.json") : null,
   addedDateBaselineFile = path.join(ROOT, "data/gallery-added-date-baseline.json")
 } = {}) {
   const raw = JSON.parse(await fs.readFile(sourceFile, "utf8"));
@@ -144,7 +145,78 @@ export async function buildCatalog({
     }
   }
 
-  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems];
+  let girlsReleasedItems = [];
+  if (girlsReleasedFile) {
+    try {
+      const batch = JSON.parse(await fs.readFile(girlsReleasedFile, "utf8"));
+      if (batch.schemaVersion !== 1 || batch.sourceId !== "girlsreleased-tokyodoll" ||
+          batch.site !== "tokyodoll.tv" || !Array.isArray(batch.sets) ||
+          batch.sets.length !== batch.setCount) {
+        throw new Error("GirlsReleased batch has an invalid schema.");
+      }
+      const setIds = new Set();
+      const photoIds = new Set();
+      let photoCount = 0;
+      batch.sets.forEach(([setId, setLabel, model, photos], setIndex) => {
+        if (!Number.isSafeInteger(setId) || !String(setLabel).trim() ||
+            !String(model).trim() || !Array.isArray(photos) || !photos.length ||
+            setIds.has(setId)) throw new Error("GirlsReleased set identity or shape is invalid.");
+        setIds.add(setId);
+        const setName = String(setLabel).replace(/^Set\s+/i, "").trim();
+        const setUrl = `https://girlsreleased.com/set/${setId}`;
+        photos.forEach(([photoId, thumbnailUrl, originalUrl, filename], photoIndex) => {
+          let thumbnail, original;
+          try { thumbnail = new URL(thumbnailUrl); original = new URL(originalUrl); }
+          catch { throw new Error("GirlsReleased photo contains an invalid URL."); }
+          const pixhost = original.protocol === "https:" && original.hostname === "pixhost.cc" &&
+            original.pathname.startsWith("/show/") && thumbnail.protocol === "https:" &&
+            /^t\d+\.pixhost\.cc$/i.test(thumbnail.hostname) && thumbnail.pathname.startsWith("/thumbs/");
+          const imx = original.protocol === "https:" && original.hostname === "imx.to" &&
+            /^\/i\/[a-z0-9]+$/i.test(original.pathname) && thumbnail.protocol === "https:" &&
+            thumbnail.hostname === "imx.to" && /^\/u\/t\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9]+\.jpg$/i.test(thumbnail.pathname);
+          if (!Number.isSafeInteger(photoId) || photoIds.has(photoId) ||
+              !(pixhost || imx) || !String(filename).trim()) {
+            throw new Error(`GirlsReleased photo ${photoId} failed identity or host validation.`);
+          }
+          photoIds.add(photoId);
+          photoCount++;
+          const itemId = `gr-${setId}-${photoId}`;
+          if (existingIds.has(itemId)) {
+            throw new Error(`GirlsReleased catalog ID collision: ${itemId} already exists in another source.`);
+          }
+          existingIds.add(itemId);
+          girlsReleasedItems.push({
+            id: itemId,
+            sourceId: "girlsreleased-tokyodoll",
+            sourceThread: setUrl,
+            sourcePage: 400001 + setIndex,
+            sourcePost: setUrl,
+            sourcePageUrl: setUrl,
+            postId: String(setId),
+            model: String(model).normalize("NFKC").replace(/\s+/g, " ").trim(),
+            set: setName,
+            label: `${model} - ${setLabel} - ${filename || `Photo ${photoIndex + 1}`}`,
+            thumbnailUrl,
+            originalUrl,
+            originalKind: pixhost ? "direct-image" : "image-viewer",
+            resolutionStatus: pixhost ? "direct-link-confirmed" : "viewer-link-confirmed",
+            catalogKind: "fullset-image",
+            extractionStatus: "parsed-from-reviewed-static-export",
+            sourceHost: original.hostname,
+            completeSet: true,
+            expectedPhotoCount: photos.length
+          });
+        });
+      });
+      if (photoCount !== batch.photoReferenceCount) {
+        throw new Error(`GirlsReleased photo count mismatch: expected ${batch.photoReferenceCount}, found ${photoCount}.`);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...girlsReleasedItems];
   const photoByIdentity = new Map();
   const items = [];
   let duplicatePhotoRecordCount = 0;
@@ -171,7 +243,10 @@ export async function buildCatalog({
         sourceId: item.sourceId || null,
         sourceThread: item.sourceThread || null,
         sourcePost: item.sourcePost || null,
-        sourcePage: item.sourcePage
+        sourcePage: item.sourcePage,
+        sourceHost: item.sourceHost || null,
+        originalKind: item.originalKind || null,
+        resolutionStatus: item.resolutionStatus || null
       });
       duplicatePhotoRecordCount++;
       continue;
@@ -212,6 +287,8 @@ export async function buildCatalog({
         sourceOnly: true,
         sourceLinkKind: null,
         sourceUrl: null,
+        hasGirlsReleasedSource: false,
+        girlsReleasedSourceUrl: null,
         expectedPhotoCount: expectedPhotoCount(item),
         completeSet: false,
         previewOnly: false,
@@ -224,6 +301,13 @@ export async function buildCatalog({
       setGroups.set(key, group);
     }
 
+    const girlsReleasedRecord = item.sourceId === "girlsreleased-tokyodoll"
+      ? item
+      : (item.duplicateRecords || []).find(record => record.sourceId === "girlsreleased-tokyodoll");
+    if (girlsReleasedRecord) {
+      group.hasGirlsReleasedSource = true;
+      group.girlsReleasedSourceUrl = girlsReleasedRecord.sourcePost || girlsReleasedRecord.sourceThread || group.girlsReleasedSourceUrl;
+    }
     const expected = expectedPhotoCount(item);
     if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
     if (item.completeSet === true) group.completeSet = true;
@@ -305,7 +389,10 @@ export async function buildCatalog({
     setCount: groups.length,
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
-    fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image").length,
+    fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image" && item.sourceId !== "girlsreleased-tokyodoll").length,
+    girlsReleasedImageCount: items.reduce((count, item) =>
+      count + (item.sourceId === "girlsreleased-tokyodoll" ? 1 : 0) +
+      (item.duplicateRecords || []).filter(record => record.sourceId === "girlsreleased-tokyodoll").length, 0),
     duplicatePhotoRecordCount,
     pageFiles
   };
@@ -322,7 +409,8 @@ export async function buildCatalog({
     writtenItems,
     pageCount: pageFiles.length,
     addedOfficialItems: additions.length,
-    addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image").length,
+    addedFullViperGirlsItems: items.filter(item => item.catalogKind === "fullset-image" && item.sourceId !== "girlsreleased-tokyodoll").length,
+    addedGirlsReleasedItems: girlsReleasedItems.length,
     duplicatePhotoRecordCount
   };
 }
@@ -334,6 +422,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     pageCount: result.pageCount,
     addedOfficialItems: result.addedOfficialItems,
     addedFullViperGirlsItems: result.addedFullViperGirlsItems,
+    addedGirlsReleasedItems: result.addedGirlsReleasedItems,
     duplicatePhotoRecordCount: result.duplicatePhotoRecordCount,
     modelCount: result.manifest.modelCount,
     setCount: result.manifest.setCount

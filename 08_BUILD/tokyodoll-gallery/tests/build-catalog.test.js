@@ -39,6 +39,50 @@ test("build creates every manifest chunk from the canonical catalog", async () =
   }
 });
 
+test("build validates and publishes the reviewed GirlsReleased Batch 1 as visual photo records", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-girlsreleased-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const girlsReleasedFile = path.join(temp, "girlsreleased-batch1.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const payload = {
+      schemaVersion: 1, sourceId: "girlsreleased-tokyodoll", site: "tokyodoll.tv",
+      setCount: 2, photoReferenceCount: 2,
+      sets: [
+        [111849, "Christmas 2019B", "Svetlana K", [
+          [9783917, "https://t3.pixhost.cc/thumbs/6097/776919322_christmas2019b_001.jpg", "https://pixhost.cc/show/6097/776919322_christmas2019b_001.jpg", "Christmas2019B_001.jpg"]
+        ]],
+        [81044, "Set 007", "Alisa L", [
+          [9783918, "https://imx.to/u/t/2026/12/11/abc123.jpg", "https://imx.to/i/abc123", "Alisa_007_001.jpg"]
+        ]]
+      ]
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [{ id: "archive", sourcePage: 1, model: "Archive Model", set: "01" }] }));
+    await fs.writeFile(girlsReleasedFile, JSON.stringify(payload));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null, girlsReleasedFile });
+    assert.equal(result.addedGirlsReleasedItems, 2);
+    assert.equal(result.writtenItems, 3);
+    assert.equal(result.manifest.girlsReleasedImageCount, 2);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 3);
+    const svetlana = index.groups.find(group => group.model === "Svetlana K");
+    assert.equal(svetlana.count, 1);
+    assert.equal(svetlana.completeness, "complete");
+    assert.equal(svetlana.hasGirlsReleasedSource, true);
+    assert.equal(svetlana.girlsReleasedSourceUrl, "https://girlsreleased.com/set/111849");
+    const chunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400001.json"), "utf8"));
+    assert.equal(chunk.items[0].originalKind, "direct-image");
+    assert.equal(chunk.items[0].resolutionStatus, "direct-link-confirmed");
+    assert.match(chunk.items[0].thumbnailUrl, /t3\.pixhost\.cc/);
+    assert.match(chunk.items[0].originalUrl, /pixhost\.cc\/show/);
+    const imxChunk = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400002.json"), "utf8"));
+    assert.equal(imxChunk.items[0].originalKind, "image-viewer");
+    assert.equal(imxChunk.items[0].resolutionStatus, "viewer-link-confirmed");
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
 test("build refuses to overwrite output from an empty catalog", async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-empty-"));
   try {
@@ -250,6 +294,45 @@ test("official update thumbnails from unregistered hosts fail validation", async
       buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile, viperGirlsFile: null, fullViperGirlsFile: null }),
       /Official update entry failed metadata-only source validation/
     );
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test("GirlsReleased provenance and counts survive cross-source photo deduplication", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-girlsreleased-dedupe-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const girlsReleasedFile = path.join(temp, "girlsreleased-batch1.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const originalUrl = "https://pixhost.cc/show/6097/776919322_christmas2019b_001.jpg";
+    const thumbnailUrl = "https://t3.pixhost.cc/thumbs/6097/776919322_christmas2019b_001.jpg";
+    const archive = {
+      id: "archive-photo", sourcePage: 1, model: "Svetlana K", set: "Christmas 2019B",
+      originalKind: "direct-image", thumbnailUrl, originalUrl
+    };
+    const payload = {
+      schemaVersion: 1, sourceId: "girlsreleased-tokyodoll", site: "tokyodoll.tv",
+      setCount: 1, photoReferenceCount: 1,
+      sets: [[111849, "Christmas 2019B", "Svetlana K", [[9783917, thumbnailUrl, originalUrl, "Christmas2019B_001.jpg"]]]]
+    };
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [archive] }));
+    await fs.writeFile(girlsReleasedFile, JSON.stringify(payload));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null, girlsReleasedFile });
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    assert.equal(result.writtenItems, 1);
+    assert.equal(result.manifest.girlsReleasedImageCount, 1);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    assert.equal(index.groups.length, 1);
+    assert.equal(index.groups[0].hasGirlsReleasedSource, true);
+    assert.equal(index.groups[0].girlsReleasedSourceUrl, "https://girlsreleased.com/set/111849");
+    const page = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-00001.json"), "utf8"));
+    const duplicate = page.items[0].duplicateRecords.find(record => record.sourceId === "girlsreleased-tokyodoll");
+    assert.equal(duplicate.id, "gr-111849-9783917");
+    assert.equal(duplicate.sourceHost, "pixhost.cc");
+    assert.equal(duplicate.originalKind, "direct-image");
+    assert.equal(duplicate.resolutionStatus, "direct-link-confirmed");
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
