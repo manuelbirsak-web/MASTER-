@@ -80,3 +80,11 @@ Historical integration snapshot: `6cb43e6c3f4d06c18468b9b496a7f6faa7ef8060`. Mai
 - The existing email allow policy and identity-provider configuration were preserved. The account-wide **All Workers** application and its account-member allow policy were not modified; other Workers retain their existing controls.
 - Cloudflare API read-back confirmed the stable-hostname destination and unchanged gallery allow policy. A live external browser verification of the email OTP flow remains an owner-side check.
 - Do not disable Cloudflare Access globally, delete All Workers, or make the gallery public to address a recurrence.
+
+## Current integration state — 2026-12-12
+
+- Latest branch synchronization commit: `7a686f0b8f9bcd2c5b6915181aaea763b906ff6d`; it merges the current `Main` tip `2e18a27534d78776acb73a66bd2036ee12bb0803` into this integration branch and reconciles the Main-only handoff updates.
+- GitHub compare after synchronization: 24 commits ahead, 0 behind `Main`. The current `Main` branch and Production deployment were not modified.
+- Static source review confirms the GirlsReleased batch importer, cross-source dedupe provenance, source badges and direct set-page links, payload checksum/schema gate, and CRITIC checks are present.
+- **Execution validation remains outstanding:** `npm ci`, `npm test`, `npm run build`, the postbuild collection-expansion comparison, and release validator have not been run. No Production deployment has been requested or performed. Keep this branch unmerged until those checks pass and the exact Production SHA can be verified.
+- No paid or potentially billable sandbox was started; all work in this continuation used the connected GitHub/Cloudflare read/write APIs only.
