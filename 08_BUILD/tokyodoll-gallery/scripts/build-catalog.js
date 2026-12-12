@@ -243,7 +243,10 @@ export async function buildCatalog({
         sourceId: item.sourceId || null,
         sourceThread: item.sourceThread || null,
         sourcePost: item.sourcePost || null,
-        sourcePage: item.sourcePage
+        sourcePage: item.sourcePage,
+        sourceHost: item.sourceHost || null,
+        originalKind: item.originalKind || null,
+        resolutionStatus: item.resolutionStatus || null
       });
       duplicatePhotoRecordCount++;
       continue;
@@ -298,9 +301,12 @@ export async function buildCatalog({
       setGroups.set(key, group);
     }
 
-    if (item.sourceId === "girlsreleased-tokyodoll") {
+    const girlsReleasedRecord = item.sourceId === "girlsreleased-tokyodoll"
+      ? item
+      : (item.duplicateRecords || []).find(record => record.sourceId === "girlsreleased-tokyodoll");
+    if (girlsReleasedRecord) {
       group.hasGirlsReleasedSource = true;
-      group.girlsReleasedSourceUrl = item.sourcePost || item.sourceThread || null;
+      group.girlsReleasedSourceUrl = girlsReleasedRecord.sourcePost || girlsReleasedRecord.sourceThread || group.girlsReleasedSourceUrl;
     }
     const expected = expectedPhotoCount(item);
     if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
@@ -384,7 +390,9 @@ export async function buildCatalog({
     officialSourceLinkCount: items.filter(item => item.catalogKind === "official-source-link").length,
     viperGirlsSourcePostCount: items.filter(item => item.catalogKind === "source-post-link").length,
     fullViperGirlsImageCount: items.filter(item => item.catalogKind === "fullset-image" && item.sourceId !== "girlsreleased-tokyodoll").length,
-    girlsReleasedImageCount: items.filter(item => item.sourceId === "girlsreleased-tokyodoll").length,
+    girlsReleasedImageCount: items.reduce((count, item) =>
+      count + (item.sourceId === "girlsreleased-tokyodoll" ? 1 : 0) +
+      (item.duplicateRecords || []).filter(record => record.sourceId === "girlsreleased-tokyodoll").length, 0),
     duplicatePhotoRecordCount,
     pageFiles
   };
