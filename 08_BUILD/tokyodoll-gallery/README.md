@@ -40,7 +40,7 @@ Cloudflare Pages build settings:
 
 The `npm run build` command runs the package's `prebuild` test suite before generating the catalog and Vite output. Only changes merged into `Main` trigger the Production deployment. Pull-request deployment previews are not used.
 
-The browser scans one catalog chunk at a time and retains only the 60 results for the current page. Model and set filters, text search and result counts are computed across the complete chunk set.
+The browser provides two views over the same normalized catalogue: a set overview and one flat, paginated image gallery across all sets. The image gallery scans catalogue chunks with bounded concurrency, retains compact image metadata and renders only 60 lazy-loaded thumbnails per page. Model, set, source, additions-to-existing-sets/new-sets and text-search filters apply across the complete image collection. Supplementary photo records are classified against the immutable set baseline, so new photos added to an already-known set are visibly marked and filterable. Exact duplicate image URLs remain deduplicated while source provenance is retained for source filtering.
 
 Post-deployment owner checks include Cloudflare Access email-OTP and iPhone Safari verification.
 

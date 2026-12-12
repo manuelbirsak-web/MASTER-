@@ -43,10 +43,60 @@ function itemMatches(item, query) {
 function groupKey(model, setName) {
   return setIdentityKey({ model, set: setName });
 }
+function sourceLabel(id) {
+  if (id === "girlsreleased-tokyodoll") return "GirlsReleased";
+  if (id === "tokyodoll-official-updates") return "TOKYODOLL";
+  if (id === "vipergirls-tokyodoll-legacy") return "ViperGirls · archiefthread";
+  if (id === "vipergirls-new-threads") return "ViperGirls · extra threads";
+  if (String(id || "").startsWith("vipergirls-")) return "ViperGirls";
+  return id || "Archief";
+}
+
+async function loadAllPhotos(manifest, signal, onProgress = () => {}) {
+  const files = Array.isArray(manifest.pageFiles) ? manifest.pageFiles : [];
+  const photos = [];
+  let next = 0;
+  let completed = 0;
+  const worker = async () => {
+    while (true) {
+      if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
+      const index = next++;
+      if (index >= files.length) return;
+      const file = String(files[index]).replace(/^\\/+/, "");
+      if (file.includes("..")) throw new Error("Ongeldig cataloguspad: " + file);
+      const chunk = await fetchJson(new URL("/data/" + file, window.location.origin), "Cataloguspagina " + file, signal);
+      if (!Array.isArray(chunk.items)) throw new Error("Cataloguspagina bevat geen items: " + file);
+      for (const item of chunk.items) {
+        if (!isPhotoItem(item) || item.metadataConflict || item.extractionStatus === "needs-review") continue;
+        const sourceIds = [...new Set([item.sourceId, ...(item.duplicateRecords || []).map(record => record.sourceId)].filter(Boolean))];
+        photos.push({
+          id: item.id,
+          model: cleanModelName(item.model),
+          set: String(item.set || ""),
+          setKey: setIdentityKey(item),
+          sourcePage: Number(item.sourcePage) || 0,
+          sourceIds,
+          thumbnailUrl: item.thumbnailUrl,
+          originalUrl: item.originalUrl,
+          originalKind: item.originalKind,
+          label: item.label || "",
+          sourcePost: item.sourcePost || "",
+          postId: item.postId || "",
+          galleryAdditionKind: item.galleryAdditionKind || null
+        });
+      }
+      completed++;
+      onProgress(completed, files.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, files.length) }, () => worker()));
+  photos.sort((a,b) => a.model.localeCompare(b.model, "nl") || a.set.localeCompare(b.set, "nl") || a.sourcePage - b.sourcePage || a.id.localeCompare(b.id, "nl"));
+  return photos;
+}
 
 // Build a compact set index. Image records are not retained in memory: each set
 // keeps one lead image plus the source chunks needed to load its remaining photos on demand.
-async function loadSetIndex({ collection, model, setName, query, signal }) {
+async function loadSetIndex({ collection, model, setName, query, sourceId, signal }) {
   const manifest = await fetchJson(new URL("/data/catalog.json", window.location.origin), "Catalogusmanifest", signal);
   if (!Array.isArray(manifest.pageFiles) || manifest.pageFiles.length === 0) {
     throw new Error("Catalogusmanifest bevat geen pagina-index.");
@@ -57,7 +107,9 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     const index = await fetchJson(new URL("/data/" + safeIndex, window.location.origin), "Set-index", signal);
     if (!Array.isArray(index.groups) || !Array.isArray(index.models)) throw new Error("Set-index heeft een ongeldig formaat.");
     const classified = index.groups.map(group => ({ ...group, model: cleanModelName(group.model), collectionType: group.collectionType || collectionTypeFor(group.firstItem || group) }));
-    const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
+    const sources = uniqueSorted(classified.flatMap(group => group.sourceIds || []));
+    const sourceGroups = classified.filter(group => sourceId === "all" || (group.sourceIds || []).includes(sourceId));
+    const collectionGroups = sourceGroups.filter(group => collection === "all" || group.collectionType === collection);
     const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
     const filtered = modelGroups.filter(group =>
       (setName === "all" || group.set === setName) &&
@@ -71,6 +123,7 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       setOptions: uniqueSorted(modelGroups.map(group => group.set)),
       oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
       newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
+      sources,
       unclassifiedCount: Number(index.unclassifiedCount) || 0
     };
   }
@@ -93,9 +146,13 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
       if (!key) { unclassifiedCount++; continue; }
       let group = groups.get(key);
       if (!group) {
-        group = { key, model: cleanModel, set: item.set, collectionType: "old", count: 0, firstItem: item, sourceOnly: true, sourceLinkKind: null, sourceUrl: null, expectedPhotoCount: expectedPhotoCount(item), completeSet: false, previewOnly: false, completeness: "missing", pageFiles: [], searchText: "", queryMatch: false };
+        group = { key, model: cleanModel, set: item.set, collectionType: "old", count: 0, firstItem: item, sourceOnly: true, sourceLinkKind: null, sourceUrl: null, expectedPhotoCount: expectedPhotoCount(item), completeSet: false, previewOnly: false, completeness: "missing", pageFiles: [], searchText: "", queryMatch: false, sourceIds: new Set(), existingSetAdditionCount: 0, newSetAdditionCount: 0 };
         groups.set(key, group);
       }
+      if (item.sourceId) group.sourceIds.add(item.sourceId);
+      for (const duplicate of item.duplicateRecords || []) if (duplicate.sourceId) group.sourceIds.add(duplicate.sourceId);
+      if (item.galleryAdditionKind === "existing-set" && isPhotoItem(item)) group.existingSetAdditionCount++;
+      if (item.galleryAdditionKind === "new-set" && isPhotoItem(item)) group.newSetAdditionCount++;
       const expected = expectedPhotoCount(item);
       if (expected && !group.expectedPhotoCount) group.expectedPhotoCount = expected;
       if (item.completeSet === true) group.completeSet = true;
@@ -122,13 +179,16 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
 
   const classified = [...groups.values()].map(group => ({
     ...group,
+    sourceIds: [...group.sourceIds].sort(),
     completeness: group.completeSet || (group.expectedPhotoCount && group.count >= group.expectedPhotoCount)
       ? "complete"
       : group.count === 0 ? "missing"
       : group.previewOnly ? "preview"
       : (group.expectedPhotoCount && group.count < group.expectedPhotoCount) ? "partial" : "available"
   }));
-  const collectionGroups = classified.filter(group => collection === "all" || group.collectionType === collection);
+  const sources = uniqueSorted(classified.flatMap(group => group.sourceIds || []));
+  const sourceGroups = classified.filter(group => sourceId === "all" || (group.sourceIds || []).includes(sourceId));
+  const collectionGroups = sourceGroups.filter(group => collection === "all" || group.collectionType === collection);
   const modelGroups = collectionGroups.filter(group => model === "all" || group.model === cleanModelName(model));
   const filtered = modelGroups
     .filter(group => (setName === "all" || group.set === setName) && (!query.trim() || group.queryMatch))
@@ -141,6 +201,7 @@ async function loadSetIndex({ collection, model, setName, query, signal }) {
     setOptions: uniqueSorted(modelGroups.map(group => group.set)),
     oldSets: uniqueSorted(classified.filter(group => group.collectionType === "old").map(group => group.set)),
     newSets: uniqueSorted(classified.filter(group => group.collectionType === "new").map(group => group.set)),
+    sources,
     unclassifiedCount
   };
 }
@@ -158,11 +219,19 @@ async function loadGroupPhotos(group, signal) {
 }
 
 function App() {
-  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
+  const [catalog, setCatalog] = useState({ groups: [], models: [], setOptions: [], oldSets: [], newSets: [], sources: [], totalGroups: 0, manifest: null, unclassifiedCount: 0 });
   const collection = "all";
   const [model, setModel] = useState("all");
   const [setName, setSetName] = useState("all");
   const [query, setQuery] = useState("");
+  const [sourceId, setSourceId] = useState("all");
+  const [additionFilter, setAdditionFilter] = useState("all");
+  const [viewMode, setViewMode] = useState("images");
+  const [imageItems, setImageItems] = useState([]);
+  const [imageLoadKey, setImageLoadKey] = useState("");
+  const [imageLoading, setImageLoading] = useState(false);
+  const [imageProgress, setImageProgress] = useState({ done: 0, total: 0 });
+  const [imageError, setImageError] = useState("");
   const [notice, setNotice] = useState("Sets laden…");
   const [page, setPage] = useState(0);
   const [activeGroup, setActiveGroup] = useState(null);
@@ -257,14 +326,13 @@ function App() {
     if (persistLibrary({ ...personalLibrary, savedSources: [item, ...personalLibrary.savedSources] })) { setSourceUrl(""); setSourceLabel(""); setSourceModel(""); setSourceSet(""); setLibraryNotice("Bronverwijzing lokaal opgeslagen in deze Safari-browser."); }
   };
   const removeSavedSource = id => persistLibrary({ ...personalLibrary, savedSources: personalLibrary.savedSources.filter(item => item.id !== id) });
-  const [expandedOnly, setExpandedOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     const delay = window.setTimeout(() => {
       setNotice("Sets en modellen indexeren…");
-      loadSetIndex({ collection, model, setName, query, signal: controller.signal }).then(data => {
+      loadSetIndex({ collection, model, setName, query, sourceId, signal: controller.signal }).then(data => {
         if (!controller.signal.aborted) {
           setCatalog(data);
           setNotice("");
@@ -274,11 +342,36 @@ function App() {
       });
     }, query ? 300 : 0);
     return () => { window.clearTimeout(delay); controller.abort(); };
-  }, [collection, model, setName, query]);
+  }, [collection, model, setName, query, sourceId]);
 
   const openOriginal = url => {
     if (url && /^https:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
   };
+  const imageManifestKey = catalog.manifest ? String(catalog.manifest.generatedAt || "") + ":" + String(catalog.manifest.itemCount || 0) : "";
+  useEffect(() => {
+    if (viewMode !== "images" || !catalog.manifest || !imageManifestKey || imageLoadKey === imageManifestKey) return;
+    const controller = new AbortController();
+    setImageLoading(true);
+    setImageError("");
+    setImageItems([]);
+    setImageProgress({ done: 0, total: (catalog.manifest.pageFiles || []).length });
+    loadAllPhotos(catalog.manifest, controller.signal, (done, total) => {
+      if (!controller.signal.aborted) setImageProgress({ done, total });
+    }).then(items => {
+      if (!controller.signal.aborted) {
+        setImageItems(items);
+        setImageLoadKey(imageManifestKey);
+        setImageLoading(false);
+      }
+    }).catch(error => {
+      if (!controller.signal.aborted && error.name !== "AbortError") {
+        setImageError("Afbeeldingen konden niet volledig worden geladen: " + error.message);
+        setImageLoading(false);
+      }
+    });
+    return () => controller.abort();
+  }, [viewMode, imageManifestKey, imageLoadKey]);
+
   const openGroup = async group => {
     const previewNotice = group.completeness === "preview"
       ? `Alleen ${group.count} openbare voorbeeldfoto's beschikbaar${group.expectedPhotoCount ? `; de volledige set bevat ${group.expectedPhotoCount} foto's` : ""}.`
@@ -302,21 +395,37 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
   }, [activeGroup]);
   const favoriteGroups = favoritesOnly ? catalog.groups.filter(group => personalLibrary.favorites.includes(group.key)) : catalog.groups;
-  const matchingGroups = expandedOnly ? favoriteGroups.filter(group => group.expandedFromSingle) : favoriteGroups;
+  const matchingGroups = favoriteGroups.filter(group =>
+    additionFilter === "all" ||
+    (additionFilter === "existing-set" && Number(group.existingSetAdditionCount) > 0) ||
+    (additionFilter === "new-set" && Number(group.newSetAdditionCount) > 0)
+  );
   const allGroups = [...matchingGroups.filter(group => group.collectionType !== "new"), ...matchingGroups.filter(group => group.collectionType === "new")];
-  const pageCount = Math.max(1, Math.ceil(allGroups.length / GROUP_PAGE_SIZE));
+  const groupByKey = useMemo(() => new Map(catalog.groups.map(group => [group.key, group])), [catalog.groups]);
+  const filteredImages = useMemo(() => imageItems.filter(item =>
+    (model === "all" || item.model === cleanModelName(model)) &&
+    (setName === "all" || item.set === setName) &&
+    (sourceId === "all" || item.sourceIds.includes(sourceId)) &&
+    (additionFilter === "all" || item.galleryAdditionKind === additionFilter) &&
+    (!query.trim() || itemMatches(item, query)) &&
+    (!favoritesOnly || personalLibrary.favorites.includes(item.setKey))
+  ), [imageItems, model, setName, sourceId, additionFilter, query, favoritesOnly, personalLibrary.favorites]);
+  const pageSize = viewMode === "images" ? PHOTO_PAGE_SIZE : GROUP_PAGE_SIZE;
+  const currentTotal = viewMode === "images" ? filteredImages.length : allGroups.length;
+  const pageCount = Math.max(1, Math.ceil(currentTotal / pageSize));
   const visibleGroups = allGroups.slice(page * GROUP_PAGE_SIZE, (page + 1) * GROUP_PAGE_SIZE);
+  const visibleImageItems = filteredImages.slice(page * PHOTO_PAGE_SIZE, (page + 1) * PHOTO_PAGE_SIZE);
   useEffect(() => { if (page >= pageCount && page > 0) setPage(pageCount - 1); }, [page, pageCount]);
   const visiblePhotos = groupPhotos.slice(0, photoLimit);
   const renderPagination = position => {
     const start = Math.max(0, Math.min(page - 2, pageCount - 5));
     const end = Math.min(pageCount, start + 5);
-    return allGroups.length > GROUP_PAGE_SIZE ? <nav className="pagination" aria-label={position === "top" ? "Paginering bovenaan" : "Paginering onderaan"}>
-      <span>Sets {(page * GROUP_PAGE_SIZE + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * GROUP_PAGE_SIZE, allGroups.length).toLocaleString("nl-NL")} van {allGroups.length.toLocaleString("nl-NL")}</span>
+    return currentTotal > pageSize ? <nav className="pagination" aria-label={position === "top" ? "Paginering bovenaan" : "Paginering onderaan"}>
+      <span>{viewMode === "images" ? "Afbeeldingen" : "Sets"} {(page * pageSize + 1).toLocaleString("nl-NL")}–{Math.min((page + 1) * pageSize, currentTotal).toLocaleString("nl-NL")} van {currentTotal.toLocaleString("nl-NL")}</span>
       <div className="page-number-list" aria-label="Direct naar pagina">
-        {Array.from({ length: end - start }, (_, index) => start + index).map(index => <button type="button" key={index} className={"page-number" + (page === index ? " active" : "")} aria-current={page === index ? "page" : undefined} disabled={!!notice} onClick={() => { setPage(index); closeGroup(); }}>{index + 1}</button>)}
+        {Array.from({ length: end - start }, (_, index) => start + index).map(index => <button type="button" key={index} className={"page-number" + (page === index ? " active" : "")} aria-current={page === index ? "page" : undefined} disabled={!!notice || imageLoading} onClick={() => { setPage(index); closeGroup(); }}>{index + 1}</button>)}
       </div>
-      <label className="page-select">Pagina<select value={page} disabled={!!notice} onChange={e => { setPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {pageCount}</span></label>
+      <label className="page-select">Pagina<select value={page} disabled={!!notice || imageLoading} onChange={e => { setPage(Number(e.target.value)); closeGroup(); }}>{Array.from({ length: pageCount }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select><span>van {pageCount}</span></label>
     </nav> : null;
   };
   const scrollPageUp = () => window.scrollTo({ top: 0, behavior: "smooth" });
@@ -332,9 +441,30 @@ function App() {
           <span className="photo-count">{group.sourceLinkKind === "source-post-link" && group.sourceOnly ? "ViperGirls-bronpost" : group.sourceOnly ? "Officiële bron" : group.completeness === "preview" ? group.count + " voorbeeldfoto's" : group.completeness === "partial" ? group.count + "/" + group.expectedPhotoCount + " foto's" : group.count + " foto's"}</span>
           {group.addedAt ? <span className="new-set-badge" title="Nieuw toegevoegd aan de collectie">NIEUW</span> : null}
         </span>
-        <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.expandedFromSingle && <small className="expansion-label">Uitgebreid · van 1 naar {group.count} foto’s</small>}{group.addedAt && <small>Toegevoegd aan galerij: {new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
+        <span className="set-title"><strong>{group.model}</strong><span>Set {group.set}</span>{group.expandedFromSingle && <small className="expansion-label">Uitgebreid · van 1 naar {group.count} foto’s</small>}{group.existingSetAdditionCount > 0 && <small className="expansion-label">{group.existingSetAdditionCount.toLocaleString("nl-NL")} aanvullingen op bestaande set</small>}{group.newSetAdditionCount > 0 && <small className="expansion-label">Nieuwe set · {group.newSetAdditionCount.toLocaleString("nl-NL")} foto’s</small>}{group.addedAt && <small>Toegevoegd aan galerij: {new Date(group.addedAt + "T00:00:00").toLocaleDateString("nl-NL")}</small>}<small>{group.count > 0 ? (group.completeness === "preview" ? "Bekijk voorbeelden ↗" : "Bekijk fotoset ↗") : group.collectionType === "new" ? "Geen foto's in archief" : "Bekijk set ↗"}</small></span>
       </button>
       {hasGirlsReleasedSource && <a className="girlsreleased-card-source" href={girlsReleasedUrl} target="_blank" rel="noopener noreferrer">Open GirlsReleased-set ↗</a>}
+    </article>;
+  };
+
+  const renderImageCard = item => {
+    const group = groupByKey.get(item.setKey);
+    const sources = item.sourceIds.length ? item.sourceIds.map(sourceLabel) : ["Archief"];
+    return <article className="image-card" key={item.id}>
+      <a className="image-card-preview" href={item.originalUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open origineel: " + item.model + " set " + item.set}>
+        <img src={item.thumbnailUrl} loading="lazy" decoding="async" alt={item.model + " · set " + item.set} onError={e => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement.classList.add("image-card-missing"); }} />
+        {item.galleryAdditionKind === "existing-set" && <span className="image-addition-badge">AANVULLING</span>}
+        {item.galleryAdditionKind === "new-set" && <span className="image-addition-badge new">NIEUWE SET</span>}
+      </a>
+      <div className="image-card-meta">
+        <strong>{item.model}</strong>
+        <span>Set {item.set}</span>
+        <small>{sources.join(" · ")}</small>
+        <div>
+          {group && <button type="button" onClick={() => openGroup(group)}>Bekijk volledige set</button>}
+          <a href={item.originalUrl} target="_blank" rel="noopener noreferrer">Open origineel ↗</a>
+        </div>
+      </div>
     </article>;
   };
 
@@ -346,13 +476,17 @@ function App() {
     <section className="intro">
       <div className="eyebrow">SOURCE-BASED COLLECTION</div>
       <h1>TokyoDoll <em>Gallery</em></h1>
-      <p>Bekijk eerst één voorvertoning per model en set. Open een set om de overige foto's te bekijken.</p>
+      <p>Doorzoek alle afbeeldingen in één galerij of schakel over naar het overzicht per model en set. Nieuwe aanvullingen op bestaande sets blijven herkenbaar.</p>
       <div className="stats">
         <div><strong>{(catalog.manifest?.itemCount || 0).toLocaleString("nl-NL")}</strong><span>geïndexeerde links</span></div>
         <div><strong>{catalog.models.length.toLocaleString("nl-NL")}</strong><span>modellen</span></div>
         <div><strong>{catalog.totalGroups.toLocaleString("nl-NL")}</strong><span>sets in selectie</span></div>
       </div>
     </section>
+    <div className="gallery-mode-switch" role="group" aria-label="Galerijweergave">
+      <button type="button" className={viewMode === "images" ? "active" : ""} aria-pressed={viewMode === "images"} onClick={() => { setViewMode("images"); setPage(0); closeGroup(); }}>Alle afbeeldingen</button>
+      <button type="button" className={viewMode === "sets" ? "active" : ""} aria-pressed={viewMode === "sets"} onClick={() => { setViewMode("sets"); setPage(0); closeGroup(); }}>Sets</button>
+    </div>
     <section className="filters" aria-label="Filters">
       <label>MODEL
         <select value={model} onChange={e => { setModel(e.target.value); setSetName("all"); setPage(0); closeGroup(); }}>
@@ -366,10 +500,17 @@ function App() {
           {catalog.setOptions.map(x => <option key={x} value={x}>Set {x}</option>)}
         </select>
       </label>
-      <label>SETSTATUS
-        <select value={expandedOnly ? "expanded" : ""} onChange={e => { setExpandedOnly(e.target.value === "expanded"); setPage(0); closeGroup(); }}>
-          <option value="" aria-label="Alle sets"></option>
-          <option value="expanded">Uitgebreid</option>
+      <label>BRON
+        <select value={sourceId} onChange={e => { setSourceId(e.target.value); setPage(0); closeGroup(); }}>
+          <option value="all">Alle bronnen</option>
+          {catalog.sources.map(id => <option key={id} value={id}>{sourceLabel(id)}</option>)}
+        </select>
+      </label>
+      <label>TOEVOEGINGEN
+        <select value={additionFilter} onChange={e => { setAdditionFilter(e.target.value); setPage(0); closeGroup(); }}>
+          <option value="all">Alle foto's</option>
+          <option value="existing-set">Aanvullingen bestaande sets</option>
+          <option value="new-set">Nieuwe sets</option>
         </select>
       </label>
       <label className="search-label">ZOEKEN
@@ -380,12 +521,23 @@ function App() {
     <ReviewQueue manifest={catalog.manifest} />
     {catalog.unclassifiedCount > 0 && <div className="result-bar"><span>{catalog.unclassifiedCount.toLocaleString("nl-NL")} items staan apart ter beoordeling en zijn niet opgenomen in de hoofdcollectie.</span></div>}
     <section className="collection-section" aria-label="Volledige collectie">
-      <div className="collection-heading"><div><div className="eyebrow">VOLLEDIGE COLLECTIE</div><h2>Alle sets</h2></div><span>{allGroups.length.toLocaleString("nl-NL")} sets</span></div>
-      {renderPagination("top")}
-      {visibleGroups.length === 0 ? <div className="empty"><strong>Geen sets gevonden</strong><span>Pas de model-, set- of zoekfilter aan.</span></div> : <section className="set-grid" aria-label="Alle sets">
-        {visibleGroups.map(group => renderSetCard(group))}
-      </section>}
-      {renderPagination("bottom")}
+      {viewMode === "images" ? <>
+        <div className="collection-heading"><div><div className="eyebrow">ÉÉN DOORZOEKBARE FOTOGALERIJ</div><h2>Alle afbeeldingen</h2></div><span>{filteredImages.length.toLocaleString("nl-NL")} foto's</span></div>
+        {imageLoading && <div className="notice" role="status">Afbeeldingen indexeren… {imageProgress.done.toLocaleString("nl-NL")} / {imageProgress.total.toLocaleString("nl-NL")} catalogusdelen</div>}
+        {imageError && <div className="notice" role="alert">{imageError}</div>}
+        {renderPagination("top")}
+        {!imageLoading && visibleImageItems.length === 0 ? <div className="empty"><strong>Geen afbeeldingen gevonden</strong><span>Pas de model-, set-, bron- of toevoegingsfilter aan.</span></div> : <section className="image-gallery" aria-label="Alle afbeeldingen">
+          {visibleImageItems.map(item => renderImageCard(item))}
+        </section>}
+        {renderPagination("bottom")}
+      </> : <>
+        <div className="collection-heading"><div><div className="eyebrow">VOLLEDIGE COLLECTIE</div><h2>Alle sets</h2></div><span>{allGroups.length.toLocaleString("nl-NL")} sets</span></div>
+        {renderPagination("top")}
+        {visibleGroups.length === 0 ? <div className="empty"><strong>Geen sets gevonden</strong><span>Pas de model-, set-, bron- of toevoegingsfilter aan.</span></div> : <section className="set-grid" aria-label="Alle sets">
+          {visibleGroups.map(group => renderSetCard(group))}
+        </section>}
+        {renderPagination("bottom")}
+      </>}
     </section>
     <section className="personal-library" aria-label="Persoonlijke collectie">
       <div className="personal-library-head"><div><div className="eyebrow">PERSOONLIJKE COLLECTIE</div><h2>Favorieten & bronverwijzingen</h2></div><span>{personalLibrary.favorites.length} favorieten · {personalLibrary.savedSources.length} bewaarde links · {librarySyncStatus}</span></div>

@@ -341,3 +341,39 @@ test("GirlsReleased provenance and counts survive cross-source photo deduplicati
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+test("new supplemental photos in an existing baseline set are filterable and retain source provenance", async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tokyodoll-existing-set-addition-"));
+  try {
+    const sourceFile = path.join(temp, "catalog.json");
+    const girlsReleasedFile = path.join(temp, "girlsreleased-batch1.json");
+    const publicDataDir = path.join(temp, "public/data");
+    const originalOne = "https://pixhost.cc/show/6097/776919322_christmas2019b_001.jpg";
+    const thumbnailOne = "https://t3.pixhost.cc/thumbs/6097/776919322_christmas2019b_001.jpg";
+    const originalTwo = "https://pixhost.cc/show/6097/776919323_christmas2019b_002.jpg";
+    const thumbnailTwo = "https://t3.pixhost.cc/thumbs/6097/776919323_christmas2019b_002.jpg";
+    await fs.writeFile(sourceFile, JSON.stringify({ items: [{
+      id: "archive-photo", sourcePage: 1, model: "Svetlana K", set: "Christmas 2019B",
+      originalKind: "direct-image", thumbnailUrl: thumbnailOne, originalUrl: originalOne
+    }] }));
+    await fs.writeFile(girlsReleasedFile, JSON.stringify({
+      schemaVersion: 1, sourceId: "girlsreleased-tokyodoll", site: "tokyodoll.tv",
+      setCount: 1, photoReferenceCount: 2,
+      sets: [[111849, "Christmas 2019B", "Svetlana K", [
+        [9783917, thumbnailOne, originalOne, "Christmas2019B_001.jpg"],
+        [9783918, thumbnailTwo, originalTwo, "Christmas2019B_002.jpg"]
+      ]]]
+    }));
+    const result = await buildCatalog({ sourceFile, publicDataDir, officialUpdatesFile: null, viperGirlsFile: null, fullViperGirlsFile: null, girlsReleasedFile });
+    assert.equal(result.duplicatePhotoRecordCount, 1);
+    assert.equal(result.writtenItems, 2);
+    const index = JSON.parse(await fs.readFile(path.join(publicDataDir, "set-index.json"), "utf8"));
+    const group = index.groups.find(item => item.model === "Svetlana K" && item.set === "Christmas 2019B");
+    assert.deepEqual(group.sourceIds, ["girlsreleased-tokyodoll"]);
+    assert.equal(group.existingSetAdditionCount, 1);
+    assert.equal(group.newSetAdditionCount, 0);
+    const additionPage = JSON.parse(await fs.readFile(path.join(publicDataDir, "pages/page-400001.json"), "utf8"));
+    assert.equal(additionPage.items[0].galleryAdditionKind, "existing-set");
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});

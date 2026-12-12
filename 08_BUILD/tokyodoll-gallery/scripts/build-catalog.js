@@ -216,7 +216,12 @@ export async function buildCatalog({
     }
   }
 
-  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...girlsReleasedItems];
+  const sourceItems = [...raw.items, ...additions, ...viperGirlsItems, ...fullViperGirlsItems, ...girlsReleasedItems].map(item => {
+    if (!isPhotoItem(item) || Number(item.sourcePage) < 1000) return item;
+    const identity = setIdentityKey(item);
+    const isExistingSet = Boolean(identity && Object.prototype.hasOwnProperty.call(dateBaseline.dates, identity));
+    return { ...item, galleryAdditionKind: isExistingSet ? "existing-set" : "new-set" };
+  });
   const photoByIdentity = new Map();
   const items = [];
   let duplicatePhotoRecordCount = 0;
@@ -246,7 +251,8 @@ export async function buildCatalog({
         sourcePage: item.sourcePage,
         sourceHost: item.sourceHost || null,
         originalKind: item.originalKind || null,
-        resolutionStatus: item.resolutionStatus || null
+        resolutionStatus: item.resolutionStatus || null,
+        galleryAdditionKind: item.galleryAdditionKind || null
       });
       duplicatePhotoRecordCount++;
       continue;
@@ -296,11 +302,18 @@ export async function buildCatalog({
         collectionType: "old",
         hasOfficialUpdate: false,
         pageFiles: [],
-        searchTerms: new Set()
+        searchTerms: new Set(),
+        sourceIds: new Set(),
+        existingSetAdditionCount: 0,
+        newSetAdditionCount: 0
       };
       setGroups.set(key, group);
     }
 
+    if (item.sourceId) group.sourceIds.add(item.sourceId);
+    for (const duplicate of item.duplicateRecords || []) if (duplicate.sourceId) group.sourceIds.add(duplicate.sourceId);
+    if (photo && item.galleryAdditionKind === "existing-set") group.existingSetAdditionCount++;
+    if (photo && item.galleryAdditionKind === "new-set") group.newSetAdditionCount++;
     const girlsReleasedRecord = item.sourceId === "girlsreleased-tokyodoll"
       ? item
       : (item.duplicateRecords || []).find(record => record.sourceId === "girlsreleased-tokyodoll");
@@ -346,6 +359,7 @@ export async function buildCatalog({
     const { searchTerms, firstItem, ...groupData } = group;
     return {
       ...groupData,
+      sourceIds: [...group.sourceIds].sort(),
       firstItem: firstItem ? {
         thumbnailUrl: firstItem.thumbnailUrl || null,
         catalogKind: firstItem.catalogKind || null,
